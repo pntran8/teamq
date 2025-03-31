@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Device Request Form</title>
+    <script defer src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script defer src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script defer src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            width: 400px;
+            margin: 0 auto;
+        }
+        input, textarea, button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background-color: blue;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+    function FormPage({ onSubmit, viewSubmissions }) {
+        const [formData, setFormData] = React.useState({
+            name: "",
+            email: "",
+            device: "",
+            quantity: "",
+            reason: ""
+        });
+
+        const handleChange = (e) => {
+            setFormData({ ...formData, [e.target.name]: e.target.value });
+        };
+
+        const handleSubmit = (e) => {
+            e.preventDefault();
+            onSubmit(formData);
+            setFormData({ name: "", email: "", device: "", quantity: "", reason: "" });
+        };
+
+        return (
+            <div className="container">
+                <h2>Medical Device Request Form</h2>
+                <form onSubmit={handleSubmit}>
+                    <input type="text" name="name" placeholder="Full Name" value={formData.name} onChange={handleChange} required />
+                    <input type="email" name="email" placeholder="Email" value={formData.email} onChange={handleChange} required />
+                    <input type="text" name="device" placeholder="Device Name" value={formData.device} onChange={handleChange} required />
+                    <input type="number" name="quantity" placeholder="Quantity" value={formData.quantity} onChange={handleChange} required />
+                    <textarea name="reason" placeholder="Reason for Request" value={formData.reason} onChange={handleChange} required></textarea>
+                    <button type="submit">Submit</button>
+                </form>
+                <button onClick={viewSubmissions} style={{ marginTop: "10px" }}>View Submissions</button>
+            </div>
+        );
+    }
+
+    function SubmittedPage({ data, onBack }) {
+        return (
+            <div className="container">
+                <h2>Submitted Requests</h2>
+                {data.length === 0 ? (
+                    <p>No requests submitted yet.</p>
+                ) : (
+                    data.map((entry, index) => (
+                        <div key={index}>
+                            <p><strong>Name:</strong> {entry.name}</p>
+                            <p><strong>Email:</strong> {entry.email}</p>
+                            <p><strong>Device:</strong> {entry.device}</p>
+                            <p><strong>Quantity:</strong> {entry.quantity}</p>
+                            <p><strong>Reason:</strong> {entry.reason}</p>
+                            <hr />
+                        </div>
+                    ))
+                )}
+                <button onClick={onBack}>Back to Form</button>
+            </div>
+        );
+    }
+
+    function App() {
+        const [submittedData, setSubmittedData] = React.useState([]);
+        const [viewSubmissions, setViewSubmissions] = React.useState(false);
+
+        const handleSubmit = (data) => {
+            setSubmittedData(prevData => [...prevData, data]);
+        };
+
+        return viewSubmissions ? (
+            <SubmittedPage data={submittedData} onBack={() => setViewSubmissions(false)} />
+        ) : (
+            <FormPage onSubmit={handleSubmit} viewSubmissions={() => setViewSubmissions(true)} />
+        );
+    }
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+</script>
+</body>
+</html>
