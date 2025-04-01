@@ -9,7 +9,9 @@ function App() {
             path: '/',
             errorElement: <div />,
             element: <HomePage />,
+
         },
+        {path: '/example', element: <ExamplePage />}
     ]);
 
     return <RouterProvider router={router} />;
