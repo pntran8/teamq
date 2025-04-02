@@ -1,8 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import '../mystyles.css';
-import Hospital from '../hospitalblurry.jpg';
+import Hospital from '../hospitalblurry.jpg';  /* background image */
 
-import 'boxicons/css/boxicons.min.css';
+import 'boxicons/css/boxicons.min.css';  /* Import the username and password icons */
 
 const LoginForm: React.FC = () => {
     // Define state for the username, password, and rememberMe checkbox
@@ -33,7 +33,7 @@ const LoginForm: React.FC = () => {
             localStorage.setItem('username', username);
             localStorage.setItem('password', password);
         } else {
-            // If "Remember me" is not checked, clear credentials from localStorage
+            // else, if "Remember me" is not checked, clear credentials from localStorage
             localStorage.removeItem('username');
             localStorage.removeItem('password');
         }
@@ -42,6 +42,7 @@ const LoginForm: React.FC = () => {
         console.log(`Logged in with Username: ${username} and Password: ${password}`);
     };
 
+    /* Elements and components */
     return (
         <div className="page-container" style={{ backgroundImage: `url(${Hospital})` }}>
             <div className="gradient-overlay"></div>
