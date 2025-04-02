@@ -31,3 +31,10 @@ model MedicalServiceRequest {
   user Employee @relation(fields: [employeeId], references: [eid])
   employeeId Int
 }
+
+// Example table used in the express router example
+model Score {
+  id    Int      @id @default(autoincrement())
+  time  DateTime
+  score Int
+}

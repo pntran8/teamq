@@ -1,3 +1,5 @@
+//Run this file with yarn workspace database seed. NOT THE RUN BUTTON
+
 import { PrismaClient } from '../.prisma/client'
 const prisma = new PrismaClient()
 async function main() {
@@ -5,7 +7,7 @@ async function main() {
         data: {
             name: 'John Hall',
             dept: 'Endoscopy Center'
-        },
+        }
     })
 
     const aman = await prisma.employee.create({

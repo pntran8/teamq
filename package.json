@@ -37,7 +37,8 @@
     "dotenv-cli": "^7.4.4",
     "generate": "^0.14.0",
     "prisma": "^6.5.0",
-    "ts-node": "^10.9.2"
+    "ts-node": "^10.9.2",
+    "tsx": "^4.19.3"
   },
   "resolutions": {
     "dotenv": "^16.4.7",
