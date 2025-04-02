@@ -1,14 +1,14 @@
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient } from '../.prisma/client'
 const prisma = new PrismaClient()
 async function main() {
-    const john = await prisma.user.create({
+    const john = await prisma.employee.create({
         data: {
             name: 'John Hall',
             dept: 'Endoscopy Center'
         },
     })
 
-    const aman = await prisma.user.create({
+    const aman = await prisma.employee.create({
         data: {
             name: 'Aman Smith',
             dept: 'Radiology'

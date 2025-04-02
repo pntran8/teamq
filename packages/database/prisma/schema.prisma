@@ -14,7 +14,7 @@ datasource db {
 //Employee table
 model Employee {
   eid   Int      @id @default(autoincrement())
-  date  DateTime
+  name String
   dept  String
   requests MedicalServiceRequest[]
 }
