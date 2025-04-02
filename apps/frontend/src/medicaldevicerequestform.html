@@ -39,8 +39,28 @@
 <body>
 <div id="root"></div>
 <script type="text/babel">
-    function FormPage({ onSubmit, viewSubmissions }) {
-        const [formData, setFormData] = React.useState({
+    // Define the types for the form data
+    interface FormData {
+        name: string;
+        email: string;
+        device: string;
+        quantity: string;
+        reason: string;
+        dateTime: string;
+    }
+
+    interface FormPageProps {
+        onSubmit: (data: FormData) => void;
+        viewSubmissions: () => void;
+    }
+
+    interface SubmittedPageProps {
+        data: FormData[];
+        onBack: () => void;
+    }
+
+    function FormPage({ onSubmit, viewSubmissions }: FormPageProps) {
+        const [formData, setFormData] = React.useState<FormData>({
             name: "",
             email: "",
             device: "",
@@ -49,11 +69,11 @@
             dateTime: ""
         });
 
-        const handleChange = (e) => {
+        const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
             setFormData({ ...formData, [e.target.name]: e.target.value });
         };
 
-        const handleSubmit = (e) => {
+        const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
             e.preventDefault();
             onSubmit(formData);
             setFormData({ name: "", email: "", device: "", quantity: "", reason: "", dateTime: "" });
@@ -76,10 +96,10 @@
         );
     }
 
-    function SubmittedPage({ data, onBack }) {
-        const formatDateTime = (dateTime) => {
+    function SubmittedPage({ data, onBack }: SubmittedPageProps) {
+        const formatDateTime = (dateTime: string) => {
             if (!dateTime) return "N/A";
-            const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
             return new Date(dateTime).toLocaleString(undefined, options);
         };
 
@@ -107,10 +127,10 @@
     }
 
     function App() {
-        const [submittedData, setSubmittedData] = React.useState([]);
+        const [submittedData, setSubmittedData] = React.useState<FormData[]>([]);
         const [viewSubmissions, setViewSubmissions] = React.useState(false);
 
-        const handleSubmit = (data) => {
+        const handleSubmit = (data: FormData) => {
             setSubmittedData(prevData => [...prevData, data]);
         };
 

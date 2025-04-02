@@ -1,17 +1,8 @@
 import React from 'react';
-import { createBrowserRouter, RouterProvider, Outlet } from 'react-router-dom';
-import ExamplePage from './routes/ExamplePage.tsx';
+import MedicalDeviceRequestForm from './medicaldevicerequestform';
 
-function App() {
-    const router = createBrowserRouter([
-        {
-            path: '/',
-            errorElement: <div />,
-            element: <ExamplePage />,
-        },
-    ]);
-
-    return <RouterProvider router={router} />;
-}
+const App: React.FC = () => {
+    return (<MedicalDeviceRequestForm />);
+};
 
 export default App;
