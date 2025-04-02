@@ -11,9 +11,20 @@ datasource db {
   url      = env("POSTGRES_URL")
 }
 
-// Example table used in the express router example
-model Score {
-  id    Int      @id @default(autoincrement())
-  time  DateTime
-  score Int
+//Employee table
+model Employee {
+  Eid   Int      @id @default(autoincrement())
+  date  DateTime
+  dept  String
+}
+
+//Service request table
+model Employee {
+  requestID   Int      @id @default(autoincrement())
+  device String
+  location String
+  date  DateTime
+  reason String
+  quantity Int
+  email String
 }
