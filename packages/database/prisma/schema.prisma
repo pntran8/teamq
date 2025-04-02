@@ -13,9 +13,10 @@ datasource db {
 
 //Employee table
 model Employee {
-  Eid   Int      @id @default(autoincrement())
+  eid   Int      @id @default(autoincrement())
   date  DateTime
   dept  String
+  requests MedicalServiceRequest[]
 }
 
 //Service request table
@@ -27,4 +28,6 @@ model MedicalServiceRequest {
   reason String
   quantity Int
   email String
+  user Employee @relation(fields: [employeeId], references: [eid])
+  employeeId Int
 }
