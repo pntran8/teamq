@@ -19,8 +19,8 @@ model Employee {
 }
 
 //Service request table
-model Employee {
-  requestID   Int      @id @default(autoincrement())
+model MedicalServiceRequest {
+  requestID Int      @id @default(autoincrement())
   device String
   location String
   date  DateTime
