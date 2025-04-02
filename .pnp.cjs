@@ -66,6 +66,7 @@ const RAW_RUNTIME_STATE =
           ["@types/react", "npm:19.0.12"],\
           ["@vitest/ui", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:3.0.9"],\
           ["@yarnpkg/pnpify", "npm:4.1.4"],\
+          ["boxicons", "npm:2.1.4"],\
           ["common", "workspace:packages/common"],\
           ["dotenv", "npm:16.4.7"],\
           ["dotenv-cli", "npm:7.4.4"],\
@@ -2445,6 +2446,15 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["@webcomponents/webcomponentsjs", [\
+      ["npm:2.8.0", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/@webcomponents-webcomponentsjs-npm-2.8.0-36c07db4d2-10c0.zip/node_modules/@webcomponents/webcomponentsjs/",\
+        "packageDependencies": [\
+          ["@webcomponents/webcomponentsjs", "npm:2.8.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["@yarnpkg/core", [\
       ["npm:4.2.1", {\
         "packageLocation": "../../AppData/Local/Yarn/Berry/cache/@yarnpkg-core-npm-4.2.1-b8f860fb11-10c0.zip/node_modules/@yarnpkg/core/",\
@@ -2928,6 +2938,21 @@ const RAW_RUNTIME_STATE =
           ["type-fest", "npm:2.19.0"],\
           ["widest-line", "npm:4.0.1"],\
           ["wrap-ansi", "npm:8.1.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["boxicons", [\
+      ["npm:2.1.4", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/boxicons-npm-2.1.4-f28a289b69-10c0.zip/node_modules/boxicons/",\
+        "packageDependencies": [\
+          ["boxicons", "npm:2.1.4"],\
+          ["@webcomponents/webcomponentsjs", "npm:2.8.0"],\
+          ["prop-types", "npm:15.8.1"],\
+          ["react", "npm:16.14.0"],\
+          ["react-dom", "virtual:f28a289b69a73d19d11dc13f0d09fedb4e4c8d949173ed0ed8b6b66f13487c4201c59af0b7dfdaec4e187925fd8dcf8416030e64198a14fa2987272131c9d3cb#npm:16.14.0"],\
+          ["react-interactive", "virtual:f28a289b69a73d19d11dc13f0d09fedb4e4c8d949173ed0ed8b6b66f13487c4201c59af0b7dfdaec4e187925fd8dcf8416030e64198a14fa2987272131c9d3cb#npm:0.8.3"],\
+          ["react-router-dom", "virtual:f28a289b69a73d19d11dc13f0d09fedb4e4c8d949173ed0ed8b6b66f13487c4201c59af0b7dfdaec4e187925fd8dcf8416030e64198a14fa2987272131c9d3cb#npm:4.3.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -3625,11 +3650,60 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["detect-hover", [\
+      ["npm:1.0.3", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/detect-hover-npm-1.0.3-4bff64891c-10c0.zip/node_modules/detect-hover/",\
+        "packageDependencies": [\
+          ["detect-hover", "npm:1.0.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["detect-it", [\
+      ["npm:3.0.7", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/detect-it-npm-3.0.7-34d579dc23-10c0.zip/node_modules/detect-it/",\
+        "packageDependencies": [\
+          ["detect-it", "npm:3.0.7"],\
+          ["detect-hover", "npm:1.0.3"],\
+          ["detect-passive-events", "npm:1.0.5"],\
+          ["detect-pointer", "npm:1.0.3"],\
+          ["detect-touch-events", "npm:2.0.2"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["detect-libc", [\
       ["npm:2.0.3", {\
         "packageLocation": "../../AppData/Local/Yarn/Berry/cache/detect-libc-npm-2.0.3-2ddae34945-10c0.zip/node_modules/detect-libc/",\
         "packageDependencies": [\
           ["detect-libc", "npm:2.0.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["detect-passive-events", [\
+      ["npm:1.0.5", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/detect-passive-events-npm-1.0.5-bfcaea5fc5-10c0.zip/node_modules/detect-passive-events/",\
+        "packageDependencies": [\
+          ["detect-passive-events", "npm:1.0.5"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["detect-pointer", [\
+      ["npm:1.0.3", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/detect-pointer-npm-1.0.3-8dba101837-10c0.zip/node_modules/detect-pointer/",\
+        "packageDependencies": [\
+          ["detect-pointer", "npm:1.0.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["detect-touch-events", [\
+      ["npm:2.0.2", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/detect-touch-events-npm-2.0.2-788a1cec3c-10c0.zip/node_modules/detect-touch-events/",\
+        "packageDependencies": [\
+          ["detect-touch-events", "npm:2.0.2"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -4597,6 +4671,7 @@ const RAW_RUNTIME_STATE =
           ["@types/react-router-dom", "npm:5.3.3"],\
           ["@vitejs/plugin-react-swc", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:3.8.1"],\
           ["axios", "npm:1.8.4"],\
+          ["boxicons", "npm:2.1.4"],\
           ["common", "workspace:packages/common"],\
           ["dotenv", "npm:16.4.7"],\
           ["dotenv-cli", "npm:7.4.4"],\
@@ -4895,6 +4970,30 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["history", [\
+      ["npm:4.10.1", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/history-npm-4.10.1-ee217563ae-10c0.zip/node_modules/history/",\
+        "packageDependencies": [\
+          ["history", "npm:4.10.1"],\
+          ["@babel/runtime", "npm:7.27.0"],\
+          ["loose-envify", "npm:1.4.0"],\
+          ["resolve-pathname", "npm:3.0.0"],\
+          ["tiny-invariant", "npm:1.3.3"],\
+          ["tiny-warning", "npm:1.0.3"],\
+          ["value-equal", "npm:1.0.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["hoist-non-react-statics", [\
+      ["npm:2.5.5", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/hoist-non-react-statics-npm-2.5.5-e15c7ba611-10c0.zip/node_modules/hoist-non-react-statics/",\
+        "packageDependencies": [\
+          ["hoist-non-react-statics", "npm:2.5.5"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["http-cache-semantics", [\
       ["npm:4.1.1", {\
         "packageLocation": "../../AppData/Local/Yarn/Berry/cache/http-cache-semantics-npm-4.1.1-1120131375-10c0.zip/node_modules/http-cache-semantics/",\
@@ -5083,6 +5182,16 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["invariant", [\
+      ["npm:2.2.4", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/invariant-npm-2.2.4-717fbdb119-10c0.zip/node_modules/invariant/",\
+        "packageDependencies": [\
+          ["invariant", "npm:2.2.4"],\
+          ["loose-envify", "npm:1.4.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["ip-address", [\
       ["npm:9.0.5", {\
         "packageLocation": "../../AppData/Local/Yarn/Berry/cache/ip-address-npm-9.0.5-9fa024d42a-10c0.zip/node_modules/ip-address/",\
@@ -5183,6 +5292,15 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["is-wsl", "npm:2.2.0"],\
           ["is-docker", "npm:2.2.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["isarray", [\
+      ["npm:0.0.1", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/isarray-npm-0.0.1-92e37e0a70-10c0.zip/node_modules/isarray/",\
+        "packageDependencies": [\
+          ["isarray", "npm:0.0.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -6294,6 +6412,14 @@ const RAW_RUNTIME_STATE =
         ],\
         "linkType": "HARD"\
       }],\
+      ["npm:1.9.0", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/path-to-regexp-npm-1.9.0-723549d8d9-10c0.zip/node_modules/path-to-regexp/",\
+        "packageDependencies": [\
+          ["path-to-regexp", "npm:1.9.0"],\
+          ["isarray", "npm:0.0.1"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
       ["npm:3.3.0", {\
         "packageLocation": "../../AppData/Local/Yarn/Berry/cache/path-to-regexp-npm-3.3.0-67764d7b0a-10c0.zip/node_modules/path-to-regexp/",\
         "packageDependencies": [\
@@ -6778,6 +6904,16 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["react", [\
+      ["npm:16.14.0", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/react-npm-16.14.0-932446ec69-10c0.zip/node_modules/react/",\
+        "packageDependencies": [\
+          ["react", "npm:16.14.0"],\
+          ["loose-envify", "npm:1.4.0"],\
+          ["object-assign", "npm:4.1.1"],\
+          ["prop-types", "npm:15.8.1"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
       ["npm:18.3.1", {\
         "packageLocation": "../../AppData/Local/Yarn/Berry/cache/react-npm-18.3.1-af38f3c1ae-10c0.zip/node_modules/react/",\
         "packageDependencies": [\
@@ -6795,6 +6931,13 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["react-dom", [\
+      ["npm:16.14.0", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/react-dom-npm-16.14.0-516a97ad33-10c0.zip/node_modules/react-dom/",\
+        "packageDependencies": [\
+          ["react-dom", "npm:16.14.0"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
       ["npm:18.3.1", {\
         "packageLocation": "../../AppData/Local/Yarn/Berry/cache/react-dom-npm-18.3.1-a805663f38-10c0.zip/node_modules/react-dom/",\
         "packageDependencies": [\
@@ -6816,6 +6959,48 @@ const RAW_RUNTIME_STATE =
           "react"\
         ],\
         "linkType": "HARD"\
+      }],\
+      ["virtual:f28a289b69a73d19d11dc13f0d09fedb4e4c8d949173ed0ed8b6b66f13487c4201c59af0b7dfdaec4e187925fd8dcf8416030e64198a14fa2987272131c9d3cb#npm:16.14.0", {\
+        "packageLocation": "./.yarn/__virtual__/react-dom-virtual-d356a7767d/3/AppData/Local/Yarn/Berry/cache/react-dom-npm-16.14.0-516a97ad33-10c0.zip/node_modules/react-dom/",\
+        "packageDependencies": [\
+          ["react-dom", "virtual:f28a289b69a73d19d11dc13f0d09fedb4e4c8d949173ed0ed8b6b66f13487c4201c59af0b7dfdaec4e187925fd8dcf8416030e64198a14fa2987272131c9d3cb#npm:16.14.0"],\
+          ["@types/react", null],\
+          ["loose-envify", "npm:1.4.0"],\
+          ["object-assign", "npm:4.1.1"],\
+          ["prop-types", "npm:15.8.1"],\
+          ["react", "npm:16.14.0"],\
+          ["scheduler", "npm:0.19.1"]\
+        ],\
+        "packagePeers": [\
+          "@types/react",\
+          "react"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["react-interactive", [\
+      ["npm:0.8.3", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/react-interactive-npm-0.8.3-2c6e720f32-10c0.zip/node_modules/react-interactive/",\
+        "packageDependencies": [\
+          ["react-interactive", "npm:0.8.3"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:f28a289b69a73d19d11dc13f0d09fedb4e4c8d949173ed0ed8b6b66f13487c4201c59af0b7dfdaec4e187925fd8dcf8416030e64198a14fa2987272131c9d3cb#npm:0.8.3", {\
+        "packageLocation": "./.yarn/__virtual__/react-interactive-virtual-d0d2cfc8f5/3/AppData/Local/Yarn/Berry/cache/react-interactive-npm-0.8.3-2c6e720f32-10c0.zip/node_modules/react-interactive/",\
+        "packageDependencies": [\
+          ["react-interactive", "virtual:f28a289b69a73d19d11dc13f0d09fedb4e4c8d949173ed0ed8b6b66f13487c4201c59af0b7dfdaec4e187925fd8dcf8416030e64198a14fa2987272131c9d3cb#npm:0.8.3"],\
+          ["@types/react", null],\
+          ["detect-it", "npm:3.0.7"],\
+          ["object-assign", "npm:4.1.1"],\
+          ["prop-types", "npm:15.8.1"],\
+          ["react", "npm:16.14.0"]\
+        ],\
+        "packagePeers": [\
+          "@types/react",\
+          "react"\
+        ],\
+        "linkType": "HARD"\
       }]\
     ]],\
     ["react-is", [\
@@ -6828,12 +7013,39 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["react-router", [\
+      ["npm:4.3.1", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/react-router-npm-4.3.1-6d793caef9-10c0.zip/node_modules/react-router/",\
+        "packageDependencies": [\
+          ["react-router", "npm:4.3.1"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
       ["npm:6.30.0", {\
         "packageLocation": "../../AppData/Local/Yarn/Berry/cache/react-router-npm-6.30.0-cd12804d8c-10c0.zip/node_modules/react-router/",\
         "packageDependencies": [\
           ["react-router", "npm:6.30.0"]\
         ],\
         "linkType": "SOFT"\
+      }],\
+      ["virtual:0cb514455d3507b3ead33fcb71a23e3359c4ba5f2898a44b0c95ba30045f1a4842db22c623ce4d566fc1876e2c775a15e340f12cbe1b2f80f5ef28f82703e6e6#npm:4.3.1", {\
+        "packageLocation": "./.yarn/__virtual__/react-router-virtual-1a4f4cdb9a/3/AppData/Local/Yarn/Berry/cache/react-router-npm-4.3.1-6d793caef9-10c0.zip/node_modules/react-router/",\
+        "packageDependencies": [\
+          ["react-router", "virtual:0cb514455d3507b3ead33fcb71a23e3359c4ba5f2898a44b0c95ba30045f1a4842db22c623ce4d566fc1876e2c775a15e340f12cbe1b2f80f5ef28f82703e6e6#npm:4.3.1"],\
+          ["@types/react", null],\
+          ["history", "npm:4.10.1"],\
+          ["hoist-non-react-statics", "npm:2.5.5"],\
+          ["invariant", "npm:2.2.4"],\
+          ["loose-envify", "npm:1.4.0"],\
+          ["path-to-regexp", "npm:1.9.0"],\
+          ["prop-types", "npm:15.8.1"],\
+          ["react", "npm:16.14.0"],\
+          ["warning", "npm:4.0.3"]\
+        ],\
+        "packagePeers": [\
+          "@types/react",\
+          "react"\
+        ],\
+        "linkType": "HARD"\
       }],\
       ["virtual:1d44283cd07274fab2dedab76da3a28196d483c02a8b7a675160f43be5d4929af0388cfe01e49768d7c768972e5d79a4d33f36f6d69d1d8b8816d7218ae5fca0#npm:6.30.0", {\
         "packageLocation": "./.yarn/__virtual__/react-router-virtual-b3d00ba835/3/AppData/Local/Yarn/Berry/cache/react-router-npm-6.30.0-cd12804d8c-10c0.zip/node_modules/react-router/",\
@@ -6878,6 +7090,13 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["react-router-dom", [\
+      ["npm:4.3.1", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/react-router-dom-npm-4.3.1-14e979d5a9-10c0.zip/node_modules/react-router-dom/",\
+        "packageDependencies": [\
+          ["react-router-dom", "npm:4.3.1"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
       ["npm:6.30.0", {\
         "packageLocation": "../../AppData/Local/Yarn/Berry/cache/react-router-dom-npm-6.30.0-1f071698cd-10c0.zip/node_modules/react-router-dom/",\
         "packageDependencies": [\
@@ -6900,6 +7119,25 @@ const RAW_RUNTIME_STATE =
           "@types/react-dom",\
           "@types/react",\
           "react-dom",\
+          "react"\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["virtual:f28a289b69a73d19d11dc13f0d09fedb4e4c8d949173ed0ed8b6b66f13487c4201c59af0b7dfdaec4e187925fd8dcf8416030e64198a14fa2987272131c9d3cb#npm:4.3.1", {\
+        "packageLocation": "./.yarn/__virtual__/react-router-dom-virtual-0cb514455d/3/AppData/Local/Yarn/Berry/cache/react-router-dom-npm-4.3.1-14e979d5a9-10c0.zip/node_modules/react-router-dom/",\
+        "packageDependencies": [\
+          ["react-router-dom", "virtual:f28a289b69a73d19d11dc13f0d09fedb4e4c8d949173ed0ed8b6b66f13487c4201c59af0b7dfdaec4e187925fd8dcf8416030e64198a14fa2987272131c9d3cb#npm:4.3.1"],\
+          ["@types/react", null],\
+          ["history", "npm:4.10.1"],\
+          ["invariant", "npm:2.2.4"],\
+          ["loose-envify", "npm:1.4.0"],\
+          ["prop-types", "npm:15.8.1"],\
+          ["react", "npm:16.14.0"],\
+          ["react-router", "virtual:0cb514455d3507b3ead33fcb71a23e3359c4ba5f2898a44b0c95ba30045f1a4842db22c623ce4d566fc1876e2c775a15e340f12cbe1b2f80f5ef28f82703e6e6#npm:4.3.1"],\
+          ["warning", "npm:4.0.3"]\
+        ],\
+        "packagePeers": [\
+          "@types/react",\
           "react"\
         ],\
         "linkType": "HARD"\
@@ -6977,6 +7215,15 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "../../AppData/Local/Yarn/Berry/cache/resolve-from-npm-4.0.0-f758ec21bf-10c0.zip/node_modules/resolve-from/",\
         "packageDependencies": [\
           ["resolve-from", "npm:4.0.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["resolve-pathname", [\
+      ["npm:3.0.0", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/resolve-pathname-npm-3.0.0-bab4d7e47c-10c0.zip/node_modules/resolve-pathname/",\
+        "packageDependencies": [\
+          ["resolve-pathname", "npm:3.0.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -7115,6 +7362,15 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["scheduler", [\
+      ["npm:0.19.1", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/scheduler-npm-0.19.1-a4dd0ffd3a-10c0.zip/node_modules/scheduler/",\
+        "packageDependencies": [\
+          ["scheduler", "npm:0.19.1"],\
+          ["loose-envify", "npm:1.4.0"],\
+          ["object-assign", "npm:4.1.1"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
       ["npm:0.23.2", {\
         "packageLocation": "../../AppData/Local/Yarn/Berry/cache/scheduler-npm-0.23.2-6d1dd9c2b7-10c0.zip/node_modules/scheduler/",\
         "packageDependencies": [\
@@ -7395,6 +7651,7 @@ const RAW_RUNTIME_STATE =
           ["@types/react", "npm:19.0.12"],\
           ["@vitest/ui", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:3.0.9"],\
           ["@yarnpkg/pnpify", "npm:4.1.4"],\
+          ["boxicons", "npm:2.1.4"],\
           ["common", "workspace:packages/common"],\
           ["dotenv", "npm:16.4.7"],\
           ["dotenv-cli", "npm:7.4.4"],\
@@ -7645,6 +7902,24 @@ const RAW_RUNTIME_STATE =
           ["minizlib", "npm:3.0.1"],\
           ["mkdirp", "npm:3.0.1"],\
           ["yallist", "npm:5.0.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["tiny-invariant", [\
+      ["npm:1.3.3", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/tiny-invariant-npm-1.3.3-e622f1447c-10c0.zip/node_modules/tiny-invariant/",\
+        "packageDependencies": [\
+          ["tiny-invariant", "npm:1.3.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["tiny-warning", [\
+      ["npm:1.0.3", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/tiny-warning-npm-1.0.3-750b7a07c4-10c0.zip/node_modules/tiny-warning/",\
+        "packageDependencies": [\
+          ["tiny-warning", "npm:1.0.3"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -8113,6 +8388,15 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["value-equal", [\
+      ["npm:1.0.1", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/value-equal-npm-1.0.1-7811e93c9b-10c0.zip/node_modules/value-equal/",\
+        "packageDependencies": [\
+          ["value-equal", "npm:1.0.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["vary", [\
       ["npm:1.1.2", {\
         "packageLocation": "../../AppData/Local/Yarn/Berry/cache/vary-npm-1.1.2-b49f70ae63-10c0.zip/node_modules/vary/",\
@@ -8393,6 +8677,16 @@ const RAW_RUNTIME_STATE =
           "@vitest/ui",\
           "happy-dom",\
           "jsdom"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["warning", [\
+      ["npm:4.0.3", {\
+        "packageLocation": "../../AppData/Local/Yarn/Berry/cache/warning-npm-4.0.3-291e921d6d-10c0.zip/node_modules/warning/",\
+        "packageDependencies": [\
+          ["warning", "npm:4.0.3"],\
+          ["loose-envify", "npm:1.4.0"]\
         ],\
         "linkType": "HARD"\
       }]\

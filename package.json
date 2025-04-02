@@ -33,6 +33,7 @@
     "vitest": "^3.0.9"
   },
   "dependencies": {
+    "boxicons": "^2.1.4",
     "common": "workspace:*",
     "dotenv": "^16.4.7",
     "dotenv-cli": "^7.4.4",
