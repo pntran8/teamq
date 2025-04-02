@@ -21,24 +21,24 @@ import {
 
 const frameworks = [
     {
-        value: "emergency",
-        label: "Emergency",
+        value: "imaging",
+        label: "Imaging: Imaging Suite",
     },
     {
-        value: "surgery",
-        label: "Surgery",
+        value: "urgent",
+        label: "Ambulatory Care: Urgent Care",
     },
     {
-        value: "bones",
-        label: "Bones",
+        value: "phlebotomy",
+        label: "Phlebotomy",
     },
     {
-        value: "blood",
-        label: "Blood",
+        value: "pharmacy",
+        label: "Pharmacy",
     },
     {
-        value: "organs",
-        label: "Organs",
+        value: "specialty",
+        label: "Specialty Clinic",
     },
     {
         value: "brains",
@@ -57,7 +57,7 @@ export function DirectoryCombobox() {
                     variant="outline"
                     role="combobox"
                     aria-expanded={open}
-                    className="bg-blue-600 text-white w-[200px] justify-between"
+                    className="bg-blue-600 text-white w-[300px] justify-between"
                 >
                     {value
                         ? frameworks.find((framework) => framework.value === value)?.label
@@ -65,7 +65,7 @@ export function DirectoryCombobox() {
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-[200px] p-0">
+            <PopoverContent className="w-[300px] p-0">
                 <Command>
                     <CommandInput placeholder="Search Directory..." />
                     <CommandList>
