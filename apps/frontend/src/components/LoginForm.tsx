@@ -1,5 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import '../mystyles.css';
+import Hospital from '../hospitalblurry.jpg';
+
+import 'boxicons/css/boxicons.min.css';
 
 const LoginForm: React.FC = () => {
     // Define state for the username, password, and rememberMe checkbox
@@ -40,46 +43,54 @@ const LoginForm: React.FC = () => {
     };
 
     return (
-        <div className="wrapper">
-            <form onSubmit={handleSubmit}>
-                <h1>Login</h1>
-                <div className="input-box">
-                    <input
-                        type="text"
-                        placeholder="Username"
-                        required
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                    />
-                    <i className="bx bxs-user"></i>
-                </div>
-                <div className="input-box">
-                    <input
-                        type="password"
-                        placeholder="Password"
-                        required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
-                    <i className="bx bxs-lock-alt"></i>
-                </div>
+        <div className="page-container" style={{ backgroundImage: `url(${Hospital})` }}>
+            <div className="gradient-overlay"></div>
 
-                <div className="remember-forgot">
-                    <label>
+        <div className="background-image-container">
+            <div className="wrapper">
+                <form onSubmit={handleSubmit}>
+
+                    <h1>Login</h1>
+                    <div className="input-box">
                         <input
-                            type="checkbox"
-                            checked={rememberMe}
-                            onChange={(e) => setRememberMe(e.target.checked)}
+                            type="text"
+                            placeholder="Username"
+                            required
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
                         />
-                        Remember me
-                    </label>
-                </div>
+                        <i className="bx bxs-user"></i>
+                    </div>
+                    <div className="input-box">
+                        <input
+                            type="password"
+                            placeholder="Password"
+                            required
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                        />
+                        <i className="bx bxs-lock-alt"></i>
+                    </div>
 
-                <button type="submit" className="btn">
-                    Login
-                </button>
-            </form>
+                    <div className="remember-forgot">
+                        <label>
+                            <input
+                                type="checkbox"
+                                checked={rememberMe}
+                                onChange={(e) => setRememberMe(e.target.checked)}
+                            />
+                            Remember me
+                        </label>
+                    </div>
+
+                    <button type="submit" className="btn">
+                        Login
+                    </button>
+                </form>
+            </div>
         </div>
+        </div>
+
     );
 };
 
