@@ -11,3 +11,8 @@
     -moz-osx-font-smoothing: grayscale;
     -webkit-text-size-adjust: 100%;
 }
+
+@theme {
+    --color-highlight: #CCDAFF;
+    --color-contrast: #1A3C7E;
+}

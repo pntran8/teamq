@@ -1,0 +1,80 @@
+/* Ensure the html and body elements are set to 100% height */
+html, body {
+    height: 100%; /* Make sure the body and html are full height */
+    margin: 0;
+    padding: 0;
+}
+
+/* Apply the background image to the body (the entire page) */
+body {
+    background: url('/public/backgroundimage.png') no-repeat center center;
+    background-size: cover; /* Ensure the background image covers the whole page */
+    height: 100%; /* Ensure the body fills the entire screen */
+    display: flex;
+    justify-content: center;
+    align-items: center; /* Center the form vertically and horizontally */
+}
+
+/* Form container styling (make the form's background opaque and condense it) */
+.form-container {
+    max-width: 500px;
+    padding: 20px; /* Reduced padding */
+    background: #98aad2; /* Solid background color for the form (opaque) */
+    border-radius: 15px; /* Slightly smaller border-radius */
+    text-align: center;
+    box-sizing: border-box;
+    width: 100%; /* Ensure it doesn't overflow */
+    margin: 0;
+}
+
+/* Title styling - added bold font weight */
+.form-container h2 {
+    color: #1e2749;
+    font-size: 24px; /* Reduced font size */
+    margin-bottom: 10px; /* Reduced margin */
+    font-weight: bold; /* Make the title bold */
+}
+
+/* Input and textarea styling */
+input, textarea {
+    width: 100%;
+    padding: 10px; /* Reduced padding */
+    margin-bottom: 10px; /* Reduced margin */
+    border: 2px solid rgba(255, 255, 255, .2);
+    border-radius: 8px;
+    font-size: 14px; /* Reduced font size */
+    box-sizing: border-box;
+}
+
+/* Textarea-specific styling */
+textarea {
+    resize: none; /* Disable resizing of the textarea */
+    height: 60px; /* Adjusted height */
+    overflow-y: auto; /* Enable vertical scrollbar when content exceeds the height */
+}
+
+/* Button styling (same font size for all buttons) */
+.submit-button, .button {
+    margin-top: 10px; /* Reduced margin */
+    width: 100%;
+    padding: 10px; /* Reduced padding */
+    background-color: #1e2749;
+    color: white;
+    font-size: 14px; /* Unified font size for all buttons */
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease-in-out;
+}
+
+.submit-button:hover, .button:hover {
+    background-color: #35408f;
+}
+
+/* Button container styling */
+.button-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Reduced gap */
+    margin-top: 15px; /* Reduced margin */
+}
