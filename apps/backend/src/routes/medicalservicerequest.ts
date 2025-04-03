@@ -8,8 +8,7 @@ router.get('/', async function (req: Request, res: Response) {
     try {
         const requests = await PrismaClient.medicalServiceRequest.findMany();
         console.log(requests);
-        //res.sendStatus(200); // Otherwise say it's fine
-        res.status(200).json(requests); // Otherwise say it's fine
+        res.status(200).json(requests);  // This must be done in one line. Doing setStatus, then Json will give an error
     } catch (error) {
         console.error('Error fetching requests:', error);
     }

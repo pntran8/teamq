@@ -32,6 +32,7 @@ app.use(API_ROUTES.SCORE, highscoreRouter);
 app.use(API_ROUTES.EMPLOYEE, employeeRouter);
 app.use(API_ROUTES.REQUESTS, requestsRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
+//Note, link will be http://localhost:3000:/api/*   Replacing * with name
 
 /**
  * Catch all 404 errors, and forward them to the error handler

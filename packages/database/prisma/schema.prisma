@@ -4,7 +4,7 @@ generator client {
   provider   = "prisma-client-js"
   output     = "../.prisma/client"
   engineType = "binary"
-  previewFeatures = ["relationJoins"]
+  previewFeatures = ["relationJoins"] //Allows for joins to be used
 }
 
 datasource db {
@@ -17,7 +17,7 @@ model Employee {
   eid   Int      @id @default(autoincrement())
   name String
   dept  String
-  requests MedicalServiceRequest[]
+  requests MedicalServiceRequest[] //Links tables
 }
 
 //Service request table

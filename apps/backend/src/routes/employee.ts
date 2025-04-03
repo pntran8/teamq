@@ -8,8 +8,7 @@ router.get('/', async function (req: Request, res: Response) {
     try {
         const employees = await PrismaClient.employee.findMany();
         console.log(employees);
-        res.status(200).json(employees); // Otherwise say it's fine
-        //res.sendStatus(200); // Otherwise say it's fine
+        res.status(200).json(employees);  // This must be done in one line. Doing setStatus, then Json will give an error
     } catch (error) {
         console.error('Error fetching employees:', error);
     }

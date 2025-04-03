@@ -1,5 +1,5 @@
 //Run this file with yarn workspace database seed. NOT THE RUN BUTTON
-
+//This code seeds 5 employees and 10 service requests
 import { PrismaClient } from '../.prisma/client'
 const prisma = new PrismaClient()
 async function main() {
@@ -138,7 +138,7 @@ async function main() {
         },
     })
 
-    console.log({ john, aman, scott, david, wyatt })
+    console.log({ john, aman, scott, david, wyatt }) //print seeded data
 }
 main()
     .then(async () => {
