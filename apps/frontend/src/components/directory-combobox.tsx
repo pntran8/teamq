@@ -3,8 +3,9 @@
 import * as React from "react"
 import { Check, ChevronsUpDown } from "lucide-react"
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/src/components/button"
+
+import { cn } from "../../lib/utils.ts";
+import { Button } from "./button.tsx";
 import {
     Command,
     CommandEmpty,
@@ -12,12 +13,12 @@ import {
     CommandInput,
     CommandItem,
     CommandList,
-} from "@/src/components/command"
+} from "./command.tsx"
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
-} from "@/src/components/popover"
+} from "./popover.tsx"
 
 const frameworks = [
     {
