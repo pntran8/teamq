@@ -1,15 +1,17 @@
-// import React from 'react';
-// import ReactDOM from 'react-dom/client';
-// import App from './medicaldevicerequestform';
-// import './styles.css';
-//
-// ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-//         <App />
-// );
-import React from 'react';
+import React, { useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
 import './styles.css';
+
+interface FormData {
+    name: string;
+    email: string;
+    device: string;
+    quantity: string;
+    reason: string;
+    dateTime: string;
+    roomLocation: string;
+}
 
 const Homepage: React.FC = () => {
     return (
@@ -21,8 +23,8 @@ const Homepage: React.FC = () => {
     );
 };
 
-const MedicalDeviceRequestForm: React.FC = () => {
-    const [formData, setFormData] = React.useState({
+const MedicalDeviceRequestForm: React.FC<{ onSubmit: (data: FormData) => void }> = ({ onSubmit }) => {
+    const [formData, setFormData] = useState<FormData>({
         name: '',
         email: '',
         device: '',
@@ -32,14 +34,17 @@ const MedicalDeviceRequestForm: React.FC = () => {
         roomLocation: ''
     });
 
+    const navigate = useNavigate();
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        alert('Form Submitted Successfully');
+        onSubmit(formData);
         setFormData({ name: '', email: '', device: '', quantity: '', reason: '', dateTime: '', roomLocation: '' });
+        navigate('/submissions'); // Navigate to submissions page after submitting
     };
 
     return (
@@ -56,16 +61,51 @@ const MedicalDeviceRequestForm: React.FC = () => {
                 <button type="submit">Submit</button>
             </form>
             <a href="/" className="button" style={{ marginTop: '10px' }}>Back to Home</a>
+            <button onClick={() => navigate('/submissions')} style={{ marginTop: '10px' }}>View Submissions</button>
+        </div>
+    );
+};
+
+const SubmittedRequests: React.FC<{ data: FormData[] }> = ({ data }) => {
+    const navigate = useNavigate();
+
+    return (
+        <div className="container">
+            <h2>Submitted Requests</h2>
+            {data.length === 0 ? (
+                <p>No requests submitted yet.</p>
+            ) : (
+                data.map((entry, index) => (
+                    <div key={index}>
+                        <p><strong>Name:</strong> {entry.name}</p>
+                        <p><strong>Email:</strong> {entry.email}</p>
+                        <p><strong>Device:</strong> {entry.device}</p>
+                        <p><strong>Quantity:</strong> {entry.quantity}</p>
+                        <p><strong>Reason:</strong> {entry.reason}</p>
+                        <p><strong>Date & Time:</strong> {new Date(entry.dateTime).toLocaleString()}</p>
+                        <p><strong>Room Location:</strong> {entry.roomLocation}</p>
+                        <hr />
+                    </div>
+                ))
+            )}
+            <button onClick={() => navigate('/request-device')}>Back to Form</button>
         </div>
     );
 };
 
 const Main: React.FC = () => {
+    const [submittedData, setSubmittedData] = useState<FormData[]>([]);
+
+    const handleFormSubmit = (data: FormData) => {
+        setSubmittedData(prevData => [...prevData, data]);
+    };
+
     return (
         <Router>
             <Routes>
                 <Route path="/" element={<Homepage />} />
-                <Route path="/request-device" element={<MedicalDeviceRequestForm />} />
+                <Route path="/request-device" element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />} />
+                <Route path="/submissions" element={<SubmittedRequests data={submittedData} />} />
             </Routes>
         </Router>
     );

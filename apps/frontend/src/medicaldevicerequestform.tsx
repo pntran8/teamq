@@ -13,7 +13,7 @@ interface FormData {
 
 interface FormPageProps {
     onSubmit: (data: FormData) => void;
-    viewSubmissions: () => void;
+    onViewSubmissions: () => void;
 }
 
 interface SubmittedPageProps {
@@ -21,7 +21,7 @@ interface SubmittedPageProps {
     onBack: () => void;
 }
 
-const FormPage: React.FC<FormPageProps> = ({ onSubmit, viewSubmissions }) => {
+const FormPage: React.FC<FormPageProps> = ({ onSubmit, onViewSubmissions }) => {
     const [formData, setFormData] = useState<FormData>({
         name: '',
         email: '',
@@ -55,39 +55,26 @@ const FormPage: React.FC<FormPageProps> = ({ onSubmit, viewSubmissions }) => {
                 <input type="text" name="roomLocation" placeholder="Room Location" value={formData.roomLocation} onChange={handleChange} required />
                 <button type="submit">Submit</button>
             </form>
-            <button onClick={viewSubmissions} style={{ marginTop: '10px' }}>View Submissions</button>
+            <button onClick={onViewSubmissions} style={{ marginTop: '10px' }}>View Submissions</button>
         </div>
     );
 };
 
 const SubmittedPage: React.FC<SubmittedPageProps> = ({ data, onBack }) => {
-    const formatDateTime = (dateTime: string) => {
-        if (!dateTime) return 'N/A';
-        const options: Intl.DateTimeFormatOptions = {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        };
-        return new Date(dateTime).toLocaleString(undefined, options);
-    };
-
-    // @ts-ignore
     return (
         <div className="container">
             <h2>Submitted Requests</h2>
             {data.length === 0 ? (
                 <p>No requests submitted yet.</p>
             ) : (
-                data.map((entry: FormData, index: number) => (
+                data.map((entry, index) => (
                     <div key={index}>
                         <p><strong>Name:</strong> {entry.name}</p>
                         <p><strong>Email:</strong> {entry.email}</p>
                         <p><strong>Device:</strong> {entry.device}</p>
                         <p><strong>Quantity:</strong> {entry.quantity}</p>
                         <p><strong>Reason:</strong> {entry.reason}</p>
-                        <p><strong>Date & Time:</strong> {formatDateTime(entry.dateTime)}</p>
+                        <p><strong>Date & Time:</strong> {new Date(entry.dateTime).toLocaleString()}</p>
                         <p><strong>Room Location:</strong> {entry.roomLocation}</p>
                         <hr />
                     </div>
@@ -98,19 +85,20 @@ const SubmittedPage: React.FC<SubmittedPageProps> = ({ data, onBack }) => {
     );
 };
 
-const App: React.FC = () => {
+const MedicalDeviceRequestFormApp: React.FC = () => {
     const [submittedData, setSubmittedData] = useState<FormData[]>([]);
-    const [viewSubmissions, setViewSubmissions] = useState(false);
+    const [showSubmissions, setShowSubmissions] = useState(false);
 
     const handleSubmit = (data: FormData) => {
-        setSubmittedData((prevData: FormData[]) => [...prevData, data]);
+        setSubmittedData(prevData => [...prevData, data]);
+        setShowSubmissions(true);
     };
 
-    return viewSubmissions ? (
-        <SubmittedPage data={submittedData} onBack={() => setViewSubmissions(false)} />
+    return showSubmissions ? (
+        <SubmittedPage data={submittedData} onBack={() => setShowSubmissions(false)} />
     ) : (
-        <FormPage onSubmit={handleSubmit} viewSubmissions={() => setViewSubmissions(true)} />
+        <FormPage onSubmit={handleSubmit} onViewSubmissions={() => setShowSubmissions(true)} />
     );
 };
 
-export default App;
+export default MedicalDeviceRequestFormApp;

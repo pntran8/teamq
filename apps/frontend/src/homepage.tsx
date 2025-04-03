@@ -12,7 +12,7 @@ const Homepage: React.FC = () => {
     );
 };
 
-const App: React.FC = () => {
+const homepageApp: React.FC = () => {
     return (
         <Router>
             <Routes>
@@ -23,4 +23,4 @@ const App: React.FC = () => {
     );
 };
 
-export default App;
+export default homepageApp;
