@@ -1,11 +1,25 @@
 import React from 'react';
+import ButtonBannerButton from "./button-banner-button.tsx";
 
 const ButtonBanner = () => {
     return (
         <div className="bg-contrast flex mb-4 h-20">
-            <div className="flex justify-center items-center w-1/3"></div>
-            <div className="w-1/3"></div>
-            <div className="w-1/3"></div>
+            <div className="flex justify-center items-center w-1/8">
+                <ButtonBannerButton href="" text="Departments"></ButtonBannerButton>
+            </div>
+            <div className="flex justify-center items-center w-1/8">
+                <ButtonBannerButton href="/directory-list" text="Directory"></ButtonBannerButton>
+            </div>
+            <div className="flex justify-center items-center w-1/8">
+                <ButtonBannerButton href="" text="Appointments"></ButtonBannerButton>
+            </div>
+            <div className="flex justify-center items-center w-1/8">
+                <ButtonBannerButton href="" text="Contact Us"></ButtonBannerButton>
+            </div>
+            <div className="flex justify-center items-center w-1/8"></div>
+            <div className="flex justify-center items-center w-1/8"></div>
+            <div className="flex justify-center items-center w-1/8"></div>
+            <div className="flex justify-center items-center w-1/8"></div>
         </div>
     );
 };
