@@ -1,5 +1,5 @@
-
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 interface FormData {
     name: string;
@@ -12,9 +12,16 @@ interface FormData {
 }
 
 const SubmittedRequests: React.FC<{ data: FormData[] }> = ({ data }) => {
+    const navigate = useNavigate();
+
+    const handleBack = () => {
+        navigate(-1); // Goes back to the previous page
+    };
+
     return (
         <div>
             <h2>Submitted Requests</h2>
+            <button onClick={handleBack}>Back</button>
             {data.length === 0 ? (
                 <p>No requests submitted yet.</p>
             ) : (
