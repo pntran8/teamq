@@ -1,5 +1,6 @@
-// @ts-ignore
+
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 interface FormData {
     name: string;
@@ -11,17 +12,7 @@ interface FormData {
     roomLocation: string;
 }
 
-interface FormPageProps {
-    onSubmit: (data: FormData) => void;
-    onViewSubmissions: () => void;
-}
-
-interface SubmittedPageProps {
-    data: FormData[];
-    onBack: () => void;
-}
-
-const FormPage: React.FC<FormPageProps> = ({ onSubmit, onViewSubmissions }) => {
+const MedicalDeviceRequestForm: React.FC<{ onSubmit: (data: FormData) => void }> = ({ onSubmit }) => {
     const [formData, setFormData] = useState<FormData>({
         name: '',
         email: '',
@@ -32,6 +23,8 @@ const FormPage: React.FC<FormPageProps> = ({ onSubmit, onViewSubmissions }) => {
         roomLocation: ''
     });
 
+    const navigate = useNavigate();
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
@@ -39,66 +32,82 @@ const FormPage: React.FC<FormPageProps> = ({ onSubmit, onViewSubmissions }) => {
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         onSubmit(formData);
-        setFormData({ name: '', email: '', device: '', quantity: '', reason: '', dateTime: '', roomLocation: '' });
+        setFormData({
+            name: '',
+            email: '',
+            device: '',
+            quantity: '',
+            reason: '',
+            dateTime: '',
+            roomLocation: ''
+        });
+        navigate('/submissions'); // Navigate to the submissions page after submission
     };
 
     return (
         <div className="container">
             <h2>Medical Device Request Form</h2>
             <form onSubmit={handleSubmit}>
-                <input type="text" name="name" placeholder="Full Name" value={formData.name} onChange={handleChange} required />
-                <input type="email" name="email" placeholder="Email" value={formData.email} onChange={handleChange} required />
-                <input type="text" name="device" placeholder="Device Name" value={formData.device} onChange={handleChange} required />
-                <input type="number" name="quantity" placeholder="Quantity" value={formData.quantity} onChange={handleChange} required />
-                <textarea name="reason" placeholder="Reason for Request" value={formData.reason} onChange={handleChange} required></textarea>
-                <input type="datetime-local" name="dateTime" value={formData.dateTime} onChange={handleChange} required />
-                <input type="text" name="roomLocation" placeholder="Room Location" value={formData.roomLocation} onChange={handleChange} required />
+                <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Name"
+                    required
+                />
+                <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Email"
+                    required
+                />
+                <input
+                    type="text"
+                    name="device"
+                    value={formData.device}
+                    onChange={handleChange}
+                    placeholder="Device Name"
+                    required
+                />
+                <input
+                    type="number"
+                    name="quantity"
+                    value={formData.quantity}
+                    onChange={handleChange}
+                    placeholder="Quantity"
+                    required
+                />
+                <textarea
+                    name="reason"
+                    value={formData.reason}
+                    onChange={handleChange}
+                    placeholder="Reason for Request"
+                    required
+                />
+                <input
+                    type="datetime-local"
+                    name="dateTime"
+                    value={formData.dateTime}
+                    onChange={handleChange}
+                    required
+                />
+                <input
+                    type="text"
+                    name="roomLocation"
+                    value={formData.roomLocation}
+                    onChange={handleChange}
+                    placeholder="Room Location"
+                    required
+                />
                 <button type="submit">Submit</button>
             </form>
-            <button onClick={onViewSubmissions} style={{ marginTop: '10px' }}>View Submissions</button>
+            <a href="/" className="button" style={{ marginTop: '10px' }}>Back to Home</a>
+            <button onClick={() => navigate('/submissions')} style={{ marginTop: '10px' }}>View Submitted Requests</button>
         </div>
     );
 };
 
-const SubmittedPage: React.FC<SubmittedPageProps> = ({ data, onBack }) => {
-    return (
-        <div className="container">
-            <h2>Submitted Requests</h2>
-            {data.length === 0 ? (
-                <p>No requests submitted yet.</p>
-            ) : (
-                data.map((entry, index) => (
-                    <div key={index}>
-                        <p><strong>Name:</strong> {entry.name}</p>
-                        <p><strong>Email:</strong> {entry.email}</p>
-                        <p><strong>Device:</strong> {entry.device}</p>
-                        <p><strong>Quantity:</strong> {entry.quantity}</p>
-                        <p><strong>Reason:</strong> {entry.reason}</p>
-                        <p><strong>Date & Time:</strong> {new Date(entry.dateTime).toLocaleString()}</p>
-                        <p><strong>Room Location:</strong> {entry.roomLocation}</p>
-                        <hr />
-                    </div>
-                ))
-            )}
-            <button onClick={onBack}>Back to Form</button>
-        </div>
-    );
-};
-
-const MedicalDeviceRequestFormApp: React.FC = () => {
-    const [submittedData, setSubmittedData] = useState<FormData[]>([]);
-    const [showSubmissions, setShowSubmissions] = useState(false);
-
-    const handleSubmit = (data: FormData) => {
-        setSubmittedData(prevData => [...prevData, data]);
-        setShowSubmissions(true);
-    };
-
-    return showSubmissions ? (
-        <SubmittedPage data={submittedData} onBack={() => setShowSubmissions(false)} />
-    ) : (
-        <FormPage onSubmit={handleSubmit} onViewSubmissions={() => setShowSubmissions(true)} />
-    );
-};
-
-export default MedicalDeviceRequestFormApp;
+export default MedicalDeviceRequestForm;
