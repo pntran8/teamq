@@ -1,17 +1,18 @@
 import React from 'react';
 import { createBrowserRouter, RouterProvider, Outlet } from 'react-router-dom';
-import HomePage from './routes/HomePage.tsx';
+import ExamplePage from './Examples/routes/ExamplePage.tsx';
+import DirectoryPage from "@/src/routes/directory-page.tsx";
 
-function MapApp() {
+function App() {
     const router = createBrowserRouter([
         {
             path: '/',
             errorElement: <div />,
-            element: <HomePage />,
+            element: <DirectoryPage />,
         },
     ]);
 
     return <RouterProvider router={router} />;
 }
 
-export default MapApp;
+export default App;

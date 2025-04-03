@@ -1,10 +1,10 @@
 import React from 'react';
-import HomePageBanner from '../components/home-page-banner.tsx'
+import DirectoryBanner from '../components/directory-banner.tsx'
 
-const HomePage = () => {
+const DirectoryPage = () => {
     return (
         <div>
-            <HomePageBanner/>
+            <DirectoryBanner/>
             <div class="flex justify-center items-center p-20">
                 <img src="public/20_22_Patriot_Place_Map.png" width = '750' alt="20_22_Patriot_Place_Map.png.jpg"/>
             </div>
@@ -12,4 +12,4 @@ const HomePage = () => {
     );
 };
 
-export default HomePage;
+export default DirectoryPage;

@@ -1,7 +1,7 @@
 import React from 'react';
 import {DirectoryCombobox} from "./directory-combobox.tsx";
 
-const HomePageBanner = () => {
+const DirectoryBanner = () => {
     return (
         <div>
             <div className="bg-blue-600 text-left text-white w-full h-20">
@@ -18,4 +18,4 @@ const HomePageBanner = () => {
     );
 };
 
-export default HomePageBanner;
+export default DirectoryBanner;
