@@ -1,0 +1,59 @@
+.form-container {
+    max-width: 500px;
+    margin: auto;
+    padding: 40px;
+    background: rgba(152, 170, 210, 0.9);
+    border-radius: 30px;
+    text-align: center;
+}
+
+.form-container h2 {
+    color: #1e2749;
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 2px solid rgba(255, 255, 255, .2);
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+textarea {
+    resize: vertical;
+    height: 80px;
+}
+
+.submit-button {
+    width: 100%;
+    padding: 12px;
+    background-color: #1e2749;
+    color: white;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease-in-out;
+}
+
+.submit-button:hover {
+    background-color: #35408f;
+}
+
+.button {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 10px 20px;
+    text-decoration: none;
+    background-color: #1e2749;
+    color: white;
+    border-radius: 8px;
+    transition: background-color 0.3s ease-in-out;
+}
+
+.button:hover {
+    background-color: #35408f;
+}

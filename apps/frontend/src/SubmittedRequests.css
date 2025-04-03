@@ -1,0 +1,57 @@
+/* Page container */
+.submitted-requests-container {
+    padding: 40px;
+    max-width: 800px;
+    margin: auto;
+    background: rgba(152, 170, 210, 0.9);
+    border-radius: 20px;
+    text-align: center;
+    color: #1e2749;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Heading */
+.submitted-requests-container h2 {
+    font-size: 28px;
+    font-family: 'Poppins', sans-serif;
+    margin-bottom: 20px;
+}
+
+/* Back Button */
+.submitted-requests-container .back-button {
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    background: rgb(250, 249, 246);
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: 0.3s;
+}
+
+.submitted-requests-container .back-button:hover {
+    background: rgba(220, 220, 220, 0.9);
+}
+
+/* Request Entry Styling */
+.request-entry {
+    background: rgba(255, 255, 255, 0.8);
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 15px;
+    text-align: left;
+}
+
+.request-entry p {
+    margin: 5px 0;
+    font-size: 14px;
+    color: #2c3e50;
+}
+
+.request-entry hr {
+    border: 0;
+    height: 1px;
+    background: #ccc;
+    margin-top: 10px;
+}
