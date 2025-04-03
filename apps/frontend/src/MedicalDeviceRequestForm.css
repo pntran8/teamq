@@ -57,3 +57,11 @@ textarea {
 .button:hover {
     background-color: #35408f;
 }
+
+/* Add spacing between the buttons */
+.button-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px; /* Adjust the spacing between buttons */
+    margin-top: 20px;
+}

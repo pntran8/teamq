@@ -104,8 +104,11 @@ const MedicalDeviceRequestForm: React.FC<{ onSubmit: (data: FormData) => void }>
                 />
                 <button type="submit" className="submit-button">Submit</button>
             </form>
-            <a href="/" className="button">Back to Home</a>
-            <button onClick={() => navigate('/submissions')} className="button">View Submitted Requests</button>
+
+            <div className="button-container">
+                <a href="/" className="button">Back to Home</a>
+                <button onClick={() => navigate('/submissions')} className="button">View Submitted Requests</button>
+            </div>
         </div>
     );
 };
