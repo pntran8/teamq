@@ -23,16 +23,23 @@
         "push:prod": "dotenv -e ${PROJECT_CWD}/.env.prod pnpify prisma db push",
         "studio": "dotenv -e ${PROJECT_CWD}/.env prisma studio",
         "studio:wpi": "dotenv -e ${PROJECT_CWD}/.env.wpi prisma studio",
-        "studio:prod": "dotenv -e ${PROJECT_CWD}/.env.prod prisma studio"
+        "studio:prod": "dotenv -e ${PROJECT_CWD}/.env.prod prisma studio",
+        "seed": "dotenv -e ${PROJECT_CWD}/.env.prod prisma db seed"
     },
     "devDependencies": {
+        "@types/node": "*",
         "@yarnpkg/pnpify": "^4.0.0-rc.45",
         "eslint": "*",
         "eslint-config-custom": "*",
         "prettier": "*",
         "prettier-config-custom": "*",
         "prisma": "6.5.0",
-        "ts-config-custom": "*"
+        "ts-config-custom": "*",
+        "ts-node": "*",
+        "typescript": "*"
+    },
+    "prisma": {
+        "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
     },
     "dependencies": {
         "@prisma/client": "6.5.0",
