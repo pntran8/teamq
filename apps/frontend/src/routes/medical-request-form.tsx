@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import './MedicalDeviceRequestForm.css'; // Import styles
 
 interface FormData {
     name: string;
@@ -44,7 +45,7 @@ const MedicalDeviceRequestForm: React.FC<{ onSubmit: (data: FormData) => void }>
     };
 
     return (
-        <div className="container">
+        <div className="form-container">
             <h2>Medical Device Request Form</h2>
             <form onSubmit={handleSubmit}>
                 <input
@@ -101,10 +102,13 @@ const MedicalDeviceRequestForm: React.FC<{ onSubmit: (data: FormData) => void }>
                     placeholder="Room Location"
                     required
                 />
-                <button type="submit">Submit</button>
+                <button type="submit" className="submit-button">Submit</button>
             </form>
-            <a href="/" className="button" style={{ marginTop: '10px' }}>Back to Home</a>
-            <button onClick={() => navigate('/submissions')} style={{ marginTop: '10px' }}>View Submitted Requests</button>
+
+            <div className="button-container">
+                <a href="/" className="button">Back to Home</a>
+                <button onClick={() => navigate('/submissions')} className="button">View Submitted Requests</button>
+            </div>
         </div>
     );
 };
