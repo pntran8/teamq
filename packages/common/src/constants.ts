@@ -3,4 +3,5 @@ export const API_ROUTES = {
     SCORE: '/api/score',
     EMPLOYEE: '/api/employee',
     REQUESTS: '/api/servicereqs',
+    ASSIGNED: '/api/assigned'
 };
