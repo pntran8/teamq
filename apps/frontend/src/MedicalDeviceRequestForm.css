@@ -1,68 +1,79 @@
+/* Ensure the html and body elements are set to 100% height */
+html, body {
+    height: 100%; /* Make sure the body and html are full height */
+    margin: 0;
+    padding: 0;
+}
+
+/* Apply the background image to the body (the entire page) */
+body {
+    background: url('/public/backgroundimage.png') no-repeat center center;
+    background-size: cover; /* Ensure the background image covers the whole page */
+    height: 100%; /* Ensure the body fills the entire screen */
+    display: flex;
+    justify-content: center;
+    align-items: center; /* Center the form vertically and horizontally */
+}
+
+/* Form container styling (make the form's background opaque and condense it) */
 .form-container {
     max-width: 500px;
-    margin: auto;
-    padding: 40px;
-    background: rgba(152, 170, 210, 0.9);
-    border-radius: 30px;
+    padding: 20px; /* Reduced padding */
+    background: #98aad2; /* Solid background color for the form (opaque) */
+    border-radius: 15px; /* Slightly smaller border-radius */
     text-align: center;
+    box-sizing: border-box;
+    width: 100%; /* Ensure it doesn't overflow */
+    margin: 0;
 }
 
+/* Title styling - added bold font weight */
 .form-container h2 {
     color: #1e2749;
-    font-size: 28px;
-    margin-bottom: 20px;
+    font-size: 24px; /* Reduced font size */
+    margin-bottom: 10px; /* Reduced margin */
+    font-weight: bold; /* Make the title bold */
 }
 
+/* Input and textarea styling */
 input, textarea {
     width: 100%;
-    padding: 12px;
-    margin-bottom: 15px;
+    padding: 10px; /* Reduced padding */
+    margin-bottom: 10px; /* Reduced margin */
     border: 2px solid rgba(255, 255, 255, .2);
     border-radius: 8px;
-    font-size: 16px;
+    font-size: 14px; /* Reduced font size */
+    box-sizing: border-box;
 }
 
 textarea {
     resize: vertical;
-    height: 80px;
+    height: 60px; /* Adjusted height */
 }
 
-.submit-button {
-    margin-top: 15px;
+/* Button styling (same font size for all buttons) */
+.submit-button, .button {
+    margin-top: 10px; /* Reduced margin */
     width: 100%;
-    padding: 12px;
+    padding: 10px; /* Reduced padding */
     background-color: #1e2749;
     color: white;
-    font-size: 16px;
+    font-size: 14px; /* Unified font size for all buttons */
     border: none;
     border-radius: 8px;
     cursor: pointer;
     transition: background-color 0.3s ease-in-out;
 }
 
-.submit-button:hover {
+/* Submit button hover effect */
+.submit-button:hover, .button:hover {
     background-color: #35408f;
 }
 
-.button {
-    display: inline-block;
-    margin-top: 15px;
-    padding: 10px 20px;
-    text-decoration: none;
-    background-color: #1e2749;
-    color: white;
-    border-radius: 8px;
-    transition: background-color 0.3s ease-in-out;
-}
-
-.button:hover {
-    background-color: #35408f;
-}
-
-/* Add spacing between the buttons */
+/* Button container styling */
 .button-container {
     display: flex;
     flex-direction: column;
-    gap: 20px; /* Adjust the spacing between buttons */
-    margin-top: 20px;
+    gap: 15px; /* Reduced gap */
+    margin-top: 15px; /* Reduced margin */
 }
