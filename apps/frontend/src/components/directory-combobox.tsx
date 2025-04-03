@@ -53,7 +53,7 @@ export function DirectoryCombobox() {
                     variant="outline"
                     role="combobox"
                     aria-expanded={open}
-                    className="bg-blue-600 text-white w-[300px] justify-between"
+                    className="bg-contrast text-highlight w-[300px] justify-between"
                 >
                     {value
                         ? frameworks.find((framework) => framework.value === value)?.label
