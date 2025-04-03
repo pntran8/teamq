@@ -136,10 +136,15 @@ documents the recommended structure for using this.
 
 ## Running Prisma seeding and Express server (For project 2 ProtoType)
 Add PostgreSQL as a data source if not already done (use postgres as username and password)
+
 yarn install
+
 yarn workspace database push
+
 yarn workspace database seed
+
 yarn dev
+
 After running yarn dev the final line should say "
 backend:dev: Server listening on port 3001
 backend:dev: Startup complete"
@@ -147,4 +152,5 @@ Then use bruno or a browser to go to
 http://localhost:3000/api/employee
 http://localhost:3000/api/servicereqs
 http://localhost:3000/api/assigned
+
 They should also display database info
