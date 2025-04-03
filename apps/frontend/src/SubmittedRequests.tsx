@@ -22,7 +22,7 @@ const SubmittedRequests: React.FC<{ data: FormData[] }> = ({ data }) => {
     return (
         <div className="submitted-requests-container">
             <h2>Submitted Requests</h2>
-            <button onClick={handleBack} className="back-button">Back</button>
+            <button onClick={handleBack} className="back-button">Back to form</button>
             {data.length === 0 ? (
                 <p>No requests submitted yet.</p>
             ) : (
