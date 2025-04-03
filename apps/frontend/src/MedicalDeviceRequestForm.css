@@ -46,9 +46,11 @@ input, textarea {
     box-sizing: border-box;
 }
 
+/* Textarea-specific styling */
 textarea {
-    resize: vertical;
+    resize: none; /* Disable resizing of the textarea */
     height: 60px; /* Adjusted height */
+    overflow-y: auto; /* Enable vertical scrollbar when content exceeds the height */
 }
 
 /* Button styling (same font size for all buttons) */
@@ -65,7 +67,6 @@ textarea {
     transition: background-color 0.3s ease-in-out;
 }
 
-/* Submit button hover effect */
 .submit-button:hover, .button:hover {
     background-color: #35408f;
 }
