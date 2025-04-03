@@ -1,5 +1,5 @@
 import React from 'react';
-import DirectoryBanner from '../components/directory-banner.tsx'
+import DirectoryBanner from '../components/directory-banner';
 
 const DirectoryPage = () => {
     return (

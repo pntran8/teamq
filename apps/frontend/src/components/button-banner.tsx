@@ -8,7 +8,7 @@ const ButtonBanner = () => {
                 <ButtonBannerButton href="" text="Departments"></ButtonBannerButton>
             </div>
             <div className="flex justify-center items-center w-1/8">
-                <ButtonBannerButton href="/directory-list" text="Directory"></ButtonBannerButton>
+                <ButtonBannerButton href="/directory" text="Directory"></ButtonBannerButton>
             </div>
             <div className="flex justify-center items-center w-1/8">
                 <ButtonBannerButton href="" text="Appointments"></ButtonBannerButton>

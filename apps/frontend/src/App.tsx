@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {BrowserRouter as Router, Routes, Route,} from 'react-router-dom';
-import Homepage from './routes/Homepage';
+import HomePage from './routes/HomePage';
 import DirectoryPage from './routes/directory-page';
 import MedicalDeviceRequestForm from './routes/medical-request-form'
 import SubmittedRequests from "./routes/submitted-request";
@@ -28,7 +28,7 @@ const App: React.FC = () => {
     return (
         <Router>
             <Routes>
-                <Route path="/" element={<Homepage />} />
+                <Route path="/" element={<HomePage />} />
                 <Route path="/directory" element={<DirectoryPage />} />
                 <Route path="/request-device" element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />} />
                 <Route path="/submissions" element={<SubmittedRequests data={submittedData} />} />
