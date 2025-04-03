@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import '../mystyles.css';
-import Hospital from '../hospitalblurry.jpg';  /* background image */
+import Hospital from '../../public/hospitalblurry.jpg';  /* background image */
 
 import 'boxicons/css/boxicons.min.css';  /* Import the username and password icons */
 
