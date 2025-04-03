@@ -5,7 +5,7 @@ const DirectoryPage = () => {
     return (
         <div>
             <DirectoryBanner/>
-            <div class="flex justify-center items-center p-20">
+            <div className="flex justify-center items-center p-20 bg-highlight">
                 <img src="public/20_22_Patriot_Place_Map.png" width = '750' alt="20_22_Patriot_Place_Map.png.jpg"/>
             </div>
         </div>

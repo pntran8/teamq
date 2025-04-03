@@ -4,12 +4,12 @@ import {DirectoryCombobox} from "./directory-combobox.tsx";
 const DirectoryBanner = () => {
     return (
         <div>
-            <div className="bg-blue-600 text-left text-white w-full h-20">
+            <div className="bg-contrast text-left text-highlight w-full h-20">
                 <div className="text-center p-5">
                     <h1 className="font-bold text-xl pb-4">Welcome, User!</h1>
                 </div>
             </div>
-            <div className="bg-blue-400 text-left w-full h-15">
+            <div className="bg-highlight text-left w-full h-15">
                 <div className="text-center p-3">
                     <DirectoryCombobox/>
                 </div>
