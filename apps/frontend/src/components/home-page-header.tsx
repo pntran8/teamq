@@ -4,7 +4,7 @@ import ButtonBanner from "./button-banner.tsx";
 
 const HomePageHeader = () => {
     return (
-        <div className="h-1/5">
+        <div className="h-1/4">
             <LogoBanner />
             <ButtonBanner />
         </div>

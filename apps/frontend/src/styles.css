@@ -13,6 +13,6 @@
 }
 
 @theme {
-    --color-CCDAFF: #CCDAFF;
-    --color-1A3C7E: #1A3C7E;
+    --color-highlight: #CCDAFF;
+    --color-contrast: #1A3C7E;
 }
