@@ -3,7 +3,7 @@
     padding: 40px;
     max-width: 800px;
     margin: auto;
-    background: rgba(152, 170, 210, 0.9);
+    background: #98aad2; /* Solid background color (opaque) */
     border-radius: 20px;
     text-align: center;
     color: #1e2749;
@@ -36,7 +36,7 @@
 
 /* Request Entry Styling */
 .request-entry {
-    background: rgba(255, 255, 255, 0.8);
+    background: #fff; /* Solid white background (opaque) */
     padding: 15px;
     margin-bottom: 15px;
     border-radius: 15px;
