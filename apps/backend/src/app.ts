@@ -4,6 +4,9 @@ import cookieParser from 'cookie-parser';
 import logger from 'morgan';
 import healthcheckRouter from './routes/healthcheck';
 import highscoreRouter from './routes/score.ts';
+import employeeRouter from './routes/employee.ts';
+import assignedRouter from './routes/assigned.ts';
+import requestsRouter from './routes/medicalservicerequest.ts';
 import { API_ROUTES } from 'common/src/constants';
 
 const app: Express = express(); // Setup the backend
@@ -26,6 +29,10 @@ app.use(cookieParser()); // Cookie parser
 // won't be reached by the default proxy and prod setup
 app.use(API_ROUTES.HEALTHCHECK, healthcheckRouter);
 app.use(API_ROUTES.SCORE, highscoreRouter);
+app.use(API_ROUTES.EMPLOYEE, employeeRouter);
+app.use(API_ROUTES.REQUESTS, requestsRouter);
+app.use(API_ROUTES.ASSIGNED, assignedRouter);
+//Note, link will be http://localhost:3000:/api/*   Replacing * with name
 
 /**
  * Catch all 404 errors, and forward them to the error handler

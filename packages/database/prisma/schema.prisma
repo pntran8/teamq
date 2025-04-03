@@ -4,11 +4,33 @@ generator client {
   provider   = "prisma-client-js"
   output     = "../.prisma/client"
   engineType = "binary"
+  previewFeatures = ["relationJoins"] //Allows for joins to be used
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("POSTGRES_URL")
+}
+
+//Employee table
+model Employee {
+  eid   Int      @id @default(autoincrement())
+  name String
+  dept  String
+  requests MedicalServiceRequest[] //Links tables
+}
+
+//Service request table
+model MedicalServiceRequest {
+  requestID Int      @id @default(autoincrement())
+  device String
+  location String
+  date  DateTime
+  reason String
+  quantity Int
+  email String
+  user Employee @relation(fields: [employeeId], references: [eid])
+  employeeId Int
 }
 
 // Example table used in the express router example
