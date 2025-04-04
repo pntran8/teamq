@@ -13518,7 +13518,7 @@ __metadata:
     ts-config-custom: "workspace:*"
     ts-node: "npm:^10.9.2"
     tsx: "npm:^4.19.3"
-    turbo: "npm:*"
+    turbo: "npm:^2.5.0"
     typescript: "npm:^5.8.2"
     vitest: "npm:^3.0.9"
   languageName: unknown
@@ -14569,7 +14569,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"turbo@npm:*":
+"turbo@npm:*, turbo@npm:^2.5.0":
   version: 2.5.0
   resolution: "turbo@npm:2.5.0"
   dependencies:

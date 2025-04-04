@@ -20,9 +20,11 @@ const SubmittedRequests: React.FC<{ data: FormData[] }> = ({ data }) => {
     };
 
     return (
+        <body className="medDevRequest"> {/* Applies the same background */}
         <div className="submitted-requests-container">
             <h2>Submitted Requests</h2>
             <button onClick={handleBack} className="back-button">Back to form</button>
+
             {data.length === 0 ? (
                 <p>No requests submitted yet.</p>
             ) : (
@@ -40,6 +42,7 @@ const SubmittedRequests: React.FC<{ data: FormData[] }> = ({ data }) => {
                 ))
             )}
         </div>
+        </body>
     );
 };
 
