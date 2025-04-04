@@ -83,11 +83,17 @@
     margin-bottom: 30px;
 }
 
-
-.remember-forgot label {
-    display: flex;
+label {
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 0.5rem;
+    width: auto;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+label input[type="checkbox"] {
+    transform: translateY(0.2rem); /* Moves checkbox slightly down */
 }
 
 /*Style the submit button */

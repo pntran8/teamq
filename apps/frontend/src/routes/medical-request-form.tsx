@@ -45,6 +45,7 @@ const MedicalDeviceRequestForm: React.FC<{ onSubmit: (data: FormData) => void }>
     };
 
     return (
+        <body className="medDevRequest">
         <div className="form-container">
             <h2>Medical Device Request Form</h2>
             <form onSubmit={handleSubmit}>
@@ -110,6 +111,7 @@ const MedicalDeviceRequestForm: React.FC<{ onSubmit: (data: FormData) => void }>
                 <button onClick={() => navigate('/submissions')} className="button">View Submitted Requests</button>
             </div>
         </div>
+        </body>
     );
 };
 

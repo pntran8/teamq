@@ -3,17 +3,20 @@ html, body {
     height: 100%; /* Make sure the body and html are full height */
     margin: 0;
     padding: 0;
+    background: url('../../public/hospitalblurry.jpg') no-repeat center center;
 }
 
 /* Apply the background image to the body (the entire page) */
-body {
-    background: url('../../public/hospitalblurry.jpg') no-repeat center center;
-    background-size: cover; /* Ensure the background image covers the whole page */
-    height: 100%; /* Ensure the body fills the entire screen */
+body.medDevRequest {
+    background-size: cover; /* Ensures the image covers the entire screen */
+    background-attachment: fixed; /* Keeps the background fixed while scrolling */
+    width: 100vw; /* Ensures it spans full width */
+    height: 100vh; /* Ensures it spans full height */
     display: flex;
     justify-content: center;
-    align-items: center; /* Center the form vertically and horizontally */
+    align-items: center;
 }
+
 
 /* Form container styling (make the form's background opaque and condense it) */
 .form-container {
