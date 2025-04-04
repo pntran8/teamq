@@ -4,16 +4,16 @@ import ButtonBannerButton from "./button-banner-button.tsx";
 const ButtonBanner = () => {
     return (
         <div className="bg-contrast flex mb-4 h-20">
-            <div className="flex justify-center items-center w-1/8">
+            <div className="flex justify-center items-center w-1/8 hover:bg-[#161f3b]">
                 <ButtonBannerButton href="" text="Departments"></ButtonBannerButton>
             </div>
-            <div className="flex justify-center items-center w-1/8">
-                <ButtonBannerButton href="/directory-list" text="Directory"></ButtonBannerButton>
+            <div className="flex justify-center items-center w-1/8 hover:bg-[#161f3b]">
+                <ButtonBannerButton href="/directory" text="Directory"></ButtonBannerButton>
             </div>
-            <div className="flex justify-center items-center w-1/8">
+            <div className="flex justify-center items-center w-1/8 hover:bg-[#161f3b]">
                 <ButtonBannerButton href="" text="Appointments"></ButtonBannerButton>
             </div>
-            <div className="flex justify-center items-center w-1/8">
+            <div className="flex justify-center items-center w-1/8 hover:bg-[#161f3b]">
                 <ButtonBannerButton href="" text="Contact Us"></ButtonBannerButton>
             </div>
             <div className="flex justify-center items-center w-1/8"></div>

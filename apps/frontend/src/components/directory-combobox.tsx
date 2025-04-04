@@ -3,8 +3,9 @@
 import * as React from "react"
 import { Check, ChevronsUpDown } from "lucide-react"
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/src/components/button"
+
+import { cn } from "../../lib/utils.ts";
+import { Button } from "./button.tsx";
 import {
     Command,
     CommandEmpty,
@@ -12,12 +13,12 @@ import {
     CommandInput,
     CommandItem,
     CommandList,
-} from "@/src/components/command"
+} from "./command.tsx"
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
-} from "@/src/components/popover"
+} from "./popover.tsx"
 
 const frameworks = [
     {
@@ -53,7 +54,7 @@ export function DirectoryCombobox() {
                     variant="outline"
                     role="combobox"
                     aria-expanded={open}
-                    className="bg-contrast text-highlight w-[300px] justify-between"
+                    className="bg-[#1e2749] text-highlight w-[300px] justify-between hover:bg-[#35408f]"
                 >
                     {value
                         ? frameworks.find((framework) => framework.value === value)?.label
@@ -61,7 +62,7 @@ export function DirectoryCombobox() {
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-[300px] p-0">
+            <PopoverContent className="bg-white w-[300px] p-0 ">
                 <Command>
                     <CommandInput placeholder="Search Directory..." />
                     <CommandList>
@@ -75,6 +76,7 @@ export function DirectoryCombobox() {
                                         setValue(currentValue === value ? "" : currentValue)
                                         setOpen(false)
                                     }}
+                                    className="hover:bg-gray-400"
                                 >
                                     <Check
                                         className={cn(

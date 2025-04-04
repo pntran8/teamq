@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import '../mystyles.css';
-import Hospital from '../../public/hospitalblurry.jpg';  /* background image */
+import '../../public/hospitalblurry.jpg';  /* background image */
 
 import 'boxicons/css/boxicons.min.css';  /* Import the username and password icons */
 
@@ -44,7 +44,7 @@ const LoginForm: React.FC = () => {
 
     /* Elements and components */
     return (
-        <div className="page-container" style={{ backgroundImage: `url(${Hospital})` }}>
+        <div className="page-container" style={{ backgroundImage: `url(../../public/hospitalblurry.jpg)` }}>
             <div className="gradient-overlay"></div>
 
         <div className="background-image-container">

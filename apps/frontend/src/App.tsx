@@ -2,6 +2,9 @@ import React, {useState} from 'react';
 import {BrowserRouter as Router, Routes, Route,} from 'react-router-dom';
 import HomePage from './routes/HomePage';
 import DirectoryPage from './routes/directory-page';
+import MedicalDeviceRequestForm from './routes/medical-request-form'
+import SubmittedRequests from "./routes/submitted-request";
+import LoginForm  from "./routes/LoginForm.tsx";
 
 
 interface FormData {
@@ -27,6 +30,9 @@ const App: React.FC = () => {
             <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/directory" element={<DirectoryPage />} />
+                <Route path="/request-device" element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />} />
+                <Route path="/submissions" element={<SubmittedRequests data={submittedData} />} />
+                <Route path="/login" element={<LoginForm/>}/>
             </Routes>
         </Router>
     );
