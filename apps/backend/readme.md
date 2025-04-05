@@ -10,7 +10,7 @@
         - [Nodemon](#nodemon)
         - [Miscellaneous](#miscellaneous)
     - [Code Structure](#code-structure)
-        <!-- TOC -->
+          <!-- TOC -->
 
 This package defines the backend server, and the RESTful API it
 represents. It also includes the packages used.
@@ -135,6 +135,7 @@ documents the recommended structure for using this.
   the database. It also automatically disconnects WHENEVER the client exits
 
 ## Running Prisma seeding and Express server (For project 2 ProtoType)
+
 Add PostgreSQL as a data source if not already done (use postgres as username and password)
 
 yarn install

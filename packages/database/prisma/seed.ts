@@ -7,7 +7,7 @@ async function main() {
         data: {
             name: 'John Hall',
             dept: 'Endoscopy Center',
-            requests: {
+            medicalServiceRequest: {
                 create: [
                     {
                         device: 'EKG machine',
@@ -26,6 +26,16 @@ async function main() {
                         email: 'John@gmail.com'
                     },
                 ],
+            },
+            interpreterRequest: {
+                create: [
+                    {
+                        email: 'John@gmail.com',
+                        language: 'Spanish',
+                        location: 'Endoscopy Center',
+                        date: new Date('2024-08-20 12:30:40'),
+                    },
+                ],
             }
         }
     })
@@ -34,7 +44,7 @@ async function main() {
         data: {
             name: 'Aman Smith',
             dept: 'Radiology',
-            requests: {
+            medicalServiceRequest: {
                 create: [
                     {
                         device: 'MRI',
@@ -61,7 +71,7 @@ async function main() {
         data: {
             name: 'Scott Lopez',
             dept: 'X-Ray',
-            requests: {
+            medicalServiceRequest: {
                 create: [
                     {
                         device: 'Lead Apron',
@@ -88,7 +98,7 @@ async function main() {
         data: {
             name: 'David Miller',
             dept: 'ICU',
-            requests: {
+            medicalServiceRequest: {
                 create: [
                     {
                         device: 'Medical Gown',
@@ -123,7 +133,7 @@ async function main() {
         data: {
             name: 'Wyatt Johnson',
             dept: 'Urology',
-            requests: {
+            medicalServiceRequest: {
                 create: [
                     {
                         device: 'Catheter',
