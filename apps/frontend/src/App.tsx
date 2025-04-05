@@ -3,8 +3,8 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import HomePage from './routes/Homepage.tsx';
 import DirectoryPage from './routes/directory-page';
 
-import MedicalDeviceRequestForm from './routes/medical-request-form';
-import SubmittedRequests from './routes/submitted-request';
+import MedicalDeviceRequestForm from './routes/MedicalRequestForm.tsx';
+import SubmittedRequests from './routes/SubmittedRequest.tsx';
 import LoginForm from './routes/LoginForm.tsx';
 import InterpreterRequestForm from './routes/InterpreterRequestForm.tsx';
 import SubmittedInterpreterRequests from './routes/SubmittedInterpreterRequests.tsx';
