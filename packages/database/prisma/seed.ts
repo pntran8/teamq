@@ -139,7 +139,7 @@ async function main() {
                     {
                         device: 'Ventilator',
                         location: 'ICU',
-                        date: new Date('2024-5-30 02:23:10'),
+                        date: new Date('2024-06-30 02:23:10'),
                         reason: 'Urgently need more',
                         quantity: 1,
                         email: 'David@gmail.com'
