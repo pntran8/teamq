@@ -2,11 +2,12 @@ import createError, { HttpError } from 'http-errors';
 import express, { Express, NextFunction, Request, Response } from 'express';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
-import healthcheckRouter from './routes/healthcheck';
-import highscoreRouter from './routes/score.ts';
-import employeeRouter from './routes/employee.ts';
-import assignedRouter from './routes/assigned.ts';
-import requestsRouter from './routes/medicalservicerequest.ts';
+import healthcheckRouter from './routes/HealthCheck.ts';
+import highscoreRouter from './routes/Score.ts';
+import employeeRouter from './routes/Employee.ts';
+import assignedRouter from './routes/Assigned.ts';
+import requestsRouter from './routes/MedicalServiceRequest.ts';
+import interpreterRouter from './routes/InterpreterRequest.ts';
 import { API_ROUTES } from 'common/src/constants';
 
 const app: Express = express(); // Setup the backend
@@ -32,6 +33,7 @@ app.use(API_ROUTES.SCORE, highscoreRouter);
 app.use(API_ROUTES.EMPLOYEE, employeeRouter);
 app.use(API_ROUTES.REQUESTS, requestsRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
+app.use(API_ROUTES.INTERPRETER, interpreterRouter);
 //Note, link will be http://localhost:3000:/api/*   Replacing * with name
 
 /**

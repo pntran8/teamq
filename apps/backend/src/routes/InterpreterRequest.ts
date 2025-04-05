@@ -6,11 +6,11 @@ const router: Router = express.Router();
 
 router.get('/', async function (req: Request, res: Response) {
     try {
-        const employees = await PrismaClient.employee.findMany();
-        console.log(employees);
-        res.status(200).json(employees);  // This must be done in one line. Doing setStatus, then Json will give an error
+        const requests = await PrismaClient.interpreterRequest.findMany();
+        console.log(requests);
+        res.status(200).json(requests); // This must be done in one line. Doing setStatus, then Json will give an error
     } catch (error) {
-        console.error('Error fetching employees:', error);
+        console.error('Error fetching requests:', error);
     }
 });
 
