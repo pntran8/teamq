@@ -8,6 +8,7 @@ interface InterpreterFormData {
     language: string;
     otherLanguage: string;
     roomLocation: string;
+    dateTime: string;  // Added dateTime field
 }
 
 const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) => void }> = ({ onSubmit }) => {
@@ -16,7 +17,8 @@ const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) =
         email: '',
         language: '',
         otherLanguage: '',
-        roomLocation: ''
+        roomLocation: '',
+        dateTime: '',  // Initializing dateTime field
     });
 
     const navigate = useNavigate();
@@ -33,7 +35,8 @@ const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) =
             email: '',
             language: '',
             otherLanguage: '',
-            roomLocation: ''
+            roomLocation: '',
+            dateTime: '',  // Resetting dateTime after submission
         });
         navigate('/interpreter-submissions');
     };
@@ -83,6 +86,13 @@ const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) =
                         required
                     />
                 )}
+                <input
+                    type="datetime-local"
+                    name="dateTime"  // Added dateTime input above room location
+                    value={formData.dateTime}
+                    onChange={handleChange}
+                    required
+                />
                 <input
                     type="text"
                     name="roomLocation"
