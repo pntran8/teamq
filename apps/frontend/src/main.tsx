@@ -1,6 +1,5 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import './mystyles.css'; // Import from the same directory as main.tsx
 import './styles.css';
 import LoginForm from './routes/LoginForm';
 import Apps from './App';
