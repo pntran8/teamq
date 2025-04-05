@@ -3,9 +3,9 @@ import ReactDOM from 'react-dom/client';
 import './styles.css';
 import Apps from './App';
 
-// Entry point where root component is rendered into the DOM
+
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <React.StrictMode>
-        <Apps />
+        <App />
     </React.StrictMode>
 );

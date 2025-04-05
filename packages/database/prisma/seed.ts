@@ -7,7 +7,7 @@ async function main() {
         data: {
             name: 'John Hall',
             dept: 'Endoscopy Center',
-            requests: {
+            medicalServiceRequest: {
                 create: [
                     {
                         device: 'EKG machine',
@@ -26,6 +26,16 @@ async function main() {
                         email: 'John@gmail.com'
                     },
                 ],
+            },
+            interpreterRequest: {
+                create: [
+                    {
+                        email: 'John@gmail.com',
+                        language: 'Spanish',
+                        location: 'Endoscopy Center',
+                        date: new Date('2024-08-20 12:30:40'),
+                    },
+                ],
             }
         }
     })
@@ -34,7 +44,7 @@ async function main() {
         data: {
             name: 'Aman Smith',
             dept: 'Radiology',
-            requests: {
+            medicalServiceRequest: {
                 create: [
                     {
                         device: 'MRI',
@@ -46,11 +56,21 @@ async function main() {
                     },
                     {
                         device: 'X-ray machine',
-                        location: 'Endoscopy Center',
+                        location: 'Radiology',
                         date: new Date('2025-01-27 06:56:10'),
                         reason: 'One missing',
                         quantity: 1,
                         email: 'Aman@gmail.com'
+                    },
+                ],
+            },
+            interpreterRequest: {
+                create: [
+                    {
+                        email: 'Aman@gmail.com',
+                        language: 'Spanish',
+                        location: 'Radiology',
+                        date: new Date('2024-08-20 12:30:40'),
                     },
                 ],
             }
@@ -61,11 +81,11 @@ async function main() {
         data: {
             name: 'Scott Lopez',
             dept: 'X-Ray',
-            requests: {
+            medicalServiceRequest: {
                 create: [
                     {
                         device: 'Lead Apron',
-                        location: 'Endoscopy Center',
+                        location: 'X-Ray',
                         date: new Date('2024-11-03 09:14:20'),
                         reason: '5 recently broken',
                         quantity: 5,
@@ -73,11 +93,21 @@ async function main() {
                     },
                     {
                         device: 'Medical Gown',
-                        location: 'Endoscopy Center',
+                        location: 'X-Ray',
                         date: new Date('2024-12-31 02:12:05'),
                         reason: 'Running low',
                         quantity: 10,
                         email: 'Scott@gmail.com'
+                    },
+                ],
+            },
+            interpreterRequest: {
+                create: [
+                    {
+                        email: 'Scott@gmail.com',
+                        language: 'Portuguese',
+                        location: 'X-Ray',
+                        date: new Date('2024-08-20 12:30:40'),
                     },
                 ],
             }
@@ -88,7 +118,7 @@ async function main() {
         data: {
             name: 'David Miller',
             dept: 'ICU',
-            requests: {
+            medicalServiceRequest: {
                 create: [
                     {
                         device: 'Medical Gown',
@@ -123,7 +153,7 @@ async function main() {
         data: {
             name: 'Wyatt Johnson',
             dept: 'Urology',
-            requests: {
+            medicalServiceRequest: {
                 create: [
                     {
                         device: 'Catheter',
@@ -134,7 +164,24 @@ async function main() {
                         email: 'Wyatt@gmail.com'
                     },
                 ],
+            },
+            interpreterRequest: {
+                create: [
+                    {
+                        email: 'Wyatt@gmail.com',
+                        language: 'Mandarin',
+                        location: 'Urology',
+                        date: new Date('2025-02-12 12:30:40'),
+                    },
+                    {
+                        email: 'Wyatt@gmail.com',
+                        language: 'Vietnamese',
+                        location: 'Urology',
+                        date: new Date('2024-06-05 01:30:40'),
+                    },
+                ],
             }
+
         },
     })
 

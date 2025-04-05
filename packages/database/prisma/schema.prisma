@@ -17,7 +17,8 @@ model Employee {
   eid   Int      @id @default(autoincrement())
   name String
   dept  String
-  requests MedicalServiceRequest[] //Links tables
+  medicalServiceRequest MedicalServiceRequest[] //Links tables
+  interpreterRequest InterpreterRequest[]
 }
 
 //Service request table
@@ -32,6 +33,17 @@ model MedicalServiceRequest {
   user Employee @relation(fields: [employeeId], references: [eid])
   employeeId Int
 }
+
+model InterpreterRequest {
+  requestID Int      @id @default(autoincrement())
+  email String
+  language String
+  location String
+  date  DateTime
+  user Employee @relation(fields: [employeeId], references: [eid])
+  employeeId Int
+}
+
 
 // Example table used in the express router example
 model Score {
