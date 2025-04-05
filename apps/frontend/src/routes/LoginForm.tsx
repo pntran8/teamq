@@ -1,22 +1,15 @@
-import React, {useEffect, useState} from 'react';
-import '../mystyles.css';
-import '../../public/hospitalblurry.jpg';  /* background image */
-
-import 'boxicons/css/boxicons.min.css';  /* Import the username and password icons */
+import React, { useEffect, useState } from 'react';
+import 'boxicons/css/boxicons.min.css';
 
 const LoginForm: React.FC = () => {
-    // Define state for the username, password, and rememberMe checkbox
     const [username, setUsername] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [rememberMe, setRememberMe] = useState<boolean>(false);
 
-// Run on component mount to check if credentials exist in localStorage
     useEffect(() => {
-        // Check localStorage for saved username and password
         const savedUsername = localStorage.getItem('username');
         const savedPassword = localStorage.getItem('password');
 
-        //if found, enter the saved credentials
         if (savedUsername && savedPassword) {
             setUsername(savedUsername);
             setPassword(savedPassword);
@@ -24,75 +17,77 @@ const LoginForm: React.FC = () => {
         }
     }, []);
 
-    // Form submission
     const handleSubmit = (event: React.FormEvent) => {
         event.preventDefault();
 
-        // Save the credentials to localStorage if "Remember me" is checked
         if (rememberMe) {
             localStorage.setItem('username', username);
             localStorage.setItem('password', password);
         } else {
-            // else, if "Remember me" is not checked, clear credentials from localStorage
             localStorage.removeItem('username');
             localStorage.removeItem('password');
         }
 
-        // log the credentials/ login process
         console.log(`Logged in with Username: ${username} and Password: ${password}`);
     };
 
-    /* Elements and components */
     return (
-        <div className="page-container" style={{ backgroundImage: `url(../../public/hospitalblurry.jpg)` }}>
-            <div className="gradient-overlay"></div>
+        <div
+            className="min-h-screen w-full flex items-center justify-center bg-cover bg-center relative"
+            style={{ backgroundImage: 'url(../../public/hospitalblurry.jpg)' }}
+        >
+            {/* Gradient overlay */}
+            <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-[#b5d6e6b3] z-0"></div>
 
-        <div className="background-image-container">
-            <div className="wrapper">
+            <div className="relative z-10 bg-[#98aad2e6] text-[#1e2749] w-full max-w-md rounded-3xl px-8 py-10 shadow-lg">
                 <form onSubmit={handleSubmit}>
+                    <h1 className="text-3xl font-semibold text-center mb-8 font-poppins">Login</h1>
 
-                    <h1>Login</h1>
-                    <div className="input-box">
+                    <div className="relative mb-6">
                         <input
                             type="text"
                             placeholder="Username"
                             required
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
+                            className="w-full rounded-full border-2 border-white/20 bg-transparent py-3 px-5 pr-12 text-sm text-[#1e2749] placeholder:text-[#1e2749]/70 outline-none"
                         />
-                        <i className="bx bxs-user"></i>
+                        <i className="bx bxs-user absolute top-3.5 right-4 text-lg text-[#1e2749]"></i>
                     </div>
-                    <div className="input-box">
+
+                    <div className="relative mb-6">
                         <input
                             type="password"
                             placeholder="Password"
                             required
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
+                            className="w-full rounded-full border-2 border-white/20 bg-transparent py-3 px-5 pr-12 text-sm text-[#1e2749] placeholder:text-[#1e2749]/70 outline-none"
                         />
-                        <i className="bx bxs-lock-alt"></i>
+                        <i className="bx bxs-lock-alt absolute top-3.5 right-4 text-lg text-[#1e2749]"></i>
                     </div>
 
-                    <div className="remember-forgot">
-                        <label>
+                    <div className="flex items-center mb-6">
+                        <label className="flex items-center space-x-2 text-sm cursor-pointer">
                             <input
                                 type="checkbox"
                                 checked={rememberMe}
                                 onChange={(e) => setRememberMe(e.target.checked)}
+                                className="translate-y-[0.2rem]"
                             />
-                            Remember me
-
+                            <span>Remember me</span>
                         </label>
                     </div>
 
-                    <button type="submit" className="btn">
+                    <button
+                        type="submit"
+                        className="w-full h-12 rounded-full bg-[#faf9f6] font-semibold text-base hover:bg-[#e0e0dc] transition-colors duration-200"
+                    >
                         Login
                     </button>
                 </form>
             </div>
         </div>
-        </div>
-
     );
 };
 
