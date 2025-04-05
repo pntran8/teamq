@@ -1,4 +1,4 @@
-import app from '../app.ts';
+import app from '../App.ts';
 import http from 'http';
 import { AddressInfo } from 'net';
 import { createHttpTerminator } from 'http-terminator';
