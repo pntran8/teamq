@@ -56,11 +56,21 @@ async function main() {
                     },
                     {
                         device: 'X-ray machine',
-                        location: 'Endoscopy Center',
+                        location: 'Radiology',
                         date: new Date('2025-01-27 06:56:10'),
                         reason: 'One missing',
                         quantity: 1,
                         email: 'Aman@gmail.com'
+                    },
+                ],
+            },
+            interpreterRequest: {
+                create: [
+                    {
+                        email: 'Aman@gmail.com',
+                        language: 'Spanish',
+                        location: 'Radiology',
+                        date: new Date('2024-08-20 12:30:40'),
                     },
                 ],
             }
@@ -75,7 +85,7 @@ async function main() {
                 create: [
                     {
                         device: 'Lead Apron',
-                        location: 'Endoscopy Center',
+                        location: 'X-Ray',
                         date: new Date('2024-11-03 09:14:20'),
                         reason: '5 recently broken',
                         quantity: 5,
@@ -83,11 +93,21 @@ async function main() {
                     },
                     {
                         device: 'Medical Gown',
-                        location: 'Endoscopy Center',
+                        location: 'X-Ray',
                         date: new Date('2024-12-31 02:12:05'),
                         reason: 'Running low',
                         quantity: 10,
                         email: 'Scott@gmail.com'
+                    },
+                ],
+            },
+            interpreterRequest: {
+                create: [
+                    {
+                        email: 'Scott@gmail.com',
+                        language: 'Portuguese',
+                        location: 'X-Ray',
+                        date: new Date('2024-08-20 12:30:40'),
                     },
                 ],
             }
@@ -144,7 +164,24 @@ async function main() {
                         email: 'Wyatt@gmail.com'
                     },
                 ],
+            },
+            interpreterRequest: {
+                create: [
+                    {
+                        email: 'Wyatt@gmail.com',
+                        language: 'Mandarin',
+                        location: 'Urology',
+                        date: new Date('2025-03-12 12:30:40'),
+                    },
+                    {
+                        email: 'Wyatt@gmail.com',
+                        language: 'Vietnamese',
+                        location: 'Urology',
+                        date: new Date('2024-08-05 01:30:40'),
+                    },
+                ],
             }
+
         },
     })
 
