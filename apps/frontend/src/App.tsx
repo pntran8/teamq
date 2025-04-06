@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import HomePage from './routes/Homepage.tsx';
 import DirectoryPage from './routes/directory-page';
@@ -31,13 +31,32 @@ interface InterpreterFormData {
 const App: React.FC = () => {
     const [submittedData, setSubmittedData] = useState<FormData[]>([]);
     const [interpreterData, setInterpreterData] = useState<InterpreterFormData[]>([]);
+    useEffect(() => {
+        fetch("http://localhost:3000/interpreter-requests")
+            .then((res) => res.json())
+            .then((data) => setInterpreterData(data.message))
+    }, []);
 
     const handleFormSubmit = (data: FormData) => {
         setSubmittedData(prevData => [...prevData, data]);
     };
 
     const handleInterpreterSubmit = (data: InterpreterFormData) => {
-        setInterpreterData(prev => [...prev, data]);
+        fetch("http://localhost:3000/interpreter-requests", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data), // Send the form data as JSON
+        })
+            .then((res) => res.json())
+            .then((response) => {
+                console.log("Interpreter request submitted successfully:", response);
+                // Optionally, you can update the state here if you want to display the new data immediately
+            })
+            .catch((err) => {
+                console.error("Error submitting interpreter request:", err);
+            });
     };
 
     return (
