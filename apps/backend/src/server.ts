@@ -21,7 +21,7 @@ app.post('/interpreter-requests', async (req, res) => {
             return res.status(404).json({ error: 'No employee with that ID' });
         }
 
-        const newRequest = await prisma.InterpreterRequest.create({
+        const newRequest = await prisma.interpreterRequest.create({
             data: {
                 name,
                 email,

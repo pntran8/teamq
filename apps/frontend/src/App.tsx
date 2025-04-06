@@ -40,7 +40,21 @@ const App: React.FC = () => {
     };
 
     const handleInterpreterSubmit = (data: InterpreterFormData) => {
-        setInterpreterData(prev => [...prev, data]);
+        fetch("http://localhost:3000/interpreter-requests", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data), // Send the form data as JSON
+        })
+            .then((res) => res.json())
+            .then((response) => {
+                console.log("Interpreter request submitted successfully:", response);
+                // Optionally, you can update the state here if you want to display the new data immediately
+            })
+            .catch((err) => {
+                console.error("Error submitting interpreter request:", err);
+            });
     };
 
     return (
