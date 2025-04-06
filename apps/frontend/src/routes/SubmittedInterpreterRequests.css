@@ -7,7 +7,7 @@ html, body {
 }
 
 /* Apply the background image to the body */
-body.medDevRequest {
+div.medDevRequest {
     background-size: cover;
     background-attachment: fixed;
     width: 100vw;

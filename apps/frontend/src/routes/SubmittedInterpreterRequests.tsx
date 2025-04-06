@@ -19,7 +19,8 @@ const SubmittedInterpreterRequests: React.FC<{ data: InterpreterFormData[] }> = 
     };
 
     return (
-        <body className="medDevRequest">
+        <div className="medDevRequest"
+             style={{ backgroundImage: 'url(../../public/hospitalblurry.jpg)' }}>
         <div className="submitted-requests-container">
             <h2>Submitted Interpreter Requests</h2>
             <button onClick={handleBack} className="back-button">Back to form</button>
@@ -39,7 +40,7 @@ const SubmittedInterpreterRequests: React.FC<{ data: InterpreterFormData[] }> = 
                 ))
             )}
         </div>
-        </body>
+        </div>
     );
 };
 

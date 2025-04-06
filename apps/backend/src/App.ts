@@ -11,6 +11,14 @@ import interpreterRouter from './routes/InterpreterRequest.ts';
 import { API_ROUTES } from 'common/src/constants';
 
 const app: Express = express(); // Setup the backend
+var cors = require('cors');
+// Define the CORS options
+const corsOptions = {
+    credentials: true,
+    origin: ['http://localhost:3001', 'http://localhost:3000'], // Whitelist the domains you want to allow
+};
+app.use(cors(corsOptions));
+app.use(express.json());
 
 // Setup generic middlewear
 app.use(
@@ -34,6 +42,15 @@ app.use(API_ROUTES.EMPLOYEE, employeeRouter);
 app.use(API_ROUTES.REQUESTS, requestsRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
 app.use(API_ROUTES.INTERPRETER, interpreterRouter);
+//console.log(API_ROUTES);
+/*
+backend:dev:   HEALTHCHECK: '/api/healthcheck',
+backend:dev:   SCORE: '/api/score',
+backend:dev:   EMPLOYEE: '/api/employee',
+backend:dev:   REQUESTS: '/api/servicereqs',
+backend:dev:   ASSIGNED: '/api/assigned',
+backend:dev:   INTERPRETER: '/api/interpreter'
+ */
 //Note, link will be http://localhost:3000:/api/*   Replacing * with name
 
 /**

@@ -31,28 +31,34 @@ interface InterpreterFormData {
 const App: React.FC = () => {
     const [submittedData, setSubmittedData] = useState<FormData[]>([]);
     const [interpreterData, setInterpreterData] = useState<InterpreterFormData[]>([]);
+    /*
     useEffect(() => {
-        fetch("http://localhost:3000/interpreter-requests")
+        console.log("RUn here");
+        fetch("http://localhost:3001/api/interpreter")
             .then((res) => res.json())
-            .then((data) => setInterpreterData(data.message))
+            .then((data) => {console.log(data);
+                setInterpreterData(data.message);
+            })
     }, []);
+    */
 
     const handleFormSubmit = (data: FormData) => {
         setSubmittedData(prevData => [...prevData, data]);
     };
 
     const handleInterpreterSubmit = (data: InterpreterFormData) => {
-        fetch("http://localhost:3000/interpreter-requests", {
+        console.log("am here");
+        fetch("http://localhost:3001/api/interpreter", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify(data), // Send the form data as JSON
         })
-            .then((res) => res.json())
             .then((response) => {
                 console.log("Interpreter request submitted successfully:", response);
                 // Optionally, you can update the state here if you want to display the new data immediately
+                //put useEffect here
             })
             .catch((err) => {
                 console.error("Error submitting interpreter request:", err);

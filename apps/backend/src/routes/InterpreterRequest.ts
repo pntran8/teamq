@@ -4,10 +4,22 @@ import PrismaClient from '../bin/prisma-client';
 
 const router: Router = express.Router();
 
-router.get('/', async function (req: Request, res: Response) {
+router.post('/', async function (req: Request, res: Response) {
     try {
-        const requests = await PrismaClient.interpreterRequest.findMany();
-        console.log(requests);
+        console.log('printing out requests here:');
+        console.log(req.body); // recieved the submitted form
+        const newDate = new Date(req.body.dateTime);
+
+        //const requests = await PrismaClient.interpreterRequest.findMany();
+        const requests = await PrismaClient.interpreterRequest.create({
+            data: {
+                email: req.body.email,
+                language: req.body.language,
+                location: req.body.roomLocation,
+                date: newDate.toISOString(),
+                employeeId: parseInt(req.body.employeeID),
+            },
+        });
         res.status(200).json(requests); // This must be done in one line. Doing setStatus, then Json will give an error
     } catch (error) {
         console.error('Error fetching requests:', error);
