@@ -27,16 +27,6 @@ async function main() {
                     },
                 ],
             },
-            interpreterRequest: {
-                create: [
-                    {
-                        email: 'John@gmail.com',
-                        language: 'Spanish',
-                        location: 'Endoscopy Center',
-                        date: new Date('2024-08-20 12:30:40'),
-                    },
-                ],
-            }
         }
     })
 

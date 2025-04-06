@@ -26,4 +26,18 @@ router.post('/', async function (req: Request, res: Response) {
     }
 });
 
+router.get('/', async function (req: Request, res: Response) {
+    try {
+        const requests = await PrismaClient.interpreterRequest.findMany({
+            where: {
+                employeeID: 1
+            }
+        });
+        console.log(requests);
+        res.status(200).json(requests); // This must be done in one line. Doing setStatus, then Json will give an error
+    } catch (error) {
+        console.error('Error fetching requests:', error);
+    }
+});
+
 export default router;
