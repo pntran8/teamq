@@ -3,7 +3,7 @@ import 'boxicons/css/boxicons.min.css';
 import {useNavigate} from "react-router-dom";
 
 const LoginForm: React.FC = () => {
-    // Define state for the username, password, and rememberMe checkbox
+    // Define and initialize state for the username, password, and rememberMe checkbox
     const [username, setUsername] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [rememberMe, setRememberMe] = useState<boolean>(false);
@@ -22,6 +22,12 @@ const LoginForm: React.FC = () => {
             setRememberMe(true);
         }
     }, []);
+
+    /*
+    const clearFields(event: React.FormEvent){
+        Array.from(event.target).forEach((e) => (e.value = ""));
+    }
+     */
 
     // Form submission
     const handleSubmit = (event: React.FormEvent) => {
@@ -47,6 +53,7 @@ const LoginForm: React.FC = () => {
 
             // Redirect to the main application page
             navigate('/directory');
+            //clearFields(event);
 
         } else {
             // Show error for invalid credentials
@@ -56,6 +63,7 @@ const LoginForm: React.FC = () => {
     };
 
     return (
+        //background image
         <div
             className="min-h-screen w-full flex items-center justify-center bg-cover bg-center relative"
             style={{ backgroundImage: 'url(../../public/hospitalblurry.jpg)' }}
@@ -91,15 +99,15 @@ const LoginForm: React.FC = () => {
                         <i className="bx bxs-lock-alt absolute top-3.5 right-4 text-lg text-[#1e2749]"></i>
                     </div>
 
-                    <div className="flex items-center mb-6">
-                        <label className="flex items-center space-x-2 text-sm cursor-pointer">
+                    <div className="flex items-center mb-2">
+                        <label className="flex items-center text-sm cursor-pointer">
                             <input
                                 type="checkbox"
                                 checked={rememberMe}
                                 onChange={(e) => setRememberMe(e.target.checked)}
-                                className="translate-y-[0.2rem]"
+                                className="translate-y-[-0.5rem] mr-2"
                             />
-                            <span>Remember me</span>
+                            <span className="whitespace-nowrap translate-y-[-0.8rem]"> Remember me</span>
                         </label>
                     </div>
 
