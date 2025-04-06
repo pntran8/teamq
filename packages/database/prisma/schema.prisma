@@ -30,8 +30,8 @@ model MedicalServiceRequest {
   reason String
   quantity Int
   email String
-  user Employee @relation(fields: [employeeId], references: [eid])
-  employeeId Int
+  employee Employee @relation(fields: [employeeID], references: [eid])
+  employeeID Int
 }
 
 model InterpreterRequest {
@@ -40,8 +40,8 @@ model InterpreterRequest {
   language String
   location String
   date  DateTime
-  user Employee @relation(fields: [employeeId], references: [eid])
-  employeeId Int
+  employee Employee @relation(fields: [employeeID], references: [eid])
+  employeeID Int
 }
 
 

@@ -9,6 +9,7 @@ interface InterpreterFormData {
     otherLanguage: string;
     roomLocation: string;
     dateTime: string;  // Added dateTime field
+    employeeID: string;
 }
 
 const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) => void }> = ({ onSubmit }) => {
@@ -19,6 +20,7 @@ const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) =
         otherLanguage: '',
         roomLocation: '',
         dateTime: '',  // Initializing dateTime field
+        employeeID: "1" //Needs to be set by finding out who is logged in later on
     });
 
     const navigate = useNavigate();
@@ -37,6 +39,7 @@ const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) =
             otherLanguage: '',
             roomLocation: '',
             dateTime: '',  // Resetting dateTime after submission
+            employeeID: "1"
         });
         navigate('/interpreter-submissions');
     };
@@ -100,6 +103,11 @@ const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) =
                     onChange={handleChange}
                     placeholder="Room Location"
                     required
+                />
+                <input
+                    type="hidden"
+                    name="employeeId"
+                    value={formData.employeeID}
                 />
                 <button type="submit" className="submit-button">Submit</button>
             </form>
