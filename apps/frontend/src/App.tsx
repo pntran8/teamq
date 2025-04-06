@@ -31,16 +31,6 @@ interface InterpreterFormData {
 const App: React.FC = () => {
     const [submittedData, setSubmittedData] = useState<FormData[]>([]);
     const [interpreterData, setInterpreterData] = useState<InterpreterFormData[]>([]);
-    /*
-    useEffect(() => {
-        console.log("RUn here");
-        fetch("http://localhost:3001/api/interpreter")
-            .then((res) => res.json())
-            .then((data) => {console.log(data);
-                setInterpreterData(data.message);
-            })
-    }, []);
-    */
 
     const handleFormSubmit = (data: FormData) => {
         setSubmittedData(prevData => [...prevData, data]);
@@ -63,6 +53,7 @@ const App: React.FC = () => {
             .catch((err) => {
                 console.error("Error submitting interpreter request:", err);
             });
+            setInterpreterData(prevData => [...prevData, data]);
     };
 
     return (
