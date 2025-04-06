@@ -1,15 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import 'boxicons/css/boxicons.min.css';
 
+
 const LoginForm: React.FC = () => {
+    // Define state for the username, password, and rememberMe checkbox
     const [username, setUsername] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [rememberMe, setRememberMe] = useState<boolean>(false);
+    const [error, setError] = useState<string>('');
 
+    // Run on component mount to check if credentials exist in localStorage
     useEffect(() => {
+        // Check localStorage for saved username and password
         const savedUsername = localStorage.getItem('username');
         const savedPassword = localStorage.getItem('password');
-
+        //if found, enter the saved credentials
         if (savedUsername && savedPassword) {
             setUsername(savedUsername);
             setPassword(savedPassword);
@@ -17,18 +22,35 @@ const LoginForm: React.FC = () => {
         }
     }, []);
 
+    // Form submission
     const handleSubmit = (event: React.FormEvent) => {
         event.preventDefault();
 
-        if (rememberMe) {
-            localStorage.setItem('username', username);
-            localStorage.setItem('password', password);
-        } else {
-            localStorage.removeItem('username');
-            localStorage.removeItem('password');
-        }
+        // Check for admin credentials
+        if (username === 'admin' && password === 'admin') {
+            // Clear any previous errors
+            setError('');
 
-        console.log(`Logged in with Username: ${username} and Password: ${password}`);
+            // Save the credentials to localStorage if "Remember me" is checked
+            if (rememberMe) {
+                localStorage.setItem('username', username);
+                localStorage.setItem('password', password);
+            } else {
+                // else, if "Remember me" is not checked, clear credentials from localStorage
+                localStorage.removeItem('username');
+                localStorage.removeItem('password');
+            }
+
+            // log the successful login
+            console.log(`Logged in with Username: ${username} and Password: ${password}`);
+
+            // Redirect to the main application page
+
+        } else {
+            // Show error for invalid credentials
+            setError('Invalid username or password');
+            console.log('Login failed: Invalid credentials');
+        }
     };
 
     return (
