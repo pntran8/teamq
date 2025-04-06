@@ -44,6 +44,14 @@ model InterpreterRequest {
   employeeID Int
 }
 
+model Directory {
+  deptName String @id
+  building String
+  floor Int
+  room Int
+  description String
+}
+
 
 // Example table used in the express router example
 model Score {
