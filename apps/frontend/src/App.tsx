@@ -53,6 +53,7 @@ const App: React.FC = () => {
             .catch((err) => {
                 console.error("Error submitting interpreter request:", err);
             });
+            setInterpreterData(prevData => [...prevData, data]);
     };
 
     return (
