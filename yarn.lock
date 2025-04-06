@@ -2585,7 +2585,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vis.gl/react-google-maps@npm:*, @vis.gl/react-google-maps@npm:^1.5.2":
+"@vis.gl/react-google-maps@npm:^1.5.2":
   version: 1.5.2
   resolution: "@vis.gl/react-google-maps@npm:1.5.2"
   dependencies:
@@ -13546,7 +13546,7 @@ __metadata:
     "@types/node": "npm:^22.14.0"
     "@types/react": "npm:^19.1.0"
     "@types/react-dom": "npm:^19.1.1"
-    "@vis.gl/react-google-maps": "npm:*"
+    "@vis.gl/react-google-maps": "npm:^1.5.2"
     "@vitejs/plugin-react": "npm:^4.3.4"
     "@vitest/ui": "npm:^3.0.9"
     "@yarnpkg/pnpify": "npm:^4.1.4"
