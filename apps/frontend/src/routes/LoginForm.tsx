@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import 'boxicons/css/boxicons.min.css';
-
+import {useNavigate} from "react-router-dom";
 
 const LoginForm: React.FC = () => {
     // Define state for the username, password, and rememberMe checkbox
@@ -8,6 +8,7 @@ const LoginForm: React.FC = () => {
     const [password, setPassword] = useState<string>('');
     const [rememberMe, setRememberMe] = useState<boolean>(false);
     const [error, setError] = useState<string>('');
+    const navigate = useNavigate();
 
     // Run on component mount to check if credentials exist in localStorage
     useEffect(() => {
@@ -45,6 +46,7 @@ const LoginForm: React.FC = () => {
             console.log(`Logged in with Username: ${username} and Password: ${password}`);
 
             // Redirect to the main application page
+            navigate('/directory');
 
         } else {
             // Show error for invalid credentials
