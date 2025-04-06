@@ -51,3 +51,10 @@ model Score {
   time  DateTime
   score Int
 }
+
+//GeocodeRequest
+model GeocodeRequest
+{
+  latitude  Float?
+  longitude Float?
+}

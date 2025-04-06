@@ -77,7 +77,7 @@ function MapWrapper() {
         <>
         <APIProvider apiKey={"AIzaSyAnqVnE8ABiLxS4Ield7LXfXlib0ECBPcI"}>
             <Map
-                style={{width: '100vw', height: '100vh'}}
+                className={"w-100 h-100"}
                 defaultCenter={{lat: 22.54992, lng: 0}}
                 defaultZoom={3}
                 gestureHandling={'greedy'}
