@@ -22,6 +22,7 @@
     "@types/node": "^22.14.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.1",
+    "@vis.gl/react-google-maps": "*",
     "@vitejs/plugin-react": "^4.3.4",
     "@vitest/ui": "^3.0.9",
     "@yarnpkg/pnpify": "^4.1.4",
