@@ -26,6 +26,7 @@
         "common": "*",
         "dotenv": "*",
         "dotenv-cli": "*",
+        "leaflet": "^1.9.4",
         "localforage": "^1.10.0",
         "lucide-react": "^0.486.0",
         "match-sorter": "^6.3.1",
@@ -39,6 +40,7 @@
         "tw-animate-css": "^1.2.5"
     },
     "devDependencies": {
+        "@types/leaflet": "^1.9.17",
         "@types/node": "*",
         "@types/prop-types": "^15.7.5",
         "@types/react": "^18.0.37",
