@@ -50,3 +50,21 @@ const Map = () => {
 
 export default Map;
  */
+import * as dotenv from 'dotenv';
+dotenv.config();
+const apiKey = process.env.GOOGLE_MAPS_API_KEY!;
+
+import {AdvancedMarker, APIProvider, Map} from '@vis.gl/react-google-maps';
+
+function MapWrapper() {
+
+    const position = {lat: 53.54992, lng: 10.00678};
+    return (
+        <APIProvider apiKey={apiKey}>
+            <Map defaultCenter={position} defaultZoom={10} mapId="DEMO_MAP_ID">
+                <AdvancedMarker position={position} />
+            </Map>
+        </APIProvider>
+    );
+}
+export default MapWrapper;

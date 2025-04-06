@@ -7,6 +7,21 @@
             "outputs": []
         },
         "lint": {
+            "inputs": ["./env/*"],
+            "env": [
+                "BACKEND_PORT",
+                "FRONTEND_PORT",
+                "BACKEND_SOURCE",
+                "BACKEND_URL",
+                "PORT",
+                "POSTGRES_PASSWORD",
+                "POSTGRES_DB",
+                "POSTGRES_PORT",
+                "POSTGRES_HOST",
+                "POSTGRES_URL",
+                "GOOGLE_MAPS_API_KEY"
+            ],
+            "outputs": ["build/**"],
             "dependsOn": ["^dependencies", "^build:dev"]
         },
         "lint:fix": {
@@ -37,7 +52,8 @@
                 "POSTGRES_DB",
                 "POSTGRES_PORT",
                 "POSTGRES_HOST",
-                "POSTGRES_URL"
+                "POSTGRES_URL",
+                "GOOGLE_MAPS_API_KEY"
             ],
             "dependsOn": ["^dependencies"],
             "outputs": ["build/**"]
