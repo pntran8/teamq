@@ -52,20 +52,97 @@ export default Map;
  */
 
 import {AdvancedMarker, APIProvider, Map} from '@vis.gl/react-google-maps';
+import { useState, useRef } from 'react';
+
+interface MarkerPosition{
+    lat: number;
+    lng: number;
+}
 
 function MapWrapper() {
-
     const position = {lat: 53.54992, lng: 10.00678};
+    const [markers, setMarkers] = useState<MarkerPosition[]>([]);
+
+    const handleMapClick = (event: google.maps.MapMouseEvent) => {
+        const latLng = (event as unknown as google.maps.MapMouseEvent).latLng;
+        if (latLng) {
+            setMarkers(prevMarkers => [
+                ...prevMarkers,
+                { lat: latLng.lat(), lng: latLng.lng() },
+            ]);
+        }
+    };
+
     return (
-        <APIProvider apiKey={"asdfasdfsdf"}>
+        <>
+        <APIProvider apiKey={"AIzaSyAnqVnE8ABiLxS4Ield7LXfXlib0ECBPcI"}>
             <Map
                 style={{width: '100vw', height: '100vh'}}
                 defaultCenter={{lat: 22.54992, lng: 0}}
                 defaultZoom={3}
                 gestureHandling={'greedy'}
-                disableDefaultUI={true}
-            />
+                disableDefaultUI={false}
+                onClick={handleMapClick}
+            >
+                {markers.map((marker, index) => (
+                    <AdvancedMarker
+                        key = {index}
+                        position = {marker}
+                        title = {`Marker ${index + 1}`}
+                    />
+                ))}
+            </Map>
         </APIProvider>
+        </>
     );
 }
 export default MapWrapper;
+
+/*
+import { AdvancedMarker, APIProvider, Map } from '@vis.gl/react-google-maps';
+import { useState } from 'react';
+
+// Define a type for the marker position
+interface MarkerPosition {
+    lat: number;
+    lng: number;
+}
+
+function MapWrapper() {
+    // Initialize markers as an empty array of MarkerPosition objects
+    const [markers, setMarkers] = useState<MarkerPosition[]>([]);
+
+    const handleMapClick = (event: google.maps.MapMouseEvent) => {
+        const { latLng } = event;
+        if (latLng) {
+            setMarkers(prevMarkers => [
+                ...prevMarkers,
+                { lat: latLng.lat(), lng: latLng.lng() }
+            ]);
+        }
+    };
+
+    return (
+        <>
+            <APIProvider apiKey={"AIzaSyAnqVnE8ABiLxS4Ield7LXfXlib0ECBPcI "}>
+                <Map
+                    style={{ width: '100vw', height: '100vh' }}
+                    defaultCenter={{ lat: 22.54992, lng: 0 }}
+                    defaultZoom={3}
+                    gestureHandling={'greedy'}
+                    disableDefaultUI={true}
+                    onClick={handleMapClick}
+                >
+                    {markers.map((marker, index) => (
+                        <AdvancedMarker
+                            key={index}
+                            position={marker}
+                            title={Marker ${index + 1}}
+                        />
+                    ))}
+                </Map>
+            </APIProvider>
+        </>
+    );
+}
+ */
