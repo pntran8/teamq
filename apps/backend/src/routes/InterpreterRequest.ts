@@ -17,7 +17,7 @@ router.post('/', async function (req: Request, res: Response) {
                 language: req.body.language,
                 location: req.body.roomLocation,
                 date: newDate.toISOString(),
-                employeeId: parseInt(req.body.employeeID),
+                employeeID: parseInt(req.body.employeeID),
             },
         });
         res.status(200).json(requests); // This must be done in one line. Doing setStatus, then Json will give an error
