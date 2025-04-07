@@ -25,7 +25,7 @@ model Employee {
 model MedicalServiceRequest {
   requestID Int      @id @default(autoincrement())
   device String
-  location String
+  room Int
   date  DateTime
   reason String
   quantity Int
@@ -38,7 +38,7 @@ model InterpreterRequest {
   requestID Int      @id @default(autoincrement())
   email String
   language String
-  location String
+  room Int
   date  DateTime
   employee Employee @relation(fields: [employeeID], references: [eid])
   employeeID Int
