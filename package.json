@@ -37,6 +37,7 @@
     "vitest": "^3.0.9"
   },
   "dependencies": {
+    "@react-google-maps/api": "^2.20.6",
     "@vis.gl/react-google-maps": "^1.5.2",
     "boxicons": "^2.1.4",
     "common": "workspace:*",

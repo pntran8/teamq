@@ -62,6 +62,7 @@ const RAW_RUNTIME_STATE =
       [null, {\
         "packageLocation": "./",\
         "packageDependencies": [\
+          ["@react-google-maps/api", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:2.20.6"],\
           ["@types/leaflet", "npm:1.9.17"],\
           ["@types/node", "npm:22.14.0"],\
           ["@types/react", "npm:19.1.0"],\
@@ -1028,6 +1029,26 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/@floating-ui-utils-npm-0.2.9-f2d9dffc79-48bbed10f9.zip/node_modules/@floating-ui/utils/",\
         "packageDependencies": [\
           ["@floating-ui/utils", "npm:0.2.9"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@googlemaps/js-api-loader", [\
+      ["npm:1.16.8", {\
+        "packageLocation": "./.yarn/cache/@googlemaps-js-api-loader-npm-1.16.8-81aa9d2a9a-c4159411f7.zip/node_modules/@googlemaps/js-api-loader/",\
+        "packageDependencies": [\
+          ["@googlemaps/js-api-loader", "npm:1.16.8"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@googlemaps/markerclusterer", [\
+      ["npm:2.5.3", {\
+        "packageLocation": "./.yarn/cache/@googlemaps-markerclusterer-npm-2.5.3-fff312e138-29954c8ad9.zip/node_modules/@googlemaps/markerclusterer/",\
+        "packageDependencies": [\
+          ["@googlemaps/markerclusterer", "npm:2.5.3"],\
+          ["fast-deep-equal", "npm:3.1.3"],\
+          ["supercluster", "npm:8.0.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -2186,6 +2207,79 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/@radix-ui-rect-npm-1.1.0-83488db692-a26ff7f870.zip/node_modules/@radix-ui/rect/",\
         "packageDependencies": [\
           ["@radix-ui/rect", "npm:1.1.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@react-google-maps/api", [\
+      ["npm:2.20.6", {\
+        "packageLocation": "./.yarn/cache/@react-google-maps-api-npm-2.20.6-a54679ed46-7541bf1b7b.zip/node_modules/@react-google-maps/api/",\
+        "packageDependencies": [\
+          ["@react-google-maps/api", "npm:2.20.6"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:2.20.6", {\
+        "packageLocation": "./.yarn/__virtual__/@react-google-maps-api-virtual-22463e0e30/0/cache/@react-google-maps-api-npm-2.20.6-a54679ed46-7541bf1b7b.zip/node_modules/@react-google-maps/api/",\
+        "packageDependencies": [\
+          ["@react-google-maps/api", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:2.20.6"],\
+          ["@googlemaps/js-api-loader", "npm:1.16.8"],\
+          ["@googlemaps/markerclusterer", "npm:2.5.3"],\
+          ["@react-google-maps/infobox", "npm:2.20.0"],\
+          ["@react-google-maps/marker-clusterer", "npm:2.20.0"],\
+          ["@types/google.maps", "npm:3.58.1"],\
+          ["@types/react", "npm:19.1.0"],\
+          ["@types/react-dom", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:19.1.1"],\
+          ["invariant", "npm:2.2.4"],\
+          ["react", "npm:19.1.0"],\
+          ["react-dom", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:19.1.0"]\
+        ],\
+        "packagePeers": [\
+          "@types/react-dom",\
+          "@types/react",\
+          "react-dom",\
+          "react"\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:2.20.6", {\
+        "packageLocation": "./.yarn/__virtual__/@react-google-maps-api-virtual-11879da328/0/cache/@react-google-maps-api-npm-2.20.6-a54679ed46-7541bf1b7b.zip/node_modules/@react-google-maps/api/",\
+        "packageDependencies": [\
+          ["@react-google-maps/api", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:2.20.6"],\
+          ["@googlemaps/js-api-loader", "npm:1.16.8"],\
+          ["@googlemaps/markerclusterer", "npm:2.5.3"],\
+          ["@react-google-maps/infobox", "npm:2.20.0"],\
+          ["@react-google-maps/marker-clusterer", "npm:2.20.0"],\
+          ["@types/google.maps", "npm:3.58.1"],\
+          ["@types/react", "npm:18.3.20"],\
+          ["@types/react-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:18.3.6"],\
+          ["invariant", "npm:2.2.4"],\
+          ["react", "npm:18.3.1"],\
+          ["react-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:18.3.1"]\
+        ],\
+        "packagePeers": [\
+          "@types/react-dom",\
+          "@types/react",\
+          "react-dom",\
+          "react"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@react-google-maps/infobox", [\
+      ["npm:2.20.0", {\
+        "packageLocation": "./.yarn/cache/@react-google-maps-infobox-npm-2.20.0-8b0393549b-a759b71a4b.zip/node_modules/@react-google-maps/infobox/",\
+        "packageDependencies": [\
+          ["@react-google-maps/infobox", "npm:2.20.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@react-google-maps/marker-clusterer", [\
+      ["npm:2.20.0", {\
+        "packageLocation": "./.yarn/cache/@react-google-maps-marker-clusterer-npm-2.20.0-7f44bf4e63-ef92127bba.zip/node_modules/@react-google-maps/marker-clusterer/",\
+        "packageDependencies": [\
+          ["@react-google-maps/marker-clusterer", "npm:2.20.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -8937,6 +9031,7 @@ const RAW_RUNTIME_STATE =
           ["@radix-ui/react-dropdown-menu", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:2.1.6"],\
           ["@radix-ui/react-popover", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:1.1.6"],\
           ["@radix-ui/react-slot", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:1.1.2"],\
+          ["@react-google-maps/api", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:2.20.6"],\
           ["@tailwindcss/vite", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:4.1.2"],\
           ["@types/leaflet", "npm:1.9.17"],\
           ["@types/node", "npm:22.14.0"],\
@@ -11006,6 +11101,15 @@ const RAW_RUNTIME_STATE =
           ["jsonfile", "npm:6.1.0"],\
           ["graceful-fs", "npm:4.2.11"],\
           ["universalify", "npm:2.0.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["kdbush", [\
+      ["npm:4.0.2", {\
+        "packageLocation": "./.yarn/cache/kdbush-npm-4.0.2-e4894ed9f4-d50183b299.zip/node_modules/kdbush/",\
+        "packageDependencies": [\
+          ["kdbush", "npm:4.0.2"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -15728,6 +15832,7 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./",\
         "packageDependencies": [\
           ["softeng-startercode-d25", "workspace:."],\
+          ["@react-google-maps/api", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:2.20.6"],\
           ["@types/leaflet", "npm:1.9.17"],\
           ["@types/node", "npm:22.14.0"],\
           ["@types/react", "npm:19.1.0"],\
@@ -16216,6 +16321,16 @@ const RAW_RUNTIME_STATE =
           ["mime", "npm:2.6.0"],\
           ["qs", "npm:6.14.0"],\
           ["semver", "npm:7.7.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["supercluster", [\
+      ["npm:8.0.1", {\
+        "packageLocation": "./.yarn/cache/supercluster-npm-8.0.1-32b2d8d364-79121e6dbf.zip/node_modules/supercluster/",\
+        "packageDependencies": [\
+          ["supercluster", "npm:8.0.1"],\
+          ["kdbush", "npm:4.0.2"]\
         ],\
         "linkType": "HARD"\
       }]\

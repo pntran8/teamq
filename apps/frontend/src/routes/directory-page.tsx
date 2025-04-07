@@ -1,7 +1,6 @@
 import React from 'react';
 import DirectoryBanner from '../components/directory-banner';
-import { OSMMap } from '../components/Leaflet.js';
-import MapWrapper from "../components/Map.tsx";
+import DirectingMap from "../components/DirectingMap.tsx";
 import AddressInputBox from "../components/AddressInputBox.tsx";
 
 const DirectoryPage = () => {
@@ -13,7 +12,7 @@ const DirectoryPage = () => {
                     <AddressInputBox/>
                 </div>
                 <div>
-                    <MapWrapper/>
+                    <DirectingMap/>
                 </div>
             </div>
         </div>
