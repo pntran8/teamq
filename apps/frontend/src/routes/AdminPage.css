@@ -1,0 +1,129 @@
+/* Ensure the html and body elements are set to 100% height */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: url('../../public/hospitalblurry.jpg') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Form container styling */
+.adminPage {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* Align form to the top of the page */
+    width: 100%;
+    height: 100%;
+    padding-top: 50px; /* Adds space from the top */
+}
+
+/* Adjusted form container styling */
+.form-container {
+    max-width: 1800px; /* Increased width */
+    width: 100%;
+    padding: 40px; /* Increased padding for more space */
+    background: #98aad2; /* Light blue background */
+    border-radius: 15px;
+    box-sizing: border-box;
+    text-align: center;
+    color: #1e2749;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); /* Slightly stronger shadow for better contrast */
+}
+
+/* Title and subtitle */
+h2 {
+    font-size: 36px; /* Increased font size */
+    font-weight: bold;
+    color: #1e2749;
+    margin-bottom: 20px;
+}
+
+h3 {
+    font-size: 24px; /* Increased font size */
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+/* File input section */
+.file-upload-container {
+    margin-bottom: 20px;
+}
+
+.file-input {
+    display: none;
+}
+
+/* Consistent Button styling */
+.submit-button, .button {
+    margin-top: 20px;
+    padding: 12px 20px;
+    background-color: #1e2749;
+    color: white;
+    font-family: Arial, sans-serif; /* Set font to Arial or any preferred font */
+    font-size: 16px; /* Uniform font size */
+    font-weight: 600; /* Ensuring all buttons have the same weight */
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease-in-out;
+    width: 100%;
+    max-width: 350px; /* Button width consistency */
+}
+
+.submit-button:hover, .button:hover {
+    background-color: #35408f;
+}
+
+/* Button container */
+.button-container {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+/* Table Preview */
+.csv-preview {
+    margin-top: 20px;
+    overflow-x: auto;
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.csv-preview table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+.csv-preview th, .csv-preview td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+}
+
+.csv-preview th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+
+.csv-preview td {
+    background-color: #fafafa;
+}
+
+/* For mobile responsiveness */
+@media (max-width: 768px) {
+    .form-container {
+        padding: 20px;
+    }
+
+    .submit-button, .button {
+        width: 100%;
+    }
+}

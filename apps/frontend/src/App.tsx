@@ -7,6 +7,7 @@ import SubmittedRequests from './routes/SubmittedRequest.tsx';
 import LoginForm from './routes/LoginForm.tsx';
 import InterpreterRequestForm from './routes/InterpreterRequestForm.tsx';
 import SubmittedInterpreterRequests from './routes/SubmittedInterpreterRequests.tsx';
+import AdminPage from './routes/AdminPage.tsx';
 
 
 interface FormData {
@@ -71,6 +72,7 @@ const App: React.FC = () => {
             <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/directory" element={<DirectoryPage />} />
+                <Route path="/AdminPage" element={<AdminPage />} />
                 <Route path="/request-device" element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />} />
                 <Route path="/submissions" element={<SubmittedRequests data={submittedData} />} />
                 <Route path="/login" element={<LoginForm />} />
