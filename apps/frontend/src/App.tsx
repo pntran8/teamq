@@ -37,23 +37,33 @@ const App: React.FC = () => {
     };
 
     const handleInterpreterSubmit = (data: InterpreterFormData) => {
-        console.log("am here");
+        //For saving data to database
         fetch("http://localhost:3001/api/interpreter", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify(data), // Send the form data as JSON
+            body: JSON.stringify(data),
         })
-            .then((response) => {
-                console.log("Interpreter request submitted successfully:", response);
-                // Optionally, you can update the state here if you want to display the new data immediately
-                //put useEffect here
+            .then((response) => response.json())
+            .then((formInfo) => {
+                console.log("Interpreter request submitted successfully:", formInfo);
+                //For fetching data from database for display
+                return fetch("http://localhost:3001/api/interpreter", {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                    }
+                });
             })
-            .catch((err) => {
-                console.error("Error submitting interpreter request:", err);
+            .then((response) => response.json())
+            .then((fetchedRequests) => {
+                console.log("Interpreter requests fetched successfully:", fetchedRequests);
+                setInterpreterData(fetchedRequests);
+            })
+            .catch((error) => {
+                console.error("Error with request:", error);
             });
-            setInterpreterData(prevData => [...prevData, data]);
     };
 
     return (
