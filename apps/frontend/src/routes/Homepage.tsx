@@ -26,6 +26,10 @@ const HomePage = () => {
         navigate("/interpreter-request");
     };
 
+    const handleGoToServiceRequests = () => {
+        navigate("/service-requests");
+    };
+
     return (
         <div className="h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
             <HomePageHeader />
@@ -75,6 +79,15 @@ const HomePage = () => {
                     >
                         <img className="w-1/5 pb-5" src="../../public/interpreter.png" alt="Interpreter Request" />
                         <p>Interpreter Request</p>
+                    </button>
+
+                    <button
+                        className="bg-blue-50 flex flex-col justify-center items-center m-2 rounded-4xl w-1/5 py-10 text-center bg-opacity-75 hover:bg-gray-400"
+                        type="button"
+                        onClick={handleGoToServiceRequests}
+                    >
+                        <img className="w-1/5 pb-5" src="../../public/SRF_logo.png" alt="Service Requests" />
+                        <p>Service Requests</p>
                     </button>
                 </div>
             </div>
