@@ -1,5 +1,6 @@
 import React from 'react';
 import {useJsApiLoader,GoogleMap} from '@react-google-maps/api'
+import {AdvancedMarker} from '@vis.gl/react-google-maps'
 
 const center = {lat:42.09270062161658, lng: -71.2659811213123};
 
@@ -7,7 +8,8 @@ const DirectingMap = () =>
 {
     const {isLoaded} = useJsApiLoader(
         {
-            googleMapsApiKey: import.meta.env.VITE_APP_GOOGLE_MAPS_API_KEY
+            googleMapsApiKey: import.meta.env.VITE_APP_GOOGLE_MAPS_API_KEY,
+            libraries:['marker']
         }
     )
 
@@ -29,12 +31,15 @@ const DirectingMap = () =>
         );
     }
     return (
-        <div className="bg-red-500 flex-column items-center h-100 w-100">
+        <div className="flex-column items-center h-100 w-100">
             <GoogleMap
                 center={center}
-                zoom={17} mapTypeId={google.maps.MapTypeId.SATELLITE} mapContainerStyle={{ width: '100%', height: '100%'}}>
+                zoom={17}
+                mapContainerStyle={{ width: '100%', height: '100%'}}
+                options={{mapTypeId: 'satellite', streetViewControl: false, mapTypeControl: false, fullscreenControl: false}}
+            >
                 {
-
+                    <AdvancedMarker position={center}/>
                 }
             </GoogleMap>
         </div>
