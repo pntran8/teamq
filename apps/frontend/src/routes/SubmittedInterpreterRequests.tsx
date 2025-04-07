@@ -1,8 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import './SubmittedInterpreterRequests.css';
-import { Prisma } from '../../../../packages/database';
-import PrismaClient from '../../../backend/src/bin/prisma-client';
 
 interface InterpreterFormData {
     name: string;
