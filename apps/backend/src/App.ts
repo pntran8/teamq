@@ -2,6 +2,10 @@ import createError, { HttpError } from 'http-errors';
 import express, { Express, NextFunction, Request, Response } from 'express';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
 import healthcheckRouter from './routes/HealthCheck.ts';
 import highscoreRouter from './routes/Score.ts';
 import employeeRouter from './routes/Employee.ts';
@@ -35,6 +39,16 @@ app.use(API_ROUTES.REQUESTS, requestsRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
 app.use(API_ROUTES.INTERPRETER, interpreterRouter);
 //Note, link will be http://localhost:3000:/api/*   Replacing * with name
+
+// gg maps api key endpoint
+app.get('/api/maps/key', (req: Request, res: Response, next: NextFunction) => {
+    const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+    if (!apiKey) {
+        console.error('Google Maps API Key not found in backend environment variables.');
+        return next(createError(500, 'Maps API Key configuration error.'));
+    }
+    res.json({ apiKey });
+});
 
 /**
  * Catch all 404 errors, and forward them to the error handler

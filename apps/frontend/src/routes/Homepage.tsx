@@ -36,7 +36,8 @@ const HomePage = () => {
                 <div className="text-center absolute top-[10vh] left-[5vw] text-highlight text-[2vw] resize font-bold">
                     <p>
                         Welcome to the Brigham and Women’s
-                        <p>Hospital Home Page.</p>
+                        <br/>
+                        <span>Hospital Home Page.</span>
                     </p>
                 </div>
 
