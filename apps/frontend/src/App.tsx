@@ -15,8 +15,8 @@ interface FormData {
     device: string;
     quantity: string;
     reason: string;
-    dateTime: string;
-    roomLocation: string;
+    date: string;
+    room: string;
 }
 
 interface InterpreterFormData {
@@ -24,7 +24,8 @@ interface InterpreterFormData {
     email: string;
     language: string;
     otherLanguage: string;
-    roomLocation: string;
+    date: string;
+    room: string;
 }
 
 const App: React.FC = () => {

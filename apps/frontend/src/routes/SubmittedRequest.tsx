@@ -7,8 +7,8 @@ interface FormData {
     device: string;
     quantity: string;
     reason: string;
-    dateTime: string;
-    roomLocation: string;
+    date: string;
+    room: string;
 }
 
 const SubmittedRequests: React.FC<{ data: FormData[] }> = ({ data }) => {
@@ -40,8 +40,8 @@ const SubmittedRequests: React.FC<{ data: FormData[] }> = ({ data }) => {
                             <p className="text-sm text-[#2c3e50]"><strong>Device:</strong> {entry.device}</p>
                             <p className="text-sm text-[#2c3e50]"><strong>Quantity:</strong> {entry.quantity}</p>
                             <p className="text-sm text-[#2c3e50]"><strong>Reason:</strong> {entry.reason}</p>
-                            <p className="text-sm text-[#2c3e50]"><strong>Date & Time:</strong> {new Date(entry.dateTime).toLocaleString()}</p>
-                            <p className="text-sm text-[#2c3e50]"><strong>Room Location:</strong> {entry.roomLocation}</p>
+                            <p className="text-sm text-[#2c3e50]"><strong>Date & Time:</strong> {new Date(entry.date).toLocaleString()}</p>
+                            <p className="text-sm text-[#2c3e50]"><strong>Room Location:</strong> {entry.room}</p>
                             <hr className="my-2 border-gray-300" />
                         </div>
                     ))
