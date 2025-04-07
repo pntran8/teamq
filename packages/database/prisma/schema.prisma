@@ -17,11 +17,9 @@ model Employee {
   eid   Int      @id @default(autoincrement())
   name String
   dept  String
-  department             Directory                @relation(fields: [dept], references: [deptName])
-  medicalServiceRequest MedicalServiceRequest[] //Links tables
-  interpreterRequest InterpreterRequest[]
-  login EmployeeLogin?
-
+  medicalServiceRequest MedicalServiceRequest[]  //Links tables
+  interpreterRequest InterpreterRequest[]  //Links tables
+  login EmployeeLogin?  //Links tables
 }
 
 model EmployeeLogin {
@@ -60,7 +58,6 @@ model Directory {
   floor Int
   room Int
   description String
-  employees Employee[]
 }
 
 
