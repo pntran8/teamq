@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import LoginForm from "./LoginForm";
 import DirectoryPage from "./directory-page";
 import MedicalDeviceRequestForm from "./MedicalRequestForm.tsx";
+import AdminPage from './routes/AdminPage.tsx';
 
 import HomePageHeader from "../components/home-page-header";
 import HomePageFooter from "../components/home-page-footer";
@@ -16,6 +17,10 @@ const HomePage = () => {
 
     const handleGotoDirectory = () => {
         navigate("/directory");
+    };
+
+    const handleGotoAdmin = () => {
+        navigate("/AdminPage");
     };
 
     const handleGoToMedicalDevice = () => {
