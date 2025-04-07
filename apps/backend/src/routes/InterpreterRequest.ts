@@ -8,14 +8,14 @@ router.post('/', async function (req: Request, res: Response) {
     try {
         console.log('printing out requests here:');
         console.log(req.body); // recieved the submitted form
-        const newDate = new Date(req.body.dateTime);
+        const newDate = new Date(req.body.date);
 
         //const requests = await PrismaClient.interpreterRequest.findMany();
         const requests = await PrismaClient.interpreterRequest.create({
             data: {
                 email: req.body.email,
                 language: req.body.language,
-                location: req.body.roomLocation,
+                room: parseInt(req.body.room),
                 date: newDate.toISOString(),
                 employeeID: parseInt(req.body.employeeID),
             },

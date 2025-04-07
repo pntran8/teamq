@@ -8,8 +8,8 @@ interface FormData {
     device: string;
     quantity: string;
     reason: string;
-    dateTime: string;
-    roomLocation: string;
+    date: string;
+    room: string;
 }
 
 const MedicalDeviceRequestForm: React.FC<{ onSubmit: (data: FormData) => void }> = ({ onSubmit }) => {
@@ -19,8 +19,8 @@ const MedicalDeviceRequestForm: React.FC<{ onSubmit: (data: FormData) => void }>
         device: '',
         quantity: '',
         reason: '',
-        dateTime: '',
-        roomLocation: ''
+        date: '',
+        room: ''
     });
 
     const navigate = useNavigate();
@@ -38,8 +38,8 @@ const MedicalDeviceRequestForm: React.FC<{ onSubmit: (data: FormData) => void }>
             device: '',
             quantity: '',
             reason: '',
-            dateTime: '',
-            roomLocation: ''
+            date: '',
+            room: ''
         });
         navigate('/submissions');
     };
@@ -98,16 +98,16 @@ const MedicalDeviceRequestForm: React.FC<{ onSubmit: (data: FormData) => void }>
                     />
                     <input
                         type="datetime-local"
-                        name="dateTime"
-                        value={formData.dateTime}
+                        name="date"
+                        value={formData.date}
                         onChange={handleChange}
                         required
                         className="w-full p-2 border border-white/20 rounded-md text-sm"
                     />
                     <input
                         type="text"
-                        name="roomLocation"
-                        value={formData.roomLocation}
+                        name="room"
+                        value={formData.room}
                         onChange={handleChange}
                         placeholder="Room Location"
                         required

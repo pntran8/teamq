@@ -7,8 +7,8 @@ interface InterpreterFormData {
     email: string;
     language: string;
     otherLanguage: string;
-    roomLocation: string;
-    dateTime: string;  // Added dateTime field
+    room: string;
+    date: string;  // Added dateTime field
     employeeID: string;
 }
 
@@ -18,8 +18,8 @@ const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) =
         email: '',
         language: '',
         otherLanguage: '',
-        roomLocation: '',
-        dateTime: '',  // Initializing dateTime field
+        room: '',
+        date: '',  // Initializing dateTime field
         employeeID: "1" //Needs to be set by finding out who is logged in later on
     });
 
@@ -37,8 +37,8 @@ const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) =
             email: '',
             language: '',
             otherLanguage: '',
-            roomLocation: '',
-            dateTime: '',  // Resetting dateTime after submission
+            room: '',
+            date: '',  // Resetting dateTime after submission
             employeeID: "1"
         });
         navigate('/interpreter-submissions');
@@ -91,15 +91,15 @@ const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) =
                     )}
                     <input
                         type="datetime-local"
-                        name="dateTime"  // Added dateTime input above room location
-                        value={formData.dateTime}
+                        name="date"  // Added dateTime input above room location
+                        value={formData.date}
                         onChange={handleChange}
                         required
                     />
                     <input
                         type="text"
-                        name="roomLocation"
-                        value={formData.roomLocation}
+                        name="room"
+                        value={formData.room}
                         onChange={handleChange}
                         placeholder="Room Location"
                         required
