@@ -6443,6 +6443,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"dom@npm:^0.0.3":
+  version: 0.0.3
+  resolution: "dom@npm:0.0.3"
+  checksum: 10c0/382bd8fb07af5d032037338ea2817669d1dd67f2d4bb0439e13a048c61a57ee049b980a14803f41bbb4d209d409b9c603efa445f5af02db8182ef53611017a85
+  languageName: node
+  linkType: hard
+
 "dot-prop@npm:^4.2.1":
   version: 4.2.1
   resolution: "dot-prop@npm:4.2.1"
@@ -14349,6 +14356,7 @@ __metadata:
     common: "workspace:*"
     cors: "npm:^2.8.5"
     csv-parser: "npm:^3.2.0"
+    dom: "npm:^0.0.3"
     dotenv: "npm:^16.4.7"
     dotenv-cli: "npm:^7.4.4"
     eslint: "npm:^9.23.0"

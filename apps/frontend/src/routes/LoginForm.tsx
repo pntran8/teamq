@@ -3,6 +3,7 @@ import 'boxicons/css/boxicons.min.css';
 import {useNavigate} from "react-router-dom";
 import DirectoryPage from './directory-page';
 import HomePageHeader from "../components/home-page-header";
+import Back_button from "../components/back_button.tsx";
 
 const LoginForm: React.FC = () => {
     // Define and initialize state for the username, password, and rememberMe checkbox
@@ -134,6 +135,11 @@ const LoginForm: React.FC = () => {
                     >
                         Login
                     </button>
+
+                    <div className="mt-4">
+                        <Back_button/>
+                    </div>
+
                 </form>
             </div>
         </div>
