@@ -41,6 +41,10 @@ const frameworks = [
         value: "specialty",
         label: "Specialty Clinic",
     },
+    {
+        value: "wards",
+        label: "Hospital Wards",
+    }
 ]
 
 export function DirectoryCombobox() {
