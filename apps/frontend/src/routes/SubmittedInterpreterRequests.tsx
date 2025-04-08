@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import { useNavigate } from 'react-router-dom';
 import './SubmittedInterpreterRequests.css';
 
@@ -11,12 +11,31 @@ interface InterpreterFormData {
     date: string;
 }
 
-const SubmittedInterpreterRequests: React.FC<{data: InterpreterFormData[], onClick: (data2: FormData) => void}> = ({ data2 }) => {
+const SubmittedInterpreterRequests: React.FC = () => {
     const navigate = useNavigate();
+    const [interpreterRequests, setInterpreterRequests] = useState<InterpreterFormData[]>([]);
+
 
     const handleBack = () => {
         navigate(-1);
     };
+
+    useEffect(() => {
+        fetch("http://localhost:3001/api/interpreter", {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+            }
+        })
+            .then((response) => response.json())
+            .then((fetchedRequests) => {
+                console.log("Fetched interpreter requests:", fetchedRequests);
+                setInterpreterRequests(fetchedRequests);
+            })
+            .catch((error) => {
+                console.error("Error fetching interpreter requests:", error);
+            });
+    }, []);
 
     return (
         <div className="medDevRequest">
@@ -25,12 +44,12 @@ const SubmittedInterpreterRequests: React.FC<{data: InterpreterFormData[], onCli
                 <button onClick={handleBack} className="back-button">Back to form</button>
 
                 <div className="scrollable-request-list">
-                    {data.length === 0 ? (
+                    {interpreterRequests.length === 0 ? (
                         <div className="no-requests-message">
                             <p>No requests submitted yet.</p>
                         </div>
                     ) : (
-                        data.map((entry, index) => (
+                        interpreterRequests.map((entry, index) => (
                             <div key={index} className="request-entry">
                                 <p><strong>Name:</strong> {entry.name}</p>
                                 <p><strong>Email:</strong> {entry.email}</p>
