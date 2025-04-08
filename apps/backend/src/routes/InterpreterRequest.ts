@@ -11,10 +11,11 @@ router.post('/', async function (req: Request, res: Response) {
         const newDate = new Date(req.body.date);
 
         //const requests = await PrismaClient.interpreterRequest.findMany();
+        const lang = req.body.language == 'Other' ? req.body.otherLanguage : req.body.language;
         const requests = await PrismaClient.interpreterRequest.create({
             data: {
                 email: req.body.email,
-                language: req.body.language,
+                language: lang,
                 room: parseInt(req.body.room),
                 date: newDate,
                 employeeID: parseInt(req.body.employeeID),
