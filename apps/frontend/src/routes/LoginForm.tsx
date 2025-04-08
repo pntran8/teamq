@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import 'boxicons/css/boxicons.min.css';
 import {useNavigate} from "react-router-dom";
-import DirectoryPage from './routes/directory-page';
+import DirectoryPage from './directory-page';
 import HomePageHeader from "../components/home-page-header";
 
 const LoginForm: React.FC = () => {
@@ -127,10 +127,6 @@ const LoginForm: React.FC = () => {
                         </label>
                     </div>
 
-                    <div className="relative mb-6 text-sm color-red5">
-                        {setError()}
-                    </div>
-                    {
 
                     <button
                         type="submit"
