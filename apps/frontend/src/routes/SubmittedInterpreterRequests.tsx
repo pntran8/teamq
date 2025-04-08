@@ -11,7 +11,7 @@ interface InterpreterFormData {
     date: string;
 }
 
-const SubmittedInterpreterRequests: React.FC<{ data: InterpreterFormData[] }> = ({ data }) => {
+const SubmittedInterpreterRequests: React.FC<{data: InterpreterFormData[], onClick: (data2: FormData) => void}> = ({ data2 }) => {
     const navigate = useNavigate();
 
     const handleBack = () => {
@@ -34,7 +34,7 @@ const SubmittedInterpreterRequests: React.FC<{ data: InterpreterFormData[] }> = 
                             <div key={index} className="request-entry">
                                 <p><strong>Name:</strong> {entry.name}</p>
                                 <p><strong>Email:</strong> {entry.email}</p>
-                                <p><strong>Language:</strong> {entry.language === 'Other' ? entry.otherLanguage : entry.language}</p>
+                                <p><strong>Language:</strong> {entry.language}</p>
                                 <p><strong>Date & Time:</strong> {new Date(entry.date).toLocaleString()}</p>
                                 <p><strong>Room Location:</strong> {entry.room}</p>
                                 <hr />
