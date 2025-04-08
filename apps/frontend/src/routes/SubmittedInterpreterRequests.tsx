@@ -8,7 +8,7 @@ interface InterpreterFormData {
     language: string;
     otherLanguage: string;
     room: string;
-    date: string;  // Added dateTime field
+    date: string;
 }
 
 const SubmittedInterpreterRequests: React.FC<{ data: InterpreterFormData[] }> = ({ data }) => {
@@ -26,7 +26,9 @@ const SubmittedInterpreterRequests: React.FC<{ data: InterpreterFormData[] }> = 
 
                 <div className="scrollable-request-list">
                     {data.length === 0 ? (
-                        <p>No requests submitted yet.</p>
+                        <div className="no-requests-message">
+                            <p>No requests submitted yet.</p>
+                        </div>
                     ) : (
                         data.map((entry, index) => (
                             <div key={index} className="request-entry">
@@ -46,3 +48,4 @@ const SubmittedInterpreterRequests: React.FC<{ data: InterpreterFormData[] }> = 
 };
 
 export default SubmittedInterpreterRequests;
+
