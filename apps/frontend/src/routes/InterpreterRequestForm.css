@@ -4,29 +4,37 @@ html, body {
     margin: 0;
     padding: 0;
     background: url('../../public/hospitalblurry.jpg') no-repeat center center;
+    background-size: cover;
+    font-family: Arial, sans-serif;
 }
 
-/* Apply the background image to the body */
+/* Main container with scrollable content if needed */
 div.medDevRequest {
-    background-size: cover;
-    background-attachment: fixed;
     width: 100vw;
     height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
+    overflow-y: auto; /* Enables scroll on overflow */
+    background-size: cover;
+    background-attachment: fixed;
+    padding: 20px; /* Prevent form from touching screen edges */
+    box-sizing: border-box;
 }
 
 /* Form container styling */
 .form-container {
     max-width: 500px;
+    max-height: 90vh; /* Limit height to allow scrolling */
+    overflow-y: auto; /* Scrollable when content overflows */
     padding: 20px;
     background: #98aad2;
     border-radius: 15px;
     text-align: center;
     box-sizing: border-box;
     width: 100%;
-    margin: 0;
+    scrollbar-width: thin;
+    scrollbar-color: #1e2749 #e0e0e0;
 }
 
 /* Title styling */
@@ -37,7 +45,7 @@ div.medDevRequest {
     font-weight: bold;
 }
 
-/* Input, select, and textarea styling */
+/* Input, select styling */
 input, select {
     width: 100%;
     padding: 10px;
@@ -48,7 +56,7 @@ input, select {
     box-sizing: border-box;
 }
 
-/* Submit and navigation buttons */
+/* Buttons styling */
 .submit-button, .button {
     margin-top: 10px;
     width: 100%;
