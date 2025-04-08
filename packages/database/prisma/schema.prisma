@@ -17,8 +17,16 @@ model Employee {
   eid   Int      @id @default(autoincrement())
   name String
   dept  String
-  medicalServiceRequest MedicalServiceRequest[] //Links tables
-  interpreterRequest InterpreterRequest[]
+  medicalServiceRequest MedicalServiceRequest[]  //Links tables
+  interpreterRequest InterpreterRequest[]  //Links tables
+  login EmployeeLogin?  //Links tables
+}
+
+model EmployeeLogin {
+  eid   Int      @id @default(autoincrement())
+  username String
+  password  String
+  employee Employee @relation(fields: [eid], references: [eid])
 }
 
 //Service request table
@@ -42,6 +50,13 @@ model InterpreterRequest {
   date  DateTime
   employee Employee @relation(fields: [employeeID], references: [eid])
   employeeID Int
+}
+
+model Directory {
+  deptName String @id
+  building String
+  floor Int
+  room Int
 }
 
 

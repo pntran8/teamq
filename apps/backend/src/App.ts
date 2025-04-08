@@ -8,6 +8,7 @@ import employeeRouter from './routes/Employee.ts';
 import assignedRouter from './routes/Assigned.ts';
 import requestsRouter from './routes/MedicalServiceRequest.ts';
 import interpreterRouter from './routes/InterpreterRequest.ts';
+import directoryRouter from './routes/Directory.ts';
 import { API_ROUTES } from 'common/src/constants';
 
 const app: Express = express(); // Setup the backend
@@ -42,6 +43,7 @@ app.use(API_ROUTES.EMPLOYEE, employeeRouter);
 app.use(API_ROUTES.REQUESTS, requestsRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
 app.use(API_ROUTES.INTERPRETER, interpreterRouter);
+app.use(API_ROUTES.DIRECTORY, directoryRouter);
 //console.log(API_ROUTES);
 /*
 backend:dev:   HEALTHCHECK: '/api/healthcheck',
