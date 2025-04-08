@@ -1,4 +1,88 @@
+import { useState, useEffect } from "react";
 
+export default function ServiceRequestForm() {
+    const [formData, setFormData] = useState({
+        requester: "",
+        location: "",
+        requestType: "",
+        notes: "",
+    });
+    const [submitted, setSubmitted] = useState(false);
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const res = await fetch("/api/service-request", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formData),
+        });
+        if (res.ok) {
+            setSubmitted(true);
+        } else {
+            alert("Failed to submit request");
+        }
+    };
+
+    return (
+        <div className="service-requests-container">
+            <h2 className="text-xl font-bold mb-4">Submit a Service Request</h2>
+            {submitted ? (
+                <div className="text-green-600 font-semibold">Request submitted successfully!</div>
+            ) : (
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <input
+                        type="text"
+                        name="requester"
+                        placeholder="Your Name"
+                        value={formData.requester}
+                        onChange={handleChange}
+                        className="w-full p-2 border rounded"
+                        required
+                    />
+                    <input
+                        type="text"
+                        name="location"
+                        placeholder="Location"
+                        value={formData.location}
+                        onChange={handleChange}
+                        className="w-full p-2 border rounded"
+                        required
+                    />
+                    <select
+                        name="requestType"
+                        value={formData.requestType}
+                        onChange={handleChange}
+                        className="w-full p-2 border rounded"
+                        required
+                    >
+                        <option value="">Select Request Type</option>
+                        <option value="Cleaning">Cleaning</option>
+                        <option value="Interpreter">Interpreter</option>
+                        <option value="Transport">Transport</option>
+                        <option value="Security">Security</option>
+                    </select>
+                    <textarea
+                        name="notes"
+                        placeholder="Additional Notes"
+                        value={formData.notes}
+                        onChange={handleChange}
+                        className="w-full p-2 border rounded"
+                    />
+                    <button
+                        type="submit"
+                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                        Submit
+                    </button>
+                </form>
+            )}
+        </div>
+    );
+}
 
 import { useEffect, useState } from "react";
 

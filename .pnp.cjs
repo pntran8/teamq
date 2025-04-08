@@ -2187,15 +2187,6 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
-    ["@remix-run/router", [\
-      ["npm:1.23.0", {\
-        "packageLocation": "./.yarn/cache/@remix-run-router-npm-1.23.0-f3a8bab28d-eaef5cb46a.zip/node_modules/@remix-run/router/",\
-        "packageDependencies": [\
-          ["@remix-run/router", "npm:1.23.0"]\
-        ],\
-        "linkType": "HARD"\
-      }]\
-    ]],\
     ["@rollup/pluginutils", [\
       ["npm:4.2.1", {\
         "packageLocation": "./.yarn/cache/@rollup-pluginutils-npm-4.2.1-0f52a5eba2-3ee56b2c8f.zip/node_modules/@rollup/pluginutils/",\
@@ -6739,6 +6730,13 @@ const RAW_RUNTIME_STATE =
           ["cookie", "npm:0.7.2"]\
         ],\
         "linkType": "HARD"\
+      }],\
+      ["npm:1.0.2", {\
+        "packageLocation": "./.yarn/cache/cookie-npm-1.0.2-7a4273d897-fd25fe79e8.zip/node_modules/cookie/",\
+        "packageDependencies": [\
+          ["cookie", "npm:1.0.2"]\
+        ],\
+        "linkType": "HARD"\
       }]\
     ]],\
     ["cookie-parser", [\
@@ -8927,7 +8925,7 @@ const RAW_RUNTIME_STATE =
           ["react", "npm:18.3.1"],\
           ["react-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:18.3.1"],\
           ["react-router-bootstrap", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:0.26.3"],\
-          ["react-router-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:6.30.0"],\
+          ["react-router-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:7.5.0"],\
           ["serve", "npm:14.2.4"],\
           ["shadcn", "npm:2.4.0-canary.17"],\
           ["tailwind-merge", "npm:3.2.0"],\
@@ -14435,10 +14433,10 @@ const RAW_RUNTIME_STATE =
         ],\
         "linkType": "SOFT"\
       }],\
-      ["npm:6.30.0", {\
-        "packageLocation": "./.yarn/cache/react-router-npm-6.30.0-cd12804d8c-e6f20cf5c4.zip/node_modules/react-router/",\
+      ["npm:7.5.0", {\
+        "packageLocation": "./.yarn/cache/react-router-npm-7.5.0-1c14bdc494-fc1b4ed3ee.zip/node_modules/react-router/",\
         "packageDependencies": [\
-          ["react-router", "npm:6.30.0"]\
+          ["react-router", "npm:7.5.0"]\
         ],\
         "linkType": "SOFT"\
       }],\
@@ -14462,16 +14460,23 @@ const RAW_RUNTIME_STATE =
         ],\
         "linkType": "HARD"\
       }],\
-      ["virtual:1d44283cd07274fab2dedab76da3a28196d483c02a8b7a675160f43be5d4929af0388cfe01e49768d7c768972e5d79a4d33f36f6d69d1d8b8816d7218ae5fca0#npm:6.30.0", {\
-        "packageLocation": "./.yarn/__virtual__/react-router-virtual-b3d00ba835/0/cache/react-router-npm-6.30.0-cd12804d8c-e6f20cf5c4.zip/node_modules/react-router/",\
+      ["virtual:d39b4865026035c18f6c3058144e18dd42af83138f40eb98bb97a633de6bc1e7e0ee8f2431318c51199bdb46773fecdf9d310935c406bd036ba3da8a1e1b587b#npm:7.5.0", {\
+        "packageLocation": "./.yarn/__virtual__/react-router-virtual-9d50f20fab/0/cache/react-router-npm-7.5.0-1c14bdc494-fc1b4ed3ee.zip/node_modules/react-router/",\
         "packageDependencies": [\
-          ["react-router", "virtual:1d44283cd07274fab2dedab76da3a28196d483c02a8b7a675160f43be5d4929af0388cfe01e49768d7c768972e5d79a4d33f36f6d69d1d8b8816d7218ae5fca0#npm:6.30.0"],\
-          ["@remix-run/router", "npm:1.23.0"],\
+          ["react-router", "virtual:d39b4865026035c18f6c3058144e18dd42af83138f40eb98bb97a633de6bc1e7e0ee8f2431318c51199bdb46773fecdf9d310935c406bd036ba3da8a1e1b587b#npm:7.5.0"],\
+          ["@types/cookie", "npm:0.6.0"],\
           ["@types/react", "npm:18.3.20"],\
-          ["react", "npm:18.3.1"]\
+          ["@types/react-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:18.3.6"],\
+          ["cookie", "npm:1.0.2"],\
+          ["react", "npm:18.3.1"],\
+          ["react-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:18.3.1"],\
+          ["set-cookie-parser", "npm:2.7.1"],\
+          ["turbo-stream", "npm:2.4.0"]\
         ],\
         "packagePeers": [\
+          "@types/react-dom",\
           "@types/react",\
+          "react-dom",\
           "react"\
         ],\
         "linkType": "HARD"\
@@ -14493,7 +14498,7 @@ const RAW_RUNTIME_STATE =
           ["@types/react-router-dom", "npm:5.3.3"],\
           ["prop-types", "npm:15.8.1"],\
           ["react", "npm:18.3.1"],\
-          ["react-router-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:6.30.0"]\
+          ["react-router-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:7.5.0"]\
         ],\
         "packagePeers": [\
           "@types/react-router-dom",\
@@ -14512,23 +14517,22 @@ const RAW_RUNTIME_STATE =
         ],\
         "linkType": "SOFT"\
       }],\
-      ["npm:6.30.0", {\
-        "packageLocation": "./.yarn/cache/react-router-dom-npm-6.30.0-1f071698cd-262954ba89.zip/node_modules/react-router-dom/",\
+      ["npm:7.5.0", {\
+        "packageLocation": "./.yarn/cache/react-router-dom-npm-7.5.0-21471efcbf-30fccb3948.zip/node_modules/react-router-dom/",\
         "packageDependencies": [\
-          ["react-router-dom", "npm:6.30.0"]\
+          ["react-router-dom", "npm:7.5.0"]\
         ],\
         "linkType": "SOFT"\
       }],\
-      ["virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:6.30.0", {\
-        "packageLocation": "./.yarn/__virtual__/react-router-dom-virtual-1d44283cd0/0/cache/react-router-dom-npm-6.30.0-1f071698cd-262954ba89.zip/node_modules/react-router-dom/",\
+      ["virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:7.5.0", {\
+        "packageLocation": "./.yarn/__virtual__/react-router-dom-virtual-d39b486502/0/cache/react-router-dom-npm-7.5.0-21471efcbf-30fccb3948.zip/node_modules/react-router-dom/",\
         "packageDependencies": [\
-          ["react-router-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:6.30.0"],\
-          ["@remix-run/router", "npm:1.23.0"],\
+          ["react-router-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:7.5.0"],\
           ["@types/react", "npm:18.3.20"],\
           ["@types/react-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:18.3.6"],\
           ["react", "npm:18.3.1"],\
           ["react-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:18.3.1"],\
-          ["react-router", "virtual:1d44283cd07274fab2dedab76da3a28196d483c02a8b7a675160f43be5d4929af0388cfe01e49768d7c768972e5d79a4d33f36f6d69d1d8b8816d7218ae5fca0#npm:6.30.0"]\
+          ["react-router", "virtual:d39b4865026035c18f6c3058144e18dd42af83138f40eb98bb97a633de6bc1e7e0ee8f2431318c51199bdb46773fecdf9d310935c406bd036ba3da8a1e1b587b#npm:7.5.0"]\
         ],\
         "packagePeers": [\
           "@types/react-dom",\
@@ -15351,6 +15355,15 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/set-blocking-npm-2.0.0-49e2cffa24-9f8c1b2d80.zip/node_modules/set-blocking/",\
         "packageDependencies": [\
           ["set-blocking", "npm:2.0.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["set-cookie-parser", [\
+      ["npm:2.7.1", {\
+        "packageLocation": "./.yarn/cache/set-cookie-parser-npm-2.7.1-0e92d9e679-060c198c4c.zip/node_modules/set-cookie-parser/",\
+        "packageDependencies": [\
+          ["set-cookie-parser", "npm:2.7.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -16934,6 +16947,15 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/unplugged/turbo-linux-arm64-npm-2.5.0-1e47222b22/node_modules/turbo-linux-arm64/",\
         "packageDependencies": [\
           ["turbo-linux-arm64", "npm:2.5.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["turbo-stream", [\
+      ["npm:2.4.0", {\
+        "packageLocation": "./.yarn/cache/turbo-stream-npm-2.4.0-e0cec53097-e68b2569f1.zip/node_modules/turbo-stream/",\
+        "packageDependencies": [\
+          ["turbo-stream", "npm:2.4.0"]\
         ],\
         "linkType": "HARD"\
       }]\

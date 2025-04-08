@@ -8,7 +8,7 @@ import SubmittedRequests from './routes/SubmittedRequest.tsx';
 import LoginForm from './routes/LoginForm.tsx';
 import InterpreterRequestForm from './routes/InterpreterRequestForm.tsx';
 import SubmittedInterpreterRequests from './routes/SubmittedInterpreterRequests.tsx';
-import ServiceRequestsPage from './routes/ServiceRequestsPage';
+import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
 
 interface FormData {
     name: string;
