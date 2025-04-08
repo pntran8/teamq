@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import './AdminPage.css';
 
 interface CSVRow {
     [key: string]: string;
@@ -8,15 +7,14 @@ interface CSVRow {
 
 const AdminPage: React.FC = () => {
     const [csvData, setCsvData] = useState<CSVRow[]>([]);
-    const [fileName, setFileName] = useState<string>(''); // For displaying the selected file name
+    const [fileName, setFileName] = useState<string>('');
     const navigate = useNavigate();
 
-    // Handle CSV File Upload
     const handleCSVUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (!file) return;
 
-        setFileName(file.name); // Set the file name to display
+        setFileName(file.name);
 
         const reader = new FileReader();
         reader.onload = () => {
@@ -27,24 +25,20 @@ const AdminPage: React.FC = () => {
         reader.readAsText(file);
     };
 
-    // Basic CSV Parsing Logic
     const parseCSV = (csvText: string): CSVRow[] => {
         const lines = csvText.trim().split('\n');
         const headers = lines[0].split(',');
 
-        const result: CSVRow[] = lines.slice(1).map((line) => {
+        return lines.slice(1).map((line) => {
             const values = line.split(',');
             const row: CSVRow = {};
             headers.forEach((header, index) => {
-                row[header] = values[index] || ''; // Map headers to values
+                row[header] = values[index] || '';
             });
             return row;
         });
-
-        return result;
     };
 
-    // Handle CSV Export
     const handleExport = () => {
         if (csvData.length === 0) {
             alert('No data to export.');
@@ -53,10 +47,9 @@ const AdminPage: React.FC = () => {
 
         const headers = Object.keys(csvData[0]);
         const csvContent = [
-            headers.join(','), // Header row
-            ...csvData.map((row) => headers.map((header) => row[header]).join(',')), // Data rows
-        ]
-            .join('\n');
+            headers.join(','),
+            ...csvData.map((row) => headers.map((header) => row[header]).join(',')),
+        ].join('\n');
 
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -70,44 +63,47 @@ const AdminPage: React.FC = () => {
     };
 
     return (
-        <div className="adminPage">
-            <div className="form-container">
-                <h2>Admin Page</h2>
-                <h3>Manage CSV Data</h3>
+        <div
+            className="min-h-screen w-full flex items-center justify-center bg-cover bg-center relative"
+            style={{ backgroundImage: "url('/hospitalblurry.jpg')" }}
+        >
+            <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-[#b5d6e6b3] z-0" />
 
-                <div className="file-upload-container">
-                    {/* Hidden file input styled to look like a button */}
+            <div className="relative z-10 w-full max-w-md bg-[#98aad2e6] text-[#1e2749] rounded-3xl px-8 py-10 shadow-lg">
+                <h2 className="text-3xl font-bold text-center mb-4">Admin Page</h2>
+                <h3 className="text-xl font-semibold text-center mb-6">Manage CSV Data</h3>
+
+                {/* Upload Button */}
+                <div className="flex flex-col items-center space-y-2 mb-6">
                     <input
                         id="csv-file"
                         type="file"
                         accept=".csv"
                         onChange={handleCSVUpload}
-                        className="file-input"
+                        className="hidden"
                     />
                     <button
-                        className="submit-button"
                         onClick={() => document.getElementById('csv-file')?.click()}
+                        className="w-full h-12 rounded-full bg-[#1e2749] text-white font-semibold hover:bg-[#35408f] transition"
                     >
                         Import CSV
                     </button>
-                    {fileName && <p className="file-name">Selected file: {fileName}</p>}
-                </div>
-
-                <div className="button-container">
-                    <button onClick={handleExport} className="submit-button">
-                        Export CSV
-                    </button>
+                    {fileName && (
+                        <p className="text-sm text-[#1e2749]/80">Selected file: {fileName}</p>
+                    )}
                 </div>
 
                 {/* CSV Preview */}
                 {csvData.length > 0 && (
-                    <div className="csv-preview">
-                        <h3>Preview Data:</h3>
-                        <table>
+                    <div className="bg-white rounded-lg shadow-md p-4 mb-6 overflow-x-auto max-h-60 overflow-y-auto">
+                        <h4 className="text-base font-semibold mb-2">Preview Data:</h4>
+                        <table className="w-full text-sm border-collapse">
                             <thead>
                             <tr>
                                 {Object.keys(csvData[0]).map((header, idx) => (
-                                    <th key={idx}>{header}</th>
+                                    <th key={idx} className="border px-2 py-1 bg-[#f2f2f2] text-left">
+                                        {header}
+                                    </th>
                                 ))}
                             </tr>
                             </thead>
@@ -115,7 +111,9 @@ const AdminPage: React.FC = () => {
                             {csvData.map((row, rowIndex) => (
                                 <tr key={rowIndex}>
                                     {Object.values(row).map((value, cellIndex) => (
-                                        <td key={cellIndex}>{value}</td>
+                                        <td key={cellIndex} className="border px-2 py-1 bg-[#fafafa]">
+                                            {value}
+                                        </td>
                                     ))}
                                 </tr>
                             ))}
@@ -124,9 +122,18 @@ const AdminPage: React.FC = () => {
                     </div>
                 )}
 
-                {/* Back to Home */}
-                <div className="button-container">
-                    <button onClick={() => navigate('/')} className="submit-button">
+                {/* Stacked Buttons */}
+                <div className="space-y-4">
+                    <button
+                        onClick={handleExport}
+                        className="w-full h-12 rounded-full bg-[#1e2749] text-white font-semibold hover:bg-[#35408f] transition"
+                    >
+                        Export CSV
+                    </button>
+                    <button
+                        onClick={() => navigate('/')}
+                        className="w-full h-12 rounded-full bg-[#1e2749] text-white font-semibold hover:bg-[#35408f] transition"
+                    >
                         Back to Home
                     </button>
                 </div>
