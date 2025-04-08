@@ -31,7 +31,7 @@ const HomePage = () => {
             <HomePageHeader />
 
             <div className="relative w-full flex-grow pb-50 bg-gradient-to-r from-highlight to-contrast">
-                <img className="w-full" src="../../public/HospitalBackDrop.png" alt="Hospital Background" />
+                <img className="w-full" src="../../HospitalBackDrop.png" alt="Hospital Background" />
 
                 <div className="text-center absolute top-[10vh] left-[5vw] text-highlight text-[2vw] resize font-bold">
                     <p>
@@ -46,7 +46,7 @@ const HomePage = () => {
                         type="button"
                         onClick={handleGotoLogin}
                     >
-                        <img className="w-1/5 pb-5" src="../../public/staff_login.png" alt="Staff Login" />
+                        <img className="w-1/5 pb-5" src="../../staff_login.png" alt="Staff Login" />
                         <p>Staff Login</p>
                     </button>
 

@@ -19,10 +19,10 @@ const SubmittedRequests: React.FC<{ data: FormData[] }> = ({ data }) => {
     };
 
     return (
-        <div className="min-h-screen bg-cover bg-center bg-fixed flex justify-center items-center" style={{ backgroundImage: 'url(../../public/hospitalblurry.jpg)' }}>
+        <div className="min-h-screen bg-cover bg-center bg-fixed flex justify-center items-center" style={{ backgroundImage: 'url(../../hospitalblurry.jpg)' }}>
             <div className="max-w-md p-5 bg-[#98aad2] rounded-lg text-center w-full mx-auto">
                 <h2 className="text-2xl font-bold text-[#1e2749] mb-4">Submitted Requests</h2>
-
+x
                 <button
                     onClick={handleBack}
                     className="w-full p-2 bg-[#1e2749] text-white text-sm rounded-lg cursor-pointer hover:bg-[#35408f] transition-colors mb-4"

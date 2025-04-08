@@ -45,7 +45,7 @@ const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) =
     };
 
     return (
-        <div className="medDevRequest" style={{ backgroundImage: 'url(../../public/hospitalblurry.jpg)' }}>
+        <div className="medDevRequest" style={{ backgroundImage: 'url(../../hospitalblurry.jpg)' }}>
             <div className="form-container">
                 <h2>Interpreter Request Form</h2>
                 <form onSubmit={handleSubmit}>

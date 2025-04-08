@@ -34,7 +34,7 @@ const LoginForm: React.FC = () => {
     return (
         <div
             className="min-h-screen w-full flex items-center justify-center bg-cover bg-center relative"
-            style={{ backgroundImage: 'url(../../public/hospitalblurry.jpg)' }}
+            style={{ backgroundImage: 'url(../../hospitalblurry.jpg)' }}
         >
             {/* Gradient overlay */}
             <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-[#b5d6e6b3] z-0"></div>
