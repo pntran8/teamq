@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import 'boxicons/css/boxicons.min.css';
 import {useNavigate} from "react-router-dom";
+import DirectoryPage from './routes/directory-page';
+import HomePageHeader from "../components/home-page-header";
 
 const LoginForm: React.FC = () => {
     // Define and initialize state for the username, password, and rememberMe checkbox
@@ -63,26 +65,40 @@ const LoginForm: React.FC = () => {
     };
 
     return (
-        //background image
+
+        <div className="h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
+            <HomePageHeader />
+
         <div
-            className="min-h-screen w-full flex items-center justify-center bg-cover bg-center relative"
+            className="min-h-screen w-full flex items-center justify-end bg-cover bg-center relative"
             style={{ backgroundImage: 'url(../../public/hospitalblurry.jpg)' }}
         >
-            {/* Gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-[#b5d6e6b3] z-0"></div>
+            <div className="text-center absolute top-45 right-180 text-3xl font-bold text-[#1e2749]">
+                Find the right path to your doctor
+            </div>
 
-            <div className="relative z-10 bg-[#98aad2e6] text-[#1e2749] w-full max-w-md rounded-3xl px-8 py-10 shadow-lg">
+            <div className="italic absolute top-75 right-190 text-3xl text-[#1e2749]">
+                Make Navigation Easier
+            </div>
+
+            {/* Gradient overlay */}
+            <div className="absolute inset-0 bg-gradient-to-b from-[#00B1FF]/30 to-white/10 z-0"></div>
+
+
+            <div className="relative z-10 bg-[#98aad2e6] text-[#1e2749] w-[450px] h-[550 px] max-w-md rounded-4xl px-8 py-10 shadow-lg mr-20">
+
+
                 <form onSubmit={handleSubmit}>
                     <h1 className="text-3xl font-semibold text-center mb-8 font-poppins">Login</h1>
 
-                    <div className="relative mb-6">
+                    <div className="relative mb-6 rounded-4xl">
                         <input
                             type="text"
                             placeholder="Username"
                             required
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
-                            className="w-full rounded-full border-2 border-white/20 bg-transparent py-3 px-5 pr-12 text-sm text-[#1e2749] placeholder:text-[#1e2749]/70 outline-none"
+                            className="w-full rounded-4xl border-2 border-white/20 bg-transparent py-3 px-5 pr-30 text-sm text-[#1e2749] placeholder:text-[#1e2749]/70 outline-none"
                         />
                         <i className="bx bxs-user absolute top-3.5 right-4 text-lg text-[#1e2749]"></i>
                     </div>
@@ -94,7 +110,7 @@ const LoginForm: React.FC = () => {
                             required
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full rounded-full border-2 border-white/20 bg-transparent py-3 px-5 pr-12 text-sm text-[#1e2749] placeholder:text-[#1e2749]/70 outline-none"
+                            className="w-full rounded-4xl border-2 border-white/20 bg-transparent py-3 px-5 pr-12 text-sm text-[#1e2749] placeholder:text-[#1e2749]/70 outline-none"
                         />
                         <i className="bx bxs-lock-alt absolute top-3.5 right-4 text-lg text-[#1e2749]"></i>
                     </div>
@@ -111,15 +127,19 @@ const LoginForm: React.FC = () => {
                         </label>
                     </div>
 
+
+
                     <button
                         type="submit"
-                        className="w-full h-12 rounded-full bg-[#faf9f6] font-semibold text-base hover:bg-[#e0e0dc] transition-colors duration-200"
+                        className="w-full h-12 rounded-full bg-[#faf9f6] font-family:oswald text-base hover:bg-[#e0e0dc] transition-colors duration-200"
                     >
                         Login
                     </button>
                 </form>
             </div>
         </div>
+        </div>
+
     );
 };
 
