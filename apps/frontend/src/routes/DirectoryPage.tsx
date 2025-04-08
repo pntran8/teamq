@@ -1,63 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import DirectoryBanner from '../components/directory-banner';
-import DirectingMap from "../components/DirectingMap.tsx";
-import AddressInputBox from "../components/AddressInputBox.tsx";
-import { useJsApiLoader } from '@react-google-maps/api';
+import MapContainer from "../components/MapContainer.tsx";
 
 // destination coordinates
 // im setting it to WPI for now - An
 // dest N W
 const destination = { lat: 42.2741, lng: -71.8080 };
-
-const libraries: ("marker" | "places")[] = ['marker', 'places'];
-
-interface MapContainerProps {
-    apiKey: string;
-    originAddress: string | null;
-    destination: google.maps.LatLngLiteral;
-    handleAddressSubmit: (address: string) => void;
-}
-
-const MapContainer: React.FC<MapContainerProps> = ({ 
-    apiKey, 
-    originAddress, 
-    destination, 
-    handleAddressSubmit 
-}) => {
-    const { isLoaded, loadError } = useJsApiLoader({
-        googleMapsApiKey: apiKey,
-        libraries: libraries 
-    });
-
-    if (loadError) {
-        console.error("Error loading Google Maps script with fetched key:", loadError);
-        return (
-            <div className="p-4 bg-red-100 border border-red-400 text-red-700 rounded">
-                <strong className="font-bold">Error: </strong>
-                <span>Failed to load Google Maps. Please check your internet connection and try again.</span>
-            </div>
-        );
-    }
-
-    if (!isLoaded) {
-        return (
-            <div className="p-4 bg-blue-100 border border-blue-400 text-blue-700 rounded">
-                Loading Google Maps...
-            </div>
-        );
-    }
-
-    return (
-        <>
-            <div>
-                <AddressInputBox onSubmit={handleAddressSubmit} isLoaded={isLoaded} />
-            </div>
-            <div className="h-[calc(100vh-200px)] w-full p-5">
-                <DirectingMap origin={originAddress} destination={destination} isLoaded={isLoaded} />
-            </div>
-        </>
-    );
-};
 
 const DirectoryPage = () => {
     const [originAddress, setOriginAddress] = useState<string | null>(null);

@@ -38,7 +38,7 @@
     "vitest": "^3.0.9"
   },
   "dependencies": {
-    "@prisma/client": "^6.5.0",
+    "@prisma/client": "^6.6.0",
     "boxicons": "^2.1.4",
     "common": "workspace:*",
     "cors": "^2.8.5",
@@ -48,7 +48,7 @@
     "express": "^5.1.0",
     "generate": "^0.14.0",
     "multer": "^1.4.5-lts.2",
-    "prisma": "^6.5.0",
+    "prisma": "^6.6.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "ts-node": "^10.9.2",

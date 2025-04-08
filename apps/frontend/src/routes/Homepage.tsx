@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from "react-router-dom";
 import LoginForm from "./LoginForm";
-import DirectoryPage from "./directory-page";
+import DirectoryPage from "./DirectoryPage.tsx";
 import MedicalDeviceRequestForm from "./MedicalRequestForm.tsx";
 
 import HomePageHeader from "../components/home-page-header";
