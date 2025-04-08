@@ -1,145 +1,41 @@
-import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import bgImage from "../../public/hospitalblurry.jpg";
 
-export default function ServiceRequestForm() {
-    const [formData, setFormData] = useState({
-        requester: "",
-        location: "",
-        requestType: "",
-        notes: "",
-    });
-    const [submitted, setSubmitted] = useState(false);
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
-    };
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        const res = await fetch("/api/service-request", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(formData),
-        });
-        if (res.ok) {
-            setSubmitted(true);
-        } else {
-            alert("Failed to submit request");
-        }
-    };
-
+export default function ServiceRequestsPage() {
     return (
-        <div className="service-requests-container">
-            <h2 className="text-xl font-bold mb-4">Submit a Service Request</h2>
-            {submitted ? (
-                <div className="text-green-600 font-semibold">Request submitted successfully!</div>
-            ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <input
-                        type="text"
-                        name="requester"
-                        placeholder="Your Name"
-                        value={formData.requester}
-                        onChange={handleChange}
-                        className="w-full p-2 border rounded"
-                        required
-                    />
-                    <input
-                        type="text"
-                        name="location"
-                        placeholder="Location"
-                        value={formData.location}
-                        onChange={handleChange}
-                        className="w-full p-2 border rounded"
-                        required
-                    />
-                    <select
-                        name="requestType"
-                        value={formData.requestType}
-                        onChange={handleChange}
-                        className="w-full p-2 border rounded"
-                        required
+        <div
+            className="min-h-screen flex items-center justify-center bg-cover bg-center px-4"
+            style={{ backgroundImage: `url(${bgImage})` }}
+        >
+            <div className="w-full max-w-md p-8 bg-[#98aad2] bg-opacity-90 rounded-xl shadow-lg text-center">
+                <h2 className="text-[#1e2749] text-2xl font-bold mb-6">
+                    Submit a Service Request
+                </h2>
+
+                <div className="flex flex-col gap-4">
+                    <Link
+                        to="/request-device"
+                        className="block w-full py-2 bg-[#1e2749] text-white rounded-md hover:bg-[#35408f] transition-colors"
                     >
-                        <option value="">Select Request Type</option>
-                        <option value="Cleaning">Cleaning</option>
-                        <option value="Interpreter">Interpreter</option>
-                        <option value="Transport">Transport</option>
-                        <option value="Security">Security</option>
-                    </select>
-                    <textarea
-                        name="notes"
-                        placeholder="Additional Notes"
-                        value={formData.notes}
-                        onChange={handleChange}
-                        className="w-full p-2 border rounded"
-                    />
-                    <button
-                        type="submit"
-                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                        Medical Device Request
+                    </Link>
+                    <Link
+                        to="/interpreter-request"
+                        className="block w-full py-2 bg-[#1e2749] text-white rounded-md hover:bg-[#35408f] transition-colors"
                     >
-                        Submit
-                    </button>
-                </form>
-            )}
-        </div>
-    );
-}
+                        Interpreter Request
+                    </Link>
+                </div>
 
-import { useEffect, useState } from "react";
-
-interface ServiceRequest {
-    id: number;
-    requester: string;
-    location: string;
-    requestType: string;
-    notes: string;
-    createdAt: string;
-}
-
-export default function ServiceRequestList() {
-    const [requests, setRequests] = useState<ServiceRequest[]>([]);
-    const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        fetch("/api/service-request")
-            .then((res) => {
-                if (!res.ok) {
-                    throw new Error("Failed to fetch service requests");
-                }
-                return res.json();
-            })
-            .then((data) => {
-                console.log("Fetched requests:", data);
-                setRequests(Array.isArray(data) ? data : []);
-            })
-            .catch((err) => setError(err.message));
-    }, []);
-
-    return (
-        <div className="p-6 max-w-3xl mx-auto">
-            <h2 className="text-2xl font-bold mb-4">All Service Requests</h2>
-            {error && <div className="text-red-600">Error: {error}</div>}
-            <table className="w-full border border-gray-300">
-                <thead>
-                    <tr className="bg-gray-100">
-                        <th className="p-2 border">Requester</th>
-                        <th className="p-2 border">Location</th>
-                        <th className="p-2 border">Type</th>
-                        <th className="p-2 border">Notes</th>
-                        <th className="p-2 border">Created At</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {Array.isArray(requests) && requests.map((req) => (
-                        <tr key={req.id} className="border-t">
-                            <td className="p-2 border">{req.requester}</td>
-                            <td className="p-2 border">{req.location}</td>
-                            <td className="p-2 border">{req.requestType}</td>
-                            <td className="p-2 border">{req.notes}</td>
-                            <td className="p-2 border">{new Date(req.createdAt).toLocaleString()}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+                <div className="mt-6">
+                    <Link
+                        to="/"
+                        className="block w-full py-2 bg-[#3A4568] text-white rounded-md hover:bg-[#35408f] transition-colors"
+                    >
+                        Back to Home
+                    </Link>
+                </div>
+            </div>
         </div>
     );
 }
