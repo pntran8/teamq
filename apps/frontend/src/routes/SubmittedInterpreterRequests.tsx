@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './SubmittedInterpreterRequests.css';
 
@@ -9,33 +9,59 @@ interface InterpreterFormData {
     otherLanguage: string;
     room: string;
     date: string;
+    employeeID: string;
+}
+
+interface Employee {
+    eid: string;
+    name: string;
+    dept: string;
 }
 
 const SubmittedInterpreterRequests: React.FC = () => {
     const navigate = useNavigate();
     const [interpreterRequests, setInterpreterRequests] = useState<InterpreterFormData[]>([]);
-
+    const [employees, setEmployees] = useState<Employee[]>([]);
 
     const handleBack = () => {
         navigate(-1);
     };
 
     useEffect(() => {
-        fetch("http://localhost:3001/api/interpreter", {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
+        // gets both interpreter requests and employee list
+        const fetchData = async () => {
+            try {
+                const [interpreterRes, employeeRes] = await Promise.all([
+                    fetch("http://localhost:3001/api/interpreter"),
+                    fetch("http://localhost:3001/api/employee")
+                ]);
+
+                const interpreterData: InterpreterFormData[] = await interpreterRes.json();
+                const employeeData: Employee[] = await employeeRes.json();
+                //console.log(employeeData);
+                console.log(interpreterData);
+
+                setInterpreterRequests(interpreterData);
+                setEmployees(employeeData);
+            } catch (error) {
+                console.error("Error fetching data:", error);
             }
-        })
-            .then((response) => response.json())
-            .then((fetchedRequests) => {
-                console.log("Fetched interpreter requests:", fetchedRequests);
-                setInterpreterRequests(fetchedRequests);
-            })
-            .catch((error) => {
-                console.error("Error fetching interpreter requests:", error);
-            });
+        };
+
+        fetchData();
     }, []);
+
+    const getEmpName = (eid: string) => {
+        console.log("Looking for eid:", eid);
+        console.log("Available employees:", employees);
+
+        console.log("eid type:", typeof eid);
+        console.log("emp.eid type:", typeof employees[0]?.eid);
+
+        const match = employees.find(emp => emp.eid === eid);
+        return match ? match.name : "Unknown";
+    };
+
 
     return (
         <div className="medDevRequest">
@@ -51,7 +77,7 @@ const SubmittedInterpreterRequests: React.FC = () => {
                     ) : (
                         interpreterRequests.map((entry, index) => (
                             <div key={index} className="request-entry">
-                                <p><strong>Name:</strong> {entry.name}</p>
+                                <p><strong>Name:</strong> {getEmpName(entry.employeeID)}</p>
                                 <p><strong>Email:</strong> {entry.email}</p>
                                 <p><strong>Language:</strong> {entry.language}</p>
                                 <p><strong>Date & Time:</strong> {new Date(entry.date).toLocaleString()}</p>
@@ -67,4 +93,3 @@ const SubmittedInterpreterRequests: React.FC = () => {
 };
 
 export default SubmittedInterpreterRequests;
-
