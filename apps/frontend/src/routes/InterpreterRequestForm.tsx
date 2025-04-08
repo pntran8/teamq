@@ -19,8 +19,8 @@ const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) =
         language: '',
         otherLanguage: '',
         room: '',
-        date: '',  // Initializing dateTime field
-        employeeID: "1" //Needs to be set by finding out who is logged in later on
+        date: '',  // initialize dateTime field
+        employeeID: "1" //needs to be set by finding out who is logged in later on ahhhh
     });
 
     const navigate = useNavigate();
