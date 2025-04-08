@@ -3,6 +3,7 @@
 import { PrismaClient } from '../.prisma/client'
 const prisma = new PrismaClient()
 async function main() {
+    //Seeded info has duplicated dates. Purpose is for testing
     const john = await prisma.employee.create({
         data: {
             name: 'John Hall',
@@ -30,7 +31,7 @@ async function main() {
             interpreterRequest: {
                 create: [
                     {
-                        email: 'Aman@gmail.com',
+                        email: 'John@gmail.com',
                         language: 'Spanish',
                         room: 11,
                         date: new Date('2024-08-20 12:30:40'),
@@ -185,7 +186,7 @@ async function main() {
         },
     })
 
-    console.log({ john, aman, scott, david, wyatt }) //print seeded data
+    //console.log({ john, aman, scott, david, wyatt }) //print seeded data
 }
 main()
     .then(async () => {

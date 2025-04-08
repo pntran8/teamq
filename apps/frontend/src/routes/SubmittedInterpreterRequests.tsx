@@ -51,6 +51,7 @@ const SubmittedInterpreterRequests: React.FC = () => {
         fetchData();
     }, []);
 
+    //Gets employees name from database
     const getEmpName = (eid: string) => {
         console.log("Looking for eid:", eid);
         console.log("Available employees:", employees);

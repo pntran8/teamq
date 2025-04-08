@@ -4,6 +4,7 @@ import PrismaClient from '../bin/prisma-client';
 
 const router: Router = express.Router();
 
+//Put form info into database
 router.post('/', async function (req: Request, res: Response) {
     try {
         console.log('printing out requests here:');
@@ -26,11 +27,12 @@ router.post('/', async function (req: Request, res: Response) {
     }
 });
 
+//Gets info from database with the correct employee ID
 router.get('/', async function (req: Request, res: Response) {
     try {
         const requests = await PrismaClient.interpreterRequest.findMany({
             where: {
-                employeeID: 1,
+                employeeID: 1, //Placeholder, will be based on login in future
             },
         });
         console.log(requests);

@@ -10,6 +10,7 @@ const AdminPage: React.FC = () => {
     const [fileName, setFileName] = useState<string>('');
     const navigate = useNavigate();
 
+    //Imports CSV file to database
     const handleCSVUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
         const csv = event.target.files?.[0];
         if (!csv) return;
@@ -35,6 +36,7 @@ const AdminPage: React.FC = () => {
         reader.readAsText(csv);
     };
 
+    //Parses the CSV file and updates the headers
     const parseCSV = (csvText: string): CSVRow[] => {
         const lines = csvText.trim().split('\n');
         const currentHeaders = lines[0].split(',').map((m) => m.trim().toLowerCase());
@@ -55,6 +57,7 @@ const AdminPage: React.FC = () => {
         });
     };
 
+    //Exports CSV file recieved from datbase
     const handleExport = () => {
         // Fetch the CSV file from the server
         fetch("http://localhost:3001/api/directory")
@@ -109,7 +112,7 @@ const AdminPage: React.FC = () => {
                 {/* CSV Preview */}
                 {csvData.length > 0 && (
                     <div className="bg-white rounded-lg shadow-md p-4 mb-6 overflow-x-auto max-h-60 overflow-y-auto">
-                        <h4 className="text-base font-semibold mb-2">Preview Data:</h4>
+                        <h4 className="text-base font-semibold mb-2">Data Successfully imported:</h4>
                         <table className="w-full text-sm border-collapse">
                             <thead>
                             <tr>
