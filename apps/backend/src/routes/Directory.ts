@@ -12,18 +12,20 @@ router.post('/', async function (req: Request, res: Response) {
                 where: { deptName: row.deptName },
                 update: {
                     building: row.building,
-                    floor: row.floor,
-                    room: row.room,
+                    floor: parseInt(row.floor),
+                    room: parseInt(row.room),
                 },
                 create: {
                     deptName: row.deptName,
                     building: row.building,
-                    floor: row.floor,
-                    room: row.room,
+                    floor: parseInt(row.floor),
+                    room: parseInt(row.room),
                 },
             });
         }
+        res.status(200).json({ message: 'CSV data imported to database.' });
     } catch (error) {
+        res.status(200).json({ message: 'CSV import failed.' });
         console.error('Error putting csv in table:', error);
     }
 });

@@ -7,10 +7,9 @@ const router: Router = express.Router();
 router.post('/', async function (req: Request, res: Response) {
     try {
         console.log('printing out requests here:');
-        console.log(req.body); // recieved the submitted form
+        console.log(req.body);
         const newDate = new Date(req.body.date);
 
-        //const requests = await PrismaClient.interpreterRequest.findMany();
         const lang = req.body.language == 'Other' ? req.body.otherLanguage : req.body.language;
         const requests = await PrismaClient.interpreterRequest.create({
             data: {

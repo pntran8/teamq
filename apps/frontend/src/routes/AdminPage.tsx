@@ -11,30 +11,52 @@ const AdminPage: React.FC = () => {
     const navigate = useNavigate();
 
     const handleCSVUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (!file) return;
+        const csv = event.target.files?.[0];
+        if (!csv) return;
 
-        setFileName(file.name);
-
+        setFileName(csv.name);
         const reader = new FileReader();
         reader.onload = () => {
-            const fileContent = reader.result as string;
-            const parsedData = parseCSV(fileContent);
-            setCsvData(parsedData);
+            const csvData = reader.result as string;
+            const parsedCSV = parseCSV(csvData);
+            setCsvData(parsedCSV);
+            fetch("http://localhost:3001/api/directory", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(parsedCSV),
+            })
+                .then((response) => response.json())
+                .catch((error) => {
+                    console.error("Error importing CSV:", error);
+                });
         };
-        reader.readAsText(file);
+        reader.readAsText(csv);
     };
 
     const parseCSV = (csvText: string): CSVRow[] => {
         const lines = csvText.trim().split('\n');
-        const headers = lines[0].split(',');
+
+        const currentHeaders = lines[0].split(',').map((h) => h.trim().toLowerCase());
+
+        const headerMap: { [key: string]: string } = {
+            'department/service': 'deptName',
+            'building': 'building',
+            'floor': 'floor',
+            'roomnumber': 'room',
+        };
+
+        const mappedHeaders = currentHeaders.map((h) => headerMap[h] || h);
 
         return lines.slice(1).map((line) => {
             const values = line.split(',');
             const row: CSVRow = {};
-            headers.forEach((header, index) => {
-                row[header] = values[index] || '';
+
+            mappedHeaders.forEach((key, index) => {
+                row[key] = values[index]?.trim() || '';
             });
+
             return row;
         });
     };
