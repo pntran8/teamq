@@ -1,4 +1,3 @@
-/* Ensure the html and body elements are set to 100% height */
 html, body {
     height: 100%;
     margin: 0;
@@ -30,6 +29,7 @@ div.medDevRequest {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
+    overflow: hidden;
 }
 
 /* Header */
@@ -38,6 +38,7 @@ div.medDevRequest {
     font-size: 24px;
     margin-bottom: 10px;
     font-weight: bold;
+    text-align: center; /* Center the text horizontally */
 }
 
 /* Back button styling */
@@ -107,4 +108,15 @@ div.medDevRequest {
     height: 1px;
     background: #ccc;
     margin-top: 10px;
+}
+
+/* Message when no requests are present */
+.no-requests-message {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    font-size: 16px;
+    color: #1e2749;
+    font-weight: bold;
 }

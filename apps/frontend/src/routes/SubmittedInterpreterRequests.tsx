@@ -8,10 +8,10 @@ interface InterpreterFormData {
     language: string;
     otherLanguage: string;
     room: string;
-    date: string;  // Added dateTime field
+    date: string;
 }
 
-const SubmittedInterpreterRequests: React.FC<{ data: InterpreterFormData[] }> = ({ data }) => {
+const SubmittedInterpreterRequests: React.FC<{data: InterpreterFormData[], onClick: (data2: FormData) => void}> = ({ data2 }) => {
     const navigate = useNavigate();
 
     const handleBack = () => {
@@ -26,13 +26,15 @@ const SubmittedInterpreterRequests: React.FC<{ data: InterpreterFormData[] }> = 
 
                 <div className="scrollable-request-list">
                     {data.length === 0 ? (
-                        <p>No requests submitted yet.</p>
+                        <div className="no-requests-message">
+                            <p>No requests submitted yet.</p>
+                        </div>
                     ) : (
                         data.map((entry, index) => (
                             <div key={index} className="request-entry">
                                 <p><strong>Name:</strong> {entry.name}</p>
                                 <p><strong>Email:</strong> {entry.email}</p>
-                                <p><strong>Language:</strong> {entry.language === 'Other' ? entry.otherLanguage : entry.language}</p>
+                                <p><strong>Language:</strong> {entry.language}</p>
                                 <p><strong>Date & Time:</strong> {new Date(entry.date).toLocaleString()}</p>
                                 <p><strong>Room Location:</strong> {entry.room}</p>
                                 <hr />
@@ -46,3 +48,4 @@ const SubmittedInterpreterRequests: React.FC<{ data: InterpreterFormData[] }> = 
 };
 
 export default SubmittedInterpreterRequests;
+
