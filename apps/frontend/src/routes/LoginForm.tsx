@@ -85,7 +85,7 @@ const LoginForm: React.FC = () => {
             <div className="absolute inset-0 bg-gradient-to-b from-[#00B1FF]/30 to-white/10 z-0"></div>
 
 
-            <div className="relative z-10 bg-[#98aad2e6] text-[#1e2749] w-[450px] h-[550 px] max-w-md rounded-4xl px-8 py-10 shadow-lg mr-20">
+            <div className="relative z-10 bg-[#98aad2e6] text-[#1e2749] w-[520px] h-[670 px] max-w-md rounded-4xl px-8 py-10 shadow-lg mr-20">
 
 
                 <form onSubmit={handleSubmit}>
