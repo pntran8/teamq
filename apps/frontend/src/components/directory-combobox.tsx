@@ -3,7 +3,6 @@
 import * as React from "react"
 import { Check, ChevronsUpDown } from "lucide-react"
 
-
 import { cn } from "../../lib/utils.ts";
 import { Button } from "./button.tsx";
 import {
@@ -47,7 +46,11 @@ const frameworks = [
     }
 ]
 
-export function DirectoryCombobox() {
+interface DirectoryComboboxProps {
+    onDepartmentChange: (value: string) => void;
+}
+
+export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps) {
     const [open, setOpen] = React.useState(false)
     const [value, setValue] = React.useState("")
 
@@ -77,8 +80,10 @@ export function DirectoryCombobox() {
                                     key={framework.value}
                                     value={framework.value}
                                     onSelect={(currentValue) => {
-                                        setValue(currentValue === value ? "" : currentValue)
-                                        setOpen(false)
+                                        const newValue = currentValue === value ? "" : currentValue;
+                                        setValue(newValue);
+                                        onDepartmentChange(newValue);
+                                        setOpen(false);
                                     }}
                                     className="hover:bg-gray-400"
                                 >

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React from 'react';
 import DirectingMap from "../components/DirectingMap.tsx";
 import AddressInputBox from "../components/AddressInputBox.tsx";
 import { useJsApiLoader } from '@react-google-maps/api';
@@ -8,16 +8,18 @@ const libraries: ("marker" | "places")[] = ['marker', 'places'];
 interface MapContainerProps {
     apiKey: string;
     originAddress: string | null;
-    destination: google.maps.LatLngLiteral;
+    finalDestination: google.maps.LatLngLiteral;
+    parkingLotCoords: google.maps.LatLngLiteral;
     handleAddressSubmit: (address: string) => void;
 }
 
 const MapContainer: React.FC<MapContainerProps> = ({
-                                                       apiKey,
-                                                       originAddress,
-                                                       destination,
-                                                       handleAddressSubmit
-                                                   }) => {
+    apiKey,
+    originAddress,
+    finalDestination,
+    parkingLotCoords,
+    handleAddressSubmit
+}) => {
     const { isLoaded, loadError } = useJsApiLoader({
         googleMapsApiKey: apiKey,
         libraries: libraries
@@ -27,8 +29,8 @@ const MapContainer: React.FC<MapContainerProps> = ({
         console.error("Error loading Google Maps script with fetched key:", loadError);
         return (
             <div className="p-4 bg-red-100 border border-red-400 text-red-700 rounded">
-            <strong className="font-bold">Error: </strong>
-            <span>Failed to load Google Maps. Please check your internet connection and try again.</span>
+                <strong className="font-bold">Error: </strong>
+                <span>Failed to load Google Maps. Please check your internet connection and try again.</span>
             </div>
         );
     }
@@ -47,7 +49,12 @@ const MapContainer: React.FC<MapContainerProps> = ({
             <AddressInputBox onSubmit={handleAddressSubmit} isLoaded={isLoaded} />
         </div>
         <div className="h-[calc(100vh-200px)] w-full p-5">
-        <DirectingMap origin={originAddress} destination={destination} isLoaded={isLoaded} />
+            <DirectingMap 
+                origin={originAddress} 
+                destination={finalDestination} 
+                parkingLotWaypoint={parkingLotCoords}
+                isLoaded={isLoaded} 
+            />
         </div>
         </>
     );
