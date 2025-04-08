@@ -37,52 +37,43 @@ const AdminPage: React.FC = () => {
 
     const parseCSV = (csvText: string): CSVRow[] => {
         const lines = csvText.trim().split('\n');
-
-        const currentHeaders = lines[0].split(',').map((h) => h.trim().toLowerCase());
-
-        const headerMap: { [key: string]: string } = {
+        const currentHeaders = lines[0].split(',').map((m) => m.trim().toLowerCase());
+        const map: { [key: string]: string } = {
             'department/service': 'deptName',
             'building': 'building',
             'floor': 'floor',
             'roomnumber': 'room',
         };
-
-        const mappedHeaders = currentHeaders.map((h) => headerMap[h] || h);
-
+        const fixedHeaders = currentHeaders.map((m) => map[m] || m);
         return lines.slice(1).map((line) => {
-            const values = line.split(',');
+            const data = line.split(',');
             const row: CSVRow = {};
-
-            mappedHeaders.forEach((key, index) => {
-                row[key] = values[index]?.trim() || '';
+            fixedHeaders.forEach((num, index) => {
+                row[num] = data[index]?.trim() || '';
             });
-
             return row;
         });
     };
 
     const handleExport = () => {
-        if (csvData.length === 0) {
-            alert('No data to export.');
-            return;
-        }
-
-        const headers = Object.keys(csvData[0]);
-        const csvContent = [
-            headers.join(','),
-            ...csvData.map((row) => headers.map((header) => row[header]).join(',')),
-        ].join('\n');
-
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute('download', 'admin_data_export.csv');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        // Fetch the CSV file from the server
+        fetch("http://localhost:3001/api/directory")
+            .then((response) => response.blob())
+            .then((blob) => {
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', 'PatriotPlaceDirectory.csv');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            })
+            .catch((error) => {
+                console.error("Error exporting CSV:", error);
+            });
     };
+
+
 
     return (
         <div

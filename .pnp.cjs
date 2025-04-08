@@ -2675,6 +2675,15 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["@streamparser/json", [\
+      ["npm:0.0.6", {\
+        "packageLocation": "./.yarn/cache/@streamparser-json-npm-0.0.6-f40ee058a8-09796b615c.zip/node_modules/@streamparser/json/",\
+        "packageDependencies": [\
+          ["@streamparser/json", "npm:0.0.6"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["@swc/core", [\
       ["npm:1.11.16", {\
         "packageLocation": "./.yarn/unplugged/@swc-core-virtual-a600bb55d5/node_modules/@swc/core/",\
@@ -5247,6 +5256,7 @@ const RAW_RUNTIME_STATE =
           ["http-errors", "npm:1.6.3"],\
           ["http-terminator", "npm:3.2.0"],\
           ["jose", "npm:5.10.0"],\
+          ["json2csv", "npm:6.0.0-alpha.2"],\
           ["morgan", "npm:1.10.0"],\
           ["next", "virtual:9a28949798a912c67218bf8cea1001b3cae21be82aaad0589210650a91ed87ad2b921ce3379d36f5723672b5e5a668da59a3e262568425b08570aa654e7b0112#npm:15.2.4"],\
           ["nodemon", "npm:3.1.9"],\
@@ -6856,6 +6866,13 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/commander-npm-10.0.1-f17613b72b-53f33d8927.zip/node_modules/commander/",\
         "packageDependencies": [\
           ["commander", "npm:10.0.1"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["npm:6.2.1", {\
+        "packageLocation": "./.yarn/cache/commander-npm-6.2.1-d5b635f237-85748abd9d.zip/node_modules/commander/",\
+        "packageDependencies": [\
+          ["commander", "npm:6.2.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -11420,6 +11437,18 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["json2csv", [\
+      ["npm:6.0.0-alpha.2", {\
+        "packageLocation": "./.yarn/cache/json2csv-npm-6.0.0-alpha.2-392c173cc9-9d239a9dc6.zip/node_modules/json2csv/",\
+        "packageDependencies": [\
+          ["json2csv", "npm:6.0.0-alpha.2"],\
+          ["@streamparser/json", "npm:0.0.6"],\
+          ["commander", "npm:6.2.1"],\
+          ["lodash.get", "npm:4.4.2"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["json5", [\
       ["npm:2.2.3", {\
         "packageLocation": "./.yarn/cache/json5-npm-2.2.3-9962c55073-5a04eed948.zip/node_modules/json5/",\
@@ -11963,6 +11992,15 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/lodash.foreach-npm-4.5.0-ca8531894e-bd9cc83e87.zip/node_modules/lodash.foreach/",\
         "packageDependencies": [\
           ["lodash.foreach", "npm:4.5.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["lodash.get", [\
+      ["npm:4.4.2", {\
+        "packageLocation": "./.yarn/cache/lodash.get-npm-4.4.2-7bda64ed87-48f40d471a.zip/node_modules/lodash.get/",\
+        "packageDependencies": [\
+          ["lodash.get", "npm:4.4.2"]\
         ],\
         "linkType": "HARD"\
       }]\
