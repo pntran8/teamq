@@ -19,15 +19,6 @@ model Employee {
   dept                  String
   medicalServiceRequest MedicalServiceRequest[] //Links tables
   interpreterRequest    InterpreterRequest[] //Links tables
-  login                 EmployeeLogin? //Links tables
-}
-
-model EmployeeLogin {
-  eid         Int      @id @default(autoincrement())
-  username    String
-  password    String
-  accountType String
-  employee    Employee @relation(fields: [eid], references: [eid])
 }
 
 //Service request table

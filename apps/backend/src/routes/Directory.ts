@@ -61,7 +61,7 @@ router.get('/', async function (req: Request, res: Response) {
             };
             const json2csvParser = new Parser({
                 quote: '', //Otherwise quotes are put around strings
-                formatters: {string: customStringFormatter,},
+                formatters: { string: customStringFormatter },
                 delimiter: ',', // optional: tab-separated
             });
             const csvData = json2csvParser.parse(fixedDirectory);
