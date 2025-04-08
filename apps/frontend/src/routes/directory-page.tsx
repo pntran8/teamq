@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import DirectoryBanner from '../components/directory-banner';
 import DirectingMap from "../components/DirectingMap.tsx";
 import AddressInputBox from "../components/AddressInputBox.tsx";
@@ -54,8 +54,25 @@ const DirectoryPage = () => {
     const [originAddress, setOriginAddress] = useState<string | null>(null);
     const [apiKey, setApiKey] = useState<string | null>(null);
     const [loadingState, setLoadingState] = useState<'idle' | 'fetching' | 'error'>('idle');
-
+    
     useEffect(() => {
+        const cachedData = localStorage.getItem('mapsApiKeyData');
+        
+        if (cachedData) {
+            try {
+                const { key, timestamp } = JSON.parse(cachedData);
+                const oneHour = 60 * 60 * 1000; 
+                
+                if (key && Date.now() - timestamp < oneHour) {
+                    setApiKey(key);
+                    setLoadingState('idle');
+                    return;
+                }
+            } catch (e) {
+                console.error("Error parsing cached API key:", e);
+            }
+        }
+        
         setLoadingState('fetching');
         fetch('/api/maps/key')
             .then(res => {
@@ -68,6 +85,11 @@ const DirectoryPage = () => {
                 if (data.apiKey) {
                     setApiKey(data.apiKey);
                     setLoadingState('idle');
+                    
+                    localStorage.setItem('mapsApiKeyData', JSON.stringify({
+                        key: data.apiKey,
+                        timestamp: Date.now()
+                    }));
                 } else {
                     throw new Error('API key not found in response');
                 }
@@ -78,9 +100,11 @@ const DirectoryPage = () => {
             });
     }, []);
 
-    const handleAddressSubmit = (address: string) => {
-        setOriginAddress(address);
-    };
+    const handleAddressSubmit = useCallback((address: string) => {
+        if (address !== originAddress) {
+            setOriginAddress(address);
+        }
+    }, [originAddress]);
 
     let content;
     if (loadingState === 'fetching') {

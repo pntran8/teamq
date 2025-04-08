@@ -38,6 +38,9 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, isLoad
     const [directionsError, setDirectionsError] = useState<string | null>(null);
     const [travelMode, setTravelMode] = useState<TravelMode>("DRIVING");
     const mapRef = useRef<google.maps.Map | null>(null); 
+    const lastRequestRef = useRef<{origin: string | null, destination: google.maps.LatLngLiteral, travelMode: TravelMode} | null>(null);
+    const requestInProgressRef = useRef<boolean>(false);
+    const requestTimeoutRef = useRef<number | null>(null);
 
     const directionsRendererOptions = useMemo((): google.maps.DirectionsRendererOptions => {
         return {
@@ -54,19 +57,59 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, isLoad
 
     const onUnmount = useCallback(() => {
         mapRef.current = null;
+        if (requestTimeoutRef.current) {
+            window.clearTimeout(requestTimeoutRef.current);
+            requestTimeoutRef.current = null;
+        }
     }, []);
 
+    const shouldFetchDirections = useCallback(() => {
+        if (!origin) return false;
+        if (requestInProgressRef.current) return false;
+        
+        const lastRequest = lastRequestRef.current;
+        if (!lastRequest) return true;
+        
+        return lastRequest.origin !== origin || 
+               lastRequest.travelMode !== travelMode ||
+               lastRequest.destination.lat !== destination.lat ||
+               lastRequest.destination.lng !== destination.lng;
+    }, [origin, destination, travelMode]);
+
     useEffect(() => {
-        if (origin) {
-            setDirectionsResponse(null);
+        if (origin && shouldFetchDirections()) {
             setDirectionsError(null);
+            requestInProgressRef.current = true;
+            
+            if (requestTimeoutRef.current) {
+                window.clearTimeout(requestTimeoutRef.current);
+            }
+            
+            requestTimeoutRef.current = window.setTimeout(() => {
+                requestInProgressRef.current = false;
+            }, 10000); 
         }
-    }, [travelMode, origin]);
+    }, [origin, shouldFetchDirections]);
 
     const directionsCallback = (response: google.maps.DirectionsResult | null, status: google.maps.DirectionsStatus) => {
+        if (requestTimeoutRef.current) {
+            window.clearTimeout(requestTimeoutRef.current);
+            requestTimeoutRef.current = null;
+        }
+        
+        requestInProgressRef.current = false;
+        
         if (status === 'OK' && response) {
             setDirectionsResponse(response);
             setDirectionsError(null);
+            
+            if (origin) {
+                lastRequestRef.current = {
+                    origin,
+                    destination,
+                    travelMode
+                };
+            }
         } else {
             console.error(`Error fetching directions ${status}`, response);
             setDirectionsResponse(null);
@@ -130,9 +173,8 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, isLoad
                     </button>
                 </div>
 
-                {origin && destination && (
+                {origin && destination && shouldFetchDirections() && (
                     <DirectionsService
-                        key={`${origin}-${travelMode}`}
                         options={{
                             destination: destination,
                             origin: origin,

@@ -7,8 +7,10 @@ interface AddressInputBoxProps {
 
 const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded }) => {
     const [address, setAddress] = useState('');
+    const [debouncedInput, setDebouncedInput] = useState('');
     const inputRef = useRef<HTMLInputElement>(null);
     const autoCompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
+    const debounceTimerRef = useRef<number | null>(null);
 
     const initAutocomplete = useCallback(() => {
         if (window.google && inputRef.current) {
@@ -24,6 +26,7 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded })
                 const place = autoCompleteRef.current?.getPlace();
                 if (place?.formatted_address) {
                     setAddress(place.formatted_address);
+                    setDebouncedInput(place.formatted_address);
                 }
             });
         }
@@ -38,12 +41,34 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded })
             if (autoCompleteRef.current) {
                 window.google.maps.event.clearInstanceListeners(autoCompleteRef.current);
             }
+            
+            if (debounceTimerRef.current) {
+                window.clearTimeout(debounceTimerRef.current);
+                debounceTimerRef.current = null;
+            }
         };
     }, [isLoaded, initAutocomplete]);
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newValue = e.target.value;
+        setAddress(newValue);
+
+        if (debounceTimerRef.current) {
+            window.clearTimeout(debounceTimerRef.current);
+        }
+        
+        debounceTimerRef.current = window.setTimeout(() => {
+            setDebouncedInput(newValue);
+        }, 500);
+    };
 
     const handleSubmit = (event: React.FormEvent) => {
         event.preventDefault();
         if (address.trim()) {
+            if (debounceTimerRef.current) {
+                window.clearTimeout(debounceTimerRef.current);
+                debounceTimerRef.current = null;
+            }
             onSubmit(address);
         }
     };
@@ -58,7 +83,7 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded })
                     placeholder="Address"
                     required
                     value={address}
-                    onChange={(e) => setAddress(e.target.value)}
+                    onChange={handleInputChange}
                     className="w-7/8 h-full border border-white/20 rounded-md text-sm p-2"
                     disabled={!isLoaded}
                 />
