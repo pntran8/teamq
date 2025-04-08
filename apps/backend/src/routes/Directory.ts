@@ -55,9 +55,15 @@ router.get('/', async function (req: Request, res: Response) {
                 });
                 return fixedRow;
             });
-
             //Parses database into csv
-            const json2csvParser = new Parser();
+            const customStringFormatter = (value: string | null | undefined) => {
+                return value == null ? '' : String(value); // Otherwise quotes around strings
+            };
+            const json2csvParser = new Parser({
+                quote: '', //Otherwise quotes are put around strings
+                formatters: {string: customStringFormatter,},
+                delimiter: ',', // optional: tab-separated
+            });
             const csvData = json2csvParser.parse(fixedDirectory);
             res.header('Content-Type', 'text/csv');
             res.attachment('PatriotPlaceDirectory.csv');
