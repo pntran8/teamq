@@ -50,7 +50,8 @@ const App: React.FC = () => {
                 <Route path="/login" element={<LoginForm />} />
                 <Route path="/interpreter-request" element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />} />
                 <Route path="/interpreter-submissions" element={<SubmittedInterpreterRequests data={interpreterData} />} />
-                <Route path="/service-requests" element={<ServiceRequestsPage />} />            </Routes>
+                <Route path="/service-requests" element={<ServiceRequestsPage />} />
+            </Routes>
         </Router>
     );
 };
