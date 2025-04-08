@@ -16,7 +16,7 @@ router.post('/', async function (req: Request, res: Response) {
                 email: req.body.email,
                 language: req.body.language,
                 room: parseInt(req.body.room),
-                date: newDate.toISOString(),
+                date: newDate,
                 employeeID: parseInt(req.body.employeeID),
             },
         });
