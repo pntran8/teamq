@@ -46,14 +46,6 @@ const MyrtleTurtle = ({ startNode, endNode, department }: { startNode: string; e
         }
     }, [startNode, endNode]); // Re-run effect when startNode or endNode change
 
-    // Load the map image and set it once loaded
-    useEffect(() => {
-        const src = imageMap[department] || "../../public/20_22_Patriot_Place_Map.png";
-        mapImage.current.src = src;
-        mapImage.current.onload = () => setImageLoaded(true);
-    }, [department]);
-
-
     // Handle the drawing logic on the canvas
     useEffect(() => {
         if (canvasRef.current && path.length > 0 && imageLoaded) {
@@ -101,6 +93,28 @@ const MyrtleTurtle = ({ startNode, endNode, department }: { startNode: string; e
     const handleCanvasClick = () => {
         setFrozen((prev) => !prev);
     };
+
+    useEffect(() => {
+        //console.log("image map dept: ", imageMap[department]);
+        const src = imageMap[department] || "../../public/20_22_Patriot_Place_Map.png";
+        //const finalSrc = !imageLoaded ? `${src}?_=${new Date().getTime()}` : src;
+        setImageLoaded(false);
+
+        if (mapImage.current) {
+            //mapImage.current.src = finalSrc;
+            const img = new Image();
+
+            //console.log("image is supposed to be: ", mapImage.current);
+            mapImage.current.onload = () => setImageLoaded(true);
+            mapImage.current.src = src
+        }
+        try {
+            console.log("Setting image source for department:", department, src);
+            mapImage.current.src = src; // Set the new image source
+        } catch (error) {
+            console.error("Error setting image source:", error);
+        }
+    }, [department]);
 
     return (
         <div style={{
