@@ -1,7 +1,6 @@
 import React from 'react';
 import {Button} from './button.tsx';
 import { Link } from "react-router-dom";
-import ButtonBanner from "./button-banner.tsx";
 
 const DirectoryBanner = () => {
     return (
@@ -11,9 +10,6 @@ const DirectoryBanner = () => {
                     <Button className="text-highlight border-solid border-2 border-other-primary" variant="outline"><b>Back</b>
                     </Button>
                 </Link>
-                <div className="text-center">
-                    <h1 className="font-bold text-xl pb-4">Welcome, User!</h1>
-                </div>
             </div>
         </div>
     );

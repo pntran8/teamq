@@ -132,7 +132,9 @@ const DirectoryPage = ({ isAdmin }: DirectoryHeaderProps) => {
 
     return (
         <div>
-            <DirectoryBanner/>
+            <div className="items-center text-center bg-other-mid text-other-light h-20">
+                <h1 className="font-bold text-xl p-4">Welcome, User!</h1>
+            </div>
             <ButtonBanner isAdmin={isAdmin}/>
             <DirectoryTabs toHospital={content}/>
         </div>
