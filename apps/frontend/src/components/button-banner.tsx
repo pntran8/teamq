@@ -18,7 +18,7 @@ const ButtonBanner = ({ isAdmin }: ButtonBannerProps) => {
                 <ButtonBannerButton href="" text="Appointments"></ButtonBannerButton>
             </div>
             <div className="flex justify-center items-center w-1/8 hover:bg-[#161f3b]">
-                <ButtonBannerButton href="" text="Contact Us"></ButtonBannerButton>
+                <ButtonBannerButton href="/ContactUs" text="Contact Us"></ButtonBannerButton>
             </div>
             {isAdmin && (
                 <div className="flex justify-center items-center w-1/8 hover:bg-[#161f3b]">
