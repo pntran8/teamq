@@ -1,9 +1,9 @@
 // This is your Prisma schema file, learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider        = "prisma-client-js"
-  output          = "../.prisma/client"
-  engineType      = "binary"
+  provider   = "prisma-client-js"
+  output     = "../.prisma/client"
+  engineType = "binary"
   previewFeatures = ["relationJoins"] //Allows for joins to be used
 }
 
@@ -14,39 +14,28 @@ datasource db {
 
 //Employee table
 model Employee {
-  eid                   Int                     @id @default(autoincrement())
-  name                  String
-  dept                  String
-  medicalServiceRequest MedicalServiceRequest[] //Links tables
-  interpreterRequest    InterpreterRequest[] //Links tables
+  eid   Int      @id @default(autoincrement())
+  name String
+  dept  String
+  requests MedicalServiceRequest[] //Links tables
 }
 
 //Service request table
 model MedicalServiceRequest {
-  requestID  Int      @id @default(autoincrement())
-  device     String
-  room       Int
-  date       DateTime
-  reason     String
-  quantity   Int
-  email      String
-  employee   Employee @relation(fields: [employeeID], references: [eid])
-  employeeID Int
+  requestID Int      @id @default(autoincrement())
+  device String
+  location String
+  date  DateTime
+  reason String
+  quantity Int
+  email String
+  user Employee @relation(fields: [employeeId], references: [eid])
+  employeeId Int
 }
 
-model InterpreterRequest {
-  requestID  Int      @id @default(autoincrement())
-  email      String
-  language   String
-  room       Int
-  date       DateTime
-  employee   Employee @relation(fields: [employeeID], references: [eid])
-  employeeID Int
-}
-
-model Directory {
-  deptName String @id
-  building String
-  floor    Int
-  room     Int
+// Example table used in the express router example
+model Score {
+  id    Int      @id @default(autoincrement())
+  time  DateTime
+  score Int
 }
