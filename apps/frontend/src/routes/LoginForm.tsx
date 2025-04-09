@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import 'boxicons/css/boxicons.min.css';
 import {useNavigate} from "react-router-dom";
 import DirectoryPage from './directory-page';
-import HomePageHeader from "../components/home-page-header";
+import ButtonBannerButton from "../components/button-banner-loginform.tsx";
 
 const LoginForm: React.FC = () => {
     // Define and initialize state for the username, password, and rememberMe checkbox
@@ -49,12 +49,10 @@ const LoginForm: React.FC = () => {
                 // else, if "Remember me" is not checked, clear credentials from localStorage
                 localStorage.removeItem('username');
                 localStorage.removeItem('password');
-
             }
 
             // log the successful login
             console.log(`Logged in with Username: ${username} and Password: ${password}`);
-
 
             // Redirect to the main application page
             isAdmin=true;
@@ -70,23 +68,23 @@ const LoginForm: React.FC = () => {
 
     return (
 
-        <div className="max-h-full-h-screen h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
-            <HomePageHeader isAdmin={isAdmin}/>
+        <div className=" h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative ">
+            <ButtonBannerButton />
 
         <div
-            className="min-h-screen w-full flex items-center justify-end bg-cover bg-center relative"
+            className="h-[90vh] w-full flex items-center justify-end bg-cover bg-center relative"
             style={{ backgroundImage: 'url(../../public/hospitalblurry.jpg)' }}
         >
-            <div className="text-center absolute top-45 right-170 text-4xl font-bold text-[#1e2749]">
+            <div className="text-center absolute top-40 right-170 text-4xl font-bold text-[#1e2749]/90 z-20">
                 Find the right path to your doctor
             </div>
 
-            <div className="italic absolute top-75 right-180 text-3xl text-[#1e2749]">
+            <div className="italic absolute top-75 right-180 text-3xl text-[#1e2749]/90 z-20">
                 Make Navigation Easier
             </div>
 
             {/* Gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#00B1FF]/30 to-white/10 z-0"></div>
+            <div className="absolute inset-0 bg-gradient-to-b from-[#00B1FF]/30 to-white/10 z-10"></div>
 
 
             <div className="relative z-10 bg-[#98aad2e6] text-[#1e2749] w-[520px] h-[690 px] max-w-md rounded-4xl px-8 py-10 shadow-lg mr-20">
