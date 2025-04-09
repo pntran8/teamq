@@ -50,9 +50,6 @@ const frameworks = [
 interface DirectoryComboboxProps {
     onDepartmentChange: (value: string) => void;
 }
-interface DirectoryComboboxProps {
-    onDepartmentChange: (value: string) => void;
-}
 
 export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps) {
 
@@ -91,9 +88,14 @@ export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps
                                             onDepartmentChange(newValue);
                                             setOpen(false);
                                         }}
-                                        className="hover:other-primary"
+                                        className={cn(
+                                            "flex items-center px-2 py-1.5 cursor-pointer",
+                                            "hover:bg-other-mid hover:text-white",
+                                            value === framework.value ? "bg-other-primary text-white" : "text-black"
+                                        )}
                                     >
-                                        <Check
+
+                                    <Check
                                             className={cn(
                                                 "mr-2 h-4 w-4",
                                                 value === framework.value ? "opacity-100" : "opacity-0"

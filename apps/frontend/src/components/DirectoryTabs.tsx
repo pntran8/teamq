@@ -1,14 +1,25 @@
-import React from 'react'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "./TabsList.tsx"
-import {DirectoryCombobox} from "./directory-combobox.tsx";
+import React, { useState } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./TabsList.tsx";
+import { DirectoryCombobox } from "./directory-combobox.tsx";
+import { MyrtleTurtle } from '../components/pathfinding/MyrtleTurtle.tsx';
 
-interface DirectoryTabsProps {
-    toHospital: React.ReactNode;
-}
+// Map department values to endpoint node names
+const departmentEndpoints: Record<string, string> = {
+    imaging: "AD",
+    urgent: "AE",
+    phlebotomy: "AF",
+    pharmacy: "AG",
+    specialty: "AH",
+    wards: "AI"
+};
 
-const DirectoryTabs:React.FC<DirectoryTabsProps> = ({toHospital}: DirectoryTabsProps) => {
+const DirectoryTabs: React.FC = () => {
+    const [selectedDepartment, setSelectedDepartment] = useState<string>("");
+
+    const endpoint = departmentEndpoints[selectedDepartment] || "AG"; // Fallback endpoint if none selected
+
     return (
-        <div  className={"bg-other-dark"}>
+        <div className={"bg-other-dark"}>
             <Tabs defaultValue="toParking" className="w-full">
                 <TabsList className="flex w-full bg-other-dark text-other-light">
                     <TabsTrigger value="toParking" className="w-1/2 h-full border-2 border-other-primary hover:bg-other-mid">Go To Hospital</TabsTrigger>
@@ -16,13 +27,16 @@ const DirectoryTabs:React.FC<DirectoryTabsProps> = ({toHospital}: DirectoryTabsP
                 </TabsList>
                 <TabsContent value="toParking">
                     <div className="bg-other-primary flex-col justify-center items-center min-h-screen">
-                        {toHospital}
+                        {/* Your toHospital content goes here */}
                     </div>
                 </TabsContent>
                 <TabsContent value="toRoom">
                     <div className="bg-other-primary flex-col justify-center items-center min-h-screen">
                         <div className={"w-full h-full flex flex-col items-center mt-2"}>
-                            <DirectoryCombobox/>
+                            <DirectoryCombobox onDepartmentChange={setSelectedDepartment} />
+                            <div className="flex justify-center items-center min-h-screen bg-[#98aad2]">
+                                <MyrtleTurtle startNode="AL" endNode={endpoint} />
+                            </div>
                         </div>
                     </div>
                 </TabsContent>

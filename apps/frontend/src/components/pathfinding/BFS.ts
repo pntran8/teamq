@@ -3,7 +3,7 @@ export class Point {
     name: string;
     x: number;
     y: number;
-    connections: Point[];
+    connections: (Point | undefined)[];
 
     constructor(name: string, x: number, y: number, connections: Point[]) {
         this.name = name;
@@ -14,7 +14,7 @@ export class Point {
 }
 
 // breadth first search on points from start to end
-function bfs(start: Point, end: Point): Point[] | undefined {
+export function bfs(start: Point, end: Point): Point[] | undefined {
     // add start to queue and mark as visited
     const queue: Point[] = [];
     const visited: Point[] = [];
