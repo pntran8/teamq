@@ -21,7 +21,7 @@ const DirectoryTabs:React.FC<DirectoryTabsProps> = ({toHospital}: DirectoryTabsP
                 </TabsContent>
                 <TabsContent value="toRoom">
                     <div className="bg-other-primary flex-col justify-center items-center min-h-screen">
-                        <div className={"w-full h-full flex flex-col items-center mt-2"}>
+                        <div className={"w-full h-full flex flex-col items-center"}>
                             <DirectoryCombobox/>
                         </div>
                     </div>
