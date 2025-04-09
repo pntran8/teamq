@@ -130,7 +130,7 @@ const DirectoryPage = ({ isAdmin }: DirectoryHeaderProps) => {
 }
 
     return (
-        <div>
+        <div className="h-screen w-full flex flex-col bg-gradient-to-r from-highlight to-contrast flex flex-col relative m-0 p-0">
             <HomePageHeader isAdmin={isAdmin} />
             <DirectoryTabs toHospital={content}/>
         </div>
