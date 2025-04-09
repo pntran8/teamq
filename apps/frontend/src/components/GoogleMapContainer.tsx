@@ -45,7 +45,7 @@ const GoogleMapContainer: React.FC<MapContainerProps> = ({
 
     return (
         <>
-            <div>
+            <div className="w-full">
                 <AddressInputBox onSubmit={handleAddressSubmit} isLoaded={isLoaded} />
             </div>
             <div className="h-[calc(100vh-200px)] w-full p-5">

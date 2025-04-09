@@ -117,7 +117,7 @@ const DirectoryPage = () => {
                 originAddress={originAddress}
                 finalDestination={finalDestination}
                 parkingLotCoords={parkingLotCoords}
-                handleAddressSubmit={handleDepartmentChange}
+                handleAddressSubmit={handleAddressSubmit}
             />
         </div>
     );
