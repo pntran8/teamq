@@ -24,7 +24,7 @@ const SubmittedInterpreterRequests: React.FC = () => {
     const [employees, setEmployees] = useState<Employee[]>([]);
 
     const handleBack = () => {
-        navigate(-1);
+        navigate('/service-requests');
     };
 
     useEffect(() => {

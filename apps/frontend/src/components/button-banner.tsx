@@ -1,11 +1,8 @@
 import React from 'react';
 import ButtonBannerButton from "./button-banner-button.tsx";
+import {adminState} from "./IsAdmin.ts";
 
-export type ButtonBannerProps = {
-    isAdmin: boolean;
-};
-
-const ButtonBanner = ({ isAdmin }: ButtonBannerProps) => {
+const ButtonBanner = () => {
     return (
         <div className="bg-other-dark flex flex-row h-1/2">
             <div className="flex justify-center items-center w-1/6 hover:bg-other-mid">
@@ -20,7 +17,7 @@ const ButtonBanner = ({ isAdmin }: ButtonBannerProps) => {
             <div className="flex justify-center items-center w-1/6 hover:bg-other-mid">
                 <ButtonBannerButton href="/ContactUs" text="Contact Us"></ButtonBannerButton>
             </div>
-            {isAdmin && (
+            {adminState.isAdmin && (
                 <div className="flex justify-center items-center w-1/6 hover:bg-other-mid">
                     <ButtonBannerButton href="/AdminPage" text="Admin Page"></ButtonBannerButton>
                 </div>
