@@ -50,6 +50,9 @@ const frameworks = [
 interface DirectoryComboboxProps {
     onDepartmentChange: (value: string) => void;
 }
+interface DirectoryComboboxProps {
+    onDepartmentChange: (value: string) => void;
+}
 
 export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps) {
 

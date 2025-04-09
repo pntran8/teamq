@@ -59,3 +59,5 @@ const MapContainer: React.FC<MapContainerProps> = ({
         </>
     );
 };
+
+export default MapContainer;
