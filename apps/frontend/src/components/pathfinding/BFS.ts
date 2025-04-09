@@ -21,6 +21,7 @@ function bfs(start: Point, end: Point): Point[] | undefined {
     queue.push(start);
     visited.push(start);
 
+    // while queue still exists
     while (queue.length > 0) {
         const currentPoint = queue.shift();
         // if currentPoint exists
