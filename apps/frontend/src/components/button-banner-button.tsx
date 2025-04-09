@@ -6,10 +6,9 @@ const ButtonBannerButton = ({text, href}) => {
     return (
         <div>
             <Link to={href}>
-                <Button className="text-highlight border-none" variant="outline"><b>{text}</b>
+                <Button className="text-home-light border-none" variant="outline"><b>{text}</b>
                 </Button>
             </Link>
-
         </div>
     );
 };

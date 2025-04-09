@@ -1,0 +1,16 @@
+[
+  {"name": "AA", "x": 5.5, "y": 290.5, "connections": []},
+  {"name": "AB", "x": 29.0, "y": 333.9, "connections": ["AE"]},
+  {"name": "AC", "x": 447.2, "y": 392.9, "connections": ["AD"]},
+  {"name": "AD", "x": 447.2, "y": 296.4, "connections": ["AC", "AI"]},
+  {"name": "AE", "x": 85.6, "y": 333.9, "connections": ["AB", "AF"]},
+  {"name": "AF", "x": 225.1, "y": 333.9, "connections": ["AE", "AG"]},
+  {"name": "AG", "x": 372.2, "y": 333.9, "connections": ["AF", "AH", "AN"]},
+  {"name": "AH", "x": 414.6, "y": 333.9, "connections": ["AG", "AI"]},
+  {"name": "AI", "x": 414.6, "y": 296.4, "connections": ["AD", "AH", "AJ"]},
+  {"name": "AJ", "x": 414.6, "y": 281.3, "connections": ["AI", "AK"]},
+  {"name": "AK", "x": 406.1, "y": 271.2, "connections": ["AJ", "AL", "AM"]},
+  {"name": "AL", "x": 422.5, "y": 258.1, "connections": ["AK"]},
+  {"name": "AM", "x": 395.0, "y": 258.5, "connections": ["AK", "AN"]},
+  {"name": "AN", "x": 372.2, "y": 275.5, "connections": ["AM", "AG"]}
+]
