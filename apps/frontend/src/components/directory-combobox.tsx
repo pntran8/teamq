@@ -91,7 +91,7 @@ export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps
                                             onDepartmentChange(newValue);
                                             setOpen(false);
                                         }}
-                                        className="hover:other-primary"
+                                        className="hover:other-primary hover:bg-other-mid hover:text-white hover:shadow-sm"
                                     >
                                         <Check
                                             className={cn(
