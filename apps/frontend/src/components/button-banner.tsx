@@ -5,9 +5,6 @@ const ButtonBanner = () => {
     return (
         <div className="bg-other-mid flex h-20">
             <div className="flex justify-center items-center w-1/8 hover:bg-other-dark">
-                <ButtonBannerButton href="" text="Departments"></ButtonBannerButton>
-            </div>
-            <div className="flex justify-center items-center w-1/8 hover:bg-other-dark">
                 <ButtonBannerButton href="/directory" text="Directory"></ButtonBannerButton>
             </div>
             <div className="flex justify-center items-center w-1/8 hover:bg-other-dark">

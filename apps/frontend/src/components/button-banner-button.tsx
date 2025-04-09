@@ -9,7 +9,6 @@ const ButtonBannerButton = ({text, href}) => {
                 <Button className="text-highlight border-none" variant="outline"><b>{text}</b>
                 </Button>
             </Link>
-
         </div>
     );
 };
