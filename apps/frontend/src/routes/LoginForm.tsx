@@ -11,7 +11,7 @@ const LoginForm: React.FC = () => {
     const [rememberMe, setRememberMe] = useState<boolean>(false);
     const [error, setError] = useState<string>('');
     const navigate = useNavigate();
-    var isAdmin: boolean = false;
+    let isAdmin: boolean = false;
 
     // Run on component mount to check if credentials exist in localStorage
     useEffect(() => {
