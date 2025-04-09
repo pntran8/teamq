@@ -8,6 +8,8 @@ import SubmittedRequests from './routes/SubmittedRequest.tsx';
 import LoginForm from './routes/LoginForm.tsx';
 import InterpreterRequestForm from './routes/InterpreterRequestForm.tsx';
 import SubmittedInterpreterRequests from './routes/SubmittedInterpreterRequests.tsx';
+import AdminPage from './routes/AdminPage.tsx';
+
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
 
 interface FormData {
@@ -16,8 +18,8 @@ interface FormData {
     device: string;
     quantity: string;
     reason: string;
-    dateTime: string;
-    roomLocation: string;
+    date: string;
+    room: string;
 }
 
 interface InterpreterFormData {
@@ -25,7 +27,8 @@ interface InterpreterFormData {
     email: string;
     language: string;
     otherLanguage: string;
-    roomLocation: string;
+    date: string;
+    room: string;
 }
 
 const App: React.FC = () => {
@@ -37,7 +40,33 @@ const App: React.FC = () => {
     };
 
     const handleInterpreterSubmit = (data: InterpreterFormData) => {
-        setInterpreterData(prev => [...prev, data]);
+        //For saving data to database
+        fetch("http://localhost:3001/api/interpreter", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data),
+        })
+            .then((response) => response.json())
+            .then((formInfo) => {
+                console.log("Interpreter request submitted successfully:", formInfo);
+                //For fetching data from database for display
+                return fetch("http://localhost:3001/api/interpreter", {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                    }
+                });
+            })
+            .then((response) => response.json())
+            .then((fetchedRequests) => {
+                console.log("Interpreter requests fetched successfully:", fetchedRequests);
+                setInterpreterData(fetchedRequests);
+            })
+            .catch((error) => {
+                console.error("Error with request:", error);
+            });
     };
 
     return (
@@ -45,11 +74,12 @@ const App: React.FC = () => {
             <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/directory" element={<DirectoryPage />} />
+                <Route path="/AdminPage" element={<AdminPage />} />
                 <Route path="/request-device" element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />} />
                 <Route path="/submissions" element={<SubmittedRequests data={submittedData} />} />
                 <Route path="/login" element={<LoginForm />} />
                 <Route path="/interpreter-request" element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />} />
-                <Route path="/interpreter-submissions" element={<SubmittedInterpreterRequests data={interpreterData} />} />
+                <Route path="/interpreter-submissions" element={<SubmittedInterpreterRequests />} />
                 <Route path="/service-requests" element={<ServiceRequestsPage />} />
             </Routes>
         </Router>

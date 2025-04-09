@@ -4,6 +4,7 @@ import PrismaClient from '../bin/prisma-client';
 
 const router: Router = express.Router();
 
+//Gets all employees from database
 router.get('/', async function (req: Request, res: Response) {
     try {
         const employees = await PrismaClient.employee.findMany();

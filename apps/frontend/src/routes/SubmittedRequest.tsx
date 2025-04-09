@@ -7,8 +7,8 @@ interface FormData {
     device: string;
     quantity: string;
     reason: string;
-    dateTime: string;
-    roomLocation: string;
+    date: string;
+    room: string;
 }
 
 const SubmittedRequests: React.FC<{ data: FormData[] }> = ({ data }) => {
@@ -19,10 +19,10 @@ const SubmittedRequests: React.FC<{ data: FormData[] }> = ({ data }) => {
     };
 
     return (
-        <div className="min-h-screen bg-cover bg-center bg-fixed flex justify-center items-center" style={{ backgroundImage: 'url(../../public/hospitalblurry.jpg)' }}>
+        <div className="min-h-screen bg-cover bg-center bg-fixed flex justify-center items-center" style={{ backgroundImage: 'url(../../hospitalblurry.jpg)' }}>
             <div className="max-w-md p-5 bg-[#98aad2] rounded-lg text-center w-full mx-auto">
                 <h2 className="text-2xl font-bold text-[#1e2749] mb-4">Submitted Requests</h2>
-
+x
                 <button
                     onClick={handleBack}
                     className="w-full p-2 bg-[#1e2749] text-white text-sm rounded-lg cursor-pointer hover:bg-[#35408f] transition-colors mb-4"
@@ -40,8 +40,8 @@ const SubmittedRequests: React.FC<{ data: FormData[] }> = ({ data }) => {
                             <p className="text-sm text-[#2c3e50]"><strong>Device:</strong> {entry.device}</p>
                             <p className="text-sm text-[#2c3e50]"><strong>Quantity:</strong> {entry.quantity}</p>
                             <p className="text-sm text-[#2c3e50]"><strong>Reason:</strong> {entry.reason}</p>
-                            <p className="text-sm text-[#2c3e50]"><strong>Date & Time:</strong> {new Date(entry.dateTime).toLocaleString()}</p>
-                            <p className="text-sm text-[#2c3e50]"><strong>Room Location:</strong> {entry.roomLocation}</p>
+                            <p className="text-sm text-[#2c3e50]"><strong>Date & Time:</strong> {new Date(entry.date).toLocaleString()}</p>
+                            <p className="text-sm text-[#2c3e50]"><strong>Room Location:</strong> {entry.room}</p>
                             <hr className="my-2 border-gray-300" />
                         </div>
                     ))
