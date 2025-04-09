@@ -47,54 +47,61 @@ const frameworks = [
     }
 ]
 
-export function DirectoryCombobox() {
-    const [open, setOpen] = React.useState(false)
-    const [value, setValue] = React.useState("")
-
-    return (
-        <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-                <Button
-                    variant="outline"
-                    role="combobox"
-                    aria-expanded={open}
-                    className="bg-[#1e2749] text-highlight w-[300px] justify-between hover:bg-[#35408f]"
-                >
-                    {value
-                        ? frameworks.find((framework) => framework.value === value)?.label
-                        : "Select Department..."}
-                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                </Button>
-            </PopoverTrigger>
-            <PopoverContent className="bg-white w-[300px] p-0 ">
-                <Command>
-                    <CommandInput placeholder="Search Directory..." />
-                    <CommandList>
-                        <CommandEmpty>No department found.</CommandEmpty>
-                        <CommandGroup>
-                            {frameworks.map((framework) => (
-                                <CommandItem
-                                    key={framework.value}
-                                    value={framework.value}
-                                    onSelect={(currentValue) => {
-                                        setValue(currentValue === value ? "" : currentValue)
-                                        setOpen(false)
-                                    }}
-                                    className="hover:bg-gray-400"
-                                >
-                                    <Check
-                                        className={cn(
-                                            "mr-2 h-4 w-4",
-                                            value === framework.value ? "opacity-100" : "opacity-0"
-                                        )}
-                                    />
-                                    {framework.label}
-                                </CommandItem>
-                            ))}
-                        </CommandGroup>
-                    </CommandList>
-                </Command>
-            </PopoverContent>
-        </Popover>
-    )
+interface DirectoryComboboxProps {
+    onDepartmentChange: (value: string) => void;
 }
+
+export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps) {
+
+        const [open, setOpen] = React.useState(false)
+        const [value, setValue] = React.useState("")
+
+        return (
+            <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                    <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={open}
+                        className="bg-[#1e2749] text-highlight w-[300px] justify-between hover:bg-[#35408f]"
+                    >
+                        {value
+                            ? frameworks.find((framework) => framework.value === value)?.label
+                            : "Select Department..."}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50"/>
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="bg-white w-[300px] p-0 ">
+                    <Command>
+                        <CommandInput placeholder="Search Directory..."/>
+                        <CommandList>
+                            <CommandEmpty>No department found.</CommandEmpty>
+                            <CommandGroup>
+                                {frameworks.map((framework) => (
+                                    <CommandItem
+                                        key={framework.value}
+                                        value={framework.value}
+                                        onSelect={(currentValue) => {
+                                            const newValue = currentValue === value ? "" : currentValue;
+                                            setValue(newValue);
+                                            onDepartmentChange(newValue);
+                                            setOpen(false);
+                                        }}
+                                        className="hover:bg-gray-400"
+                                    >
+                                        <Check
+                                            className={cn(
+                                                "mr-2 h-4 w-4",
+                                                value === framework.value ? "opacity-100" : "opacity-0"
+                                            )}
+                                        />
+                                        {framework.label}
+                                    </CommandItem>
+                                ))}
+                            </CommandGroup>
+                        </CommandList>
+                    </Command>
+                </PopoverContent>
+            </Popover>
+        )
+    }
