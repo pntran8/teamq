@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import DirectoryTabs from '../components/DirectoryTabs.tsx';
 import GoogleMapContainer from "../components/GoogleMapContainer.tsx";
 import HomePageHeader from "../components/home-page-header.tsx";
+import {DirectoryCombobox} from "../components/directory-combobox.tsx";
 
 const parkingLotCoords: google.maps.LatLngLiteral = { lat: 42.09170687357097, lng: -71.2668870694923 };
 const leftEntranceCoords: google.maps.LatLngLiteral = { lat: 42.09234962928407, lng: -71.2665952555786 };
@@ -123,9 +124,16 @@ const DirectoryPage = () => {
 }
 
     return (
-        <div>
+        <div className="bg-other-primary">
             <HomePageHeader />
-            <DirectoryTabs toHospital={content}/>
+            <div className="flex flex-row items-top w-full h-full">
+                <div className="flex items-start">
+                    <DirectoryCombobox onDepartmentChange={handleDepartmentChange}/>
+                 </div>
+                <div className={"w-4/5"}>
+                    <DirectoryTabs toHospital={content}/>
+                </div>
+            </div>
         </div>
     );
 };

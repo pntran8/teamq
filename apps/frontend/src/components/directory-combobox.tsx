@@ -60,7 +60,7 @@ export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps
         const [value, setValue] = React.useState("")
 
         return (
-            <div className="p-5">
+            <div>
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
                     <Button
