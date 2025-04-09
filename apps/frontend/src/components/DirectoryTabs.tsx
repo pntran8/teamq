@@ -12,9 +12,12 @@ const departmentEndpoints: Record<string, string> = {
     specialty: "AH",
     wards: "AI"
 };
+interface DirectoryTabsProps {
+    toHospital: React.ReactNode;
+}
 
-const DirectoryTabs: React.FC = () => {
-    const [selectedDepartment, setSelectedDepartment] = useState<string>("");
+const DirectoryTabs: React.FC<DirectoryTabsProps> = ({ toHospital }) => {
+    const [selectedDepartment, setSelectedDepartment] = React.useState<string>("");
 
     const endpoint = departmentEndpoints[selectedDepartment] || "AG"; // Fallback endpoint if none selected
 
@@ -27,7 +30,7 @@ const DirectoryTabs: React.FC = () => {
                 </TabsList>
                 <TabsContent value="toParking">
                     <div className="bg-other-primary flex-col justify-center items-center min-h-screen">
-                        {/* Your toHospital content goes here */}
+                        {toHospital}
                     </div>
                 </TabsContent>
                 <TabsContent value="toRoom">
@@ -35,7 +38,7 @@ const DirectoryTabs: React.FC = () => {
                         <div className={"w-full h-full flex flex-col items-center mt-2"}>
                             <DirectoryCombobox onDepartmentChange={setSelectedDepartment} />
                             <div className="flex justify-center items-center min-h-screen bg-[#98aad2]">
-                                <MyrtleTurtle startNode="AL" endNode={endpoint} />
+                                <MyrtleTurtle startNode="AL" endNode={endpoint} department={selectedDepartment}/>
                             </div>
                         </div>
                     </div>

@@ -3,9 +3,8 @@
 import * as React from "react"
 import { Check, ChevronsUpDown } from "lucide-react"
 
-
-import { cn } from "../../lib/utils.ts";
-import { Button } from "./button.tsx";
+import { cn } from "../../lib/utils.ts"
+import { Button } from "./button.tsx"
 import {
     Command,
     CommandEmpty,
@@ -21,30 +20,12 @@ import {
 } from "./popover.tsx"
 
 const frameworks = [
-    {
-        value: "imaging",
-        label: "Imaging: Imaging Suite",
-    },
-    {
-        value: "urgent",
-        label: "Ambulatory Care: Urgent Care",
-    },
-    {
-        value: "phlebotomy",
-        label: "Phlebotomy",
-    },
-    {
-        value: "pharmacy",
-        label: "Pharmacy",
-    },
-    {
-        value: "specialty",
-        label: "Specialty Clinic",
-    },
-    {
-        value: "wards",
-        label: "Hospital Wards",
-    }
+    { value: "imaging", label: "Imaging: Imaging Suite" },
+    { value: "urgent", label: "Ambulatory Care: Urgent Care" },
+    { value: "phlebotomy", label: "Phlebotomy" },
+    { value: "pharmacy", label: "Pharmacy" },
+    { value: "specialty", label: "Specialty Clinic" },
+    { value: "wards", label: "Hospital Wards" },
 ]
 
 interface DirectoryComboboxProps {
@@ -52,12 +33,11 @@ interface DirectoryComboboxProps {
 }
 
 export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps) {
+    const [open, setOpen] = React.useState(false)
+    const [value, setValue] = React.useState("")
 
-        const [open, setOpen] = React.useState(false)
-        const [value, setValue] = React.useState("")
-
-        return (
-            <div className="p-5">
+    return (
+        <div className="p-5">
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
                     <Button
@@ -69,12 +49,12 @@ export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps
                         {value
                             ? frameworks.find((framework) => framework.value === value)?.label
                             : "Select Department..."}
-                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50"/>
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="bg-white w-[300px] p-0 ">
                     <Command>
-                        <CommandInput placeholder="Search Directory..."/>
+                        <CommandInput placeholder="Search Directory..." />
                         <CommandList>
                             <CommandEmpty>No department found.</CommandEmpty>
                             <CommandGroup>
@@ -88,14 +68,9 @@ export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps
                                             onDepartmentChange(newValue);
                                             setOpen(false);
                                         }}
-                                        className={cn(
-                                            "flex items-center px-2 py-1.5 cursor-pointer",
-                                            "hover:bg-other-mid hover:text-white",
-                                            value === framework.value ? "bg-other-primary text-white" : "text-black"
-                                        )}
+                                        className="hover:bg-other-mid cursor-pointer"
                                     >
-
-                                    <Check
+                                        <Check
                                             className={cn(
                                                 "mr-2 h-4 w-4",
                                                 value === framework.value ? "opacity-100" : "opacity-0"
@@ -110,5 +85,5 @@ export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps
                 </PopoverContent>
             </Popover>
         </div>
-        )
-    }
+    )
+}

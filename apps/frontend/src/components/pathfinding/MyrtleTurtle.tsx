@@ -8,13 +8,23 @@ const nodes = pathfindingNodes.map(
     (node) => new Point(node.name, node.x, node.y, [])
 );
 
-const MyrtleTurtle = ({ startNode, endNode }: { startNode: string; endNode: string }) => {
+const imageMap: Record<string, string> = {
+    wards: "/22_Patriot_Place.png",
+    imaging: "/20_Patriot_Place.png",
+    urgent: "/20_Patriot_Place.png",
+    phlebotomy: "/20_Patriot_Place.png",
+    pharmacy: "/20_Patriot_Place.png",
+    specialty: "/20_Patriot_Place.png"
+};
+
+const MyrtleTurtle = ({ startNode, endNode, department }: { startNode: string; endNode: string, department: string }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [path, setPath] = useState<Point[]>([]);
     const [imageLoaded, setImageLoaded] = useState(false); // State to track image load status
     const mapImage = useRef<HTMLImageElement>(new Image()); // Create a reference for the map image
     const [mouseCoords, setMouseCoords] = useState<{ x: number, y: number }>({ x: 0, y: 0 }); // Track mouse position
     const [frozen, setFrozen] = useState(false);
+    console.log("dearptment: ", department);
 
     // Step 1: Resolve connections after nodes are initialized
     useEffect(() => {
@@ -38,9 +48,11 @@ const MyrtleTurtle = ({ startNode, endNode }: { startNode: string; endNode: stri
 
     // Load the map image and set it once loaded
     useEffect(() => {
-        mapImage.current.src = "../../public/20_Patriot_Place.png"; // Use the path of your background image
+        const src = imageMap[department] || "../../public/20_22_Patriot_Place_Map.png";
+        mapImage.current.src = src;
         mapImage.current.onload = () => setImageLoaded(true);
-    }, []);
+    }, [department]);
+
 
     // Handle the drawing logic on the canvas
     useEffect(() => {
@@ -89,8 +101,6 @@ const MyrtleTurtle = ({ startNode, endNode }: { startNode: string; endNode: stri
     const handleCanvasClick = () => {
         setFrozen((prev) => !prev);
     };
-
-
 
     return (
         <div style={{
