@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import DirectoryTabs from '../components/DirectoryTabs.tsx';
 import GoogleMapContainer from "../components/GoogleMapContainer.tsx";
-import ButtonBanner, { ButtonBannerProps } from '../components/button-banner.tsx';
-import {useLocation} from "react-router-dom";
 import HomePageHeader from "../components/home-page-header.tsx";
-import {adminState} from "../components/IsAdmin.ts";
 
 const parkingLotCoords: google.maps.LatLngLiteral = { lat: 42.09170687357097, lng: -71.2668870694923 };
 const leftEntranceCoords: google.maps.LatLngLiteral = { lat: 42.09234962928407, lng: -71.2665952555786 };
@@ -127,7 +124,7 @@ const DirectoryPage = () => {
 
     return (
         <div>
-            <HomePageHeader isAdmin={adminState.isAdmin} />
+            <HomePageHeader />
             <DirectoryTabs toHospital={content}/>
         </div>
     );

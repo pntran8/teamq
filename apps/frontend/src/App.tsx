@@ -78,12 +78,12 @@ const App: React.FC = () => {
     return (
         <Router>
             <Routes>
-                <Route path="/" element={<HomePage isAdmin={adminState.isAdmin}/>} />
-                <Route path="/directory" element={<DirectoryPage isAdmin={adminState.isAdmin} />} />
+                <Route path="/" element={<HomePage/>} />
+                <Route path="/directory" element={<DirectoryPage />} />
                 <Route path="/AdminPage" element={<AdminPage />} />
                 <Route path="/request-device" element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />} />
                 <Route path="/submissions" element={<SubmittedRequests data={submittedData} />} />
-                <Route path="/login" element={<LoginForm isAdmin={adminState.isAdmin}/>} />
+                <Route path="/login" element={<LoginForm/>} />
                 <Route path="/interpreter-request" element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />} />
                 <Route path="/interpreter-submissions" element={<SubmittedInterpreterRequests />} />
                 <Route path="/service-requests" element={<ServiceRequestsPage />} />
