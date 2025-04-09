@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import DirectoryTabs from '../components/DirectoryTabs.tsx';
-import DirectoryBanner from '../components/directory-banner';
-import AddressInputBox from '../components/AddressInputBox.tsx';
-import GoogleMapContainer from '../components/GoogleMapContainer.tsx';
-import ButtonBanner, { ButtonBannerProps } from '../components/button-banner.tsx';
-type DirectoryHeaderProps = ButtonBannerProps;
+import GoogleMapContainer from "../components/GoogleMapContainer.tsx";
+import HomePageHeader from "../components/home-page-header.tsx";
 
 const parkingLotCoords: google.maps.LatLngLiteral = {
     lat: 42.092252294892354,
@@ -33,7 +30,7 @@ const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
 };
 const defaultDestination = leftEntranceCoords;
 
-const DirectoryPage = ({ isAdmin }: DirectoryHeaderProps) => {
+const DirectoryPage = () => {
     const [originAddress, setOriginAddress] = useState<string | null>(null);
     const [apiKey, setApiKey] = useState<string | null>(null);
     const [loadingState, setLoadingState] = useState<'idle' | 'fetching' | 'error'>('idle');
@@ -154,8 +151,7 @@ const DirectoryPage = ({ isAdmin }: DirectoryHeaderProps) => {
 
     return (
         <div>
-            <DirectoryBanner />
-            <ButtonBanner isAdmin={isAdmin} />
+            <HomePageHeader />
             <DirectoryTabs toHospital={content}/>
         </div>
     );
