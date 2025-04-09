@@ -45,6 +45,7 @@ const DirectoryTabs: React.FC<DirectoryTabsProps> = ({ toHospital }) => {
                             <DirectoryCombobox onDepartmentChange={function(value: string): void {
                                     throw new Error('Function not implemented.');
                                 } }/>
+
                         </div>
                     </div>
                 </TabsContent>
