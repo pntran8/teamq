@@ -27,7 +27,7 @@ const HomePage = () => {
     };
 
     return (
-        <div className="h-screen bg-gradient-to-r from-home-light to-gome-dark flex flex-col relative">
+        <div className="h-screen bg-gradient-to-r from-home-light to-home-dark flex flex-col relative">
             <HomePageHeader />
 
             <div className="relative w-full flex-grow pb-50 bg-gradient-to-r from-home-light to-gome-dark ">
