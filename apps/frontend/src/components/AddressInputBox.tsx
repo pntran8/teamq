@@ -75,7 +75,7 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded })
 
     return (
         <div className="p-5">
-            <form className="flex justify-center items-center max-w-3/4 space-x-3" onSubmit={handleSubmit}>
+            <form className="flex justify-center items-center space-x-3" onSubmit={handleSubmit}>
                 <input
                     ref={inputRef}
                     type="text"
@@ -84,12 +84,12 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded })
                     required
                     value={address}
                     onChange={handleInputChange}
-                    className="w-7/8 h-full border border-white/20 rounded-md text-sm p-2"
+                    className="p-5 h-full border border-white/20 rounded-md text-sm p-2"
                     disabled={!isLoaded}
                 />
                 <button
                     type="submit"
-                    className="w-1/8 h-full bg-[#1e2749] text-white text-sm rounded-md hover:bg-[#35408f] transition-colors"
+                    className="p-1 h-full bg-[#1e2749] text-white text-sm rounded-md hover:bg-[#35408f] transition-colors"
                     disabled={!isLoaded}
                 >
                     Submit

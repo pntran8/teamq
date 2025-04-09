@@ -1,5 +1,5 @@
 import React from 'react';
-import LogoBanner from "./logo-banner.tsx";
+import LogoBanner from "./LogoBanner.tsx";
 import ButtonBanner from "./button-banner.tsx";
 
 const HomePageHeader = () => {
