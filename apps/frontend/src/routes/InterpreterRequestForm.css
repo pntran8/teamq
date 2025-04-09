@@ -1,0 +1,83 @@
+/* Ensure the html and body elements are set to 100% height */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: url('../../public/hospitalblurry.jpg') no-repeat center center;
+    background-size: cover;
+    font-family: Arial, sans-serif;
+}
+
+/* Main container with scrollable content if needed */
+div.medDevRequest {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-y: auto; /* Enables scroll on overflow */
+    background-size: cover;
+    background-attachment: fixed;
+    padding: 20px; /* Prevent form from touching screen edges */
+    box-sizing: border-box;
+}
+
+/* Form container styling */
+.form-container {
+    max-width: 500px;
+    max-height: 90vh; /* Limit height to allow scrolling */
+    overflow-y: auto; /* Scrollable when content overflows */
+    padding: 20px;
+    background: #98aad2;
+    border-radius: 15px;
+    text-align: center;
+    box-sizing: border-box;
+    width: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: #1e2749 #e0e0e0;
+}
+
+/* Title styling */
+.form-container h2 {
+    color: #1e2749;
+    font-size: 24px;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+/* Input, select styling */
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+/* Buttons styling */
+.submit-button, .button {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px;
+    background-color: #1e2749;
+    color: white;
+    font-size: 14px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease-in-out;
+}
+
+.submit-button:hover, .button:hover {
+    background-color: #35408f;
+}
+
+/* Button container */
+.button-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 15px;
+}

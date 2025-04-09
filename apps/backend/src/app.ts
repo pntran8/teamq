@@ -2,14 +2,23 @@ import createError, { HttpError } from 'http-errors';
 import express, { Express, NextFunction, Request, Response } from 'express';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
-import healthcheckRouter from './routes/healthcheck';
-import highscoreRouter from './routes/score.ts';
-import employeeRouter from './routes/employee.ts';
-import assignedRouter from './routes/assigned.ts';
-import requestsRouter from './routes/medicalservicerequest.ts';
-import { API_ROUTES } from 'common/src/constants';
+import employeeRouter from './routes/Employee.ts';
+import assignedRouter from './routes/Assigned.ts';
+import requestsRouter from './routes/MedicalServiceRequest.ts';
+import interpreterRouter from './routes/InterpreterRequest.ts';
+import directoryRouter from './routes/Directory.ts';
+import serviceRequest from './routes/ServiceRequest.ts';
+import { API_ROUTES } from 'common/src/constants.ts';
 
 const app: Express = express(); // Setup the backend
+var cors = require('cors');
+// Define the CORS options
+const corsOptions = {
+    credentials: true,
+    origin: ['http://localhost:3001', 'http://localhost:3000'], // Whitelist the domains you want to allow
+};
+app.use(cors(corsOptions));
+app.use(express.json());
 
 // Setup generic middlewear
 app.use(
@@ -27,23 +36,23 @@ app.use(cookieParser()); // Cookie parser
 
 // Setup routers. ALL ROUTERS MUST use /api as a start point, or they
 // won't be reached by the default proxy and prod setup
-app.use(API_ROUTES.HEALTHCHECK, healthcheckRouter);
-app.use(API_ROUTES.SCORE, highscoreRouter);
 app.use(API_ROUTES.EMPLOYEE, employeeRouter);
 app.use(API_ROUTES.REQUESTS, requestsRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
+app.use(API_ROUTES.INTERPRETER, interpreterRouter);
+app.use(API_ROUTES.DIRECTORY, directoryRouter);
+//console.log(API_ROUTES);
+/*
+backend:dev:   HEALTHCHECK: '/api/healthcheck',
+backend:dev:   SCORE: '/api/score',
+backend:dev:   EMPLOYEE: '/api/employee',
+backend:dev:   REQUESTS: '/api/servicereqs',
+backend:dev:   ASSIGNED: '/api/assigned',
+backend:dev:   INTERPRETER: '/api/interpreter'
+ */
 //Note, link will be http://localhost:3000:/api/*   Replacing * with name
 
-// gg maps API endpoint
-app.get('/api/maps/key', (req: Request, res: Response, next: NextFunction) => {
-    const apiKey = process.env.GOOGLE_MAPS_API_KEY;
-    if (!apiKey) {
-        console.error('Google Maps API Key not found in backend environment variables.');
-        return next(createError(500, 'Maps API Key configuration error.'));
-    }
-    res.json({ apiKey });
-});
-
+//app.use(API_ROUTES.SERVICEREQUEST, serviceRequest);
 /**
  * Catch all 404 errors, and forward them to the error handler
  */

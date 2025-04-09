@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Check, ChevronsUpDown } from "lucide-react"
 
+
 import { cn } from "../../lib/utils.ts";
 import { Button } from "./button.tsx";
 import {
@@ -40,23 +41,15 @@ const frameworks = [
         value: "specialty",
         label: "Specialty Clinic",
     },
-    {
-        value: "wards",
-        label: "Hospital Wards",
-    }
 ]
 
-interface DirectoryComboboxProps {
-    onDepartmentChange: (value: string) => void;
-}
-
-export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps) {
+export function DirectoryCombobox() {
     const [open, setOpen] = React.useState(false)
     const [value, setValue] = React.useState("")
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
+            <PopoverTrigger>
                 <Button
                     variant="outline"
                     role="combobox"
@@ -80,10 +73,8 @@ export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps
                                     key={framework.value}
                                     value={framework.value}
                                     onSelect={(currentValue) => {
-                                        const newValue = currentValue === value ? "" : currentValue;
-                                        setValue(newValue);
-                                        onDepartmentChange(newValue);
-                                        setOpen(false);
+                                        setValue(currentValue === value ? "" : currentValue)
+                                        setOpen(false)
                                     }}
                                     className="hover:bg-gray-400"
                                 >
