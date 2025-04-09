@@ -7,20 +7,20 @@ import ButtonBanner, { ButtonBannerProps } from '../components/button-banner.tsx
 type DirectoryHeaderProps = ButtonBannerProps;
 
 const parkingLotCoords: google.maps.LatLngLiteral = {
-    lat: 42.09170687357097,
-    lng: -71.2668870694923,
+    lat: 42.092252294892354,
+    lng: -71.26653115057346,
 };
 const leftEntranceCoords: google.maps.LatLngLiteral = {
-    lat: 42.09234962928407,
-    lng: -71.2665952555786,
+    lat: 42.092344171652485,
+    lng: -71.26666858943464,
 };
 const rightEntrance1Coords: google.maps.LatLngLiteral = {
-    lat: 42.09256367693789,
-    lng: -71.26649135169873,
+    lat: 42.09247625381589,
+    lng: -71.26643085933543,
 };
 const rightEntrance2Coords: google.maps.LatLngLiteral = {
-    lat: 42.09263734176073,
-    lng: -71.26538633017051,
+    lat: 42.09261331915553,
+    lng: -71.26545542350333,
 };
 
 const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
