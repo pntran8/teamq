@@ -1,14 +1,11 @@
 import React from "react";
 import HomePageHeader from "../components/home-page-header";
 
-export default function ContactUs() {
+const ContactUs = () => {
   return (
-    <div className="bg-[#1a1a1a] text-white font-sans">
-      <div className="bg-[#9BAED4] p-4">
-      <HomePageHeader />
-    </div>
+    <div>
+      <HomePageHeader isAdmin={false} />
 
-      {/* Background image with contact info card */}
       <section className="relative">
         <img
           src="/hospitalimg.jpg"
@@ -41,7 +38,6 @@ export default function ContactUs() {
         </div>
       </section>
 
-      {/* Meet the Doctors Section */}
       <section className="bg-[#1a3a6f] py-8 px-6 text-white">
         <h3 className="text-xl font-bold mb-6">Meet &amp; Contact Our Doctors</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -56,7 +52,6 @@ export default function ContactUs() {
             <p>Dermatology</p>
           </div>
 
-          {/* Doctor Card 2 */}
           <div className="bg-[#486288] p-4 text-center rounded-md">
             <img
               src="/RichardBrown.png"
@@ -67,7 +62,6 @@ export default function ContactUs() {
             <p>Radiology</p>
           </div>
 
-          {/* Doctor Card 3 */}
           <div className="bg-[#486288] p-4 text-center rounded-md">
             <img
               src="/KristineGarcia.png"
@@ -81,4 +75,6 @@ export default function ContactUs() {
       </section>
     </div>
   );
-}
+};
+
+export  default ContactUs;
