@@ -36,7 +36,7 @@
         "@types/express": "^5.0.1",
         "@types/http-errors": "^2.0.4",
         "@types/morgan": "^1.9.9",
-        "@types/node": "*",
+        "@types/node": "^22.14.0",
         "@types/pg": "^8.10.1",
         "@types/supertest": "^6.0.3",
         "eslint": "*",

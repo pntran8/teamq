@@ -9,6 +9,7 @@ import InterpreterRequestForm from './routes/InterpreterRequestForm.tsx';
 import SubmittedInterpreterRequests from './routes/SubmittedInterpreterRequests.tsx';
 import AdminPage from './routes/AdminPage.tsx';
 
+import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
 
 interface FormData {
     name: string;
@@ -78,6 +79,7 @@ const App: React.FC = () => {
                 <Route path="/login" element={<LoginForm />} />
                 <Route path="/interpreter-request" element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />} />
                 <Route path="/interpreter-submissions" element={<SubmittedInterpreterRequests />} />
+                <Route path="/service-requests" element={<ServiceRequestsPage />} />
             </Routes>
         </Router>
     );

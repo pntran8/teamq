@@ -122,8 +122,8 @@ const MedicalDeviceRequestForm: React.FC<{ onSubmit: (data: FormData) => void }>
                 </form>
 
                 <div className="flex flex-col gap-3 mt-4">
-                    <a href="/" className="block w-full text-center py-2 bg-[#1e2749] text-white text-sm rounded-md hover:bg-[#35408f] transition-colors">
-                        Back to Home
+                    <a href="/service-requests" className="block w-full text-center py-2 bg-[#1e2749] text-white text-sm rounded-md hover:bg-[#35408f] transition-colors">
+                        Back to Service Requests
                     </a>
                     <button
                         onClick={() => navigate('/submissions')}
