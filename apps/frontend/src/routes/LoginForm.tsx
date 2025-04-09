@@ -72,11 +72,11 @@ const LoginForm = ({isAdmin}: LoginFormProp) => {
 
     return (
 
-        <div className="max-h-full-h-screen h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
+        <div className="h-screen w-full flex flex-col bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
             <HomePageHeader isAdmin={isAdmin}/>
 
         <div
-            className="min-h-screen w-full flex items-center justify-end bg-cover bg-center relative"
+            className="flex-1 ww-full flex items-center justify-end bg-cover bg-center relative"
             style={{ backgroundImage: 'url(../../public/hospitalblurry.jpg)' }}
         >
             <div className="text-center absolute top-45 right-170 text-4xl font-bold text-[#1e2749]">

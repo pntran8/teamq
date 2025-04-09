@@ -3,10 +3,8 @@ import HomePageHeader from "../components/home-page-header";
 
 const ContactUs = () => {
   return (
-    <div>
+    <div className="h-screen w-full flex flex-col bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
       <HomePageHeader isAdmin={false} />
-    </div>
-
 
       <section className="relative">
         <img
@@ -78,6 +76,7 @@ const ContactUs = () => {
           </div>
         </div>
       </section>
+    </div>
   );
 };
 

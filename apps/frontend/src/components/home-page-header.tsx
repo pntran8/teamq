@@ -6,7 +6,7 @@ type HomePageHeaderProps = ButtonBannerProps;
 
 const HomePageHeader = ({ isAdmin }: HomePageHeaderProps) => {
     return (
-        <div className="min-h-1/5">
+        <div className="min-h-1/5 min-w-1em w-full p-0 m-0">
             <LogoBanner />
             <ButtonBanner isAdmin={isAdmin} />
         </div>
