@@ -51,7 +51,6 @@ const LoginForm = ({isAdmin}: LoginFormProp) => {
                 // else, if "Remember me" is not checked, clear credentials from localStorage
                 localStorage.removeItem('username');
                 localStorage.removeItem('password');
-
             }
 
             // log the successful login

@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import DirectoryTabs from '../components/DirectoryTabs.tsx';
-import DirectoryBanner from '../components/directory-banner';
-import AddressInputBox from "../components/AddressInputBox.tsx";
 import GoogleMapContainer from "../components/GoogleMapContainer.tsx";
 import ButtonBanner, { ButtonBannerProps } from '../components/button-banner.tsx';
 import {useLocation} from "react-router-dom";
+import HomePageHeader from "../components/home-page-header.tsx";
 type DirectoryHeaderProps = ButtonBannerProps;
 
 const parkingLotCoords: google.maps.LatLngLiteral = { lat: 42.09170687357097, lng: -71.2668870694923 };
@@ -132,10 +131,7 @@ const DirectoryPage = ({ isAdmin }: DirectoryHeaderProps) => {
 
     return (
         <div>
-            <div className="items-center text-center bg-other-mid text-other-light h-20">
-                <h1 className="font-bold text-xl p-4">Welcome, User!</h1>
-            </div>
-            <ButtonBanner isAdmin={isAdmin}/>
+            <HomePageHeader isAdmin={isAdmin} />
             <DirectoryTabs toHospital={content}/>
         </div>
     );
