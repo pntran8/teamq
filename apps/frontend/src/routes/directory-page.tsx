@@ -130,11 +130,8 @@ const DirectoryPage = () => {
     return (
         <div>
             <DirectoryBanner />
-            <div className="flex-col justify-center items-center min-h-screen bg-[#98aad2]">
+            <div className="flex flex-col justify-center items-center min-h-screen bg-[#98aad2]">
                 {content}
-                <div className="flex flex-col justify-center items-center min-h-screen bg-[#98aad2]">
-                    {content}
-                </div>
             </div>
         </div>
     );
