@@ -1,5 +1,5 @@
 // each point has a name, x and y coordinates, and a list of children nodes
-class Point {
+export class Point {
     name: string;
     x: number;
     y: number;
