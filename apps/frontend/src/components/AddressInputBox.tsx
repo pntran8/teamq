@@ -41,7 +41,6 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded })
             if (autoCompleteRef.current) {
                 window.google.maps.event.clearInstanceListeners(autoCompleteRef.current);
             }
-            
             if (debounceTimerRef.current) {
                 window.clearTimeout(debounceTimerRef.current);
                 debounceTimerRef.current = null;
@@ -74,29 +73,29 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded })
     };
 
     return (
-        <div className="p-5">
-            <form className="flex justify-center items-center space-x-3" onSubmit={handleSubmit}>
-                <input
-                    ref={inputRef}
-                    type="text"
-                    name="address"
-                    placeholder="Address"
-                    required
-                    value={address}
-                    onChange={handleInputChange}
-                    className="p-5 h-full border border-white/20 rounded-md text-sm p-2"
-                    disabled={!isLoaded}
-                />
-                <button
-                    type="submit"
-                    className="p-1 h-full bg-[#1e2749] text-white text-sm rounded-md hover:bg-[#35408f] transition-colors"
-                    disabled={!isLoaded}
-                >
-                    Submit
-                </button>
-            </form>
+        <div className="w-full p-5">
+            <form className="flex justify-center items-center min-w-3/4 space-x-3" onSubmit={handleSubmit}>
+                    <input
+                        ref={inputRef}
+                        type="text"
+                        name="address"
+                        placeholder="Address"
+                        required
+                        value={address}
+                        onChange={handleInputChange}
+                        className="w-7/8 h-full border border-white/20 rounded-md text-sm p-2"
+                        disabled={!isLoaded}
+                    />
+                    <button
+                        type="submit"
+                        className="w-1/8 h-full bg-other-dark p-1 text-other-light text-sm rounded-md hover:bg-other-mid transition-colors"
+                        disabled={!isLoaded}
+                    >
+                        Submit
+                    </button>
+                </form>
         </div>
     );
 };
 
-export default AddressInputBox;
+    export default AddressInputBox;

@@ -8,6 +8,7 @@ import LoginForm from './routes/LoginForm.tsx';
 import InterpreterRequestForm from './routes/InterpreterRequestForm.tsx';
 import SubmittedInterpreterRequests from './routes/SubmittedInterpreterRequests.tsx';
 import AdminPage from './routes/AdminPage.tsx';
+import ContactUs from './routes/ContactUs.tsx';
 
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
 
@@ -72,7 +73,7 @@ const App: React.FC = () => {
         <Router>
             <Routes>
                 <Route path="/" element={<HomePage isAdmin={true}/>} />
-                <Route path="/directory" element={<DirectoryPage />} />
+                <Route path="/directory" element={<DirectoryPage isAdmin={true}/>} />
                 <Route path="/AdminPage" element={<AdminPage />} />
                 <Route path="/request-device" element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />} />
                 <Route path="/submissions" element={<SubmittedRequests data={submittedData} />} />
@@ -80,6 +81,7 @@ const App: React.FC = () => {
                 <Route path="/interpreter-request" element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />} />
                 <Route path="/interpreter-submissions" element={<SubmittedInterpreterRequests />} />
                 <Route path="/service-requests" element={<ServiceRequestsPage />} />
+                <Route path="/ContactUs" element={<ContactUs />} />
             </Routes>
         </Router>
     );

@@ -14216,6 +14216,7 @@ __metadata:
   resolution: "softeng-startercode-d25@workspace:."
   dependencies:
     "@prisma/client": "npm:^6.5.0"
+    "@radix-ui/react-tabs": "npm:^1.1.4"
     "@types/cors": "npm:^2"
     "@types/express": "npm:^5"
     "@types/multer": "npm:^1"

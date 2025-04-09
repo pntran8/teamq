@@ -4,7 +4,7 @@ generator client {
   provider        = "prisma-client-js"
   output          = "../.prisma/client"
   engineType      = "binary"
-  previewFeatures = ["relationJoins"] //Allows for joins to be used
+  previewFeatures = ["relationJoins"] // Allows for joins to be used
 }
 
 datasource db {
@@ -12,25 +12,16 @@ datasource db {
   url      = env("POSTGRES_URL")
 }
 
-//Employee table
+// Employee table
 model Employee {
   eid                   Int                     @id @default(autoincrement())
   name                  String
   dept                  String
-  medicalServiceRequest MedicalServiceRequest[] //Links tables
-  interpreterRequest    InterpreterRequest[] //Links tables
-  login                 EmployeeLogin? //Links tables
+  medicalServiceRequest MedicalServiceRequest[] // Links tables
+  interpreterRequest    InterpreterRequest[] // Links tables
 }
 
-model EmployeeLogin {
-  eid         Int      @id @default(autoincrement())
-  username    String
-  password    String
-  accountType String
-  employee    Employee @relation(fields: [eid], references: [eid])
-}
-
-//Service request table
+// Service request table
 model MedicalServiceRequest {
   requestID  Int      @id @default(autoincrement())
   device     String
