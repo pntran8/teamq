@@ -7,7 +7,8 @@ import assignedRouter from './routes/Assigned.ts';
 import requestsRouter from './routes/MedicalServiceRequest.ts';
 import interpreterRouter from './routes/InterpreterRequest.ts';
 import directoryRouter from './routes/Directory.ts';
-import { API_ROUTES } from 'common/src/constants';
+import serviceRequest from './routes/ServiceRequest.ts';
+import { API_ROUTES } from 'common/src/constants.ts';
 
 const app: Express = express(); // Setup the backend
 var cors = require('cors');
@@ -51,6 +52,7 @@ backend:dev:   INTERPRETER: '/api/interpreter'
  */
 //Note, link will be http://localhost:3000:/api/*   Replacing * with name
 
+//app.use(API_ROUTES.SERVICEREQUEST, serviceRequest);
 /**
  * Catch all 404 errors, and forward them to the error handler
  */
