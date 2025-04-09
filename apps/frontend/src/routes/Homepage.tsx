@@ -6,8 +6,10 @@ import MedicalDeviceRequestForm from "./MedicalRequestForm.tsx";
 
 import HomePageHeader from "../components/home-page-header";
 import HomePageFooter from "../components/home-page-footer";
+import { ButtonBannerProps } from '../components/button-banner.tsx';
+type HomePageHeaderProps = ButtonBannerProps;
 
-const HomePage = () => {
+const HomePage = ({isAdmin}: HomePageHeaderProps) => {
     const navigate = useNavigate();
 
     const handleGotoLogin = () => {
@@ -26,9 +28,13 @@ const HomePage = () => {
         navigate("/interpreter-request");
     };
 
+    const handleGoToServiceRequests = function () {
+        navigate("/service-requests");
+    };
+
     return (
         <div className="h-screen bg-gradient-to-r from-home-light to-home-dark flex flex-col relative">
-            <HomePageHeader />
+            <HomePageHeader isAdmin={isAdmin}/>
 
             <div className="relative w-full flex-grow pb-50 bg-gradient-to-r from-highlight to-contrast">
                 <img className="w-full" src="../../HospitalBackDrop.png" alt="Hospital Background" />
@@ -36,8 +42,7 @@ const HomePage = () => {
                 <div className="text-center absolute top-[10vh] left-[5vw] text-highlight text-[2vw] resize font-bold">
                     <p>
                         Welcome to the Brigham and Women’s
-                        <br/>
-                        <span>Hospital Home Page.</span>
+                        <p>Hospital Home Page.</p>
                     </p>
                 </div>
 
@@ -63,24 +68,14 @@ const HomePage = () => {
                     <button
                         className="bg-blue-50 flex flex-col justify-center items-center m-2 rounded-4xl w-1/5 py-10 text-center bg-opacity-75 hover:bg-gray-400"
                         type="button"
-                        onClick={handleGoToMedicalDevice}
-                    >
-                        <img className="w-1/5 pb-5" src="../../public/medical_services.png" alt="Medical Services" />
-                        <p>Medical Services</p>
-                    </button>
-
-                    <button
-                        className="bg-blue-50 flex flex-col justify-center items-center m-2 rounded-4xl w-1/5 py-10 text-center bg-opacity-75 hover:bg-gray-400"
-                        type="button"
-                        onClick={handleGoToInterpreterRequest}
+                        onClick={handleGoToServiceRequests}
                     >
                         <img className="w-1/5 pb-5" src="../../public/interpreter.png" alt="Interpreter Request" />
-                        <p>Interpreter Request</p>
+                        <p>Services Request</p>
                     </button>
                 </div>
             </div>
 
-            {/* Footer Stays at the Bottom */}
             <HomePageFooter />
         </div>
     );
