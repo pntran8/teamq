@@ -53,7 +53,7 @@ export function DirectoryCombobox() {
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger>
+            <PopoverTrigger asChild>
                 <Button
                     variant="outline"
                     role="combobox"

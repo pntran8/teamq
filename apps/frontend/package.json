@@ -17,6 +17,7 @@
         "@radix-ui/react-dropdown-menu": "^2.1.6",
         "@radix-ui/react-popover": "^1.1.6",
         "@radix-ui/react-slot": "^1.1.2",
+        "@react-google-maps/api": "^2.20.6",
         "@tailwindcss/vite": "^4.0.17",
         "axios": "^1.7.4",
         "boxicons": "^2.1.4",
