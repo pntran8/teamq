@@ -10,11 +10,11 @@ const nodes = pathfindingNodes.map(
 
 const imageMap: Record<string, string> = {
     wards: "/22_Patriot_Place.png",
-    imaging: "/20_Patriot_Place.png",
-    urgent: "/20_Patriot_Place.png",
-    phlebotomy: "/20_Patriot_Place.png",
-    pharmacy: "/20_Patriot_Place.png",
-    specialty: "/20_Patriot_Place.png"
+    imaging: "/20_Patriot_Place_Map_Overlay.png",
+    urgent: "/20_Patriot_Place_Map_Overlay.png",
+    phlebotomy: "/20_Patriot_Place_Map_Overlay.png",
+    pharmacy: "/20_Patriot_Place_Map_Overlay.png",
+    specialty: "/20_Patriot_Place_Map_Overlay.png"
 };
 
 const MyrtleTurtle = ({ startNode, endNode, department }: { startNode: string; endNode: string, department: string }) => {
