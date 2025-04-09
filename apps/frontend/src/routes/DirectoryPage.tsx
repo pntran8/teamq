@@ -5,6 +5,7 @@ import MapContainer from "../components/MapContainer.tsx";
 import DirectoryTabs from "../components/DirectoryTabs.tsx";
 import {DirectoryCombobox} from "../components/DirectoryCombobox.tsx";
 
+
 const parkingLotCoords: google.maps.LatLngLiteral = { lat: 42.09170687357097, lng: -71.2668870694923 };
 const leftEntranceCoords: google.maps.LatLngLiteral = { lat: 42.09234962928407, lng: -71.2665952555786 };
 const rightEntrance1Coords: google.maps.LatLngLiteral = { lat: 42.09256367693789, lng: -71.26649135169873 };
@@ -89,7 +90,7 @@ const DirectoryPage = () => {
         return departmentDestinations[selectedDepartment] || defaultDestination;
     }, [selectedDepartment]);
 
-    let content;
+    let content: React.ReactNode;
     if (loadingState === 'fetching') {
         content = (
             <div className="p-4 bg-blue-100 border border-blue-400 text-blue-700 rounded">
@@ -113,10 +114,6 @@ const DirectoryPage = () => {
     } else {
         content = (
             <div className="flex flex-col items-center w-full">
-                <div className="flex justify-center items-center w-full p-4 space-x-4">
-                    <AddressInputBox onSubmit={handleAddressSubmit} isLoaded={!!apiKey} />
-                    <DirectoryCombobox onDepartmentChange={handleDepartmentChange} />
-                </div>
                 <MapContainer
                     apiKey={apiKey}
                     originAddress={originAddress}
@@ -131,9 +128,7 @@ const DirectoryPage = () => {
     return (
         <div>
             <DirectoryBanner />
-            <div className="flex flex-col justify-center items-center min-h-screen bg-[#98aad2]">
-                {content}
-            </div>
+            <DirectoryTabs content={content}/>
         </div>
     );
 };

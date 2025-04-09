@@ -1,8 +1,11 @@
 import React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./TabsList.tsx";
-import MapContainer from './MapContainer';
 
-const DirectoryTabs = () => {
+interface DirectoryTabProps {
+    content: React.ReactNode;
+}
+
+const DirectoryTabs:React.FC<DirectoryTabProps> = ({content}: DirectoryTabProps) => {
     return (
         <div  className={"bg-other-dark"}>
             <Tabs defaultValue="toParking" className="w-full">
@@ -12,7 +15,7 @@ const DirectoryTabs = () => {
                 </TabsList>
                 <TabsContent value="toParking">
                     <div className="bg-other-primary flex-col justify-center items-center min-h-screen">
-                        Google maps
+                        {content}
                     </div>
                 </TabsContent>
                 <TabsContent value="toRoom">
