@@ -47,7 +47,7 @@ const MapContainer: React.FC<MapContainerProps> = ({
             <AddressInputBox onSubmit={handleAddressSubmit} isLoaded={isLoaded} />
         </div>
         <div className="h-[calc(100vh-200px)] w-full p-5">
-        <DirectingMap origin={originAddress} destination={destination} isLoaded={isLoaded} />
+            <DirectingMap origin={originAddress} destination={destination} isLoaded={isLoaded} />
         </div>
         </>
     );

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import DirectoryBanner from '../components/directory-banner';
+import DirectoryBanner from '../components/DirectoryBanner.tsx';
 import MapContainer from "../components/MapContainer.tsx";
+import DirectoryTabs from "../components/DirectoryTabs.tsx";
 
 // destination coordinates
 // im setting it to WPI for now - An
@@ -89,20 +90,20 @@ const DirectoryPage = () => {
             </div>
         );
     } else {
-        content = <MapContainer 
+        content = (
+            <MapContainer
                     apiKey={apiKey} 
                     originAddress={originAddress}
                     destination={destination}
                     handleAddressSubmit={handleAddressSubmit}
-                  />;
+                  />
+        )
     }
 
     return (
         <div>
             <DirectoryBanner />
-            <div className="flex-col justify-center items-center min-h-screen bg-[#98aad2]">
-                {content} 
-            </div>
+            <DirectoryTabs />
         </div>
     );
 };
