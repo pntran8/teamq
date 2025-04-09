@@ -3,25 +3,36 @@ import DirectoryBanner from '../components/DirectoryBanner.tsx';
 import MapContainer from "../components/MapContainer.tsx";
 import DirectoryTabs from "../components/DirectoryTabs.tsx";
 
-// destination coordinates
-// im setting it to WPI for now - An
-// dest N W
-const destination = { lat: 42.2741, lng: -71.8080 };
+const parkingLotCoords: google.maps.LatLngLiteral = { lat: 42.09170687357097, lng: -71.2668870694923 };
+const leftEntranceCoords: google.maps.LatLngLiteral = { lat: 42.09234962928407, lng: -71.2665952555786 };
+const rightEntrance1Coords: google.maps.LatLngLiteral = { lat: 42.09256367693789, lng: -71.26649135169873 };
+const rightEntrance2Coords: google.maps.LatLngLiteral = { lat: 42.09263734176073, lng: -71.26538633017051 };
+
+const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
+    wards: leftEntranceCoords,
+    imaging: rightEntrance1Coords,
+    urgent: rightEntrance1Coords,
+    phlebotomy: rightEntrance1Coords,
+    pharmacy: rightEntrance1Coords,
+    specialty: rightEntrance2Coords,
+};
+const defaultDestination = leftEntranceCoords;
 
 const DirectoryPage = () => {
     const [originAddress, setOriginAddress] = useState<string | null>(null);
     const [apiKey, setApiKey] = useState<string | null>(null);
     const [loadingState, setLoadingState] = useState<'idle' | 'fetching' | 'error'>('idle');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    
+    const [selectedDepartment, setSelectedDepartment] = useState<string>("");
+
     useEffect(() => {
         const cachedData = localStorage.getItem('mapsApiKeyData');
-        
+
         if (cachedData) {
             try {
                 const { key, timestamp } = JSON.parse(cachedData);
-                const oneHour = 60 * 60 * 1000; 
-                
+                const oneHour = 60 * 60 * 1000;
+
                 if (key && Date.now() - timestamp < oneHour) {
                     setApiKey(key);
                     setLoadingState('idle');
@@ -32,7 +43,7 @@ const DirectoryPage = () => {
                 setErrorMessage("Error reading cached map configuration. Fetching new configuration...");
             }
         }
-        
+
         setLoadingState('fetching');
         fetch('/api/maps/key')
             .then(res => {
@@ -46,7 +57,7 @@ const DirectoryPage = () => {
                     setApiKey(data.apiKey);
                     setLoadingState('idle');
                     setErrorMessage(null);
-                    
+
                     localStorage.setItem('mapsApiKeyData', JSON.stringify({
                         key: data.apiKey,
                         timestamp: Date.now()
@@ -67,6 +78,14 @@ const DirectoryPage = () => {
             setOriginAddress(address);
         }
     }, [originAddress]);
+
+    const handleDepartmentChange = useCallback((departmentValue: string) => {
+        setSelectedDepartment(departmentValue);
+    }, []);
+
+    const finalDestination = useMemo(() => {
+        return departmentDestinations[selectedDepartment] || defaultDestination;
+    }, [selectedDepartment]);
 
     let content;
     if (loadingState === 'fetching') {
