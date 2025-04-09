@@ -60,13 +60,14 @@ export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps
         const [value, setValue] = React.useState("")
 
         return (
+            <div className="p-5">
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
                     <Button
                         variant="outline"
                         role="combobox"
                         aria-expanded={open}
-                        className="bg-[#1e2749] text-highlight w-[300px] justify-between hover:bg-[#35408f]"
+                        className="bg-other-dark text-other-light w-[300px] justify-between hover:bg-other-mid"
                     >
                         {value
                             ? frameworks.find((framework) => framework.value === value)?.label
@@ -90,7 +91,7 @@ export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps
                                             onDepartmentChange(newValue);
                                             setOpen(false);
                                         }}
-                                        className="hover:bg-gray-400"
+                                        className="hover:other-primary"
                                     >
                                         <Check
                                             className={cn(
@@ -106,5 +107,6 @@ export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps
                     </Command>
                 </PopoverContent>
             </Popover>
+        </div>
         )
     }

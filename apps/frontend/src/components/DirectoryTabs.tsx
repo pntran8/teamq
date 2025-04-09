@@ -1,6 +1,6 @@
 import React from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./TabsList.tsx"
-import {ButtonBannerProps} from "./button-banner.tsx";
+import {DirectoryCombobox} from "./directory-combobox.tsx";
 
 interface DirectoryTabsProps {
     toHospital: React.ReactNode;
@@ -21,7 +21,9 @@ const DirectoryTabs:React.FC<DirectoryTabsProps> = ({toHospital}: DirectoryTabsP
                 </TabsContent>
                 <TabsContent value="toRoom">
                     <div className="bg-other-primary flex-col justify-center items-center min-h-screen">
-                        Department pathing
+                        <div className={"w-full h-full flex flex-col items-center mt-2"}>
+                            <DirectoryCombobox/>
+                        </div>
                     </div>
                 </TabsContent>
             </Tabs>

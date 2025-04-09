@@ -3,6 +3,8 @@ import DirectoryTabs from '../components/DirectoryTabs.tsx';
 import DirectoryBanner from '../components/directory-banner';
 import AddressInputBox from "../components/AddressInputBox.tsx";
 import GoogleMapContainer from "../components/GoogleMapContainer.tsx";
+import ButtonBanner, { ButtonBannerProps } from '../components/button-banner.tsx';
+type DirectoryHeaderProps = ButtonBannerProps;
 
 const parkingLotCoords: google.maps.LatLngLiteral = { lat: 42.09170687357097, lng: -71.2668870694923 };
 const leftEntranceCoords: google.maps.LatLngLiteral = { lat: 42.09234962928407, lng: -71.2665952555786 };
@@ -19,7 +21,7 @@ const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
 };
 const defaultDestination = leftEntranceCoords;
 
-const DirectoryPage = () => {
+const DirectoryPage = ({ isAdmin }: DirectoryHeaderProps) => {
     const [originAddress, setOriginAddress] = useState<string | null>(null);
     const [apiKey, setApiKey] = useState<string | null>(null);
     const [loadingState, setLoadingState] = useState<'idle' | 'fetching' | 'error'>('idle');
@@ -125,7 +127,8 @@ const DirectoryPage = () => {
 
     return (
         <div>
-            <DirectoryBanner />
+            <DirectoryBanner/>
+            <ButtonBanner isAdmin={isAdmin}/>
             <DirectoryTabs toHospital={content}/>
         </div>
     );

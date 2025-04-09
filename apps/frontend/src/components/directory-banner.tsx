@@ -13,7 +13,6 @@ const DirectoryBanner = () => {
                 </Link>
                 <div className="text-center">
                     <h1 className="font-bold text-xl pb-4">Welcome, User!</h1>
-                    <ButtonBanner/>
                 </div>
             </div>
         </div>
