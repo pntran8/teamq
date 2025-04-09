@@ -37,16 +37,17 @@ const HomePage = ({isAdmin}: HomePageHeaderProps) => {
     }
 
     return (
-        <div className="h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
+        <div className="h-screen bg-gradient-to-r from-home-light to-home-dark flex flex-col relative">
             <HomePageHeader isAdmin={isAdmin}/>
 
-            <div className="relative w-full flex-grow pb-50 bg-gradient-to-r from-highlight to-contrast">
+            <div className="relative w-full flex-grow pb-50 bg-gradient-to-r from-home-light to-home-dark">
                 <img className="w-full" src="../../HospitalBackDrop.png" alt="Hospital Background" />
 
-                <div className="text-center absolute top-[10vh] left-[5vw] text-highlight text-[2vw] resize font-bold">
+                <div className="text-center absolute top-[10vh] left-[5vw] text-home-light text-[2vw] resize font-bold">
                     <p>
                         Welcome to the Brigham and Women’s
-                        <p>Hospital Home Page.</p>
+                        <br/>
+                        <span>Hospital Home Page.</span>
                     </p>
                 </div>
 
