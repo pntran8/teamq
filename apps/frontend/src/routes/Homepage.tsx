@@ -1,10 +1,10 @@
 import React from 'react';
 import { useNavigate } from "react-router-dom";
 import LoginForm from "./LoginForm";
-import DirectoryPage from "./DirectoryPage.tsx";
+import DirectoryPage from "./directory-page";
 import MedicalDeviceRequestForm from "./MedicalRequestForm.tsx";
 
-import HomePageHeader from "../components/HomePageHeader.tsx";
+import HomePageHeader from "../components/home-page-header";
 import HomePageFooter from "../components/home-page-footer";
 
 const HomePage = () => {
@@ -27,17 +27,16 @@ const HomePage = () => {
     };
 
     return (
-        <div className="h-screen bg-gradient-to-r from-home-light to-gome-dark flex flex-col relative">
+        <div className="h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
             <HomePageHeader />
 
-            <div className="relative w-full flex-grow pb-50 bg-gradient-to-r from-home-light to-gome-dark ">
+            <div className="relative w-full flex-grow pb-50 bg-gradient-to-r from-highlight to-contrast">
                 <img className="w-full" src="../../HospitalBackDrop.png" alt="Hospital Background" />
 
                 <div className="text-center absolute top-[10vh] left-[5vw] text-highlight text-[2vw] resize font-bold">
                     <p>
                         Welcome to the Brigham and Women’s
-                        <br/>
-                        <span>Hospital Home Page.</span>
+                        <p>Hospital Home Page.</p>
                     </p>
                 </div>
 
