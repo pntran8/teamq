@@ -113,7 +113,7 @@ const InterpreterRequestForm: React.FC<{ onSubmit: (data: InterpreterFormData) =
                 </form>
 
                 <div className="button-container">
-                    <a href="/" className="button">Back to Home</a>
+                    <a href="/service-requests" className="button">Back to Service Requests</a>
                     <button onClick={() => navigate('/interpreter-submissions')} className="button">View Submitted Interpreter Requests</button>
                 </div>
             </div>
