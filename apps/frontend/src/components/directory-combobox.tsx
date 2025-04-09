@@ -3,8 +3,9 @@
 import * as React from "react"
 import { Check, ChevronsUpDown } from "lucide-react"
 
-import { cn } from "../../lib/utils.ts"
-import { Button } from "./button.tsx"
+
+import { cn } from "../../lib/utils.ts";
+import { Button } from "./button.tsx";
 import {
     Command,
     CommandEmpty,
@@ -28,6 +29,9 @@ const frameworks = [
     { value: "wards", label: "Hospital Wards" },
 ]
 
+interface DirectoryComboboxProps {
+    onDepartmentChange: (value: string) => void;
+}
 interface DirectoryComboboxProps {
     onDepartmentChange: (value: string) => void;
 }
@@ -73,7 +77,7 @@ export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps
                                             onDepartmentChange(newValue);
                                             setOpen(false);
                                         }}
-                                        className="hover:bg-other-mid cursor-pointer"
+                                        className="hover:other-primary hover:bg-other-mid hover:text-white hover:shadow-sm"
                                     >
                                         <Check
                                             className={cn(
@@ -90,5 +94,5 @@ export function DirectoryCombobox({ onDepartmentChange }: DirectoryComboboxProps
                 </PopoverContent>
             </Popover>
         </div>
-    )
-}
+        )
+    }

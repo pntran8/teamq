@@ -1,0 +1,6 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { Link } from "react-router-dom";
+import bgImage from "../../public/hospitalblurry.jpg";
+export default function ServiceRequestsPage() {
+    return (_jsx("div", { className: "min-h-screen flex items-center justify-center bg-cover bg-center px-4", style: { backgroundImage: "url(".concat(bgImage, ")") }, children: _jsxs("div", { className: "w-full max-w-md p-8 bg-[#98aad2] bg-opacity-90 rounded-xl shadow-lg text-center", children: [_jsx("h2", { className: "text-[#1e2749] text-2xl font-bold mb-6", children: "Submit a Service Request" }), _jsxs("div", { className: "flex flex-col gap-4", children: [_jsx(Link, { to: "/request-device", className: "block w-full py-2 bg-[#1e2749] text-white rounded-md hover:bg-[#35408f] transition-colors", children: "Medical Device Request" }), _jsx(Link, { to: "/interpreter-request", className: "block w-full py-2 bg-[#1e2749] text-white rounded-md hover:bg-[#35408f] transition-colors", children: "Interpreter Request" })] }), _jsx("div", { className: "mt-6", children: _jsx(Link, { to: "/", className: "block w-full py-2 bg-[#3A4568] text-white rounded-md hover:bg-[#35408f] transition-colors", children: "Back to Home" }) })] }) }));
+}

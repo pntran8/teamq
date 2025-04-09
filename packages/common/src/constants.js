@@ -1,0 +1,7 @@
+export var API_ROUTES = {
+    EMPLOYEE: '/api/employee',
+    REQUESTS: '/api/servicereqs',
+    ASSIGNED: '/api/assigned',
+    INTERPRETER: '/api/interpreter',
+    DIRECTORY: '/api/directory'
+};
