@@ -1,13 +1,138 @@
-import React from 'react';
-import DirectoryBanner from '../components/directory-banner';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import DirectoryTabs from '../components/DirectoryTabs.tsx';
+import GoogleMapContainer from "../components/GoogleMapContainer.tsx";
+import ButtonBanner, { ButtonBannerProps } from '../components/button-banner.tsx';
+import {useLocation} from "react-router-dom";
+import HomePageHeader from "../components/home-page-header.tsx";
+type DirectoryHeaderProps = ButtonBannerProps;
 
-const DirectoryPage = () => {
+const parkingLotCoords: google.maps.LatLngLiteral = { lat: 42.09170687357097, lng: -71.2668870694923 };
+const leftEntranceCoords: google.maps.LatLngLiteral = { lat: 42.09234962928407, lng: -71.2665952555786 };
+const rightEntrance1Coords: google.maps.LatLngLiteral = { lat: 42.09256367693789, lng: -71.26649135169873 };
+const rightEntrance2Coords: google.maps.LatLngLiteral = { lat: 42.09263734176073, lng: -71.26538633017051 };
+
+const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
+    wards: leftEntranceCoords,
+    imaging: rightEntrance1Coords,
+    urgent: rightEntrance1Coords,
+    phlebotomy: rightEntrance1Coords,
+    pharmacy: rightEntrance1Coords,
+    specialty: rightEntrance2Coords,
+};
+const defaultDestination = leftEntranceCoords;
+
+const DirectoryPage = ({ isAdmin }: DirectoryHeaderProps) => {
+    const [originAddress, setOriginAddress] = useState<string | null>(null);
+    const [apiKey, setApiKey] = useState<string | null>(null);
+    const [loadingState, setLoadingState] = useState<'idle' | 'fetching' | 'error'>('idle');
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [selectedDepartment, setSelectedDepartment] = useState<string>("");
+
+    const location = useLocation();
+    isAdmin = location.state === true;
+    console.log("in directory-page, isAdmin state: ", isAdmin);
+
+    useEffect(() => {
+        const cachedData = localStorage.getItem('mapsApiKeyData');
+
+        if (cachedData) {
+            try {
+                const { key, timestamp } = JSON.parse(cachedData);
+                const oneHour = 60 * 60 * 1000;
+
+                if (key && Date.now() - timestamp < oneHour) {
+                    setApiKey(key);
+                    setLoadingState('idle');
+                    return;
+                }
+            } catch (e) {
+                console.error("Error parsing cached API key:", e);
+                setErrorMessage("Error reading cached map configuration. Fetching new configuration...");
+            }
+        }
+
+        setLoadingState('fetching');
+        fetch('/api/maps/key')
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error(`Server returned status ${res.status}. Please try again later.`);
+                }
+                return res.json();
+            })
+            .then(data => {
+                if (data.apiKey) {
+                    setApiKey(data.apiKey);
+                    setLoadingState('idle');
+                    setErrorMessage(null);
+
+                    localStorage.setItem('mapsApiKeyData', JSON.stringify({
+                        key: data.apiKey,
+                        timestamp: Date.now()
+                    }));
+                } else {
+                    throw new Error('Invalid response from server: API key not found');
+                }
+            })
+            .catch(error => {
+                console.error("Error fetching Google Maps API key:", error);
+                setLoadingState('error');
+                setErrorMessage(error.message || "Failed to fetch map configuration. Please try again later.");
+            });
+    }, []);
+
+    const handleAddressSubmit = useCallback((address: string) => {
+        if (address !== originAddress) {
+            setOriginAddress(address);
+        }
+    }, [originAddress]);
+
+    const handleDepartmentChange = useCallback((departmentValue: string) => {
+        setSelectedDepartment(departmentValue);
+    }, []);
+
+    const finalDestination = useMemo(() => {
+        return departmentDestinations[selectedDepartment] || defaultDestination;
+    }, [selectedDepartment]);
+
+    let content;
+    if (loadingState === 'fetching') {
+        content = (
+            <div className="p-4 bg-blue-100 border border-blue-400 text-blue-700 rounded">
+                {errorMessage || "Fetching map configuration..."}
+            </div>
+        );
+    } else if (loadingState === 'error') {
+        content = (
+            <div className="p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+                <strong className="font-bold">Error: </strong>
+                <span>{errorMessage || "Failed to load map configuration. Please check backend logs."}</span>
+            </div>
+        );
+    } else if (!apiKey) {
+        content = (
+            <div className="p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+                <strong className="font-bold">Error: </strong>
+                <span>Map API Key not available. Please contact support if this issue persists.</span>
+            </div>
+        );
+    } else {
+            content = (
+        <div className="flex flex-col items-center w-full">
+            <GoogleMapContainer
+                apiKey={apiKey}
+                originAddress={originAddress}
+                finalDestination={finalDestination}
+                parkingLotCoords={parkingLotCoords}
+                handleAddressSubmit={handleAddressSubmit}
+            />
+        </div>
+    );
+}
+
     return (
         <div>
-            <DirectoryBanner />
-            <div className="flex justify-center items-center min-h-screen bg-[#98aad2]">
-                <img src="public/20_22_Patriot_Place_Map.png" width = '750' alt="20_22_Patriot_Place_Map.png.jpg"/>
-            </div>
+            <HomePageHeader isAdmin={isAdmin} />
+            <DirectoryTabs toHospital={content}/>
         </div>
     );
 };

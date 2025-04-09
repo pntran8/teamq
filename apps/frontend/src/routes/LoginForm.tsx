@@ -3,9 +3,11 @@ import 'boxicons/css/boxicons.min.css';
 import {useNavigate} from "react-router-dom";
 import DirectoryPage from './directory-page';
 import HomePageHeader from "../components/home-page-header";
-import Back_button from "../components/back_button.tsx";
+import {ButtonBannerProps} from "../components/button-banner.tsx";
+type LoginFormProp = ButtonBannerProps;
 
-const LoginForm: React.FC = () => {
+
+const LoginForm = ({isAdmin}: LoginFormProp) => {
     // Define and initialize state for the username, password, and rememberMe checkbox
     const [username, setUsername] = useState<string>('');
     const [password, setPassword] = useState<string>('');
@@ -54,8 +56,11 @@ const LoginForm: React.FC = () => {
             // log the successful login
             console.log(`Logged in with Username: ${username} and Password: ${password}`);
 
+
             // Redirect to the main application page
-            navigate('/directory');
+            isAdmin=true;
+            console.log("in login, admin = ", isAdmin);
+            navigate('/directory', {state: isAdmin});
             //clearFields(event);
 
         } else {
@@ -68,7 +73,7 @@ const LoginForm: React.FC = () => {
     return (
 
         <div className="max-h-full-h-screen h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
-            <HomePageHeader />
+            <HomePageHeader isAdmin={isAdmin}/>
 
         <div
             className="min-h-screen w-full flex items-center justify-end bg-cover bg-center relative"
@@ -135,11 +140,6 @@ const LoginForm: React.FC = () => {
                     >
                         Login
                     </button>
-
-                    <div className="mt-4">
-                        <Back_button/>
-                    </div>
-
                 </form>
             </div>
         </div>

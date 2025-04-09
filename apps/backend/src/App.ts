@@ -2,12 +2,17 @@ import createError, { HttpError } from 'http-errors';
 import express, { Express, NextFunction, Request, Response } from 'express';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
 import employeeRouter from './routes/Employee.ts';
 import assignedRouter from './routes/Assigned.ts';
 import requestsRouter from './routes/MedicalServiceRequest.ts';
 import interpreterRouter from './routes/InterpreterRequest.ts';
 import directoryRouter from './routes/Directory.ts';
-import { API_ROUTES } from 'common/src/constants';
+import serviceRequest from './routes/ServiceRequest.ts';
+import { API_ROUTES } from 'common/src/constants.ts';
 
 const app: Express = express(); // Setup the backend
 var cors = require('cors');
@@ -40,6 +45,18 @@ app.use(API_ROUTES.REQUESTS, requestsRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
 app.use(API_ROUTES.INTERPRETER, interpreterRouter);
 app.use(API_ROUTES.DIRECTORY, directoryRouter);
+
+
+// gg maps api key endpoint
+app.get('/api/maps/key', (req: Request, res: Response, next: NextFunction) => {
+    const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+    if (!apiKey) {
+        console.error('Google Maps API Key not found in backend environment variables.');
+        return next(createError(500, 'Maps API Key configuration error.'));
+    }
+    res.json({ apiKey });
+});
+
 //console.log(API_ROUTES);
 /*
 backend:dev:   HEALTHCHECK: '/api/healthcheck',
@@ -51,6 +68,7 @@ backend:dev:   INTERPRETER: '/api/interpreter'
  */
 //Note, link will be http://localhost:3000:/api/*   Replacing * with name
 
+//app.use(API_ROUTES.SERVICEREQUEST, serviceRequest);
 /**
  * Catch all 404 errors, and forward them to the error handler
  */
