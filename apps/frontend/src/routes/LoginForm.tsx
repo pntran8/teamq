@@ -11,6 +11,7 @@ const LoginForm: React.FC = () => {
     const [rememberMe, setRememberMe] = useState<boolean>(false);
     const [error, setError] = useState<string>('');
     const navigate = useNavigate();
+    var isAdmin: boolean = false;
 
     // Run on component mount to check if credentials exist in localStorage
     useEffect(() => {
@@ -54,6 +55,7 @@ const LoginForm: React.FC = () => {
             console.log(`Logged in with Username: ${username} and Password: ${password}`);
 
             // Redirect to the main application page
+            isAdmin=true;
             navigate('/directory');
             //clearFields(event);
 
@@ -69,7 +71,6 @@ const LoginForm: React.FC = () => {
         <div className=" h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative ">
             <ButtonBannerButton />
 
-            {/* Background image styling*/}
         <div
             className="h-[90vh] w-full flex items-center justify-end bg-cover bg-center relative"
             style={{ backgroundImage: 'url(../../public/hospitalblurry.jpg)' }}

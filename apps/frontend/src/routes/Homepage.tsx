@@ -6,8 +6,10 @@ import MedicalDeviceRequestForm from "./MedicalRequestForm.tsx";
 
 import HomePageHeader from "../components/home-page-header";
 import HomePageFooter from "../components/home-page-footer";
+import { ButtonBannerProps } from '../components/button-banner.tsx';
+type HomePageHeaderProps = ButtonBannerProps;
 
-const HomePage = () => {
+const HomePage = ({isAdmin}: HomePageHeaderProps) => {
     const navigate = useNavigate();
 
     const handleGotoLogin = () => {
@@ -32,7 +34,7 @@ const HomePage = () => {
 
     return (
         <div className="h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
-            <HomePageHeader />
+            <HomePageHeader isAdmin={isAdmin}/>
 
             <div className="relative w-full flex-grow pb-50 bg-gradient-to-r from-highlight to-contrast">
                 <img className="w-full" src="../../HospitalBackDrop.png" alt="Hospital Background" />
