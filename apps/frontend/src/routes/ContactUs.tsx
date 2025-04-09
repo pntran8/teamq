@@ -3,8 +3,10 @@ import HomePageHeader from "../components/home-page-header";
 
 const ContactUs = () => {
   return (
-    <div className="h-screen w-full flex flex-col bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
-      <HomePageHeader isAdmin={false} />
+    <div className="max-h-full-h-screen h-screen h-[40px] bg-gradient-to-r from-highlight to-contrast flex flex-col relative m-0 p-0">
+      <HomePageHeader isAdmin={false}
+      className = "h-[40px]"
+      />
 
       <section className="relative">
         <img

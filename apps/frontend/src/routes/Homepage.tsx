@@ -36,12 +36,12 @@ const HomePage = () => {
     };
 
     return (
-        <div className="h-screen bg-gradient-to-r from-home-light to-home-dark flex flex-col relative">
+        <div className="max-h-full-h-screen h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
             <div>
                 <HomePageHeader />
             </div>
 
-            <div className="relative w-full flex-grow pb-50 bg-gradient-to-r from-home-light to-home-dark">
+            <div className="relative w-full flex-grow  bg-gradient-to-r from-home-light to-home-dark">
                 <img
                     className="w-full"
                     src="../../HospitalBackDrop.png"
