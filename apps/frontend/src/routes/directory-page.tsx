@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import DirectoryTabs from '../components/DirectoryTabs.tsx';
 import GoogleMapContainer from "../components/GoogleMapContainer.tsx";
-import ButtonBanner, { ButtonBannerProps } from '../components/button-banner.tsx';
-import {useLocation} from "react-router-dom";
 import HomePageHeader from "../components/home-page-header.tsx";
-type DirectoryHeaderProps = ButtonBannerProps;
 
 const parkingLotCoords: google.maps.LatLngLiteral = { lat: 42.09170687357097, lng: -71.2668870694923 };
 const leftEntranceCoords: google.maps.LatLngLiteral = { lat: 42.09234962928407, lng: -71.2665952555786 };
@@ -21,16 +18,12 @@ const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
 };
 const defaultDestination = leftEntranceCoords;
 
-const DirectoryPage = ({ isAdmin }: DirectoryHeaderProps) => {
+const DirectoryPage = () => {
     const [originAddress, setOriginAddress] = useState<string | null>(null);
     const [apiKey, setApiKey] = useState<string | null>(null);
     const [loadingState, setLoadingState] = useState<'idle' | 'fetching' | 'error'>('idle');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [selectedDepartment, setSelectedDepartment] = useState<string>("");
-
-    const location = useLocation();
-    isAdmin = location.state === true;
-    console.log("in directory-page, isAdmin state: ", isAdmin);
 
     useEffect(() => {
         const cachedData = localStorage.getItem('mapsApiKeyData');
@@ -131,7 +124,7 @@ const DirectoryPage = ({ isAdmin }: DirectoryHeaderProps) => {
 
     return (
         <div>
-            <HomePageHeader isAdmin={isAdmin} />
+            <HomePageHeader />
             <DirectoryTabs toHospital={content}/>
         </div>
     );
