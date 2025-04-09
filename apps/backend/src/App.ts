@@ -8,7 +8,7 @@ import requestsRouter from './routes/MedicalServiceRequest.ts';
 import interpreterRouter from './routes/InterpreterRequest.ts';
 import directoryRouter from './routes/Directory.ts';
 import serviceRequest from './routes/ServiceRequest.ts';
-import { API_ROUTES } from 'common/src/constants';
+import { API_ROUTES } from 'common/src/constants.ts';
 
 const app: Express = express(); // Setup the backend
 var cors = require('cors');
@@ -36,8 +36,6 @@ app.use(cookieParser()); // Cookie parser
 
 // Setup routers. ALL ROUTERS MUST use /api as a start point, or they
 // won't be reached by the default proxy and prod setup
-app.use(API_ROUTES.HEALTHCHECK, healthcheckRouter);
-app.use(API_ROUTES.SCORE, highscoreRouter);
 app.use(API_ROUTES.EMPLOYEE, employeeRouter);
 app.use(API_ROUTES.REQUESTS, requestsRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
@@ -54,7 +52,7 @@ backend:dev:   INTERPRETER: '/api/interpreter'
  */
 //Note, link will be http://localhost:3000:/api/*   Replacing * with name
 
-app.use(API_ROUTES.SERVICEREQUEST, serviceRequest);
+//app.use(API_ROUTES.SERVICEREQUEST, serviceRequest);
 /**
  * Catch all 404 errors, and forward them to the error handler
  */

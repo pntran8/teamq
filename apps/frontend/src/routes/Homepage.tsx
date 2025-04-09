@@ -26,7 +26,7 @@ const HomePage = () => {
         navigate("/interpreter-request");
     };
 
-    const handleGoToServiceRequests = () => {
+    const handleGoToServiceRequests = function () {
         navigate("/service-requests");
     };
 
@@ -66,33 +66,14 @@ const HomePage = () => {
                     <button
                         className="bg-blue-50 flex flex-col justify-center items-center m-2 rounded-4xl w-1/5 py-10 text-center bg-opacity-75 hover:bg-gray-400"
                         type="button"
-                        onClick={handleGoToMedicalDevice}
-                    >
-                        <img className="w-1/5 pb-5" src="../../public/medical_services.png" alt="Medical Services" />
-                        <p>Medical Services</p>
-                    </button>
-
-                    <button
-                        className="bg-blue-50 flex flex-col justify-center items-center m-2 rounded-4xl w-1/5 py-10 text-center bg-opacity-75 hover:bg-gray-400"
-                        type="button"
-                        onClick={handleGoToInterpreterRequest}
-                    >
-                        <img className="w-1/5 pb-5" src="../../public/interpreter.png" alt="Interpreter Request" />
-                        <p>Interpreter Request</p>
-                    </button>
-
-                    <button
-                        className="bg-blue-50 flex flex-col justify-center items-center m-2 rounded-4xl w-1/5 py-10 text-center bg-opacity-75 hover:bg-gray-400"
-                        type="button"
                         onClick={handleGoToServiceRequests}
                     >
-                        <img className="w-1/5 pb-5" src="../../public/SRF_logo.png" alt="Service Requests" />
-                        <p>Service Requests</p>
+                        <img className="w-1/5 pb-5" src="../../public/interpreter.png" alt="Interpreter Request" />
+                        <p>Services Request</p>
                     </button>
                 </div>
             </div>
 
-            {/* Footer Stays at the Bottom */}
             <HomePageFooter />
         </div>
     );
