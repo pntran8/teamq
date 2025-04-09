@@ -4,10 +4,9 @@ import {useNavigate} from "react-router-dom";
 import DirectoryPage from './directory-page';
 import HomePageHeader from "../components/home-page-header";
 import {ButtonBannerProps} from "../components/button-banner.tsx";
-type LoginFormProp = ButtonBannerProps;
+import {adminState} from "../components/IsAdmin.ts";
 
-
-const LoginForm = ({isAdmin}: LoginFormProp) => {
+const LoginForm = () => {
     // Define and initialize state for the username, password, and rememberMe checkbox
     const [username, setUsername] = useState<string>('');
     const [password, setPassword] = useState<string>('');
@@ -57,10 +56,8 @@ const LoginForm = ({isAdmin}: LoginFormProp) => {
             console.log(`Logged in with Username: ${username} and Password: ${password}`);
 
 
-            // Redirect to the main application page
-            isAdmin=true;
-            console.log("in login, admin = ", isAdmin);
-            navigate('/directory', {state: isAdmin});
+            adminState.isAdmin = true;
+            navigate('/directory', {state: adminState.isAdmin});
             //clearFields(event);
 
         } else {
@@ -73,7 +70,7 @@ const LoginForm = ({isAdmin}: LoginFormProp) => {
     return (
 
         <div className="max-h-full-h-screen h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
-            <HomePageHeader isAdmin={isAdmin}/>
+            <HomePageHeader isAdmin={adminState.isAdmin}/>
 
         <div
             className="min-h-screen w-full flex items-center justify-end bg-cover bg-center relative"

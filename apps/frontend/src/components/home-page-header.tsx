@@ -2,13 +2,13 @@ import React from 'react';
 import LogoBanner from "./logo-banner.tsx";
 import ButtonBanner from "./button-banner.tsx";
 import { ButtonBannerProps } from './button-banner.tsx';
-type HomePageHeaderProps = ButtonBannerProps;
+import {adminState} from "./IsAdmin.ts";
 
-const HomePageHeader = ({ isAdmin }: HomePageHeaderProps) => {
+const HomePageHeader = () => {
     return (
         <div className="h-35">
             <LogoBanner />
-            <ButtonBanner isAdmin={isAdmin} />
+            <ButtonBanner isAdmin={adminState.isAdmin} />
         </div>
     );
 };
