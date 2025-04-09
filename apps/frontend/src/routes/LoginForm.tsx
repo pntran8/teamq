@@ -11,6 +11,7 @@ const LoginForm: React.FC = () => {
     const [rememberMe, setRememberMe] = useState<boolean>(false);
     const [error, setError] = useState<string>('');
     const navigate = useNavigate();
+    var isAdmin: boolean = false;
 
     // Run on component mount to check if credentials exist in localStorage
     useEffect(() => {
@@ -48,12 +49,15 @@ const LoginForm: React.FC = () => {
                 // else, if "Remember me" is not checked, clear credentials from localStorage
                 localStorage.removeItem('username');
                 localStorage.removeItem('password');
+
             }
 
             // log the successful login
             console.log(`Logged in with Username: ${username} and Password: ${password}`);
 
+
             // Redirect to the main application page
+            isAdmin=true;
             navigate('/directory');
             //clearFields(event);
 
@@ -67,7 +71,7 @@ const LoginForm: React.FC = () => {
     return (
 
         <div className="max-h-full-h-screen h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
-            <HomePageHeader />
+            <HomePageHeader isAdmin={isAdmin}/>
 
         <div
             className="min-h-screen w-full flex items-center justify-end bg-cover bg-center relative"

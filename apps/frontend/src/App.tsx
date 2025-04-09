@@ -70,7 +70,7 @@ const App: React.FC = () => {
     return (
         <Router>
             <Routes>
-                <Route path="/" element={<HomePage />} />
+                <Route path="/" element={<HomePage isAdmin={true}/>} />
                 <Route path="/directory" element={<DirectoryPage />} />
                 <Route path="/AdminPage" element={<AdminPage />} />
                 <Route path="/request-device" element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />} />
