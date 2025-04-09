@@ -3,6 +3,7 @@ import 'boxicons/css/boxicons.min.css';
 import {useNavigate} from "react-router-dom";
 import DirectoryPage from './directory-page';
 import ButtonBannerButton from "../components/button-banner-loginform.tsx";
+import Back_button from "../components/back_button.tsx";
 
 const LoginForm: React.FC = () => {
     // Define and initialize state for the username, password, and rememberMe checkbox
@@ -11,7 +12,7 @@ const LoginForm: React.FC = () => {
     const [rememberMe, setRememberMe] = useState<boolean>(false);
     const [error, setError] = useState<string>('');
     const navigate = useNavigate();
-    var isAdmin: boolean = false;
+    let isAdmin: boolean = false;
 
     // Run on component mount to check if credentials exist in localStorage
     useEffect(() => {
@@ -136,6 +137,11 @@ const LoginForm: React.FC = () => {
                     >
                         Login
                     </button>
+
+                    <div className="mt-4">
+                        <Back_button/>
+                    </div>
+
                 </form>
             </div>
         </div>
