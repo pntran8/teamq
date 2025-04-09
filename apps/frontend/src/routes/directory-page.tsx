@@ -4,6 +4,7 @@ import DirectoryBanner from '../components/directory-banner';
 import AddressInputBox from "../components/AddressInputBox.tsx";
 import GoogleMapContainer from "../components/GoogleMapContainer.tsx";
 import ButtonBanner, { ButtonBannerProps } from '../components/button-banner.tsx';
+import {useLocation} from "react-router-dom";
 type DirectoryHeaderProps = ButtonBannerProps;
 
 const parkingLotCoords: google.maps.LatLngLiteral = { lat: 42.09170687357097, lng: -71.2668870694923 };
@@ -27,6 +28,10 @@ const DirectoryPage = ({ isAdmin }: DirectoryHeaderProps) => {
     const [loadingState, setLoadingState] = useState<'idle' | 'fetching' | 'error'>('idle');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [selectedDepartment, setSelectedDepartment] = useState<string>("");
+
+    const location = useLocation();
+    isAdmin = location.state === true;
+    console.log("in directory-page, isAdmin state: ", isAdmin);
 
     useEffect(() => {
         const cachedData = localStorage.getItem('mapsApiKeyData');

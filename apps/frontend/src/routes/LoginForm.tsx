@@ -3,15 +3,17 @@ import 'boxicons/css/boxicons.min.css';
 import {useNavigate} from "react-router-dom";
 import DirectoryPage from './directory-page';
 import HomePageHeader from "../components/home-page-header";
+import {ButtonBannerProps} from "../components/button-banner.tsx";
+type LoginFormProp = ButtonBannerProps;
 
-const LoginForm: React.FC = () => {
+
+const LoginForm = ({isAdmin}: LoginFormProp) => {
     // Define and initialize state for the username, password, and rememberMe checkbox
     const [username, setUsername] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [rememberMe, setRememberMe] = useState<boolean>(false);
     const [error, setError] = useState<string>('');
     const navigate = useNavigate();
-    let isAdmin: boolean = true;
 
     // Run on component mount to check if credentials exist in localStorage
     useEffect(() => {
@@ -58,7 +60,8 @@ const LoginForm: React.FC = () => {
 
             // Redirect to the main application page
             isAdmin=true;
-            navigate('/directory');
+            console.log("in login, admin = ", isAdmin);
+            navigate('/directory', {state: isAdmin});
             //clearFields(event);
 
         } else {
