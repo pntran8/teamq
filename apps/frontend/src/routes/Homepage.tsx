@@ -30,6 +30,10 @@ const HomePage = () => {
         navigate("/service-requests");
     };
 
+    const handleGoToContactUs = function () {
+        navigate("/contact-us");
+    }
+
     return (
         <div className="h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
             <HomePageHeader />

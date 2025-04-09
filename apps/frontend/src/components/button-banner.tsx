@@ -14,7 +14,7 @@ const ButtonBanner = () => {
                 <ButtonBannerButton href="" text="Appointments"></ButtonBannerButton>
             </div>
             <div className="flex justify-center items-center w-1/8 hover:bg-[#161f3b]">
-                <ButtonBannerButton href="" text="Contact Us"></ButtonBannerButton>
+                <ButtonBannerButton href="/ContactUs" text="Contact Us"></ButtonBannerButton>
             </div>
             <div className="flex justify-center items-center w-1/8 hover:bg-[#161f3b]">
                 <ButtonBannerButton href="/AdminPage" text="Admin Page"></ButtonBannerButton>
