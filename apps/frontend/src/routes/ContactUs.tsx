@@ -5,8 +5,6 @@ const ContactUs = () => {
   return (
     <div>
       <HomePageHeader isAdmin={false} />
-    </div>
-
 
       <section className="relative">
         <img
@@ -40,7 +38,6 @@ const ContactUs = () => {
         </div>
       </section>
 
-
       <section className="bg-[#1a3a6f] py-8 px-6 text-white">
         <h3 className="text-xl font-bold mb-6">Meet &amp; Contact Our Doctors</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -55,7 +52,6 @@ const ContactUs = () => {
             <p>Dermatology</p>
           </div>
 
-          {/* Doctor Card 2 */}
           <div className="bg-[#486288] p-4 text-center rounded-md">
             <img
               src="/RichardBrown.png"
@@ -66,7 +62,6 @@ const ContactUs = () => {
             <p>Radiology</p>
           </div>
 
-          
           <div className="bg-[#486288] p-4 text-center rounded-md">
             <img
               src="/KristineGarcia.png"
@@ -78,6 +73,7 @@ const ContactUs = () => {
           </div>
         </div>
       </section>
+    </div>
   );
 };
 

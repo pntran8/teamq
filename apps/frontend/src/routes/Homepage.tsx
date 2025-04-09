@@ -38,7 +38,9 @@ const HomePage = ({isAdmin}: HomePageHeaderProps) => {
 
     return (
         <div className="h-screen bg-gradient-to-r from-home-light to-home-dark flex flex-col relative">
-            <HomePageHeader isAdmin={isAdmin}/>
+            <div>
+                <HomePageHeader isAdmin={isAdmin}/>
+            </div>
 
             <div className="relative w-full flex-grow pb-50 bg-gradient-to-r from-home-light to-home-dark">
                 <img className="w-full" src="../../HospitalBackDrop.png" alt="Hospital Background" />
