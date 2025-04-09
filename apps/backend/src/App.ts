@@ -2,6 +2,10 @@ import createError, { HttpError } from 'http-errors';
 import express, { Express, NextFunction, Request, Response } from 'express';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
 import employeeRouter from './routes/Employee.ts';
 import assignedRouter from './routes/Assigned.ts';
 import requestsRouter from './routes/MedicalServiceRequest.ts';
@@ -41,6 +45,18 @@ app.use(API_ROUTES.REQUESTS, requestsRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
 app.use(API_ROUTES.INTERPRETER, interpreterRouter);
 app.use(API_ROUTES.DIRECTORY, directoryRouter);
+
+
+// gg maps api key endpoint
+app.get('/api/maps/key', (req: Request, res: Response, next: NextFunction) => {
+    const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+    if (!apiKey) {
+        console.error('Google Maps API Key not found in backend environment variables.');
+        return next(createError(500, 'Maps API Key configuration error.'));
+    }
+    res.json({ apiKey });
+});
+
 //console.log(API_ROUTES);
 /*
 backend:dev:   HEALTHCHECK: '/api/healthcheck',
