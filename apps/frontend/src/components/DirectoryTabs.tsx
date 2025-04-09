@@ -8,9 +8,9 @@ interface DirectoryTabs {
 
 const DirectoryTabs = ({toHospital}: DirectoryTabs) => {
     return (
-        <Tabs defaultValue="toHospital" className="w-[400px]">
+        <Tabs defaultValue="toHospital" className="flex w-full">
             <TabsList>
-                <TabsTrigger value="toHospital">Go To Hospital</TabsTrigger>
+                <TabsTrigger value="toHospital" className={"w-1/2 h-30 bg-other-dark"}>Go To Hospital</TabsTrigger>
                 <TabsTrigger value="toRoom">Go To Room</TabsTrigger>
             </TabsList>
             <TabsContent value="toHospital">

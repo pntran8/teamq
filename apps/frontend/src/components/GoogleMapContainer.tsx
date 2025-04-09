@@ -13,13 +13,13 @@ interface MapContainerProps {
     handleAddressSubmit: (address: string) => void;
 }
 
-const MapContainer: React.FC<MapContainerProps> = ({
-    apiKey,
-        originAddress,
-        finalDestination,
-        parkingLotCoords,
-        handleAddressSubmit
-}) => {
+const GoogleMapContainer: React.FC<MapContainerProps> = ({
+                                                             apiKey,
+                                                             originAddress,
+                                                             finalDestination,
+                                                             parkingLotCoords,
+                                                             handleAddressSubmit
+                                                         }) => {
     const { isLoaded, loadError } = useJsApiLoader({
         googleMapsApiKey: apiKey,
         libraries: libraries
@@ -60,4 +60,4 @@ const MapContainer: React.FC<MapContainerProps> = ({
     );
 };
 
-export default MapContainer;
+export default GoogleMapContainer;

@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import DirectoryTabs from '../components/DirectoryTabs.tsx';
 import DirectoryBanner from '../components/directory-banner';
 import AddressInputBox from "../components/AddressInputBox.tsx";
-import MapContainer from "../components/MapContainer.tsx";
-import { DirectoryCombobox } from "../components/directory-combobox.tsx";
+import GoogleMapContainer from "../components/GoogleMapContainer.tsx";
 
 const parkingLotCoords: google.maps.LatLngLiteral = { lat: 42.09170687357097, lng: -71.2668870694923 };
 const leftEntranceCoords: google.maps.LatLngLiteral = { lat: 42.09234962928407, lng: -71.2665952555786 };
@@ -112,11 +112,7 @@ const DirectoryPage = () => {
     } else {
             content = (
         <div className="flex flex-col items-center w-full">
-            <div className="flex justify-center items-center w-full p-4 space-x-4">
-                <AddressInputBox onSubmit={handleAddressSubmit} isLoaded={!!apiKey} />
-                <DirectoryCombobox onDepartmentChange={handleDepartmentChange} />
-            </div>
-            <MapContainer
+            <GoogleMapContainer
                 apiKey={apiKey}
                 originAddress={originAddress}
                 finalDestination={finalDestination}
@@ -130,9 +126,7 @@ const DirectoryPage = () => {
     return (
         <div>
             <DirectoryBanner />
-            <div className="flex flex-col justify-center items-center min-h-screen bg-[#98aad2]">
-                {content}
-            </div>
+            <DirectoryTabs toHospital={content}/>
         </div>
     );
 };
