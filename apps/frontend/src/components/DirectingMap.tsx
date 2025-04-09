@@ -12,6 +12,7 @@ type TravelMode = "DRIVING" | "TRANSIT";
 interface DirectingMapProps {
     origin: string | null;
     destination: google.maps.LatLngLiteral;
+    parkingLotWaypoint: google.maps.LatLngLiteral;
     isLoaded: boolean;
 }
 
@@ -33,11 +34,14 @@ const TransitIcon = () => ( // commutes-transit-icon from Google Maps
   </svg>
 );
 
-const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, isLoaded }) => {
+const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkingLotWaypoint, isLoaded }) => {
     const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
     const [directionsError, setDirectionsError] = useState<string | null>(null);
     const [travelMode, setTravelMode] = useState<TravelMode>("DRIVING");
     const mapRef = useRef<google.maps.Map | null>(null); 
+    const lastRequestRef = useRef<{origin: string | null, destination: google.maps.LatLngLiteral, travelMode: TravelMode, waypoints?: google.maps.DirectionsWaypoint[]} | null>(null);
+    const requestInProgressRef = useRef<boolean>(false);
+    const requestTimeoutRef = useRef<number | null>(null);
 
     const directionsRendererOptions = useMemo((): google.maps.DirectionsRendererOptions => {
         return {
@@ -54,31 +58,83 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, isLoad
 
     const onUnmount = useCallback(() => {
         mapRef.current = null;
+        if (requestTimeoutRef.current) {
+            window.clearTimeout(requestTimeoutRef.current);
+            requestTimeoutRef.current = null;
+        }
     }, []);
 
-    useEffect(() => {
-        if (origin) {
-            setDirectionsResponse(null);
-            setDirectionsError(null);
+    const waypoints = useMemo((): google.maps.DirectionsWaypoint[] => {
+        if (travelMode === 'DRIVING') {
+            return [{ location: parkingLotWaypoint, stopover: true }];
         }
-    }, [travelMode, origin]);
+        return [];
+    }, [travelMode, parkingLotWaypoint]);
+
+    const shouldFetchDirections = useCallback(() => {
+        if (!origin) return false;
+        if (requestInProgressRef.current) return false;
+        
+        const lastRequest = lastRequestRef.current;
+        if (!lastRequest) return true;
+        
+        const currentWaypointsString = JSON.stringify(waypoints);
+        const lastWaypointsString = JSON.stringify(lastRequest.waypoints || []);
+
+        return lastRequest.origin !== origin || 
+               lastRequest.travelMode !== travelMode ||
+               lastRequest.destination.lat !== destination.lat ||
+               lastRequest.destination.lng !== destination.lng ||
+               currentWaypointsString !== lastWaypointsString;
+    }, [origin, destination, travelMode, waypoints]);
+
+    useEffect(() => {
+        if (origin && shouldFetchDirections()) {
+            setDirectionsError(null);
+            requestInProgressRef.current = true;
+            
+            if (requestTimeoutRef.current) {
+                window.clearTimeout(requestTimeoutRef.current);
+            }
+            
+            requestTimeoutRef.current = window.setTimeout(() => {
+                requestInProgressRef.current = false;
+            }, 10000); 
+        }
+    }, [origin, shouldFetchDirections]);
 
     const directionsCallback = (response: google.maps.DirectionsResult | null, status: google.maps.DirectionsStatus) => {
+        if (requestTimeoutRef.current) {
+            window.clearTimeout(requestTimeoutRef.current);
+            requestTimeoutRef.current = null;
+        }
+        
+        requestInProgressRef.current = false;
+        
         if (status === 'OK' && response) {
             setDirectionsResponse(response);
             setDirectionsError(null);
+            
+            if (origin) {
+                lastRequestRef.current = {
+                    origin,
+                    destination,
+                    travelMode,
+                    waypoints
+                };
+            }
         } else {
             console.error(`Error fetching directions ${status}`, response);
             setDirectionsResponse(null);
             switch (status) {
                 case google.maps.DirectionsStatus.ZERO_RESULTS:
-                    setDirectionsError("Could not find directions from the specified address. Please check the address and try again.");
+                    setDirectionsError("Could not find directions for the selected route.");
                     break;
                 case google.maps.DirectionsStatus.NOT_FOUND:
-                    setDirectionsError("Could not geocode the origin or destination address. Invalid address.");
+                    setDirectionsError("Could not geocode the origin or destination address.");
                     break;
                 case google.maps.DirectionsStatus.REQUEST_DENIED:
-                    setDirectionsError("Directions request was denied. Check your API key and permissions.");
+                    setDirectionsError("Directions request was denied. Check API key and permissions.");
                     break;
                 case google.maps.DirectionsStatus.OVER_QUERY_LIMIT:
                     setDirectionsError("Application has sent too many requests. Please try again later.");
@@ -130,13 +186,14 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, isLoad
                     </button>
                 </div>
 
-                {origin && destination && (
+                {origin && destination && shouldFetchDirections() && (
                     <DirectionsService
-                        key={`${origin}-${travelMode}`}
                         options={{
                             destination: destination,
                             origin: origin,
-                            travelMode: travelMode as google.maps.TravelMode 
+                            travelMode: travelMode as google.maps.TravelMode,
+                            waypoints: waypoints,
+                            optimizeWaypoints: travelMode === 'DRIVING'
                         }}
                         callback={directionsCallback}
                     />

@@ -51,6 +51,16 @@ backend:dev:   INTERPRETER: '/api/interpreter'
  */
 //Note, link will be http://localhost:3000:/api/*   Replacing * with name
 
+// gg maps API endpoint
+app.get('/api/maps/key', (req: Request, res: Response, next: NextFunction) => {
+    const apiKey = process.env.GOOGLE_MAPS_API_KEY;
+    if (!apiKey) {
+        console.error('Google Maps API Key not found in backend environment variables.');
+        return next(createError(500, 'Maps API Key configuration error.'));
+    }
+    res.json({ apiKey });
+});
+
 /**
  * Catch all 404 errors, and forward them to the error handler
  */
