@@ -1,67 +1,87 @@
 import React from 'react';
-import { useNavigate } from "react-router-dom";
-import LoginForm from "./LoginForm";
-import DirectoryPage from "./directory-page";
-import MedicalDeviceRequestForm from "./MedicalRequestForm.tsx";
+import { useNavigate } from 'react-router-dom';
+import LoginForm from './LoginForm';
+import DirectoryPage from './directory-page';
+import MedicalDeviceRequestForm from './MedicalRequestForm.tsx';
 
-import HomePageHeader from "../components/home-page-header";
-import HomePageFooter from "../components/home-page-footer";
-import { ButtonBannerProps } from '../components/button-banner.tsx';
-type HomePageHeaderProps = ButtonBannerProps;
+import HomePageHeader from '../components/home-page-header';
+import HomePageFooter from '../components/home-page-footer';
+import { adminState } from '../components/IsAdmin.ts';
 
-const HomePage = ({isAdmin}: HomePageHeaderProps) => {
+const HomePage = () => {
     const navigate = useNavigate();
 
     const handleGotoLogin = () => {
-        navigate("/login");
+        navigate('/login');
     };
 
     const handleGotoDirectory = () => {
-        navigate("/directory");
+        navigate('/directory');
     };
 
     const handleGoToMedicalDevice = () => {
-        navigate("/request-device");
+        navigate('/request-device');
     };
 
     const handleGoToInterpreterRequest = () => {
-        navigate("/interpreter-request");
+        navigate('/interpreter-request');
     };
 
     const handleGoToServiceRequests = function () {
-        navigate("/service-requests");
+        navigate('/service-requests');
+    };
+
+    const handleGoToContactUs = function () {
+        navigate('/contact-us');
     };
 
     return (
-        <div className="h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative">
-            <HomePageHeader isAdmin={isAdmin}/>
+        <div className="h-screen bg-gradient-to-r from-home-light to-home-dark flex flex-col relative">
+            <div>
+                <HomePageHeader />
+            </div>
 
-            <div className="relative w-full flex-grow pb-50 bg-gradient-to-r from-highlight to-contrast">
-                <img className="w-full" src="../../HospitalBackDrop.png" alt="Hospital Background" />
+            <div className="relative w-full flex-grow pb-50 bg-gradient-to-r from-home-light to-home-dark">
+                <img
+                    className="w-full"
+                    src="../../HospitalBackDrop.png"
+                    alt="Hospital Background"
+                />
 
-                <div className="text-center absolute top-[10vh] left-[5vw] text-highlight text-[2vw] resize font-bold">
+                <div className="text-center absolute top-[10vh] left-[5vw] text-home-light text-[2vw] resize font-bold">
                     <p>
                         Welcome to the Brigham and Women’s
-                        <p>Hospital Home Page.</p>
+                        <br />
+                        <span>Hospital Home Page.</span>
                     </p>
                 </div>
 
                 <div className="absolute bottom-0 -translate-y-1/10 flex justify-center w-full px-10 gap-10 pb-10 flex-wrap">
-                    <button
-                        className="bg-blue-50 flex flex-col justify-center items-center m-2 rounded-4xl w-1/5 py-10 text-center bg-opacity-75 hover:bg-gray-400"
-                        type="button"
-                        onClick={handleGotoLogin}
-                    >
-                        <img className="w-1/5 pb-5" src="../../staff_login.png" alt="Staff Login" />
-                        <p>Staff Login</p>
-                    </button>
+                    {!adminState.isAdmin && (
+                        <button
+                            className="bg-blue-50 flex flex-col justify-center items-center m-2 rounded-4xl w-1/5 py-10 text-center bg-opacity-75 hover:bg-gray-400"
+                            type="button"
+                            onClick={handleGotoLogin}
+                        >
+                            <img
+                                className="w-1/5 pb-5"
+                                src="../../staff_login.png"
+                                alt="Staff Login"
+                            />
+                            <p>Staff Login</p>
+                        </button>
+                    )}
 
                     <button
                         className="bg-blue-50 flex flex-col justify-center items-center m-2 rounded-4xl w-1/5 py-10 text-center bg-opacity-75 hover:bg-gray-400"
                         type="button"
                         onClick={handleGotoDirectory}
                     >
-                        <img className="w-1/5 pb-5" src="../../public/building_dir.png" alt="Building Directory" />
+                        <img
+                            className="w-1/5 pb-5"
+                            src="../../public/building_dir.png"
+                            alt="Building Directory"
+                        />
                         <p>Building Directory</p>
                     </button>
 
@@ -70,7 +90,11 @@ const HomePage = ({isAdmin}: HomePageHeaderProps) => {
                         type="button"
                         onClick={handleGoToServiceRequests}
                     >
-                        <img className="w-1/5 pb-5" src="../../public/interpreter.png" alt="Interpreter Request" />
+                        <img
+                            className="w-1/5 pb-5"
+                            src="../../public/interpreter.png"
+                            alt="Interpreter Request"
+                        />
                         <p>Services Request</p>
                     </button>
                 </div>

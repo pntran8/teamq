@@ -8,8 +8,9 @@ import LoginForm from './routes/LoginForm.tsx';
 import InterpreterRequestForm from './routes/InterpreterRequestForm.tsx';
 import SubmittedInterpreterRequests from './routes/SubmittedInterpreterRequests.tsx';
 import AdminPage from './routes/AdminPage.tsx';
-
+import ContactUs from './routes/ContactUs.tsx';
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
+import {adminState} from "./components/IsAdmin.ts";
 
 interface FormData {
     name: string;
@@ -33,6 +34,12 @@ interface InterpreterFormData {
 const App: React.FC = () => {
     const [submittedData, setSubmittedData] = useState<FormData[]>([]);
     const [interpreterData, setInterpreterData] = useState<InterpreterFormData[]>([]);
+
+    if(adminState.isAdmin === true) {
+        adminState.isAdmin = true;
+    } else {
+        adminState.isAdmin = false;
+    }
 
     const handleFormSubmit = (data: FormData) => {
         setSubmittedData(prevData => [...prevData, data]);
@@ -71,15 +78,16 @@ const App: React.FC = () => {
     return (
         <Router>
             <Routes>
-                <Route path="/" element={<HomePage isAdmin={true}/>} />
+                <Route path="/" element={<HomePage/>} />
                 <Route path="/directory" element={<DirectoryPage />} />
                 <Route path="/AdminPage" element={<AdminPage />} />
                 <Route path="/request-device" element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />} />
                 <Route path="/submissions" element={<SubmittedRequests data={submittedData} />} />
-                <Route path="/login" element={<LoginForm />} />
+                <Route path="/login" element={<LoginForm/>} />
                 <Route path="/interpreter-request" element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />} />
                 <Route path="/interpreter-submissions" element={<SubmittedInterpreterRequests />} />
                 <Route path="/service-requests" element={<ServiceRequestsPage />} />
+                <Route path="/ContactUs" element={<ContactUs />} />
             </Routes>
         </Router>
     );

@@ -2,7 +2,7 @@ import React from 'react';
 
 const LogoBanner = () => {
     return (
-        <div className="flex mb-4 h-1/2">
+        <div className="flex bg-gradient-to-r from-home-light to-home-dark h-1/2">
             <div className="flex justify-center items-center w-1/3">
                 <img src="../../public/Brigham_&_Women's_Hospital_MGB_Logo.svg" alt="logo" width = '300'  />
             </div>
