@@ -1,14 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { bfs, Point } from './BFS.ts';  // Adjust the import path according to your file structure
+import { bfs } from './BFS.ts';  // Adjust the import path according to your file structure
+import { Point } from './Point.ts'
 import pathfindingNodes from './pathfindingNodes.json'; // Ensure the import path is correct
 import Turtle from '../lib/./Turtle.tsx';
 import {parsePointsFromFile} from "./parsePointsFromFile.ts";  // Adjust path if necessary
 import { Graph } from './Graph';
 
 // Initialize nodes without resolving connections
-const nodes = pathfindingNodes.map(
-    (node) => new Point(node.name, node.x, node.y, [])
-);
+//const nodes = pathfindingNodes.map(
+//    (node) => new Point(node.name, node.x, node.y, [])
+//);
+
+const pointGraph = parsePointsFromFile('./pathfindingNodes.json');
 
 const imageMap: Record<string, string> = {
     wards: "/22_Patriot_Place.png",
@@ -26,10 +29,14 @@ const MyrtleTurtle = ({ startNode, endNode, department }: { startNode: string; e
     const mapImage = useRef<HTMLImageElement>(new Image()); // Create a reference for the map image
     const [mouseCoords, setMouseCoords] = useState<{ x: number, y: number }>({ x: 0, y: 0 }); // Track mouse position
     const [frozen, setFrozen] = useState(false);
-    console.log("dearptment: ", department);
+    console.log("department: ", department);
 
     // Step 1: Resolve connections after nodes are initialized
     useEffect(() => {
+        const start:Point | undefined = pointGraph.findPoint(startNode);
+        const end:Point | undefined = pointGraph.findPoint(endNode);
+
+        /*
         nodes.forEach((node) => {
             node.connections = pathfindingNodes
                 .find((n) => n.name === node.name)?.connections.map(
@@ -39,9 +46,11 @@ const MyrtleTurtle = ({ startNode, endNode, department }: { startNode: string; e
 
         const start = nodes.find((node) => node.name === startNode);
         const end = nodes.find((node) => node.name === endNode);
+        */
 
         if (start && end) {
-            const foundPath = bfs(start, end);
+            const foundPath = bfs(pointGraph, start, end);
+            console.log("found path is: ", foundPath);
             setPath(foundPath || []); // Update the path state
         } else {
             setPath([]); // If no path found, set path to empty
@@ -75,9 +84,9 @@ const MyrtleTurtle = ({ startNode, endNode, department }: { startNode: string; e
                 ctx.font = '14px Arial'; // Set font for labels
                 ctx.fillStyle = 'black'; // Set label color
                 path.forEach((point) => {
-                    const labelX = point.x + 5; // Offset the label slightly for better readability
-                    const labelY = point.y - 5; // Same for vertical offset
-                    ctx.fillText(point.name, labelX, labelY); // Draw the point name near the point
+                    const labelX = point.getX() + 5; // Offset the label slightly for better readability
+                    const labelY = point.getY() - 5; // Same for vertical offset
+                    ctx.fillText(point.getName(), labelX, labelY); // Draw the point name near the point
                 });
             }
         }
@@ -156,10 +165,10 @@ const MyrtleTurtle = ({ startNode, endNode, department }: { startNode: string; e
                             const currentNode = path[i];
                             const nextNode = path[i + 1];
 
-                            console.log(`Drawing from ${currentNode.name} to ${nextNode.name}`);
-                            turtle.goto(currentNode.x, currentNode.y);
+                            console.log(`Drawing from ${currentNode.getName()} to ${nextNode.getName()}`);
+                            turtle.goto(currentNode.getX(), currentNode.getY());
                             turtle.pendown();
-                            turtle.goto(nextNode.x, nextNode.y);
+                            turtle.goto(nextNode.getX(), nextNode.getY());
                         }
                     } else {
                         console.log("No path found.");
