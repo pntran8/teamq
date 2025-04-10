@@ -41,12 +41,6 @@ const DirectoryTabs: React.FC<DirectoryTabsProps> = ({ toHospital }) => {
                                 <MyrtleTurtle startNode="AL" endNode={endpoint} department={selectedDepartment}/>
                             </div>
                         </div>
-                        <div className={"w-full h-full flex flex-col items-center"}>
-                            <DirectoryCombobox onDepartmentChange={function(value: string): void {
-                                    throw new Error('Function not implemented.');
-                                } }/>
-
-                        </div>
                     </div>
                 </TabsContent>
             </Tabs>

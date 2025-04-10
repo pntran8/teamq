@@ -1,11 +1,7 @@
-import { Point } from './Point.ts';
-import { Graph } from './Graph.ts';
+import { Point } from './Point';
+import { Graph } from './Graph';
 
-function backtrace(
-    parent: { [key: string]: Point },
-    start: Point,
-    end: Point
-): Point[] {
+function backtrace(parent: { [key: string]: Point }, start: Point, end: Point): Point[] {
     const path: Point[] = [end];
     while (path[path.length - 1] !== start) {
         const currentNode = path[path.length - 1];
@@ -16,7 +12,7 @@ function backtrace(
 }
 
 // Breadth-First Search on points from start to end
-export function bfs(pointMap: Graph, start: Point, end: Point): Point[] | undefined {
+export function bfs(pointMap: Graph, start: Point, end: Point): Point[] {
     const queue: Point[] = [];
     const visited: Set<Point> = new Set<Point>();
     const parent: { [key: string]: Point } = {};
@@ -46,5 +42,5 @@ export function bfs(pointMap: Graph, start: Point, end: Point): Point[] | undefi
             }
         }
     }
-    return undefined;
+    return [];
 }

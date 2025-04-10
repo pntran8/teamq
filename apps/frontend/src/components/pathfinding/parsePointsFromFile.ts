@@ -2,11 +2,7 @@ import * as fs from 'fs';
 import { Point } from './Point';
 import { Graph } from './Graph';
 
-/**
- * Loads a Graph from a JSON file that defines Points and their connections.
- * @param filepath Path to the JSON file.
- * @returns A Graph instance populated with Points and their connections.
- */
+// creates a graph of points f
 export function parsePointsFromFile(filepath: string): Graph {
     // Step 1: Read and parse the JSON file
     const rawData = fs.readFileSync(filepath, 'utf-8');

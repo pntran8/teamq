@@ -12,13 +12,13 @@ export class Graph {
         this.graph.set(point, []);
     }
 
-    public findPoint(pointName: string): Point | undefined {
+    public findPoint(pointName: string): Point {
         for (const [key, value] of this.graph) {
             if (key.getName() == pointName) {
                 return key;
             }
         }
-        return undefined;
+        return new Point("", 0, 0);
     }
 
     public getConnections(point: Point): Point[] | undefined {
