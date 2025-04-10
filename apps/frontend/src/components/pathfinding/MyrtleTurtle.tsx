@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { bfs, Point } from './BFS.ts';  // Adjust the import path according to your file structure
 import pathfindingNodes from './pathfindingNodes.json'; // Ensure the import path is correct
-import Turtle from '../lib/./Turtle.tsx';  // Adjust path if necessary
+import Turtle from '../lib/./Turtle.tsx';
+import {parsePointsFromFile} from "./parsePointsFromFile.ts";  // Adjust path if necessary
+import { Graph } from './Graph';
 
 // Initialize nodes without resolving connections
 const nodes = pathfindingNodes.map(
@@ -60,9 +62,9 @@ const MyrtleTurtle = ({ startNode, endNode, department }: { startNode: string; e
 
                 // Draw the path on top of the map
                 ctx.beginPath();
-                ctx.moveTo(path[0].x, path[0].y);
+                ctx.moveTo(path[0].getX(), path[0].getY());
                 path.forEach((point) => {
-                    ctx.lineTo(point.x, point.y);
+                    ctx.lineTo(point.getX(), point.getY());
                 });
                 ctx.strokeStyle = 'blue';  // Change path color to blue
                 ctx.lineWidth = 5;  // Increase the line width for better visibility
