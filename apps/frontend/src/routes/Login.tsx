@@ -5,70 +5,31 @@ import DirectoryPage from './directory-page';
 import ButtonBannerButton from "../components/button-banner-loginform.tsx";
 import Back_button from "../components/back_button.tsx";
 import {useAuth0} from "@auth0/auth0-react";
+import {adminState} from "../components/IsAdmin.ts"
 
-const LoginForm: React.FC = () => {
+const Login: React.FC = () => {
     // Define and initialize state for the username, password, and rememberMe checkbox
-    const [username, setUsername] = useState<string>('');
-    const [password, setPassword] = useState<string>('');
-    const [rememberMe, setRememberMe] = useState<boolean>(false);
-    const [error, setError] = useState<string>('');
+    //const [username, setUsername] = useState<string>('');
+    //const [password, setPassword] = useState<string>('');
+    //const [rememberMe, setRememberMe] = useState<boolean>(false);
+    //const [error, setError] = useState<string>('');
     const navigate = useNavigate();
-    let isAdmin: boolean = false;
-    const {loginWithRedirect, isAuthenticated} = useAuth0();
-    
+    //let isAdmin: boolean = false;
+    const {loginWithPopup, user, isAuthenticated} = useAuth0();
 
     // Run on component mount to check if credentials exist in localStorage
     useEffect(() => {
         // Check localStorage for saved username and password
-        const savedUsername = localStorage.getItem('username');
+        /*const savedUsername = localStorage.getItem('username');
         const savedPassword = localStorage.getItem('password');
         //if found, enter the saved credentials
         if (savedUsername && savedPassword) {
             setUsername(savedUsername);
             setPassword(savedPassword);
             setRememberMe(true);
-        }
+        }*/
     }, []);
 
-    /*
-    const clearFields(event: React.FormEvent){
-        Array.from(event.target).forEach((e) => (e.value = ""));
-    }
-     */
-
-    // Form submission
-    const handleSubmit = (event: React.FormEvent) => {
-        event.preventDefault();
-
-        // Check for admin credentials
-        if (username === 'admin' && password === 'admin') {
-            // Clear any previous errors
-            setError('');
-
-            // Save the credentials to localStorage if "Remember me" is checked
-            if (rememberMe) {
-                localStorage.setItem('username', username);
-                localStorage.setItem('password', password);
-            } else {
-                // else, if "Remember me" is not checked, clear credentials from localStorage
-                localStorage.removeItem('username');
-                localStorage.removeItem('password');
-            }
-
-            // log the successful login
-            console.log(`Logged in with Username: ${username} and Password: ${password}`);
-
-            // Redirect to the main application page
-            isAdmin=true;
-            navigate('/directory');
-            //clearFields(event);
-
-        } else {
-            // Error for invalid credentials
-            setError('Invalid username or password');
-            console.log('Login failed: Invalid credentials');
-        }
-    };
 
     return (
         <div className=" h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative ">
@@ -89,7 +50,7 @@ const LoginForm: React.FC = () => {
                 {/* Gradient overlay */}
                 <div className="absolute inset-0 bg-gradient-to-b from-[#00B1FF]/30 to-white/10 z-10"></div>
 
-                <div className="relative z-10 bg-[#98aad2e6] text-[#1e2749] w-[520px] h-[690 px] max-w-md rounded-4xl px-8 py-10 shadow-lg mr-20">
+                <div className="relative z-10 bg-[#98aad2e6] text-[#1e2749] w-[520px] h-[690 px] max-w-md rounded-4xl px-8 py-10 shadow-lg mr-20 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition duration-300">
                     {/*
                         <form onSubmit={handleSubmit}>
                             <h1 className="text-3xl font-bold text-center mb-8 font-poppins">
@@ -149,16 +110,26 @@ const LoginForm: React.FC = () => {
                     */}
 
                     {!isAuthenticated && (
-                        <button onClick={() => loginWithRedirect()}>
+                        <button onClick={async () => {
+                            try {
+                                adminState.isAdmin = true;
+                                await loginWithPopup(); // opens a login popup
+                                //const loggedInUser = await user();
+                                console.log("isAdmin: ", adminState.isAdmin);
+                                console.log("login done.");
+                                navigate('/directory');
+                            } catch (e) {
+                                console.error('Login failed', e);
+                            }
+
+                        }}>
                             Sign In
                         </button>
                     )}
-
-
                 </div>
             </div>
         </div>
     );
 };
 
-export default LoginForm;
+export default Login;

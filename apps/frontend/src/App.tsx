@@ -4,7 +4,7 @@ import HomePage from './routes/Homepage.tsx';
 import DirectoryPage from './routes/directory-page';
 import MedicalDeviceRequestForm from './routes/MedicalRequestForm.tsx';
 import SubmittedRequests from './routes/SubmittedRequest.tsx';
-import LoginForm from './routes/LoginForm.tsx';
+import Login from './routes/Login.tsx';
 import InterpreterRequestForm from './routes/InterpreterRequestForm.tsx';
 import SubmittedInterpreterRequests from './routes/SubmittedInterpreterRequests.tsx';
 import AdminPage from './routes/AdminPage.tsx';
@@ -12,6 +12,7 @@ import ContactUs from './routes/ContactUs.tsx';
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
 import {adminState} from "./components/IsAdmin.ts";
 import {Auth0Provider} from '@auth0/auth0-react';
+import { useAuth0 } from '@auth0/auth0-react';
 
 interface FormData {
     name: string;
@@ -32,18 +33,26 @@ interface InterpreterFormData {
     room: string;
 }
 
-const domain = import.meta.env.REACT_APP_AUTH0_DOMAIN;
-const clientID = import.meta.env.REACT_APP_AUTH0_CLIENT_ID;
+const domain = import.meta.env.VITE_AUTH0_DOMAIN;
+const clientID = import.meta.env.VITE_AUTH0_CLIENT_ID;
 
 const App: () => void = () => {
     const [submittedData, setSubmittedData] = useState<FormData[]>([]);
     const [interpreterData, setInterpreterData] = useState<InterpreterFormData[]>([]);
+    const { isAuthenticated, user } = useAuth0();
 
-    if(adminState.isAdmin === true) {
-        adminState.isAdmin = true;
-    } else {
-        adminState.isAdmin = false;
-    }
+    // if(adminState.isAdmin === true) {
+    //     adminState.isAdmin = true;
+    // } else {
+    //     adminState.isAdmin = false;
+    // }
+
+    useEffect(() => {
+        if (user && isAuthenticated) {
+            adminState.isAdmin = true;
+            console.log("am logged in -- app.tsx");
+        }
+    }, [user, isAuthenticated]);
 
     const handleFormSubmit = (data: FormData) => {
         setSubmittedData(prevData => [...prevData, data]);
@@ -81,7 +90,7 @@ const App: () => void = () => {
     const handleLoginSubmit = async () => {
         const [authDomKey, authCliKey] = await Promise.all([
             fetch('/api/authodom/key'),
-            fetch('/api/authocli/key')
+            fetch('/api/authocli/key'),
         ]);
 
         //const Profile = () => {
@@ -96,27 +105,38 @@ const App: () => void = () => {
 
     return (
         <Auth0Provider
-        domain= 'dev-vtdh1ha5cybejcm0.us.auth0.com'
-        clientId='8rQ8CdZ9e2yZIwmDEVoNOlLjwDs723pr'
-        authorizationParams={{
-            redirect_uri:window.location.origin + '/login'
-        }}
-
-            >
-        <Router>
-            <Routes>
-                <Route path="/" element={<HomePage/>} />
-                <Route path="/directory" element={<DirectoryPage />} />
-                <Route path="/AdminPage" element={<AdminPage />} />
-                <Route path="/request-device" element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />} />
-                <Route path="/submissions" element={<SubmittedRequests data={submittedData} />} />
-                <Route path="/login" element={<LoginForm/>} />
-                <Route path="/interpreter-request" element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />} />
-                <Route path="/interpreter-submissions" element={<SubmittedInterpreterRequests />} />
-                <Route path="/service-requests" element={<ServiceRequestsPage />} />
-                <Route path="/ContactUs" element={<ContactUs />} />
-            </Routes>
-        </Router>
+            domain={domain}
+            clientId={clientID}
+            authorizationParams={{
+                redirect_uri: window.location.origin + '/login',
+            }}
+        >
+            <Router>
+                <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/directory" element={<DirectoryPage />} />
+                    <Route path="/AdminPage" element={<AdminPage />} />
+                    <Route
+                        path="/request-device"
+                        element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />}
+                    />
+                    <Route
+                        path="/submissions"
+                        element={<SubmittedRequests data={submittedData} />}
+                    />
+                    <Route path="/login" element={<Login />} />
+                    <Route
+                        path="/interpreter-request"
+                        element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />}
+                    />
+                    <Route
+                        path="/interpreter-submissions"
+                        element={<SubmittedInterpreterRequests />}
+                    />
+                    <Route path="/service-requests" element={<ServiceRequestsPage />} />
+                    <Route path="/ContactUs" element={<ContactUs />} />
+                </Routes>
+            </Router>
         </Auth0Provider>
     );
 };
