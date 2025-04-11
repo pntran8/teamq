@@ -15,6 +15,7 @@ const LoginForm: React.FC = () => {
     const navigate = useNavigate();
     let isAdmin: boolean = false;
     const {loginWithRedirect, isAuthenticated} = useAuth0();
+    
 
     // Run on component mount to check if credentials exist in localStorage
     useEffect(() => {
@@ -146,10 +147,13 @@ const LoginForm: React.FC = () => {
                             </div>
                         </form>
                     */}
-                    !isAuthenticated && (
-                    <button onClick={() => loginWithRedirect()}>
-                        Sign In
-                    </button>
+
+                    {!isAuthenticated && (
+                        <button onClick={() => loginWithRedirect()}>
+                            Sign In
+                        </button>
+                    )}
+
 
                 </div>
             </div>

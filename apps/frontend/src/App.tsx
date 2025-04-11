@@ -32,10 +32,10 @@ interface InterpreterFormData {
     room: string;
 }
 
-const domain = process.env.REACT_APP_AUTH0_DOMAIN;
-const clientID = process.env.REACT_APP_AUTH0_CLIENT_ID;
+const domain = import.meta.env.REACT_APP_AUTH0_DOMAIN;
+const clientID = import.meta.env.REACT_APP_AUTH0_CLIENT_ID;
 
-const App: React.FC = () => {
+const App: () => void = () => {
     const [submittedData, setSubmittedData] = useState<FormData[]>([]);
     const [interpreterData, setInterpreterData] = useState<InterpreterFormData[]>([]);
 
@@ -78,45 +78,21 @@ const App: React.FC = () => {
                 console.error("Error with request:", error);
             });
     };
-    const handleLoginSubmit = () => {
+    const handleLoginSubmit = async () => {
         const [authDomKey, authCliKey] = await Promise.all([
             fetch('/api/authodom/key'),
             fetch('/api/authocli/key')
         ]);
 
-        domain = await authDomKey.json();
-        clientID = await authCliKey.json();
-        
+        //const Profile = () => {
+        //}
 
+        console.log(authDomKey);
+        console.log(authCliKey);
 
-        fetch('/api/authodom/key')
-            .then(res => {
-                if (!res.ok) {
-                    throw new Error(`Server returned status ${res.status}. Please try again later.`);
-                }
-                return res.json();
-            })
-            .then(data => {
-                if (data.apiKey) {
-                    setApiKey(data.apiKey);
-                    setLoadingState('idle');
-                    setErrorMessage(null);
-
-                    localStorage.setItem('mapsApiKeyData', JSON.stringify({
-                        key: data.apiKey,
-                        timestamp: Date.now()
-                    }));
-                } else {
-                    throw new Error('Invalid response from server: API key not found');
-                }
-            })
-            .catch(error => {
-                console.error("Error fetching Google Maps API key:", error);
-                setLoadingState('error');
-                setErrorMessage(error.message || "Failed to fetch map configuration. Please try again later.");
-            });
-    }, []);
-    }
+        //domain = await authDomKey.json();
+        // clientID = await authCliKey.json();
+    };
 
     return (
         <Auth0Provider
