@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import 'boxicons/css/boxicons.min.css';
 import { useNavigate } from 'react-router-dom';
 import DirectoryPage from './directory-page';
-import HomePageHeader from '../components/home-page-header';
+import HomePageHeader from '../components/button-banner-loginform.tsx';
 import { adminState } from '../components/IsAdmin.ts';
 
 const LoginForm = () => {
