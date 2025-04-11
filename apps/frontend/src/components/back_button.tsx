@@ -12,7 +12,7 @@ const BackButton: React.FC = () => {
             type="button"
             className="w-16 h-8 text-center text-[#131C3E]/100 font-semibold  rounded-full bg-[#1C436D]/60 font-sans text-base hover:bg-[#7F98BF] transition-colors duration-200"
             onClick={handleBack}
-           >
+        >
             Back
         </button>
     );
