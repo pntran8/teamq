@@ -37,9 +37,6 @@ const DirectoryTabs: React.FC<DirectoryTabsProps> = ({ toHospital }) => {
                     <div className="bg-other-primary flex-col justify-center items-center min-h-screen">
                         <div className={"w-full h-full flex flex-col items-center mt-2"}>
                             <DirectoryCombobox onDepartmentChange={setSelectedDepartment} />
-                            <div className="flex justify-center items-center min-h-screen bg-[#98aad2]">
-                                <MyrtleTurtle startNode="AL" endNode={endpoint} department={selectedDepartment}/>
-                            </div>
                         </div>
                     </div>
                 </TabsContent>

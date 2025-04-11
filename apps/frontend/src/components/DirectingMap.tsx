@@ -3,10 +3,10 @@ import {
     GoogleMap,
     DirectionsService,
     DirectionsRenderer,
-    TransitLayer
+    TransitLayer,
+    GroundOverlay
 } from '@react-google-maps/api';
 // import {AdvancedMarker} from '@vis.gl/react-google-maps'
-
 type TravelMode = "DRIVING" | "TRANSIT";
 
 interface DirectingMapProps {
@@ -35,58 +35,125 @@ const TransitIcon = () => ( // commutes-transit-icon from Google Maps
 );
 
 
-    const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkingLotWaypoint, isLoaded }) => {
-        const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
-        const [directionsError, setDirectionsError] = useState<string | null>(null);
-        const [travelMode, setTravelMode] = useState<TravelMode>("DRIVING");
-        const mapRef = useRef<google.maps.Map | null>(null);
-        const lastRequestRef = useRef<{origin: string | null, destination: google.maps.LatLngLiteral, travelMode: TravelMode, waypoints?: google.maps.DirectionsWaypoint[]} | null>(null);
-        const requestInProgressRef = useRef<boolean>(false);
-        const requestTimeoutRef = useRef<number | null>(null);
+const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkingLotWaypoint, isLoaded }) => {
+    const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
+    const [directionsError, setDirectionsError] = useState<string | null>(null);
+    const [travelMode, setTravelMode] = useState<TravelMode>("DRIVING");
+    const mapRef = useRef<google.maps.Map | null>(null);
+    const lastRequestRef = useRef<{origin: string | null, destination: google.maps.LatLngLiteral, travelMode: TravelMode, waypoints?: google.maps.DirectionsWaypoint[]} | null>(null);
+    const requestInProgressRef = useRef<boolean>(false);
+    const requestTimeoutRef = useRef<number | null>(null);
+    const overlayRef = useRef<google.maps.GroundOverlay | null>(null);
 
-        const directionsRendererOptions = useMemo((): google.maps.DirectionsRendererOptions => {
-            return {
-                preserveViewport: true,
-                suppressMarkers: false
-            };
-        }, []);
 
-        const onLoad = useCallback((map: google.maps.Map) => {
-            mapRef.current = map;
-            map.setCenter(destination);
-            map.setZoom(17);
-        }, [destination]);
+    const directionsRendererOptions = useMemo((): google.maps.DirectionsRendererOptions => {
+        return {
+            preserveViewport: true,
+            suppressMarkers: false
+        };
+    }, []);
 
-        const onUnmount = useCallback(() => {
-            mapRef.current = null;
-            if (requestTimeoutRef.current) {
-                window.clearTimeout(requestTimeoutRef.current);
-                requestTimeoutRef.current = null;
+    const onLoad = useCallback((map: google.maps.Map) => {
+        mapRef.current = map;
+        map.setCenter(destination);
+        map.setZoom(19);
+
+        class RotatedOverlay extends google.maps.OverlayView {
+            private bounds: google.maps.LatLngBounds;
+            private imageSrc: string;
+            private rotation: number;
+            private div: HTMLDivElement | null;
+            constructor(bounds: google.maps.LatLngBounds, imageSrc: string, rotation: number) {
+                super();
+                this.bounds = bounds;
+                this.imageSrc = imageSrc;
+                this.rotation = rotation;
+                this.div = null;
             }
-        }, []);
 
-        const waypoints = useMemo((): google.maps.DirectionsWaypoint[] => {
-            if (travelMode === 'DRIVING') {
-                return [{ location: parkingLotWaypoint, stopover: true }];
+            onAdd() {
+                const div = document.createElement("div");
+                div.style.borderStyle = "none";
+                div.style.borderWidth = "0px";
+                div.style.position = "absolute";
+
+                const img = document.createElement("img");
+                img.src = this.imageSrc;
+                img.style.width = "100%";
+                img.style.height = "100%";
+                img.style.position = "absolute";
+                img.style.transform = `rotate(${this.rotation}deg)`;
+                img.style.transformOrigin = "center center";
+
+                div.appendChild(img);
+                this.div = div;
+
+                const panes = this.getPanes();
+                panes.overlayLayer.appendChild(div);
             }
-            return [];
-        }, [travelMode, parkingLotWaypoint]);
 
-        const shouldFetchDirections = useCallback(() => {
-            if (!origin) return false;
-            if (requestInProgressRef.current) return false;
+            draw(): void {
+                const overlayProjection = this.getProjection();
+                const sw = overlayProjection.fromLatLngToDivPixel(
+                    this.bounds.getSouthWest()
+                ) as google.maps.Point;
+                const ne = overlayProjection.fromLatLngToDivPixel(
+                    this.bounds.getNorthEast()
+                ) as google.maps.Point;
 
-            const lastRequest = lastRequestRef.current;
-            if (!lastRequest) return true;
+                if (this.div) {
+                    this.div.style.left = `${sw.x}px`;
+                    this.div.style.top = `${ne.y}px`;
+                    this.div.style.width = `${ne.x - sw.x}px`;
+                    this.div.style.height = `${sw.y - ne.y}px`;
+                }
+            }
+        }
 
-            const currentWaypointsString = JSON.stringify(waypoints);
-            const lastWaypointsString = JSON.stringify(lastRequest.waypoints || []);
+        const bounds = new window.google.maps.LatLngBounds(
+            { lat: 42.09252, lng: -71.266635 }, //south, west => west inc = more left
+            { lat: 42.09316, lng: -71.265447 } //north, east => east inc = more left
+        );
 
-            return lastRequest.origin !== origin ||
-                lastRequest.travelMode !== travelMode ||
-                lastRequest.destination.lat !== destination.lat ||
-        lastRequest.destination.lng !== destination.lng ||
-        currentWaypointsString !== lastWaypointsString;
+        const overlay = new RotatedOverlay(bounds, "/20-FLOOR1-TRANSPARENT.png", -20);
+        overlay.setMap(map);
+        console.log("Overlay added", overlay);
+    }, [destination]);
+
+    const onUnmount = useCallback(() => {
+        mapRef.current = null;
+        if (requestTimeoutRef.current) {
+            window.clearTimeout(requestTimeoutRef.current);
+            requestTimeoutRef.current = null;
+        }
+        if (overlayRef.current) {
+            overlayRef.current.setMap(null);
+            overlayRef.current = null;
+        }
+    }, []);
+
+    const waypoints = useMemo((): google.maps.DirectionsWaypoint[] => {
+        if (travelMode === 'DRIVING') {
+            return [{ location: parkingLotWaypoint, stopover: true }];
+        }
+        return [];
+    }, [travelMode, parkingLotWaypoint]);
+
+    const shouldFetchDirections = useCallback(() => {
+        if (!origin) return false;
+        if (requestInProgressRef.current) return false;
+
+        const lastRequest = lastRequestRef.current;
+        if (!lastRequest) return true;
+
+        const currentWaypointsString = JSON.stringify(waypoints);
+        const lastWaypointsString = JSON.stringify(lastRequest.waypoints || []);
+
+        return lastRequest.origin !== origin ||
+            lastRequest.travelMode !== travelMode ||
+            lastRequest.destination.lat !== destination.lat ||
+            lastRequest.destination.lng !== destination.lng ||
+            currentWaypointsString !== lastWaypointsString;
     }, [origin, destination, travelMode, waypoints]);
 
     useEffect(() => {
@@ -165,7 +232,14 @@ const TransitIcon = () => ( // commutes-transit-icon from Google Maps
                     fullscreenControl: false,
                     zoomControl: true,
                     draggable: true,
-                    gestureHandling: 'cooperative'
+                    gestureHandling: 'cooperative',
+                    styles: [
+                        {
+                            featureType: 'all',
+                            elementType: 'labels',
+                            stylers: [{ visibility: 'off' }]
+                        }
+                    ]
                 }}
             >
                 {travelMode === 'TRANSIT' && <TransitLayer />}
