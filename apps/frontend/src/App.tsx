@@ -78,6 +78,45 @@ const App: React.FC = () => {
                 console.error("Error with request:", error);
             });
     };
+    const handleLoginSubmit = () => {
+        const [authDomKey, authCliKey] = await Promise.all([
+            fetch('/api/authodom/key'),
+            fetch('/api/authocli/key')
+        ]);
+
+        domain = await authDomKey.json();
+        clientID = await authCliKey.json();
+        
+
+
+        fetch('/api/authodom/key')
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error(`Server returned status ${res.status}. Please try again later.`);
+                }
+                return res.json();
+            })
+            .then(data => {
+                if (data.apiKey) {
+                    setApiKey(data.apiKey);
+                    setLoadingState('idle');
+                    setErrorMessage(null);
+
+                    localStorage.setItem('mapsApiKeyData', JSON.stringify({
+                        key: data.apiKey,
+                        timestamp: Date.now()
+                    }));
+                } else {
+                    throw new Error('Invalid response from server: API key not found');
+                }
+            })
+            .catch(error => {
+                console.error("Error fetching Google Maps API key:", error);
+                setLoadingState('error');
+                setErrorMessage(error.message || "Failed to fetch map configuration. Please try again later.");
+            });
+    }, []);
+    }
 
     return (
         <Auth0Provider
