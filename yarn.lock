@@ -39,7 +39,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@auth0/auth0-react@npm:^2.1.1":
+"@auth0/auth0-react@npm:^2.1.1, @auth0/auth0-react@npm:^2.3.0":
   version: 2.3.0
   resolution: "@auth0/auth0-react@npm:2.3.0"
   dependencies:
@@ -14637,6 +14637,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "softeng-startercode-d25@workspace:."
   dependencies:
+    "@auth0/auth0-react": "npm:^2.3.0"
     "@prisma/client": "npm:^6.5.0"
     "@radix-ui/react-tabs": "npm:^1.1.4"
     "@types/cors": "npm:^2"

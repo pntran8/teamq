@@ -11,6 +11,7 @@ import AdminPage from './routes/AdminPage.tsx';
 import ContactUs from './routes/ContactUs.tsx';
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
 import {adminState} from "./components/IsAdmin.ts";
+import {Auth0Provider} from '@auth0/auth0-react';
 
 interface FormData {
     name: string;
@@ -30,6 +31,9 @@ interface InterpreterFormData {
     date: string;
     room: string;
 }
+
+const domain = process.env.REACT_APP_AUTH0_DOMAIN;
+const clientID = process.env.REACT_APP_AUTH0_CLIENT_ID;
 
 const App: React.FC = () => {
     const [submittedData, setSubmittedData] = useState<FormData[]>([]);
@@ -76,6 +80,14 @@ const App: React.FC = () => {
     };
 
     return (
+        <Auth0Provider
+        domain= 'dev-vtdh1ha5cybejcm0.us.auth0.com'
+        clientId='8rQ8CdZ9e2yZIwmDEVoNOlLjwDs723pr'
+        authorizationParams={{
+            redirect_uri:window.location.origin + '/login'
+        }}
+
+            >
         <Router>
             <Routes>
                 <Route path="/" element={<HomePage/>} />
@@ -90,6 +102,7 @@ const App: React.FC = () => {
                 <Route path="/ContactUs" element={<ContactUs />} />
             </Routes>
         </Router>
+        </Auth0Provider>
     );
 };
 

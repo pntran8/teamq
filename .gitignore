@@ -25,6 +25,7 @@ out
 .env.prod
 .env.aws
 
+
 .yarn/*
 !.yarn/patches/
 !.yarn/plugins/

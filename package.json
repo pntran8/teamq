@@ -41,6 +41,7 @@
     "vitest": "^3.0.9"
   },
   "dependencies": {
+    "@auth0/auth0-react": "^2.3.0",
     "@prisma/client": "^6.5.0",
     "@radix-ui/react-tabs": "^1.1.4",
     "boxicons": "^2.1.4",
