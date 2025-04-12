@@ -44,5 +44,5 @@ export function DirectoryCombobox(_a) {
                                                 setValue(newValue);
                                                 onDepartmentChange(newValue);
                                                 setOpen(false);
-                                            }, className: "hover:other-primary", children: [_jsx(Check, { className: cn("mr-2 h-4 w-4", value === framework.value ? "opacity-100" : "opacity-0") }), framework.label] }, framework.value)); }) })] })] }) })] }) }));
+                                            }, className: "hover:other-primary hover:bg-other-mid hover:text-white hover:shadow-sm", children: [_jsx(Check, { className: cn("mr-2 h-4 w-4", value === framework.value ? "opacity-100" : "opacity-0") }), framework.label] }, framework.value)); }) })] })] }) })] }) }));
 }

@@ -21,6 +21,7 @@ import AdminPage from './routes/AdminPage.tsx';
 import ContactUs from './routes/ContactUs.tsx';
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
 import { adminState } from "./components/IsAdmin.ts";
+import RequestDashboard from "./routes/RequestDashboard.tsx";
 var App = function () {
     var _a = useState([]), submittedData = _a[0], setSubmittedData = _a[1];
     var _b = useState([]), interpreterData = _b[0], setInterpreterData = _b[1];
@@ -62,6 +63,6 @@ var App = function () {
             console.error("Error with request:", error);
         });
     };
-    return (_jsx(Router, { children: _jsxs(Routes, { children: [_jsx(Route, { path: "/", element: _jsx(HomePage, {}) }), _jsx(Route, { path: "/directory", element: _jsx(DirectoryPage, {}) }), _jsx(Route, { path: "/AdminPage", element: _jsx(AdminPage, {}) }), _jsx(Route, { path: "/request-device", element: _jsx(MedicalDeviceRequestForm, { onSubmit: handleFormSubmit }) }), _jsx(Route, { path: "/submissions", element: _jsx(SubmittedRequests, { data: submittedData }) }), _jsx(Route, { path: "/login", element: _jsx(LoginForm, {}) }), _jsx(Route, { path: "/interpreter-request", element: _jsx(InterpreterRequestForm, { onSubmit: handleInterpreterSubmit }) }), _jsx(Route, { path: "/interpreter-submissions", element: _jsx(SubmittedInterpreterRequests, {}) }), _jsx(Route, { path: "/service-requests", element: _jsx(ServiceRequestsPage, {}) }), _jsx(Route, { path: "/ContactUs", element: _jsx(ContactUs, {}) })] }) }));
+    return (_jsx(Router, { children: _jsxs(Routes, { children: [_jsx(Route, { path: "/", element: _jsx(HomePage, {}) }), _jsx(Route, { path: "/directory", element: _jsx(DirectoryPage, {}) }), _jsx(Route, { path: "/AdminPage", element: _jsx(AdminPage, {}) }), _jsx(Route, { path: "/request-device", element: _jsx(MedicalDeviceRequestForm, { onSubmit: handleFormSubmit }) }), _jsx(Route, { path: "/submissions", element: _jsx(SubmittedRequests, { data: submittedData }) }), _jsx(Route, { path: "/login", element: _jsx(LoginForm, {}) }), _jsx(Route, { path: "/interpreter-request", element: _jsx(InterpreterRequestForm, { onSubmit: handleInterpreterSubmit }) }), _jsx(Route, { path: "/interpreter-submissions", element: _jsx(SubmittedInterpreterRequests, {}) }), _jsx(Route, { path: "/service-requests", element: _jsx(ServiceRequestsPage, {}) }), _jsx(Route, { path: "/ContactUs", element: _jsx(ContactUs, {}) }), _jsx(Route, { path: "/dashboard", element: _jsx(RequestDashboard, {}) })] }) }));
 };
 export default App;

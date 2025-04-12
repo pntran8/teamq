@@ -1,0 +1,7 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import React from 'react';
+var RequestFilter = function (_a) {
+    var filters = _a.filters, handleFilterChange = _a.handleFilterChange;
+    return (_jsxs("div", { className: "mb-6 p-4 bg-white rounded-lg shadow-md", children: [_jsx("h2", { className: "text-lg font-semibold text-[#1A3C7E] mb-4", children: "Filters" }), _jsxs("div", { className: "flex gap-4", children: [_jsxs("div", { children: [_jsx("label", { className: "block text-sm font-medium text-gray-700", children: "Status" }), _jsxs("select", { name: "status", value: filters.status, onChange: handleFilterChange, className: "w-full p-2 border border-gray-300 rounded-md mb-4", children: [_jsx("option", { value: "", children: "All Status" }), _jsx("option", { value: "pending", children: "Pending" }), _jsx("option", { value: "completed", children: "Completed" })] })] }), _jsxs("div", { children: [_jsx("label", { className: "block text-sm font-medium text-gray-700", children: "Service Request Type" }), _jsxs("select", { name: "serviceRequestType", value: filters.serviceRequestType, onChange: handleFilterChange, className: "w-full p-2 border border-gray-300 rounded-md mb-4", children: [_jsx("option", { value: "", children: "All Types" }), _jsx("option", { value: "Medical", children: "Medical" }), _jsx("option", { value: "Interpreter", children: "Interpreter" })] })] })] })] }));
+};
+export default RequestFilter;
