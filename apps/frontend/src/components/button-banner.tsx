@@ -22,6 +22,11 @@ const ButtonBanner = () => {
                     <ButtonBannerButton href="/AdminPage" text="Admin Page"></ButtonBannerButton>
                 </div>
             )}
+            {adminState.isAdmin && (
+                <div className="flex justify-center items-center w-1/6 hover:bg-other-mid">
+                    <ButtonBannerButton href="/profile" text="View Profile"></ButtonBannerButton>
+                </div>
+            )}
             <div className="flex justify-center items-center w-1/6"></div>
             <div className="flex justify-center items-center w-1/6"></div>
         </div>

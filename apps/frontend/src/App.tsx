@@ -13,7 +13,8 @@ import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
 import {adminState} from "./components/IsAdmin.ts";
 import {Auth0Provider} from '@auth0/auth0-react';
 import { useAuth0 } from '@auth0/auth0-react';
-
+import Logout from "./routes/Logout.tsx";
+import Profile from "./components/Profile.tsx"
 interface FormData {
     name: string;
     email: string;
@@ -40,12 +41,6 @@ const App: () => void = () => {
     const [submittedData, setSubmittedData] = useState<FormData[]>([]);
     const [interpreterData, setInterpreterData] = useState<InterpreterFormData[]>([]);
     const { isAuthenticated, user } = useAuth0();
-
-    // if(adminState.isAdmin === true) {
-    //     adminState.isAdmin = true;
-    // } else {
-    //     adminState.isAdmin = false;
-    // }
 
     useEffect(() => {
         if (user && isAuthenticated) {
@@ -94,15 +89,10 @@ const App: () => void = () => {
             fetch('/api/authodom/key'),
             fetch('/api/authocli/key'),
         ]);
-
-        //const Profile = () => {
-        //}
-
         console.log(authDomKey);
         console.log(authCliKey);
 
-        //domain = await authDomKey.json();
-        // clientID = await authCliKey.json();
+        return [authDomKey, authCliKey];
     };
 
     return (
@@ -127,6 +117,8 @@ const App: () => void = () => {
                         element={<SubmittedRequests data={submittedData} />}
                     />
                     <Route path="/login" element={<Login />} />
+                    <Route path="/logout" element={<Logout />} />
+                    <Route path="/profile" element={<Profile />} />
                     <Route
                         path="/interpreter-request"
                         element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />}

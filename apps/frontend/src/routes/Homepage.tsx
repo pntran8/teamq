@@ -15,6 +15,10 @@ const HomePage = () => {
         navigate('/login');
     };
 
+    const handleGotoLogout = () => {
+        navigate('/logout');
+    };
+
     const handleGotoDirectory = () => {
         navigate('/directory');
     };
@@ -69,6 +73,20 @@ const HomePage = () => {
                                 alt="Staff Login"
                             />
                             <p>Staff Login</p>
+                        </button>
+                    )}
+                    {adminState.isAdmin && (
+                        <button
+                            className="bg-blue-50 flex flex-col justify-center items-center m-2 rounded-4xl w-1/5 py-10 text-center bg-opacity-75 hover:bg-gray-400"
+                            type="button"
+                            onClick={handleGotoLogout}
+                        >
+                            <img
+                                className="w-1/5 pb-5"
+                                src="../../staff_login.png"
+                                alt="Staff Login"
+                            />
+                            <p>Logout</p>
                         </button>
                     )}
 

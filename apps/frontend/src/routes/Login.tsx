@@ -1,35 +1,35 @@
 import React, { useEffect, useState } from 'react';
 import 'boxicons/css/boxicons.min.css';
 import {useNavigate} from "react-router-dom";
-import DirectoryPage from './directory-page';
 import ButtonBannerButton from "../components/button-banner-loginform.tsx";
-import Back_button from "../components/back_button.tsx";
 import {useAuth0} from "@auth0/auth0-react";
 import {adminState} from "../components/IsAdmin.ts"
 
 const Login: React.FC = () => {
-    // Define and initialize state for the username, password, and rememberMe checkbox
-    //const [username, setUsername] = useState<string>('');
-    //const [password, setPassword] = useState<string>('');
-    //const [rememberMe, setRememberMe] = useState<boolean>(false);
-    //const [error, setError] = useState<string>('');
     const navigate = useNavigate();
-    //let isAdmin: boolean = false;
-    const {loginWithPopup, user, isAuthenticated} = useAuth0();
+    const {loginWithPopup, user, isAuthenticated, isLoading} = useAuth0();
 
-    // Run on component mount to check if credentials exist in localStorage
     useEffect(() => {
-        // Check localStorage for saved username and password
-        /*const savedUsername = localStorage.getItem('username');
-        const savedPassword = localStorage.getItem('password');
-        //if found, enter the saved credentials
-        if (savedUsername && savedPassword) {
-            setUsername(savedUsername);
-            setPassword(savedPassword);
-            setRememberMe(true);
-        }*/
-    }, []);
+        console.log("is authenticated: ", isAuthenticated);
+        console.log("user: ", user);
+        console.log("email: adminD25X@gmail.com");
+        console.log("pw: cs3733D25X");
+    }, [isAuthenticated, user]);
 
+    useEffect(() => {
+        if (isAuthenticated) {
+            adminState.isAdmin = true;
+            navigate('/directory');
+        }
+    }, [isAuthenticated]);
+
+    if (isLoading) {
+        return (
+            <div>
+                Loading...
+            </div>
+        )
+    }
 
     return (
         <div className=" h-screen bg-gradient-to-r from-highlight to-contrast flex flex-col relative ">
@@ -47,77 +47,18 @@ const Login: React.FC = () => {
                     Make Navigation Easier
                 </div>
 
-                {/* Gradient overlay */}
                 <div className="absolute inset-0 bg-gradient-to-b from-[#00B1FF]/30 to-white/10 z-10"></div>
 
                 <div className="relative z-10 bg-[#98aad2e6] text-[#1e2749] w-[520px] h-[690 px] max-w-md rounded-4xl px-8 py-10 shadow-lg mr-20 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition duration-300">
-                    {/*
-                        <form onSubmit={handleSubmit}>
-                            <h1 className="text-3xl font-bold text-center mb-8 font-poppins">
-                                Login
-                            </h1>
-
-                            <div className="relative mb-6 ">
-                                <input
-                                    type="text"
-                                    placeholder="Username"
-                                    required
-                                    value={username}
-                                    onChange={(e) => setUsername(e.target.value)}
-                                    className="w-full h-12 rounded-full border-2 border-white/20 bg-transparent pt-4px px-5 pr-30 text-sm text-[#1e2749] placeholder:text-[#1e2749]/70 outline-none"
-                                />
-                                <i className="bx bxs-user absolute top-3.5 right-4 text-lg text-[#1e2749]"></i>
-                            </div>
-
-                            <div className="relative mb-6">
-                                <input
-                                    type="password"
-                                    placeholder="Password"
-                                    required
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full h-12 rounded-full border-2 border-white/20 bg-transparent py-3 px-5 pr-12 text-sm text-[#1e2749] placeholder:text-[#1e2749]/70 outline-none"
-                                />
-                                <i className="bx bxs-lock-alt absolute top-3.5 right-4 text-lg text-[#1e2749]"></i>
-                            </div>
-
-                            <div className="flex items-center mb-2">
-                                <label className="flex items-center text-sm cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        checked={rememberMe}
-                                        onChange={(e) => setRememberMe(e.target.checked)}
-                                        className="translate-y-[-0.5rem] mr-2"
-                                    />
-                                    <span className="whitespace-nowrap translate-y-[-0.8rem]">
-                                        {' '}
-                                        Remember me
-                                    </span>
-                                </label>
-                            </div>
-
-                            <button
-                                type="submit"
-                                className="w-full h-12 rounded-full bg-[#EBF4F9] font-family:oswald font-semibold text-base hover:bg-[#e0e0dc] transition-colors duration-200"
-                            >
-                                Login
-                            </button>
-
-                            <div className="mt-4">
-                                <Back_button />
-                            </div>
-                        </form>
-                    */}
-
                     {!isAuthenticated && (
                         <button onClick={async () => {
                             try {
-                                adminState.isAdmin = true;
-                                await loginWithPopup(); // opens a login popup
-                                //const loggedInUser = await user();
-                                console.log("isAdmin: ", adminState.isAdmin);
-                                console.log("login done.");
-                                navigate('/directory');
+                                await loginWithPopup(); // opens a login page
+
+                                if(isAuthenticated) {
+                                    adminState.isAdmin = true;
+                                    navigate('/directory');
+                                }
                             } catch (e) {
                                 console.error('Login failed', e);
                             }
