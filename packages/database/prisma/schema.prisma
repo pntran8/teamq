@@ -31,13 +31,13 @@ model ServiceRequest {
   employee   Employee @relation(fields: [employeeID], references: [eid])
   employeeID Int
 
-  medicalRequest        MedicalRequest?
-  interpreterRequest    InterpreterRequest?
+  EquipmentRequest      EquipmentRequest?
+  InterpreterRequest    InterpreterRequest?
   TransportationRequest TransportationRequest?
   MaintenanceRequest    MaintenanceRequest?
 }
 
-model MedicalRequest {
+model EquipmentRequest {
   id       Int            @id
   device   String
   quantity Int
@@ -47,7 +47,7 @@ model MedicalRequest {
 model TransportationRequest {
   id          Int            @id
   method      String //Transportation method
-  numPatients String //Number of patients to be transported
+  numPatients Int //Number of patients to be transported
   service     ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
 }
 
@@ -57,6 +57,7 @@ model MaintenanceRequest {
   lastFixed DateTime //last time it was fixed
   service   ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
 }
+
 model InterpreterRequest {
   id       Int            @id
   language String

@@ -1,23 +1,25 @@
 import express, { Router, Request, Response } from "express";
-import { Prisma } from "database";
 import PrismaClient from "../bin/prisma-client";
 
 const router: Router = express.Router();
 
-router.post("/", async function (req: Request, res: Response) {
+// GET all service requests including all request types
+router.get("/", async (req: Request, res: Response) => {
   try {
-    const { requester, location, requestType, notes } = req.body;
-    const createdRequest = await PrismaClient.serviceRequest.create({
-      data: { requester, location, requestType, notes },
+    const requests = await PrismaClient.serviceRequest.findMany({
+      include: {
+        EquipmentRequest: true,
+        InterpreterRequest: true,
+        TransportationRequest: true,
+        MaintenanceRequest: true,
+        employee: true,
+      },
     });
-
-    console.log(createdRequest);
-
-    res.status(201).json(createdRequest);
+x
+    res.status(200).json(requests);
   } catch (error) {
-    console.error("Error creating service request:", error);
-
-    res.status(500).json({ error: "Internal server error" });
+    console.error("Error fetching service requests:", error);
+    res.status(400).send("Error fetching service requests");
   }
 });
 

@@ -26,30 +26,9 @@ router.post("/", async (req: Request, res: Response) => {
 
     res.status(200).json(createdRequest);
   } catch (error) {
-    console.error("Error creating interpreter request:", error);
-    res.status(500).send("Error creating interpreter request");
+    console.error("Interpreter request failed:", error);
+    res.status(400).send("Interpreter request failed");
   }
-});
-
-router.get("/", async (req: Request, res: Response) => {
-  try {
-    const requests = await PrismaClient.serviceRequest.findMany({
-      where: {
-        interpreterRequest: {
-          is: {},
-        },
-        employeeID: 1, // to be dynamically set later
-      },
-      include: {
-        interpreterRequest: true,
-      },
-    });
-
-    res.status(200).json(requests);
-  } catch (error) {
-    console.error("Error fetching interpreter requests:", error);
-    res.status(500).send("Error fetching interpreter requests");
-  }
-});
+})
 
 export default router;

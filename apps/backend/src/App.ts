@@ -8,9 +8,12 @@ dotenv.config();
 
 import employeeRouter from "./routes/Employee.ts";
 import assignedRouter from "./routes/Assigned.ts";
-import requestsRouter from "./routes/MedicalServiceRequest.ts";
-import interpreterRouter from "./routes/InterpreterRequest.ts";
+import requestsRouter from "./routes/EquipmentRequest.ts";
 import directoryRouter from "./routes/Directory.ts";
+import interpreterRouter from "./routes/InterpreterRequest.ts";
+import equipmentRouter from "./routes/EquipmentRequest.ts";
+import transportationRouter from "./routes/TransportationRequest.ts";
+import maintenanceRequest from "./routes/MaintenanceRequest.ts";
 import serviceRequest from "./routes/ServiceRequest.ts";
 import { API_ROUTES } from "common/src/constants.ts";
 
@@ -41,9 +44,12 @@ app.use(cookieParser()); // Cookie parser
 // Setup routers. ALL ROUTERS MUST use /api as a start point, or they
 // won't be reached by the default proxy and prod setup
 app.use(API_ROUTES.EMPLOYEE, employeeRouter);
-app.use(API_ROUTES.REQUESTS, requestsRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
-app.use(API_ROUTES.INTERPRETER, interpreterRouter);
+app.use(API_ROUTES.INTERPRETERREQUEST, interpreterRouter);
+app.use(API_ROUTES.EQUIPMENTREQUEST, equipmentRouter);
+app.use(API_ROUTES.MAINTTENANCEREQUEST, maintenanceRequest);
+app.use(API_ROUTES.TRANSPORTATIONREQUEST, transportationRouter);
+app.use(API_ROUTES.SERVICEREQUEST, serviceRequest);
 app.use(API_ROUTES.DIRECTORY, directoryRouter);
 
 // gg maps api key endpoint

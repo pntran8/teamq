@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import RequestForm from '../components/RequestForm';
 import RequestCard from '../components/RequestCard';
 
-type RequestType = 'Medical' | 'Interpreter' | 'Transportation' | 'Maintenance';
+type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance';
 
 type Request = {
     id: number;
@@ -14,7 +14,7 @@ type Request = {
     serviceRequestType: RequestType;
     comments: string;
 
-    //Medical
+    //Equipment
     device?: string;
     quantity?: string;
 
@@ -40,7 +40,7 @@ const RequestDashboard: React.FC = () => {
         priority: '',
         location: '',
         date: '',
-        serviceRequestType: 'Medical',
+        serviceRequestType: 'Equipment',
         comments: '',
 
         device: '',
@@ -78,8 +78,8 @@ const RequestDashboard: React.FC = () => {
         let fullForm = {};
 
         switch (newRequest.serviceRequestType) {
-            case 'Medical':
-                endpoint = '/api/medicalRequest';
+            case 'Equipment':
+                endpoint = '/api/equipmentRequest';
                 fullForm = {
                     ...commonFields,
                     device: newRequest.device,
@@ -131,7 +131,7 @@ const RequestDashboard: React.FC = () => {
             priority: '',
             location: '',
             date: '',
-            serviceRequestType: 'Medical',
+            serviceRequestType: 'Equipment',
             comments: '',
             device: '',
             quantity: '',
