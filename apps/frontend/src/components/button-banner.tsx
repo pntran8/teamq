@@ -1,6 +1,7 @@
 import React from 'react';
 import ButtonBannerButton from "./button-banner-button.tsx";
 import {adminState} from "./IsAdmin.ts";
+import ProfileIcon from "./ProfileIcon.tsx";
 
 const ButtonBanner = () => {
     return (
@@ -29,6 +30,9 @@ const ButtonBanner = () => {
             )}
             <div className="flex justify-center items-center w-1/6"></div>
             <div className="flex justify-center items-center w-1/6"></div>
+            <div className="w-full flex justify-end p-4">
+                <ProfileIcon />
+            </div>
         </div>
     );
 };

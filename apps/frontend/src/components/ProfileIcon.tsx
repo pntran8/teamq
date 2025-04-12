@@ -1,0 +1,78 @@
+import * as React from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { useAuth0 } from "@auth0/auth0-react";
+import { Button } from "./button.tsx";
+import { User } from "lucide-react";
+import { X } from "lucide-react";
+import {adminState} from "./IsAdmin.ts";
+import {useNavigate} from "react-router-dom";
+import {useEffect} from "react";
+
+const ProfileSidebar: React.FC = () => {
+    const {isLoading, isAuthenticated, user, loginWithRedirect, logout} = useAuth0();
+    const [open, setOpen] = React.useState(false);
+    const navigate = useNavigate();
+
+    const handleAuthClick = async () => {
+        if (isAuthenticated) {
+            await logout({
+                logoutParams: {returnTo: window.location.origin}
+            });
+            adminState.isAdmin = false;
+            navigate('/');
+        } else {
+            await loginWithRedirect();
+            adminState.isAdmin = true;
+            setOpen(false);
+            navigate('/');
+        }
+    };
+
+
+    return (
+        <Dialog.Root open={open} onOpenChange={setOpen}>
+            <Dialog.Trigger asChild>
+                <Button variant="ghost" size="icon"
+                        className="rounded-full bg-blue-500 transition hover:bg-blue-700 duration-150">
+                    <User className="w-5 h-5"/>
+                </Button>
+            </Dialog.Trigger>
+
+            <Dialog.Portal>
+                <Dialog.Overlay className="fixed inset-0 bg-black/20 z-40"/>
+                <Dialog.Content
+                    className="fixed top-0 right-0 w-70 h-full bg-white shadow-xl z-50 flex flex-col px-6 py-4 gap-4"
+                >
+                    <div className="flex justify-between items-center mb-2">
+                        <h2 className="text-lg font-semibold">
+                            {isAuthenticated && "Profile"}
+                            {!isAuthenticated && "Welcome"}
+                        </h2>
+                        <Dialog.Close asChild>
+                            <button aria-label="Close" className="hover:bg-sky-500 transition duration-150">
+                                <X className="w-5 h-5"/>
+                            </button>
+                        </Dialog.Close>
+                    </div>
+
+                    <div className="flex flex-col gap-4">
+                        {isAuthenticated && user && (
+                            <div className="text-sm text-gray-700">
+                                <p><strong>Name:</strong> {user.name}</p>
+                                <p><strong>Email:</strong> {user.email}</p>
+                            </div>
+                        )}
+
+                        <Button onClick={handleAuthClick} variant="outline"
+                                className="hover:bg-sky-500 transition duration-230">
+                            {isAuthenticated && "Logout"}
+                            {!isAuthenticated && "Login"}
+                        </Button>
+                    </div>
+                </Dialog.Content>
+            </Dialog.Portal>
+        </Dialog.Root>
+    );
+};
+
+export default ProfileSidebar;

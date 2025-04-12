@@ -84,16 +84,6 @@ const App: () => void = () => {
                 console.error("Error with request:", error);
             });
     };
-    const handleLoginSubmit = async () => {
-        const [authDomKey, authCliKey] = await Promise.all([
-            fetch('/api/authodom/key'),
-            fetch('/api/authocli/key'),
-        ]);
-        console.log(authDomKey);
-        console.log(authCliKey);
-
-        return [authDomKey, authCliKey];
-    };
 
     return (
         <Auth0Provider
