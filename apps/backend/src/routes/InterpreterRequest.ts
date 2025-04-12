@@ -5,7 +5,16 @@ const router: Router = express.Router();
 
 router.post("/", async (req: Request, res: Response) => {
   try {
-    const { priority, location, status, date, comments, employeeID, language, commMode } = req.body;
+    const {
+      priority,
+      location,
+      status,
+      date,
+      comments,
+      employeeID,
+      language,
+      commMode,
+    } = req.body;
 
     const createdRequest = await PrismaClient.serviceRequest.create({
       data: {
@@ -29,6 +38,6 @@ router.post("/", async (req: Request, res: Response) => {
     console.error("Interpreter request failed:", error);
     res.status(400).send("Interpreter request failed");
   }
-})
+});
 
 export default router;

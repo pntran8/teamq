@@ -8,7 +8,6 @@ interface RequestCardProps {
         language: string;
         serviceRequestType: string;
         date: string;
-        assignedTo: string;
     };
 }
 
@@ -21,7 +20,6 @@ const RequestCard: React.FC<RequestCardProps> = ({ request }) => {
             <p>Language: {request.language}</p>
             <p>Service Type: {request.serviceRequestType}</p>
             <p>Date: {request.date}</p>
-            <p>Assigned To: {request.assignedTo}</p>
         </div>
     );
 };

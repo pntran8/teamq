@@ -28,7 +28,7 @@ const HomePage = () => {
     };
 
     const handleGoToServiceRequests = function () {
-        navigate('/service-requests');
+        navigate('/dashboard');
     };
 
     const handleGoToContactUs = function () {

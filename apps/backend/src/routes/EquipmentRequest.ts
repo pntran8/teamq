@@ -5,7 +5,16 @@ const router: Router = express.Router();
 
 router.post("/", async (req: Request, res: Response) => {
   try {
-    const { priority, location, status, date, comments, employeeID, device, quantity } = req.body;
+    const {
+      priority,
+      location,
+      status,
+      date,
+      comments,
+      employeeID,
+      device,
+      quantity,
+    } = req.body;
 
     const createdRequest = await PrismaClient.serviceRequest.create({
       data: {
