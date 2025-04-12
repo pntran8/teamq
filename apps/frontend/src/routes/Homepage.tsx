@@ -2,10 +2,10 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import HomePageHeader from '../components/home-page-header';
 import HomePageFooter from '../components/home-page-footer';
-import {useAdminState} from "../components/IsAdmin.ts";
+import {useAuth0} from "@auth0/auth0-react";
 
 const HomePage = () => {
-    const isAdmin = useAdminState();
+    const {isAuthenticated} = useAuth0();
     const navigate = useNavigate();
 
     const handleGotoDirectory = () => {
@@ -51,7 +51,7 @@ const HomePage = () => {
                         <p>Building Directory</p>
                     </button>
 
-                    {isAdmin &&
+                    {isAuthenticated &&
                         <button
                             className="bg-blue-50 flex flex-col justify-center items-center m-2 rounded-4xl w-1/5 py-10 text-center bg-opacity-75 hover:bg-gray-400"
                             type="button"
