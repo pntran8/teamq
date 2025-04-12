@@ -7,7 +7,7 @@ import {adminState} from "../components/IsAdmin.ts"
 
 const Login: React.FC = () => {
     const navigate = useNavigate();
-    const {loginWithPopup, user, isAuthenticated, isLoading} = useAuth0();
+    const {loginWithRedirect, user, isAuthenticated, isLoading} = useAuth0();
 
     useEffect(() => {
         console.log("is authenticated: ", isAuthenticated);
@@ -53,7 +53,7 @@ const Login: React.FC = () => {
                     {!isAuthenticated && (
                         <button onClick={async () => {
                             try {
-                                await loginWithPopup(); // opens a login page
+                                await loginWithRedirect(); // opens a login page
 
                                 if(isAuthenticated) {
                                     adminState.isAdmin = true;
