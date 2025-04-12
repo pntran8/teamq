@@ -11,7 +11,7 @@ function backtrace(parent: { [key: string]: Point }, start: Point, end: Point): 
     return path;
 }
 
-// Breadth-First Search on points from start to end
+// breadth-first search on points from start to end
 export function bfs(pointMap: Graph, start: Point, end: Point): Point[] {
     const queue: Point[] = [];
     const visited: Set<Point> = new Set<Point>();
