@@ -1,45 +1,54 @@
 import express, { Router, Request, Response } from "express";
-import { Prisma } from "database";
 import PrismaClient from "../bin/prisma-client";
 
 const router: Router = express.Router();
 
-//Put form info into database
-router.post("/", async function (req: Request, res: Response) {
+router.post("/", async (req: Request, res: Response) => {
   try {
-    console.log("printing out requests here:");
-    console.log(req.body);
-    const newDate = new Date(req.body.date);
+    const { priority, location, status, date, comments, employeeID, language, commMode } = req.body;
 
-    const lang =
-      req.body.language == "Other" ? req.body.otherLanguage : req.body.language;
-    const requests = await PrismaClient.interpreterRequest.create({
+    const createdRequest = await PrismaClient.serviceRequest.create({
       data: {
-        email: req.body.email,
-        language: lang,
-        room: parseInt(req.body.room),
-        date: newDate,
-        employeeID: parseInt(req.body.employeeID),
+        priority,
+        location,
+        status,
+        date: new Date(date),
+        comments,
+        employeeID: parseInt(employeeID),
+        interpreterRequest: {
+          create: {
+            language: language === "Other" ? req.body.otherLanguage : language,
+            commMode, // Should be String in form Speaking, Reading, .etc
+          },
+        },
       },
     });
-    res.status(200).json(requests); // This must be done in one line. Doing setStatus, then Json will give an error
+
+    res.status(200).json(createdRequest);
   } catch (error) {
-    console.error("Error fetching requests:", error);
+    console.error("Error creating interpreter request:", error);
+    res.status(500).send("Error creating interpreter request");
   }
 });
 
-//Gets info from database with the correct employee ID
-router.get("/", async function (req: Request, res: Response) {
+router.get("/", async (req: Request, res: Response) => {
   try {
-    const requests = await PrismaClient.interpreterRequest.findMany({
+    const requests = await PrismaClient.serviceRequest.findMany({
       where: {
-        employeeID: 1, //Placeholder, will be based on login in future
+        interpreterRequest: {
+          is: {},
+        },
+        employeeID: 1, // to be dynamically set later
+      },
+      include: {
+        interpreterRequest: true,
       },
     });
-    console.log(requests);
-    res.status(200).json(requests); // This must be done in one line. Doing setStatus, then Json will give an error
+
+    res.status(200).json(requests);
   } catch (error) {
-    console.error("Error fetching requests:", error);
+    console.error("Error fetching interpreter requests:", error);
+    res.status(500).send("Error fetching interpreter requests");
   }
 });
 
