@@ -4,12 +4,10 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { Button } from "./button.tsx";
 import { User } from "lucide-react";
 import { X } from "lucide-react";
-import {adminState} from "./IsAdmin.ts";
 import {useNavigate} from "react-router-dom";
-import {useEffect} from "react";
 
 const ProfileSidebar: React.FC = () => {
-    const {isLoading, isAuthenticated, user, loginWithRedirect, logout} = useAuth0();
+    const {isAuthenticated, user, loginWithRedirect, logout} = useAuth0();
     const [open, setOpen] = React.useState(false);
     const navigate = useNavigate();
 
@@ -18,11 +16,10 @@ const ProfileSidebar: React.FC = () => {
             await logout({
                 logoutParams: {returnTo: window.location.origin}
             });
-            adminState.isAdmin = false;
             navigate('/');
         } else {
             await loginWithRedirect();
-            adminState.isAdmin = true;
+            console.log("profile icon authenticated");
             setOpen(false);
             navigate('/');
         }
@@ -41,7 +38,7 @@ const ProfileSidebar: React.FC = () => {
             <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 bg-black/20 z-40"/>
                 <Dialog.Content
-                    className="fixed top-0 right-0 w-70 h-full bg-white shadow-xl z-50 flex flex-col px-6 py-4 gap-4"
+                    className="fixed top-0 right-0 w-75 h-full bg-white shadow-xl z-50 flex flex-col px-6 py-4 gap-4"
                 >
                     <div className="flex justify-between items-center mb-2">
                         <h2 className="text-lg font-semibold">
@@ -60,6 +57,8 @@ const ProfileSidebar: React.FC = () => {
                             <div className="text-sm text-gray-700">
                                 <p><strong>Name:</strong> {user.name}</p>
                                 <p><strong>Email:</strong> {user.email}</p>
+                                <p><strong>Department:</strong> {user["https://brighamsandwomens.com/department"]}</p>
+                                <p><strong>Employee ID:</strong> {user.sub?.split("|")[1].slice(0, 8).toUpperCase()}</p> {/*user.sub is the FULL unique id, but I cut  it to make it look nicer. When putting in db, use the one that cuts off the first part*/}
                             </div>
                         )}
 

@@ -3,7 +3,6 @@ import 'boxicons/css/boxicons.min.css';
 import {useNavigate} from "react-router-dom";
 import ButtonBannerButton from "../components/button-banner-loginform.tsx";
 import {useAuth0} from "@auth0/auth0-react";
-import {adminState} from "../components/IsAdmin.ts"
 
 const Login: React.FC = () => {
     const navigate = useNavigate();
@@ -12,16 +11,13 @@ const Login: React.FC = () => {
     useEffect(() => {
         console.log("is authenticated: ", isAuthenticated);
         console.log("user: ", user);
+        if (user) {
+            console.log(user["https://brighamsandwomens.com/department"]);
+        }
+
         console.log("email: adminD25X@gmail.com");
         console.log("pw: cs3733D25X");
     }, [isAuthenticated, user]);
-
-    useEffect(() => {
-        if (isAuthenticated) {
-            adminState.isAdmin = true;
-            navigate('/directory');
-        }
-    }, [isAuthenticated]);
 
     if (isLoading) {
         return (
@@ -56,7 +52,6 @@ const Login: React.FC = () => {
                                 await loginWithRedirect(); // opens a login page
 
                                 if(isAuthenticated) {
-                                    adminState.isAdmin = true;
                                     navigate('/directory');
                                 }
                             } catch (e) {

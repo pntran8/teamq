@@ -3,7 +3,6 @@ import 'boxicons/css/boxicons.min.css';
 import {useNavigate} from "react-router-dom";
 import ButtonBannerButton from "../components/button-banner-loginform.tsx";
 import {useAuth0} from "@auth0/auth0-react";
-import {adminState} from "../components/IsAdmin.ts"
 
 const Login: React.FC = () => {
     const navigate = useNavigate();
@@ -16,8 +15,7 @@ const Login: React.FC = () => {
 
     useEffect(() => {
         if (!isAuthenticated) {
-            adminState.isAdmin = false;
-            navigate('/login');
+            navigate('/');
         }
     }, [isAuthenticated]);
 

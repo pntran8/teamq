@@ -4,17 +4,14 @@ import HomePage from './routes/Homepage.tsx';
 import DirectoryPage from './routes/directory-page';
 import MedicalDeviceRequestForm from './routes/MedicalRequestForm.tsx';
 import SubmittedRequests from './routes/SubmittedRequest.tsx';
-import Login from './routes/Login.tsx';
 import InterpreterRequestForm from './routes/InterpreterRequestForm.tsx';
 import SubmittedInterpreterRequests from './routes/SubmittedInterpreterRequests.tsx';
 import AdminPage from './routes/AdminPage.tsx';
 import ContactUs from './routes/ContactUs.tsx';
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
-import {adminState} from "./components/IsAdmin.ts";
 import {Auth0Provider} from '@auth0/auth0-react';
 import { useAuth0 } from '@auth0/auth0-react';
 import Logout from "./routes/Logout.tsx";
-import Profile from "./components/Profile.tsx"
 interface FormData {
     name: string;
     email: string;
@@ -43,8 +40,7 @@ const App: () => void = () => {
     const { isAuthenticated, user } = useAuth0();
 
     useEffect(() => {
-        if (user && isAuthenticated) {
-            adminState.isAdmin = true;
+        if (isAuthenticated) {
             console.log("am logged in -- app.tsx");
         } else {
             console.log("not logged in.");
@@ -90,7 +86,7 @@ const App: () => void = () => {
             domain={domain}
             clientId={clientID}
             authorizationParams={{
-                redirect_uri: window.location.origin + '/login',
+                redirect_uri: window.location.origin + '/',
             }}
         >
             <Router>
@@ -106,9 +102,7 @@ const App: () => void = () => {
                         path="/submissions"
                         element={<SubmittedRequests data={submittedData} />}
                     />
-                    <Route path="/login" element={<Login />} />
                     <Route path="/logout" element={<Logout />} />
-                    <Route path="/profile" element={<Profile />} />
                     <Route
                         path="/interpreter-request"
                         element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />}
