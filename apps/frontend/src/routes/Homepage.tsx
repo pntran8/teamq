@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import HomePageHeader from '../components/home-page-header';
 import HomePageFooter from '../components/home-page-footer';
 import {useAuth0} from "@auth0/auth0-react";
+import GoogleMap3D from '../components/GoogleMap3D';
 
 const HomePage = () => {
     const {isAuthenticated} = useAuth0();
@@ -22,14 +23,10 @@ const HomePage = () => {
                 <HomePageHeader />
             </div>
 
-            <div className="relative w-full flex-grow  bg-gradient-to-r from-home-light to-home-dark">
-                <img
-                    className="w-full"
-                    src="../../HospitalBackDrop.png"
-                    alt="Hospital Background"
-                />
+            <div className="relative w-full flex-grow bg-gradient-to-r from-home-light to-home-dark">
+                <GoogleMap3D />
 
-                <div className="text-center absolute top-[10vh] left-[5vw] text-home-light text-[2vw] resize font-bold">
+                <div className="text-center absolute top-[10vh] left-[5vw] text-home-light text-[2vw] resize font-bold pointer-events-none">
                     <p>
                         Welcome to the Brigham and Women’s
                         <br />
