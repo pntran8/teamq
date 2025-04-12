@@ -14,34 +14,54 @@ datasource db {
 
 //Employee table
 model Employee {
-  eid                   Int                     @id @default(autoincrement())
-  name                  String
-  dept                  String
-  medicalServiceRequest MedicalServiceRequest[] //Links tables
-  interpreterRequest    InterpreterRequest[] //Links tables
+  eid            Int              @id @default(autoincrement())
+  name           String
+  dept           String
+  email          String
+  ServiceRequest ServiceRequest[]
 }
 
-//Service request table
-model MedicalServiceRequest {
+model ServiceRequest {
   requestID  Int      @id @default(autoincrement())
-  device     String
-  room       Int
+  priority   String
+  location   String // Deopartment Name
+  status     String
   date       DateTime
-  reason     String
-  quantity   Int
-  email      String
+  comments   String
   employee   Employee @relation(fields: [employeeID], references: [eid])
   employeeID Int
+
+  medicalRequest        MedicalRequest?
+  interpreterRequest    InterpreterRequest?
+  TransportationRequest TransportationRequest?
+  MaintenanceRequest    MaintenanceRequest?
 }
 
+model MedicalRequest {
+  id       Int            @id
+  device   String
+  quantity Int
+  service  ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
+}
+
+model TransportationRequest {
+  id          Int            @id
+  method      String //Transportation method
+  numPatients String //Number of patients to be transported
+  service     ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
+}
+
+model MaintenanceRequest {
+  id        Int            @id
+  equipment String //Broken Equipment
+  lastFixed DateTime //last time it was fixed
+  service   ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
+}
 model InterpreterRequest {
-  requestID  Int      @id @default(autoincrement())
-  email      String
-  language   String
-  room       Int
-  date       DateTime
-  employee   Employee @relation(fields: [employeeID], references: [eid])
-  employeeID Int
+  id       Int            @id
+  language String
+  commMode String //Communication Modes that patient can do: Speaking, Reading, Writing (checkbox field, multiple possible)
+  service  ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
 }
 
 model Directory {
