@@ -51,6 +51,8 @@ const App: () => void = () => {
         if (user && isAuthenticated) {
             adminState.isAdmin = true;
             console.log("am logged in -- app.tsx");
+        } else {
+            console.log("not logged in.");
         }
     }, [user, isAuthenticated]);
 
