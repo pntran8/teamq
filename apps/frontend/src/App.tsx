@@ -11,6 +11,7 @@ import AdminPage from './routes/AdminPage.tsx';
 import ContactUs from './routes/ContactUs.tsx';
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
 import {adminState} from "./components/IsAdmin.ts";
+import RequestDashboard from "./routes/RequestDashboard";
 
 interface FormData {
     name: string;
@@ -88,6 +89,7 @@ const App: React.FC = () => {
                 <Route path="/interpreter-submissions" element={<SubmittedInterpreterRequests />} />
                 <Route path="/service-requests" element={<ServiceRequestsPage />} />
                 <Route path="/ContactUs" element={<ContactUs />} />
+                <Route path="/dashboard" element={<RequestDashboard />} />
             </Routes>
         </Router>
     );
