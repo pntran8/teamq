@@ -4,14 +4,14 @@ import HomePage from './routes/Homepage.tsx';
 import DirectoryPage from './routes/directory-page';
 import MedicalDeviceRequestForm from './routes/MedicalRequestForm.tsx';
 import SubmittedRequests from './routes/SubmittedRequest.tsx';
-import LoginForm from './routes/LoginForm.tsx';
 import InterpreterRequestForm from './routes/InterpreterRequestForm.tsx';
 import SubmittedInterpreterRequests from './routes/SubmittedInterpreterRequests.tsx';
 import AdminPage from './routes/AdminPage.tsx';
 import ContactUs from './routes/ContactUs.tsx';
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
-import {adminState} from "./components/IsAdmin.ts";
-
+import {Auth0Provider} from '@auth0/auth0-react';
+import { useAuth0 } from '@auth0/auth0-react';
+import Logout from "./routes/Logout.tsx";
 interface FormData {
     name: string;
     email: string;
@@ -31,15 +31,21 @@ interface InterpreterFormData {
     room: string;
 }
 
-const App: React.FC = () => {
+const domain = import.meta.env.VITE_AUTH0_DOMAIN;
+const clientID = import.meta.env.VITE_AUTH0_CLIENT_ID;
+
+const App: () => void = () => {
     const [submittedData, setSubmittedData] = useState<FormData[]>([]);
     const [interpreterData, setInterpreterData] = useState<InterpreterFormData[]>([]);
+    const { isAuthenticated, user } = useAuth0();
 
-    if(adminState.isAdmin === true) {
-        adminState.isAdmin = true;
-    } else {
-        adminState.isAdmin = false;
-    }
+    useEffect(() => {
+        if (isAuthenticated) {
+            console.log("am logged in -- app.tsx");
+        } else {
+            console.log("not logged in.");
+        }
+    }, [user, isAuthenticated]);
 
     const handleFormSubmit = (data: FormData) => {
         setSubmittedData(prevData => [...prevData, data]);
@@ -76,20 +82,40 @@ const App: React.FC = () => {
     };
 
     return (
-        <Router>
-            <Routes>
-                <Route path="/" element={<HomePage/>} />
-                <Route path="/directory" element={<DirectoryPage />} />
-                <Route path="/AdminPage" element={<AdminPage />} />
-                <Route path="/request-device" element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />} />
-                <Route path="/submissions" element={<SubmittedRequests data={submittedData} />} />
-                <Route path="/login" element={<LoginForm/>} />
-                <Route path="/interpreter-request" element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />} />
-                <Route path="/interpreter-submissions" element={<SubmittedInterpreterRequests />} />
-                <Route path="/service-requests" element={<ServiceRequestsPage />} />
-                <Route path="/ContactUs" element={<ContactUs />} />
-            </Routes>
-        </Router>
+        <Auth0Provider
+            domain={domain}
+            clientId={clientID}
+            authorizationParams={{
+                redirect_uri: window.location.origin + '/directory',
+            }}
+        >
+            <Router>
+                <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/directory" element={<DirectoryPage />} />
+                    <Route path="/AdminPage" element={<AdminPage />} />
+                    <Route
+                        path="/request-device"
+                        element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />}
+                    />
+                    <Route
+                        path="/submissions"
+                        element={<SubmittedRequests data={submittedData} />}
+                    />
+                    <Route path="/logout" element={<Logout />} />
+                    <Route
+                        path="/interpreter-request"
+                        element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />}
+                    />
+                    <Route
+                        path="/interpreter-submissions"
+                        element={<SubmittedInterpreterRequests />}
+                    />
+                    <Route path="/service-requests" element={<ServiceRequestsPage />} />
+                    <Route path="/ContactUs" element={<ContactUs />} />
+                </Routes>
+            </Router>
+        </Auth0Provider>
     );
 };
 
