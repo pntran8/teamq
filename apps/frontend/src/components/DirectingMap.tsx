@@ -4,8 +4,10 @@ import {
     DirectionsService,
     DirectionsRenderer,
     TransitLayer,
-    GroundOverlay
+    GroundOverlay,
+    Polyline
 } from '@react-google-maps/api';
+
 // import {AdvancedMarker} from '@vis.gl/react-google-maps'
 type TravelMode = "DRIVING" | "TRANSIT";
 
@@ -35,6 +37,16 @@ const TransitIcon = () => ( // commutes-transit-icon from Google Maps
 );
 
 
+//coordinates for nodes in pathfinding
+const testPath = [
+
+    {lat: 42.092691549136106, lng: -71.26562898184429},
+    {lat: 42.092547713773236, lng: -71.26631098312569},
+    {lat: 42.09294405931751, lng: -71.26597644354976},
+    {lat: 42.09245075790015, lng: -71.265643339766}
+]
+
+
 const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkingLotWaypoint, isLoaded }) => {
     const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
     const [directionsError, setDirectionsError] = useState<string | null>(null);
@@ -52,6 +64,8 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkin
             suppressMarkers: false
         };
     }, []);
+
+
 
     const onLoad = useCallback((map: google.maps.Map) => {
         mapRef.current = map;
@@ -71,6 +85,7 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkin
                 this.div = null;
             }
 
+
             onAdd() {
                 const div = document.createElement("div");
                 div.style.borderStyle = "none";
@@ -89,7 +104,9 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkin
                 this.div = div;
 
                 const panes = this.getPanes();
-                panes.overlayLayer.appendChild(div);
+                if(panes != null) {
+                    panes.overlayLayer.appendChild(div);
+                }
             }
 
             draw(): void {
@@ -110,12 +127,25 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkin
             }
         }
 
+        //defining a path from Google given a list of coordinates
+        const linePath = new google.maps.Polyline({
+            path: testPath,
+            geodesic: true,
+            strokeColor: "#FF0000",
+            strokeOpacity: 1.0,
+            strokeWeight: 2
+        });
+
         const bounds = new window.google.maps.LatLngBounds(
-            { lat: 42.09252, lng: -71.266635 }, //south, west => west inc = more left
-            { lat: 42.09316, lng: -71.265447 } //north, east => east inc = more left
+            //42.092524497879815, -71.26639174574532
+            { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
+            //42.09308799805248, -71.26616753264774
+            { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
         );
 
-        const overlay = new RotatedOverlay(bounds, "/20-FLOOR1-TRANSPARENT.png", -20);
+        linePath.setMap(map)
+
+        const overlay = new RotatedOverlay(bounds, "/20-FLOOR1-TRANSPARENT.png", -18.75);
         overlay.setMap(map);
         console.log("Overlay added", overlay);
     }, [destination]);
