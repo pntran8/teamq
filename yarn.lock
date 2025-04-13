@@ -14575,7 +14575,7 @@ __metadata:
     common: "workspace:*"
     cors: "npm:^2.8.5"
     csv-parser: "npm:^3.2.0"
-    dotenv: "npm:^16.4.7"
+    dotenv: "npm:^16.5.0"
     dotenv-cli: "npm:^7.4.4"
     eslint: "npm:^9.23.0"
     eslint-config-custom: "workspace:*"

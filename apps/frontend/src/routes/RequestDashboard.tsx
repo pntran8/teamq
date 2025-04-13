@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import RequestCard from '../components/RequestCard.tsx';
 import RequestForm from '../components/RequestForm.tsx';
+import RequestFilter from '../components/RequestFilter.tsx';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 
 type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance';
@@ -315,7 +316,7 @@ const RequestDashboard: React.FC = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {filteredRequests.map((request) => (
-                        <RequestCard key={request.id} request={request} />
+                        <RequestCard key={`${request.id}-${request.name}`} request={request} />
                     ))}
                 </div>
             </div>
