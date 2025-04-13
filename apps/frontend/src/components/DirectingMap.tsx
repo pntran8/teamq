@@ -5,8 +5,11 @@ import {
     DirectionsRenderer,
     TransitLayer,
     GroundOverlay,
-    Polyline
+    Polyline,
+    InfoWindow
 } from '@react-google-maps/api';
+import AddressInputBox from "./AddressInputBox.tsx";
+import Combobox from "react-widgets/Combobox";
 
 // import {AdvancedMarker} from '@vis.gl/react-google-maps'
 type TravelMode = "DRIVING" | "TRANSIT";
@@ -54,6 +57,8 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
     const requestInProgressRef = useRef<boolean>(false);
     const requestTimeoutRef = useRef<number | null>(null);
     const overlayRef = useRef<google.maps.GroundOverlay | null>(null);
+    const [mousePosition, setMousePosition] = useState(null);
+    const [infoWindowPosition, setInfoWindowPosition] = useState(null);
 
     console.log("origin dir map.tsx: ", startPoint);
     console.log("dest dir map.tsx: ", destination);
@@ -71,6 +76,10 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
     console.log("dest in dir lng: ", destination.lng)
     console.log("start in dir lat: ", startPoint)
 
+    const handleMouseMove = (event) => {
+        setMousePosition({ lat: event.latLng.lat(), lng: event.latLng.lng() });
+        setInfoWindowPosition({ lat: event.latLng.lat(), lng: event.latLng.lng() });
+    };
 
 
     const onLoad = useCallback((map: google.maps.Map) => {
@@ -142,8 +151,8 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
                 },
                 body: JSON.stringify({
                     filePath: "src/pathfinding/pathfindingNodes.json",
-                    startLat: parkingLotWaypoint.lat,
-                    startLong: parkingLotWaypoint.lng,
+                    startLat: destination.lat,
+                    startLong: destination.lng,
                     destLat: destination.lat,
                     destLong: destination.lng
                 })
@@ -159,7 +168,7 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
                         lng: content.graphArr[i].y
                     })
                 }
-                console.log("coords = ", coords);
+                //console.log("coords = ", coords);
             }
             //defining a path from Google given a list of coordinates
             const linePath = new google.maps.Polyline({
@@ -173,16 +182,36 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
             linePath.setMap(map);
         })();
 
-        const bounds = new window.google.maps.LatLngBounds(
-            //42.092524497879815, -71.26639174574532
+        const boundsP20 = new window.google.maps.LatLngBounds(
             { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
-            //42.09308799805248, -71.26616753264774
             { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
         );
 
-        const overlay = new RotatedOverlay(bounds, "/20-FLOOR1-TRANSPARENT.png", -18.75);
-        overlay.setMap(map);
-        console.log("Overlay added", overlay);
+        const boundsP22F3 = new window.google.maps.LatLngBounds(
+            { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
+            { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
+        );
+
+        const boundsP22F4 = new window.google.maps.LatLngBounds(
+            { lat: 42.092543, lng: -71.266610 },
+            { lat: 42.093138, lng: -71.265487 }
+        )
+
+        const overlayP20 = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
+        const overlayP22F3 = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -18.75);
+        const overlayP22F4 = new RotatedOverlay(boundsP22F3, "/22-FLOOR4-TRANSPARENT.png", -18.75);
+
+        overlayP20.setMap(map);
+        console.log("Overlay added", overlayP20);
+
+        overlayP22F3.setMap(map);
+        console.log("Overlay added", overlayP22F3);
+
+        //overlayP22F4.setMap(map);
+        //console.log("Overlay added", overlayP22F4);
+
+
+
     }, [destination]);
 
     const onUnmount = useCallback(() => {
@@ -280,6 +309,8 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
 
     return (
         <div className="w-full h-full relative">
+            <Combobox>
+            </Combobox>
             {directionsError && (
                 <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded z-10 shadow-md">
                     <strong className="font-bold">Error: </strong>
@@ -289,6 +320,7 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
             <GoogleMap
                 onLoad={onLoad}
                 onUnmount={onUnmount}
+                onMouseMove={handleMouseMove}
                 mapContainerStyle={{ width: '100%', height: '100%' }}
                 options={{
                     mapTypeId: 'roadmap',
@@ -307,6 +339,13 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
                     ]
                 }}
             >
+                {infoWindowPosition && (
+                    <InfoWindow position={infoWindowPosition}>
+                        <div>
+                            Latitude: {mousePosition.lat.toFixed(6)}, Longitude: {mousePosition.lng.toFixed(6)}
+                        </div>
+                    </InfoWindow>
+                )}
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 
                 <div className="absolute top-2 left-2 z-10 flex bg-white p-1 rounded-md shadow divide-x divide-gray-300">
@@ -325,7 +364,6 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
                         <TransitIcon />
                     </button>
                 </div>
-
                 {startPoint && destination && shouldFetchDirections() && (
                     <DirectionsService
                         options={{

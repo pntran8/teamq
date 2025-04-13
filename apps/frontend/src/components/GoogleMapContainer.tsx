@@ -24,7 +24,6 @@ const GoogleMapContainer: React.FC<MapContainerProps> = ({
         googleMapsApiKey: apiKey,
         libraries: libraries
     });
-    const [hasSubmitted, setHasSubmitted] = useState(false);
 
     if (loadError) {
         console.error("Error loading Google Maps script with fetched key:", loadError);
