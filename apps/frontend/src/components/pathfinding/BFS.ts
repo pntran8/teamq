@@ -1,6 +1,8 @@
 import { Point } from './Point';
 import { Graph } from './Graph';
+import { Queue } from './Queue';
 
+// backtraces the path that the breadth first search took
 function backtrace(parent: { [key: string]: Point }, start: Point, end: Point): Point[] {
     const path: Point[] = [end];
     while (path[path.length - 1] !== start) {
@@ -13,14 +15,14 @@ function backtrace(parent: { [key: string]: Point }, start: Point, end: Point): 
 
 // breadth-first search on points from start to end
 export function bfs(pointMap: Graph, start: Point, end: Point): Point[] {
-    const queue: Point[] = [];
+    const queue = new Queue<Point>();
     const visited: Set<Point> = new Set<Point>();
     const parent: { [key: string]: Point } = {};
 
-    queue.push(start);
+    queue.enqueue(start);
 
-    while (queue.length > 0) {
-        const currentPoint = queue.shift();
+    while (queue.size() > 0) {
+        const currentPoint = queue.dequeue();
 
         if (currentPoint) {
             if (currentPoint === end) {
@@ -34,9 +36,9 @@ export function bfs(pointMap: Graph, start: Point, end: Point): Point[] {
                 if (
                     neighbor &&
                     !visited.has(neighbor) &&
-                    !queue.includes(neighbor)
+                    !queue.contains(neighbor)
                 ) {
-                    queue.push(neighbor);
+                    queue.enqueue(neighbor);
                     parent[neighbor.getName()] = currentPoint!;
                 }
             }
