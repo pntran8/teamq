@@ -1,6 +1,6 @@
 import * as fs from 'fs';
-import { Point } from './Point';
-import { Graph } from './Graph';
+import { Point } from './Point.js';
+import { Graph } from './Graph.js';
 /**
  * Loads a Graph from a JSON file that defines Points and their connections.
  * @param filepath Path to the JSON file.
@@ -23,8 +23,7 @@ export function parsePointsFromFile(filepath) {
     for (var _a = 0, data_2 = data; _a < data_2.length; _a++) {
         var entry = data_2[_a];
         var fromPoint = nameToPoint.get(entry.name);
-        if (!fromPoint)
-            continue;
+        if (!fromPoint) continue;
         var connectedPoints = [];
         for (var _b = 0, _c = entry.connections; _b < _c.length; _b++) {
             var connName = _c[_b];

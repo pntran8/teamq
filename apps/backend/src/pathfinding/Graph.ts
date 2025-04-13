@@ -1,4 +1,4 @@
-import { Point } from './Point';
+import { Point } from './Point.ts';
 
 // graph contains all associations between points
 export class Graph {
@@ -18,13 +18,15 @@ export class Graph {
                 return key;
             }
         }
-        return new Point("", 0, 0);
+        return new Point('', 0, 0);
     }
 
     public getConnections(point: Point): Point[] | undefined {
-        if (this.graph.has(point)) {
-            return this.graph.get(point);
+        console.log('point in getConnections: ', point);
+        if (this.findPoint(point.getName())) {
+            return this.graph.get(this.findPoint(point.getName()));
         }
+        console.log("this graph doesn't have the point - get connection");
         return undefined;
     }
 

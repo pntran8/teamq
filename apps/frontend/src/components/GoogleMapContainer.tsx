@@ -50,7 +50,7 @@ const GoogleMapContainer: React.FC<MapContainerProps> = ({
             </div>
             <div className="h-[calc(100vh-200px)] w-full p-5">
                 <DirectingMap
-                    origin={originAddress}
+                    startPoint={originAddress}
                     destination={finalDestination}
                     parkingLotWaypoint={parkingLotCoords}
                     isLoaded={isLoaded}

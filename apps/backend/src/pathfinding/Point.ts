@@ -19,7 +19,7 @@ export class Point {
         return this.x;
     }
 
-    getY(): number{
+    getY(): number {
         return this.y;
     }
 }

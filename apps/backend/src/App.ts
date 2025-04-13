@@ -13,6 +13,7 @@ import interpreterRouter from './routes/InterpreterRequest.ts';
 import directoryRouter from './routes/Directory.ts';
 import serviceRequest from './routes/ServiceRequest.ts';
 import { API_ROUTES } from 'common/src/constants.ts';
+import Map from './routes/Map.ts';
 
 const app: Express = express(); // Setup the backend
 var cors = require('cors');
@@ -45,6 +46,7 @@ app.use(API_ROUTES.REQUESTS, requestsRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
 app.use(API_ROUTES.INTERPRETER, interpreterRouter);
 app.use(API_ROUTES.DIRECTORY, directoryRouter);
+app.use(API_ROUTES.MAPPING, Map);
 
 // gg maps api key endpoint
 app.get('/api/maps/key', (req: Request, res: Response, next: NextFunction) => {

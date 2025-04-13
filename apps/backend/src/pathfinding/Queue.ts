@@ -41,6 +41,6 @@ export class Queue<Type> {
     printStack(): void {
         this.queue.forEach((item) => {
             console.log(item);
-        })
+        });
     }
 }

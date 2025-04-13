@@ -7,7 +7,7 @@ var Point = /** @class */ (function () {
         this.connections = connections;
     }
     return Point;
-}());
+})();
 export { Point };
 // breadth first search on points from start to end
 function bfs(start, end) {

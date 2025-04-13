@@ -12,7 +12,7 @@ import {
 type TravelMode = "DRIVING" | "TRANSIT";
 
 interface DirectingMapProps {
-    origin: string | null;
+    startPoint: string | null;
     destination: google.maps.LatLngLiteral;
     parkingLotWaypoint: google.maps.LatLngLiteral;
     isLoaded: boolean;
@@ -39,24 +39,25 @@ const TransitIcon = () => ( // commutes-transit-icon from Google Maps
 
 //coordinates for nodes in pathfinding
 const testPath = [
-
     {lat: 42.092691549136106, lng: -71.26562898184429},
     {lat: 42.092547713773236, lng: -71.26631098312569},
     {lat: 42.09294405931751, lng: -71.26597644354976},
     {lat: 42.09245075790015, lng: -71.265643339766}
 ]
 
-
-const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkingLotWaypoint, isLoaded }) => {
+const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, parkingLotWaypoint, isLoaded }) => {
     const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
     const [directionsError, setDirectionsError] = useState<string | null>(null);
     const [travelMode, setTravelMode] = useState<TravelMode>("DRIVING");
     const mapRef = useRef<google.maps.Map | null>(null);
-    const lastRequestRef = useRef<{origin: string | null, destination: google.maps.LatLngLiteral, travelMode: TravelMode, waypoints?: google.maps.DirectionsWaypoint[]} | null>(null);
+    const lastRequestRef = useRef<{startPoint: string | null, destination: google.maps.LatLngLiteral, travelMode: TravelMode, waypoints?: google.maps.DirectionsWaypoint[]} | null>(null);
     const requestInProgressRef = useRef<boolean>(false);
     const requestTimeoutRef = useRef<number | null>(null);
     const overlayRef = useRef<google.maps.GroundOverlay | null>(null);
 
+    console.log("origin dir map.tsx: ", startPoint);
+    console.log("dest dir map.tsx: ", destination);
+    console.log("parking lot: ", parkingLotWaypoint);
 
     const directionsRendererOptions = useMemo((): google.maps.DirectionsRendererOptions => {
         return {
@@ -64,8 +65,6 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkin
             suppressMarkers: false
         };
     }, []);
-
-
 
     const onLoad = useCallback((map: google.maps.Map) => {
         mapRef.current = map;
@@ -127,14 +126,53 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkin
             }
         }
 
-        //defining a path from Google given a list of coordinates
-        const linePath = new google.maps.Polyline({
-            path: testPath,
-            geodesic: true,
-            strokeColor: "#FF0000",
-            strokeOpacity: 1.0,
-            strokeWeight: 2
-        });
+        (async () => {
+            const rawResponse = await fetch('/api/mapping', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    filePath: "src/pathfinding/pathfindingNodes.json",
+                    startLat: 42.09258291046175,
+                    startLong: -71.2661365321447,
+                    destLat: 42.09264631684834,
+                    destLong: -71.26579977366767
+                })
+            });
+            const content = await rawResponse.json();
+            console.log("printing out api call from directing map.tsx: ", content);
+
+            const coords = [];
+            if(content && content.graphArr.length > 0) {
+                for (let i = 0; i < content.graphArr.length; i++) {
+                    coords.push({
+                        lat: content.graphArr[i].x,
+                        lng: content.graphArr[i].y
+                    })
+                }
+                console.log("coords = ", coords);
+            }
+
+            const flightPlanCoordinates = [
+                { lat: 37.772, lng: -122.214 },
+                { lat: 21.291, lng: -157.821 },
+                { lat: -18.142, lng: 178.431 },
+                { lat: -27.467, lng: 153.027 },
+            ];
+            console.log("flight path: ", flightPlanCoordinates);
+            //defining a path from Google given a list of coordinates
+            const linePath = new google.maps.Polyline({
+                path: coords,
+                geodesic: true,
+                strokeColor: "#FF0000",
+                strokeOpacity: 1.0,
+                strokeWeight: 2
+            });
+            console.log("line path is: ", linePath);
+            linePath.setMap(map);
+        })();
 
         const bounds = new window.google.maps.LatLngBounds(
             //42.092524497879815, -71.26639174574532
@@ -142,8 +180,6 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkin
             //42.09308799805248, -71.26616753264774
             { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
         );
-
-        linePath.setMap(map)
 
         const overlay = new RotatedOverlay(bounds, "/20-FLOOR1-TRANSPARENT.png", -18.75);
         overlay.setMap(map);
@@ -170,7 +206,7 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkin
     }, [travelMode, parkingLotWaypoint]);
 
     const shouldFetchDirections = useCallback(() => {
-        if (!origin) return false;
+        if (!startPoint) return false;
         if (requestInProgressRef.current) return false;
 
         const lastRequest = lastRequestRef.current;
@@ -179,15 +215,15 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkin
         const currentWaypointsString = JSON.stringify(waypoints);
         const lastWaypointsString = JSON.stringify(lastRequest.waypoints || []);
 
-        return lastRequest.origin !== origin ||
+        return lastRequest.startPoint !== startPoint ||
             lastRequest.travelMode !== travelMode ||
             lastRequest.destination.lat !== destination.lat ||
             lastRequest.destination.lng !== destination.lng ||
             currentWaypointsString !== lastWaypointsString;
-    }, [origin, destination, travelMode, waypoints]);
+    }, [startPoint, destination, travelMode, waypoints]);
 
     useEffect(() => {
-        if (origin && shouldFetchDirections()) {
+        if (startPoint && shouldFetchDirections()) {
             setDirectionsError(null);
             requestInProgressRef.current = true;
 
@@ -199,7 +235,7 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkin
                 requestInProgressRef.current = false;
             }, 10000);
         }
-    }, [origin, shouldFetchDirections]);
+    }, [startPoint, shouldFetchDirections]);
 
     const directionsCallback = (response: google.maps.DirectionsResult | null, status: google.maps.DirectionsStatus) => {
         if (requestTimeoutRef.current) {
@@ -213,9 +249,9 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkin
             setDirectionsResponse(response);
             setDirectionsError(null);
 
-            if (origin) {
+            if (startPoint) {
                 lastRequestRef.current = {
-                    origin,
+                    startPoint,
                     destination,
                     travelMode,
                     waypoints
@@ -229,7 +265,7 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkin
                     setDirectionsError("Could not find directions for the selected route.");
                     break;
                 case google.maps.DirectionsStatus.NOT_FOUND:
-                    setDirectionsError("Could not geocode the origin or destination address.");
+                    setDirectionsError("Could not geocode the startPoint or destination address.");
                     break;
                 case google.maps.DirectionsStatus.REQUEST_DENIED:
                     setDirectionsError("Directions request was denied. Check API key and permissions.");
@@ -291,11 +327,11 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ origin, destination, parkin
                     </button>
                 </div>
 
-                {origin && destination && shouldFetchDirections() && (
+                {startPoint && destination && shouldFetchDirections() && (
                     <DirectionsService
                         options={{
                             destination: destination,
-                            origin: origin,
+                            origin: startPoint,
                             travelMode: travelMode as google.maps.TravelMode,
                             waypoints: waypoints,
                             optimizeWaypoints: travelMode === 'DRIVING'

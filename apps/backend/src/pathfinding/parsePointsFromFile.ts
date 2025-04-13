@@ -1,26 +1,30 @@
 import * as fs from 'fs';
-import { Point } from './Point';
-import { Graph } from './Graph';
+import { Point } from './Point.ts';
+import { Graph } from './Graph.ts';
 
 // creates a graph of points f
-export function parsePointsFromFile(filepath: string): Graph {
+export function parsePointsFromFile(filepath: string) {
     // Step 1: Read and parse the JSON file
     const rawData = fs.readFileSync(filepath, 'utf-8');
+    //console.log('raw data: ', rawData);
+
     const data: {
         name: string;
         x: number;
         y: number;
         connections: string[];
     }[] = JSON.parse(rawData);
+    //console.log('data is: ', data);
 
     const graph = new Graph();
 
     // Step 2: Create Points and add them to the Graph
     const nameToPoint = new Map<string, Point>();
-    for (const entry of data) {
-        const point = new Point(entry.name, entry.x, entry.y);
+    for (const val of data) {
+        //console.log('val: ' + val);
+        const point = new Point(val.name, val.x, val.y);
         graph.addPoint(point);
-        nameToPoint.set(entry.name, point);
+        nameToPoint.set(val.name, point);
     }
 
     // Step 3: Set up the connections

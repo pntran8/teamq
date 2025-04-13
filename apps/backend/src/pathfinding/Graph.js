@@ -8,7 +8,9 @@ var Graph = /** @class */ (function () {
     };
     Graph.prototype.findPoint = function (pointName) {
         for (var _i = 0, _a = this.graph; _i < _a.length; _i++) {
-            var _b = _a[_i], key = _b[0], value = _b[1];
+            var _b = _a[_i],
+                key = _b[0],
+                value = _b[1];
             if (key.getName() == pointName) {
                 return key;
             }
@@ -25,5 +27,5 @@ var Graph = /** @class */ (function () {
         this.graph.set(point, pointArray);
     };
     return Graph;
-}());
+})();
 export { Graph };

@@ -1,20 +1,22 @@
-"use strict";
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", { value: true });
-var http_errors_1 = __importDefault(require("http-errors"));
-var express_1 = __importDefault(require("express"));
-var cookie_parser_1 = __importDefault(require("cookie-parser"));
-var morgan_1 = __importDefault(require("morgan"));
-var dotenv_1 = __importDefault(require("dotenv"));
+'use strict';
+var __importDefault =
+    (this && this.__importDefault) ||
+    function (mod) {
+        return mod && mod.__esModule ? mod : { default: mod };
+    };
+Object.defineProperty(exports, '__esModule', { value: true });
+var http_errors_1 = __importDefault(require('http-errors'));
+var express_1 = __importDefault(require('express'));
+var cookie_parser_1 = __importDefault(require('cookie-parser'));
+var morgan_1 = __importDefault(require('morgan'));
+var dotenv_1 = __importDefault(require('dotenv'));
 dotenv_1.default.config();
-var Employee_ts_1 = __importDefault(require("./routes/Employee.ts"));
-var Assigned_ts_1 = __importDefault(require("./routes/Assigned.ts"));
-var MedicalServiceRequest_ts_1 = __importDefault(require("./routes/MedicalServiceRequest.ts"));
-var InterpreterRequest_ts_1 = __importDefault(require("./routes/InterpreterRequest.ts"));
-var Directory_ts_1 = __importDefault(require("./routes/Directory.ts"));
-var constants_ts_1 = require("common/src/constants.ts");
+var Employee_ts_1 = __importDefault(require('./routes/Employee.ts'));
+var Assigned_ts_1 = __importDefault(require('./routes/Assigned.ts'));
+var MedicalServiceRequest_ts_1 = __importDefault(require('./routes/MedicalServiceRequest.ts'));
+var InterpreterRequest_ts_1 = __importDefault(require('./routes/InterpreterRequest.ts'));
+var Directory_ts_1 = __importDefault(require('./routes/Directory.ts'));
+var constants_ts_1 = require('common/src/constants.ts');
 var app = (0, express_1.default)(); // Setup the backend
 var cors = require('cors');
 // Define the CORS options
@@ -25,12 +27,16 @@ var corsOptions = {
 app.use(cors(corsOptions));
 app.use(express_1.default.json());
 // Setup generic middlewear
-app.use((0, morgan_1.default)('dev', {
-    stream: {
-        // This is a "hack" that gets the output to appear in the remote debugger :)
-        write: function (msg) { return console.info(msg); },
-    },
-})); // This records all HTTP requests
+app.use(
+    (0, morgan_1.default)('dev', {
+        stream: {
+            // This is a "hack" that gets the output to appear in the remote debugger :)
+            write: function (msg) {
+                return console.info(msg);
+            },
+        },
+    })
+); // This records all HTTP requests
 app.use(express_1.default.json()); // This processes requests as JSON
 app.use(express_1.default.urlencoded({ extended: false })); // URL parser
 app.use((0, cookie_parser_1.default)()); // Cookie parser

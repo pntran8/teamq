@@ -16,5 +16,5 @@ var Point = /** @class */ (function () {
         return this.y;
     };
     return Point;
-}());
+})();
 export { Point };
