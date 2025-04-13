@@ -167,6 +167,7 @@ const RequestDashboard: React.FC = () => {
         });
         setOpen(false);
         console.log("Submitted Request");
+
     };
 
     const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
