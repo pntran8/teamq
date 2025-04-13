@@ -39,3 +39,5 @@ router.post("/", async (req: Request, res: Response) => {
     res.status(400).send("Equipment Request failed.");
   }
 });
+
+export default router;

@@ -8,16 +8,16 @@ dotenv.config();
 
 import employeeRouter from "./routes/Employee.ts";
 import assignedRouter from "./routes/Assigned.ts";
-import requestsRouter from "./routes/EquipmentRequest.ts";
+import requestsRouter from "./routes/ServiceRequest.ts";
 import directoryRouter from "./routes/Directory.ts";
-import interpreterRouter from "./routes/InterpreterRequest.ts";
-import equipmentRouter from "./routes/EquipmentRequest.ts";
-import transportationRouter from "./routes/TransportationRequest.ts";
+import interpreterRequest from "./routes/InterpreterRequest.ts";
+import equipmentRequest from "./routes/EquipmentRequest.ts";
+import transportationRequest from "./routes/TransportationRequest.ts";
 import maintenanceRequest from "./routes/MaintenanceRequest.ts";
 import serviceRequest from "./routes/ServiceRequest.ts";
 import { API_ROUTES } from "common/src/constants.ts";
 
-const app: Express = express(); // Setup the backend
+const app: Express = express(); // Set up the backend
 var cors = require("cors");
 // Define the CORS options
 const corsOptions = {
@@ -45,10 +45,10 @@ app.use(cookieParser()); // Cookie parser
 // won't be reached by the default proxy and prod setup
 app.use(API_ROUTES.EMPLOYEE, employeeRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
-app.use(API_ROUTES.INTERPRETERREQUEST, interpreterRouter);
-app.use(API_ROUTES.EQUIPMENTREQUEST, equipmentRouter);
+app.use(API_ROUTES.INTERPRETERREQUEST, interpreterRequest);
+app.use(API_ROUTES.EQUIPMENTREQUEST, equipmentRequest);
 app.use(API_ROUTES.MAINTTENANCEREQUEST, maintenanceRequest);
-app.use(API_ROUTES.TRANSPORTATIONREQUEST, transportationRouter);
+app.use(API_ROUTES.TRANSPORTATIONREQUEST, transportationRequest);
 app.use(API_ROUTES.SERVICEREQUEST, serviceRequest);
 app.use(API_ROUTES.DIRECTORY, directoryRouter);
 

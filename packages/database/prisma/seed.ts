@@ -15,7 +15,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-08-20 12:30:40'),
                         comments: 'New requirement for dept',
-                        medicalRequest: {
+                        EquipmentRequest: {
                             create: {
                                 device: 'EKG machine',
                                 quantity: 1
@@ -28,7 +28,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-09-14 01:15:35'),
                         comments: 'Need backups',
-                        medicalRequest: {
+                        EquipmentRequest: {
                             create: {
                                 device: 'Endoscope',
                                 quantity: 3
@@ -41,7 +41,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-08-20 12:30:40'),
                         comments: 'Interpreter needed',
-                        interpreterRequest: {
+                        InterpreterRequest: {
                             create: {
                                 language: 'Spanish',
                                 commMode: 'Speaking'
@@ -66,7 +66,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2025-03-04 04:24:01'),
                         comments: 'New wing opening',
-                        medicalRequest: {
+                        EquipmentRequest: {
                             create: {
                                 device: 'MRI',
                                 quantity: 12
@@ -79,7 +79,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2025-01-27 06:56:10'),
                         comments: 'One missing',
-                        medicalRequest: {
+                        EquipmentRequest: {
                             create: {
                                 device: 'X-ray machine',
                                 quantity: 1
@@ -92,7 +92,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-08-20 12:30:40'),
                         comments: 'Interpreter needed',
-                        interpreterRequest: {
+                        InterpreterRequest: {
                             create: {
                                 language: 'Spanish',
                                 commMode: 'Speaking'
@@ -117,7 +117,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-11-03 09:14:20'),
                         comments: '5 recently broken',
-                        medicalRequest: {
+                        EquipmentRequest: {
                             create: {
                                 device: 'Lead Apron',
                                 quantity: 5
@@ -130,7 +130,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-12-31 02:12:05'),
                         comments: 'Running low',
-                        medicalRequest: {
+                        EquipmentRequest: {
                             create: {
                                 device: 'Medical Gown',
                                 quantity: 10
@@ -143,7 +143,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-08-20 12:30:40'),
                         comments: 'Interpreter needed',
-                        interpreterRequest: {
+                        InterpreterRequest: {
                             create: {
                                 language: 'Portuguese',
                                 commMode: 'Speaking'
@@ -168,7 +168,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2025-02-10 12:36:40'),
                         comments: 'Running low',
-                        medicalRequest: {
+                        EquipmentRequest: {
                             create: {
                                 device: 'Medical Gown',
                                 quantity: 1
@@ -181,7 +181,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-06-01 08:46:14'),
                         comments: 'Told by boss',
-                        medicalRequest: {
+                        EquipmentRequest: {
                             create: {
                                 device: 'Defibrillator',
                                 quantity: 2
@@ -194,7 +194,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-06-30 02:23:10'),
                         comments: 'Urgently need more',
-                        medicalRequest: {
+                        EquipmentRequest: {
                             create: {
                                 device: 'Ventilator',
                                 quantity: 1
@@ -219,7 +219,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2025-04-02 09:45:26'),
                         comments: 'Many new patients',
-                        medicalRequest: {
+                        EquipmentRequest: {
                             create: {
                                 device: 'Catheter',
                                 quantity: 4
@@ -232,7 +232,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2025-02-12 12:30:40'),
                         comments: 'Interpreter needed',
-                        interpreterRequest: {
+                        InterpreterRequest: {
                             create: {
                                 language: 'Mandarin',
                                 commMode: 'Reading'
@@ -245,7 +245,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-06-05 01:30:40'),
                         comments: 'Interpreter needed',
-                        interpreterRequest: {
+                        InterpreterRequest: {
                             create: {
                                 language: 'Vietnamese',
                                 commMode: 'Writing'

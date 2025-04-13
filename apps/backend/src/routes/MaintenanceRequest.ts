@@ -24,7 +24,7 @@ router.post("/", async (req: Request, res: Response) => {
         date: new Date(date),
         comments,
         employeeID: parseInt(employeeID),
-        MaintenanceRequest: {
+        maintenanceRequest: {
           create: {
             equipment: equipment,
             lastFixed: new Date(lastFixed),
@@ -39,3 +39,5 @@ router.post("/", async (req: Request, res: Response) => {
     res.status(400).send("Maintenance Request failed.");
   }
 });
+
+export default router;

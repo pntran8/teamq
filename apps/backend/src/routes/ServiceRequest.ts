@@ -15,7 +15,6 @@ router.get("/", async (req: Request, res: Response) => {
         employee: true,
       },
     });
-    x;
     res.status(200).json(requests);
   } catch (error) {
     console.error("Error fetching service requests:", error);
