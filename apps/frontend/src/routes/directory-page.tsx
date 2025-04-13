@@ -107,8 +107,6 @@ const DirectoryPage = () => {
     }, []);
 
     const finalDestination = useMemo(() => {
-        console.log("dept lat: ", departmentDestinations[selectedDepartment].lat)
-        console.log("dept lng: ", departmentDestinations[selectedDepartment].lng)
         return departmentDestinations[selectedDepartment] || defaultDestination;
     }, [selectedDepartment]);
 
@@ -151,13 +149,13 @@ const DirectoryPage = () => {
         );
     }
 
+    console.log("content: ", content);
+
     return (
         <div className="bg-other-primary">
             <HomePageHeader />
             <div className="flex flex-row items-top w-full h-full">
-                <div className="flex items-start">
-                    <DirectoryCombobox onDepartmentChange={handleDepartmentChange}/>
-                 </div>
+
                 <div className={"w-4/5"}>
                     <DirectoryTabs toHospital={content}/>
                 </div>

@@ -5,7 +5,7 @@ import { Check, ChevronsUpDown } from "lucide-react"
 
 
 import { cn } from "../../lib/utils.ts";
-import { Button } from "./button.tsx";
+import { Button } from "./ui/Button.tsx";
 import {
     Command,
     CommandEmpty,
@@ -13,12 +13,12 @@ import {
     CommandInput,
     CommandItem,
     CommandList,
-} from "./command.tsx"
+} from "./ui/Command.tsx"
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
-} from "./popover.tsx"
+} from "./ui/Popover.tsx"
 
 const frameworks = [
     { value: "imaging", label: "Imaging: Imaging Suite" },

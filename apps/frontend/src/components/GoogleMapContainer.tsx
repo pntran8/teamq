@@ -45,15 +45,13 @@ const GoogleMapContainer: React.FC<MapContainerProps> = ({
 
     return (
         <>
-            <div className="w-full">
-                <AddressInputBox onSubmit={handleAddressSubmit} isLoaded={isLoaded} />
-            </div>
             <div className="h-[calc(100vh-200px)] w-full p-5">
                 <DirectingMap
                     startPoint={originAddress}
                     destination={finalDestination}
                     parkingLotWaypoint={parkingLotCoords}
                     isLoaded={isLoaded}
+                    handleAddressSubmit={handleAddressSubmit}
                 />
             </div>
         </>

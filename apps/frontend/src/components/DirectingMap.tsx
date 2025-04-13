@@ -9,16 +9,43 @@ import {
     InfoWindow
 } from '@react-google-maps/api';
 import AddressInputBox from "./AddressInputBox.tsx";
-import Combobox from "react-widgets/Combobox";
+import {
+    Sidebar,
+    SidebarHeader,
+    SidebarFooter,
+    SidebarContent,
+    SidebarGroup,
+    SidebarProvider,
+} from './ui/Sidebar.tsx';
+import {DirectoryCombobox} from "./directory-combobox.tsx";
+import DirectoryTabs from "./DirectoryTabs.tsx";
 
 // import {AdvancedMarker} from '@vis.gl/react-google-maps'
 type TravelMode = "DRIVING" | "TRANSIT";
+const locations = [
+    {
+        name: 'Chestnut Hill',
+        coords: { lat: 42.3212, lng: -71.1662 },
+        departments: ['Cardiology', 'Pediatrics']
+    },
+    {
+        name: '20 Patriot Place',
+        coords: { lat: 42.0905, lng: -71.2643 },
+        departments: ['Orthopedics', 'Radiology']
+    },
+    {
+        name: '22 Patriot Place',
+        coords: { lat: 42.0906, lng: -71.2645 },
+        departments: ['Neurology', 'Dermatology']
+    }
+];
 
 interface DirectingMapProps {
     startPoint: string | null;
     destination: google.maps.LatLngLiteral;
     parkingLotWaypoint: google.maps.LatLngLiteral;
     isLoaded: boolean;
+    handleAddressSubmit: (address: string) => void;
 }
 
 const CarIcon = () => ( // commutes-driving-icon from Google Maps
@@ -48,7 +75,7 @@ const testPath = [
     {lat: 42.09245075790015, lng: -71.265643339766}
 ]
 
-const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, parkingLotWaypoint, isLoaded}) => {
+const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, parkingLotWaypoint, isLoaded, handleAddressSubmit}) => {
     const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
     const [directionsError, setDirectionsError] = useState<string | null>(null);
     const [travelMode, setTravelMode] = useState<TravelMode>("DRIVING");
@@ -59,6 +86,8 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
     const overlayRef = useRef<google.maps.GroundOverlay | null>(null);
     const [mousePosition, setMousePosition] = useState(null);
     const [infoWindowPosition, setInfoWindowPosition] = useState(null);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [expandedLocations, setExpandedLocations] = useState<string[]>([]);
 
     console.log("origin dir map.tsx: ", startPoint);
     console.log("dest dir map.tsx: ", destination);
@@ -81,6 +110,14 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
         setInfoWindowPosition({ lat: event.latLng.lat(), lng: event.latLng.lng() });
     };
 
+    const toggleLocation = (name: string) => {
+        setExpandedLocations(prev =>
+            prev.includes(name)
+                ? prev.filter(l => l !== name)
+                : [...prev, name]
+        );
+    };
+
 
     const onLoad = useCallback((map: google.maps.Map) => {
         mapRef.current = map;
@@ -99,7 +136,6 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
                 this.rotation = rotation;
                 this.div = null;
             }
-
 
             onAdd() {
                 const div = document.createElement("div");
@@ -151,8 +187,8 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
                 },
                 body: JSON.stringify({
                     filePath: "src/pathfinding/pathfindingNodes.json",
-                    startLat: destination.lat,
-                    startLong: destination.lng,
+                    startLat: parkingLotWaypoint.lat,
+                    startLong: parkingLotWaypoint.lng,
                     destLat: destination.lat,
                     destLong: destination.lng
                 })
@@ -188,8 +224,8 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
         );
 
         const boundsP22F3 = new window.google.maps.LatLngBounds(
-            { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
-            { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
+            { lat: 42.094243, lng: -71.267610 }, //south, west => west inc = more left
+            { lat: 42.094138, lng: -71.266487 } //north, east => east inc = more left
         );
 
         const boundsP22F4 = new window.google.maps.LatLngBounds(
@@ -204,8 +240,8 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
         overlayP20.setMap(map);
         console.log("Overlay added", overlayP20);
 
-        overlayP22F3.setMap(map);
-        console.log("Overlay added", overlayP22F3);
+        //overlayP22F3.setMap(map);
+        //console.log("Overlay added", overlayP22F3);
 
         //overlayP22F4.setMap(map);
         //console.log("Overlay added", overlayP22F4);
@@ -308,84 +344,137 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
     };
 
     return (
-        <div className="w-full h-full relative">
-            <Combobox>
-            </Combobox>
-            {directionsError && (
-                <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded z-10 shadow-md">
-                    <strong className="font-bold">Error: </strong>
-                    <span className="block sm:inline">{directionsError}</span>
-                </div>
-            )}
-            <GoogleMap
-                onLoad={onLoad}
-                onUnmount={onUnmount}
-                onMouseMove={handleMouseMove}
-                mapContainerStyle={{ width: '100%', height: '100%' }}
-                options={{
-                    mapTypeId: 'roadmap',
-                    streetViewControl: false,
-                    mapTypeControl: false,
-                    fullscreenControl: false,
-                    zoomControl: true,
-                    draggable: true,
-                    gestureHandling: 'cooperative',
-                    styles: [
-                        {
-                            featureType: 'all',
-                            elementType: 'labels',
-                            stylers: [{ visibility: 'off' }]
-                        }
-                    ]
-                }}
-            >
-                {infoWindowPosition && (
-                    <InfoWindow position={infoWindowPosition}>
-                        <div>
-                            Latitude: {mousePosition.lat.toFixed(6)}, Longitude: {mousePosition.lng.toFixed(6)}
-                        </div>
-                    </InfoWindow>
+            <div className="w-full h-full relative">
+                {directionsError && (
+                    <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded z-10 shadow-md">
+                        <strong className="font-bold">Error: </strong>
+                        <span className="block sm:inline">{directionsError}</span>
+                    </div>
                 )}
-                {travelMode === 'TRANSIT' && <TransitLayer />}
+                <GoogleMap
+                    onLoad={onLoad}
+                    onUnmount={onUnmount}
+                    mapContainerStyle={{ width: '100%', height: '100%' }}
+                    options={{
+                        mapTypeId: 'roadmap',
+                        streetViewControl: false,
+                        mapTypeControl: false,
+                        fullscreenControl: false,
+                        zoomControl: true,
+                        draggable: true,
+                        gestureHandling: 'cooperative',
+                        styles: [
+                            {
+                                featureType: 'all',
+                                elementType: 'labels',
+                                stylers: [{ visibility: 'off' }],
+                            },
+                        ],
+                    }}
+                >
 
-                <div className="absolute top-2 left-2 z-10 flex bg-white p-1 rounded-md shadow divide-x divide-gray-300">
-                    <button
-                        title="Driving"
-                        onClick={() => setTravelMode("DRIVING")}
-                        className={`p-2 ${travelMode === "DRIVING" ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
-                    >
-                        <CarIcon />
-                    </button>
-                    <button
-                        title="Transit"
-                        onClick={() => setTravelMode("TRANSIT")}
-                        className={`p-2 ${travelMode === "TRANSIT" ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
-                    >
-                        <TransitIcon />
-                    </button>
-                </div>
-                {startPoint && destination && shouldFetchDirections() && (
-                    <DirectionsService
-                        options={{
-                            destination: destination,
-                            origin: startPoint,
-                            travelMode: travelMode as google.maps.TravelMode,
-                            waypoints: waypoints,
-                            optimizeWaypoints: travelMode === 'DRIVING'
-                        }}
-                        callback={directionsCallback}
-                    />
-                )}
+                    {infoWindowPosition && (
+                        <InfoWindow position={infoWindowPosition}>
+                            <div>
+                                Latitude: {mousePosition.lat.toFixed(6)}, Longitude:{' '}
+                                {mousePosition.lng.toFixed(6)}
+                            </div>
+                        </InfoWindow>
+                    )}
 
+                    {travelMode === 'TRANSIT' && <TransitLayer />}
 
-                {directionsResponse && startPoint && destination && (
-                    <DirectionsRenderer
-                        directions={directionsResponse}
-                        options={directionsRendererOptions}
-                    />
-                )}
-            </GoogleMap>
-        </div>
+                    <div className="absolute top-0 left-0 h-full z-20 flex items-start">
+                        {isSidebarOpen && (
+                            <div className="w-64 max-h-full overflow-y-auto bg-white/95 backdrop-blur-md shadow-lg flex flex-col items-center p-4 gap-4 pointer-events-auto">
+                                <div className="flex gap-2">
+                                    <button
+                                        title="Driving"
+                                        onClick={() => setTravelMode('DRIVING')}
+                                        className={`p-2 rounded-md border ${travelMode === 'DRIVING' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                    >
+                                        <CarIcon />
+                                    </button>
+                                    <button
+                                        title="Transit"
+                                        onClick={() => setTravelMode('TRANSIT')}
+                                        className={`p-2 rounded-md border ${travelMode === 'TRANSIT' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                    >
+                                        <TransitIcon />
+                                    </button>
+                                </div>
+
+                                <div className="w-full">
+                                    <AddressInputBox onSubmit={handleAddressSubmit} isLoaded={isLoaded}/>
+                                </div>
+
+                                <div className="w-full mt-4 space-y-2">
+                                    {locations.map(location => (
+                                        <div key={location.name}>
+                                            <button
+                                                onClick={() => {
+                                                    setExpandedLocations(prev =>
+                                                        prev.includes(location.name)
+                                                            ? prev.filter(l => l !== location.name)
+                                                            : [...prev, location.name]
+                                                    );
+                                                }}
+                                                className="w-full text-left flex justify-between items-center px-2 py-1 hover:bg-gray-200 rounded-md font-medium"
+                                            >
+                                                {location.name}
+                                                <span>{expandedLocations.includes(location.name) ? '▼' : '›'}</span>
+                                            </button>
+
+                                            {expandedLocations.includes(location.name) && (
+                                                <div className="pl-4 mt-1 space-y-1">
+                                                    {location.departments.map(dept => (
+                                                        <button
+                                                            key={dept}
+                                                            onClick={() => {
+                                                                //how to get positin and render/??? AHHHHH
+                                                            }}
+                                                            className="w-full text-left text-sm px-2 py-1 rounded hover:bg-blue-50"
+                                                        >
+                                                            {dept}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        <button
+                            onClick={() => setIsSidebarOpen(prev => !prev)}
+                            className="bg-white shadow-md rounded-r-md px-2 py-2 hover:bg-gray-100 transition-all mt-4 z-30"
+                        >
+                            {isSidebarOpen ? '❮' : '❯'}
+                        </button>
+                    </div>
+
+                    {startPoint && destination && shouldFetchDirections() && (
+                        <DirectionsService
+                            options={{
+                                destination: destination,
+                                origin: startPoint,
+                                travelMode: travelMode as google.maps.TravelMode,
+                                waypoints: waypoints,
+                                optimizeWaypoints: travelMode === 'DRIVING',
+                            }}
+                            callback={directionsCallback}
+                        />
+                    )}
+
+                    {directionsResponse && startPoint && destination && (
+                        <DirectionsRenderer
+                            directions={directionsResponse}
+                            options={directionsRendererOptions}
+                        />
+                    )}
+                </GoogleMap>
+            </div>
     );
 };
 

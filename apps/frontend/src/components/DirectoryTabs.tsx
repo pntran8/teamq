@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "./TabsList.tsx";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/TabsList.tsx";
 import { DirectoryCombobox } from "./directory-combobox.tsx";
 
 // Map department values to endpoint node names
@@ -23,10 +23,6 @@ const DirectoryTabs: React.FC<DirectoryTabsProps> = ({ toHospital }) => {
     return (
         <div className={"bg-other-dark"}>
             <Tabs defaultValue="toParking" className="w-full">
-                <TabsList className="flex w-full bg-other-dark text-other-light">
-                    <TabsTrigger value="toParking" className="w-1/2 h-full border-2 border-other-primary hover:bg-other-mid">Go To Hospital</TabsTrigger>
-                    <TabsTrigger value="toRoom" className="w-1/2 h-full border-2 border-other-primary hover:bg-other-mid">Go To Department</TabsTrigger>
-                </TabsList>
                 <TabsContent value="toParking">
                     <div className="bg-other-primary flex-col justify-center items-center min-h-screen">
                         {toHospital}
