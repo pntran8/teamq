@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import DirectingMap from "../components/DirectingMap.tsx";
 import AddressInputBox from "../components/AddressInputBox.tsx";
 import { useJsApiLoader } from '@react-google-maps/api';
@@ -18,12 +18,13 @@ const GoogleMapContainer: React.FC<MapContainerProps> = ({
                                                              originAddress,
                                                              finalDestination,
                                                              parkingLotCoords,
-                                                             handleAddressSubmit
+                                                             handleAddressSubmit,
                                                          }) => {
     const { isLoaded, loadError } = useJsApiLoader({
         googleMapsApiKey: apiKey,
         libraries: libraries
     });
+    const [hasSubmitted, setHasSubmitted] = useState(false);
 
     if (loadError) {
         console.error("Error loading Google Maps script with fetched key:", loadError);

@@ -95,19 +95,20 @@ const DirectoryPage = () => {
             });
     }, []);
 
-    const handleAddressSubmit = useCallback(
-        (address: string) => {
-            if (address !== originAddress) {
-                setOriginAddress(address);
-            }
-        },
-        [originAddress]
-    );
+    const handleAddressSubmit = useCallback((address: string) => {
+        if (address !== originAddress) {
+            setOriginAddress(address);
+        }
+    }, [originAddress]);
+
 
     const handleDepartmentChange = useCallback((departmentValue: string) => {
         setSelectedDepartment(departmentValue);
     }, []);
+
     const finalDestination = useMemo(() => {
+        console.log("dept lat: ", departmentDestinations[selectedDepartment].lat)
+        console.log("dept lng: ", departmentDestinations[selectedDepartment].lng)
         return departmentDestinations[selectedDepartment] || defaultDestination;
     }, [selectedDepartment]);
 

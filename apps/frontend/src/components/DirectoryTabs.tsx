@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./TabsList.tsx";
 import { DirectoryCombobox } from "./directory-combobox.tsx";
-import { MyrtleTurtle } from './pathfinding/MyrtleTurtle.tsx';
 
 // Map department values to endpoint node names
 const departmentEndpoints: Record<string, string> = {

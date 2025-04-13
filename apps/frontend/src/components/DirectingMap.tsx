@@ -45,7 +45,7 @@ const testPath = [
     {lat: 42.09245075790015, lng: -71.265643339766}
 ]
 
-const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, parkingLotWaypoint, isLoaded }) => {
+const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, parkingLotWaypoint, isLoaded}) => {
     const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
     const [directionsError, setDirectionsError] = useState<string | null>(null);
     const [travelMode, setTravelMode] = useState<TravelMode>("DRIVING");
@@ -65,6 +65,13 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
             suppressMarkers: false
         };
     }, []);
+    console.log("parking lot lat: ", parkingLotWaypoint.lat)
+    console.log("parking lot lng: ", parkingLotWaypoint.lng)
+    console.log("dest in dir lat: ", destination.lat)
+    console.log("dest in dir lng: ", destination.lng)
+    console.log("start in dir lat: ", startPoint)
+
+
 
     const onLoad = useCallback((map: google.maps.Map) => {
         mapRef.current = map;
@@ -135,10 +142,10 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
                 },
                 body: JSON.stringify({
                     filePath: "src/pathfinding/pathfindingNodes.json",
-                    startLat: 42.09258291046175,
-                    startLong: -71.2661365321447,
-                    destLat: 42.09264631684834,
-                    destLong: -71.26579977366767
+                    startLat: parkingLotWaypoint.lat,
+                    startLong: parkingLotWaypoint.lng,
+                    destLat: destination.lat,
+                    destLong: destination.lng
                 })
             });
             const content = await rawResponse.json();
@@ -154,14 +161,6 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
                 }
                 console.log("coords = ", coords);
             }
-
-            const flightPlanCoordinates = [
-                { lat: 37.772, lng: -122.214 },
-                { lat: 21.291, lng: -157.821 },
-                { lat: -18.142, lng: 178.431 },
-                { lat: -27.467, lng: 153.027 },
-            ];
-            console.log("flight path: ", flightPlanCoordinates);
             //defining a path from Google given a list of coordinates
             const linePath = new google.maps.Polyline({
                 path: coords,
@@ -340,7 +339,8 @@ const DirectingMap: React.FC<DirectingMapProps> = ({ startPoint, destination, pa
                     />
                 )}
 
-                {directionsResponse && (
+
+                {directionsResponse && startPoint && destination && (
                     <DirectionsRenderer
                         directions={directionsResponse}
                         options={directionsRendererOptions}
