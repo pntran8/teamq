@@ -5,12 +5,15 @@ type RequestFormProps = {
     newRequest: Request;
     handleInputChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
     handleSubmitForm: (e: React.FormEvent) => void;
+    handleCloseForm: () => void;
 };
+
 
 const RequestForm: React.FC<RequestFormProps> = ({
                                                      newRequest,
                                                      handleInputChange,
                                                      handleSubmitForm,
+                                                     handleCloseForm
                                                  }) => {
     return (
         <>
@@ -128,7 +131,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         <button
                             type="button"
                             className="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition"
-                            onClick={() => window.location.reload()}
+                            onClick={handleCloseForm}
                         >
                             Cancel
                         </button>
