@@ -242,7 +242,7 @@ const RequestDashboard: React.FC = () => {
                 <details className="mb-4">
                     <summary className="cursor-pointer font-medium text-gray-700">Service Type</summary>
                     <div className="mt-2 space-y-1">
-                        {['Medical', 'Interpreter'].map((type) => (
+                        {['Equipment', 'Interpreter'].map((type) => (
                             <label key={type} className="block text-sm">
                                 <input
                                     type="checkbox"
