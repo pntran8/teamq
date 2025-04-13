@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import RequestCard from '../components/RequestCard';
-import RequestForm from '../components/RequestForm';
+import RequestCard from '../components/RequestCard.tsx';
+import RequestForm from '../components/RequestForm.tsx';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 
 type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance';
@@ -74,10 +74,6 @@ const RequestDashboard: React.FC = () => {
         applyFilters();
     }, [filters, requests]);
 
-    const [showForm, setShowForm] = useState(false);
-
-    const handleCreateRequest = () => setShowForm(true);
-
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setNewRequest({ ...newRequest, [name]: value });
@@ -142,7 +138,6 @@ const RequestDashboard: React.FC = () => {
         if (response.ok) {
             const saved = await response.json();
             setRequests([...requests, saved]);
-            setShowForm(false);
         }
 
         setNewRequest({
@@ -163,6 +158,7 @@ const RequestDashboard: React.FC = () => {
             equipment: '',
             lastFixed: '',
         });
+        console.log("Submitted Request");
     };
 
     const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -299,13 +295,8 @@ const RequestDashboard: React.FC = () => {
                 <div className="flex justify-between items-center mb-6">
                     <h1 className="text-3xl font-semibold text-[#1A3C7E]">Request Dashboard</h1>
                     <DialogPrimitive.Root>
-                        <DialogPrimitive.Trigger>
-                            <button
-                                onClick={handleCreateRequest}
-                                className="px-4 py-2 bg-[#1A3C7E] text-white rounded-md hover:bg-[#35408f] transition"
-                            >
-                                Create New Request
-                            </button>
+                        <DialogPrimitive.Trigger className="px-4 py-2 bg-[#1A3C7E] text-white rounded-md hover:bg-[#35408f] transition">
+                            Create New Request
                         </DialogPrimitive.Trigger>
                         <DialogPrimitive.Overlay className="fixed inset-0 bg-black/50"/>
                         <DialogPrimitive.Content className="fixed inset-0 flex items-center justify-center">

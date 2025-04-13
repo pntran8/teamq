@@ -24,7 +24,7 @@ router.post("/", async (req: Request, res: Response) => {
         date: new Date(date),
         comments,
         employeeID: parseInt(employeeID),
-        equipmentRequest: {
+        EquipmentRequest: {
           create: {
             device: device,
             quantity: parseInt(quantity),

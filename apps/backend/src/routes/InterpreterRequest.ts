@@ -24,7 +24,7 @@ router.post("/", async (req: Request, res: Response) => {
         date: new Date(date),
         comments,
         employeeID: parseInt(employeeID),
-        interpreterRequest: {
+        InterpreterRequest: {
           create: {
             language: language === "Other" ? req.body.otherLanguage : language,
             commMode, // Should be String in form Speaking, Reading, .etc

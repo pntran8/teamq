@@ -10,8 +10,7 @@ router.get("/", async function (req: Request, res: Response) {
     const assigned = await PrismaClient.employee.findMany({
       relationLoadStrategy: "join",
       include: {
-        medicalServiceRequest: true, //This joins the 2 tables and shows the employees with their requests
-        interpreterRequest: true,
+        ServiceRequest: true, //This joins the 2 tables and shows the employees with their requests
       },
     });
     console.log(JSON.stringify(assigned, null, 2));
