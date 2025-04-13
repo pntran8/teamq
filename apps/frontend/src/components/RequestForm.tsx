@@ -1,5 +1,5 @@
 import React from 'react';
-import Request from '../routes/RequestDashboard.tsx'
+import type {Request} from '../routes/RequestDashboard.tsx'
 
 type RequestFormProps = {
     newRequest: Request;
@@ -47,7 +47,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         </div>
 
                         {/* Conditional Fields for Service Type */}
-                        {newRequest.serviceRequestType === 'Medical' && (
+                        {newRequest.serviceRequestType === 'Equipment' && (
                             <>
                                 {/* Device (Medical Only) */}
                                 <div className="mb-4">
