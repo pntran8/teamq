@@ -82,6 +82,10 @@ const RequestDashboard: React.FC = () => {
 
     const [open, setOpen] = useState<boolean>();
 
+    const handleCloseForm = () =>{
+        setOpen(false);
+    }
+
     const handleSubmitForm = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -308,6 +312,7 @@ const RequestDashboard: React.FC = () => {
                                 newRequest={newRequest}
                                 handleInputChange={handleInputChange}
                                 handleSubmitForm={handleSubmitForm}
+                                handleCloseForm={handleCloseForm}
                             />
                             <DialogPrimitive.Close />
                         </DialogPrimitive.Content>
