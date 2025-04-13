@@ -79,6 +79,8 @@ const RequestDashboard: React.FC = () => {
         setNewRequest({ ...newRequest, [name]: value });
     };
 
+    const [open, setOpen] = useState<boolean>();
+
     const handleSubmitForm = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -158,6 +160,7 @@ const RequestDashboard: React.FC = () => {
             equipment: '',
             lastFixed: '',
         });
+        setOpen(false);
         console.log("Submitted Request");
     };
 
@@ -294,7 +297,7 @@ const RequestDashboard: React.FC = () => {
             <div className="w-full">
                 <div className="flex justify-between items-center mb-6">
                     <h1 className="text-3xl font-semibold text-[#1A3C7E]">Request Dashboard</h1>
-                    <DialogPrimitive.Root>
+                    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
                         <DialogPrimitive.Trigger className="px-4 py-2 bg-[#1A3C7E] text-white rounded-md hover:bg-[#35408f] transition">
                             Create New Request
                         </DialogPrimitive.Trigger>
