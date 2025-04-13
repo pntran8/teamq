@@ -16,8 +16,33 @@ router.post("/", async (req: Request, res: Response) => {
       commMode,
     } = req.body;
 
-    const createdRequest = await PrismaClient.serviceRequest.create({
-      data: {
+    const createdRequest = await PrismaClient.serviceRequest.upsert({
+      where: {
+        requestID: parseInt(req.body.requestID) || 0,
+      },
+      update: {
+        priority,
+        location,
+        status,
+        date: new Date(date),
+        comments,
+        employeeID: parseInt(employeeID),
+        InterpreterRequest: {
+          upsert: {
+            update: {
+              language:
+                language === "Other" ? req.body.otherLanguage : language,
+              commMode,
+            },
+            create: {
+              language:
+                language === "Other" ? req.body.otherLanguage : language,
+              commMode,
+            },
+          },
+        },
+      },
+      create: {
         priority,
         location,
         status,
@@ -27,7 +52,7 @@ router.post("/", async (req: Request, res: Response) => {
         InterpreterRequest: {
           create: {
             language: language === "Other" ? req.body.otherLanguage : language,
-            commMode, // Should be String in form Speaking, Reading, .etc
+            commMode,
           },
         },
       },

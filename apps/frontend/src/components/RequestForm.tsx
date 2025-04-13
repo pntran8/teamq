@@ -96,10 +96,57 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     {renderSelect('Status', 'status', newRequest.status, ['Unassigned', 'Assigned', 'Working', 'Done'], true)}
 
                     {/* Device */}
-                    {newRequest.serviceRequestType === 'Equipment' && renderSelect('Device', 'device', newRequest.device, ['Oxygen Mask', 'Wheelchair', 'Bed', 'Crutches', 'Ambulance'], false)}
+                    {newRequest.serviceRequestType === 'Equipment' && (
+                        renderSelect(
+                        'Device', 'device', newRequest.device, ['Oxygen Mask', 'Wheelchair', 'Bed', 'Crutches', 'Ambulance'], false)}
+                        renderSelect(
+                        'Quantity', 'quantity', newRequest.quantity, [], false)}
+                    )
 
                     {/* Language */}
                     {newRequest.serviceRequestType === 'Interpreter' && (
+                        <>
+                            {renderSelect('Language', 'language', newRequest.language, ['English', 'Spanish', 'Portuguese', 'Mandarin', 'Haitian Creole', 'Other'], true)}
+
+                            {newRequest.language === 'Other' && (
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700">Custom Language</label>
+                                    <input
+                                        type="text"
+                                        name="customLanguage"
+                                        value={newRequest.customLanguage || ''}
+                                        onChange={handleInputChange}
+                                        className="w-full p-2 mt-1 border border-gray-300 rounded-md"
+                                        placeholder="Enter custom language"
+                                    />
+                                </div>
+                            )}
+                        </>
+                    )}
+
+                    {/* Language */}
+                    {newRequest.serviceRequestType === 'Interpreter' && (
+                        <>
+                            {renderSelect('Language', 'language', newRequest.language, ['English', 'Spanish', 'Portuguese', 'Mandarin', 'Haitian Creole', 'Other'], true)}
+
+                            {newRequest.language === 'Other' && (
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700">Custom Language</label>
+                                    <input
+                                        type="text"
+                                        name="customLanguage"
+                                        value={newRequest.customLanguage || ''}
+                                        onChange={handleInputChange}
+                                        className="w-full p-2 mt-1 border border-gray-300 rounded-md"
+                                        placeholder="Enter custom language"
+                                    />
+                                </div>
+                            )}
+                        </>
+                    )}
+
+                    {/* Maintenance */}
+                    {newRequest.serviceRequestType === 'Maintenance' && (
                         <>
                             {renderSelect('Language', 'language', newRequest.language, ['English', 'Spanish', 'Portuguese', 'Mandarin', 'Haitian Creole', 'Other'], true)}
 

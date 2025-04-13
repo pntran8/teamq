@@ -16,8 +16,31 @@ router.post("/", async (req: Request, res: Response) => {
       numPatients,
     } = req.body;
 
-    const createdRequest = await PrismaClient.serviceRequest.create({
-      data: {
+    const createdRequest = await PrismaClient.serviceRequest.upsert({
+      where: {
+        requestID: parseInt(req.body.requestID) || 0,
+      },
+      update: {
+        priority,
+        location,
+        status,
+        date: new Date(date),
+        comments,
+        employeeID: parseInt(employeeID),
+        TransportationRequest: {
+          upsert: {
+            update: {
+              method: method,
+              numPatients: parseInt(numPatients),
+            },
+            create: {
+              method: method,
+              numPatients: parseInt(numPatients),
+            },
+          },
+        },
+      },
+      create: {
         priority,
         location,
         status,

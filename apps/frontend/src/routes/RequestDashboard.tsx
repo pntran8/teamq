@@ -35,7 +35,6 @@ export type Request = {
 
 const RequestDashboard: React.FC = () => {
     const [requests, setRequests] = useState<Request[]>([]);
-    const [filteredRequests, setFilteredRequests] = useState<Request[]>([]);
 
     const [newRequest, setNewRequest] = useState<Request>({
         id: 0,
@@ -56,24 +55,6 @@ const RequestDashboard: React.FC = () => {
         equipment: '',
         lastFixed: '',
     });
-
-    const [filters, setFilters] = useState({
-        status: [] as string[],
-        serviceRequestType: [] as string[],
-        assignedTo: [] as string[],
-        startDate: '',
-        endDate: ''
-    });
-
-    useEffect(() => {
-        const savedRequests: Request[] = JSON.parse(localStorage.getItem('requests') || '[]');
-        setRequests(savedRequests);
-        setFilteredRequests(savedRequests);
-    }, []);
-
-    useEffect(() => {
-        applyFilters();
-    }, [filters, requests]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -143,8 +124,15 @@ const RequestDashboard: React.FC = () => {
         });
 
         if (response.ok) {
-            const saved = await response.json();
-            setRequests([...requests, saved]);
+            const res = await fetch('/api/serviceRequest', {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' },
+            });
+            if (res.ok) {
+                const updatedRequests = await res.json();
+                setRequests(updatedRequests);
+                //setFilteredRequests(updatedRequests);
+            }
         }
 
         setNewRequest({
@@ -166,138 +154,17 @@ const RequestDashboard: React.FC = () => {
             lastFixed: '',
         });
         setOpen(false);
-        console.log("Submitted Request");
-
     };
 
-    const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value, checked } = e.target;
-        setFilters((prev) => {
-            const prevValues = prev[name as keyof typeof prev] as string[];
-            const updatedValues = checked
-                ? [...prevValues, value]
-                : prevValues.filter((v) => v !== value);
-            return {
-                ...prev,
-                [name]: updatedValues
-            };
-        });
-    };
-
-    const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        setFilters((prev) => ({ ...prev, [name]: value }));
-    };
-
-    const clearFilters = () => {
-        setFilters({
-            status: [],
-            serviceRequestType: [],
-            assignedTo: [],
-            startDate: '',
-            endDate: ''
-        });
-    };
-
-    const applyFilters = () => {
-        let filtered = [...requests];
-
-        if (filters.status.length) {
-            filtered = filtered.filter((r) => filters.status.includes(r.status));
-        }
-        if (filters.serviceRequestType.length) {
-            filtered = filtered.filter((r) => filters.serviceRequestType.includes(r.serviceRequestType));
-        }
-        if (filters.startDate) {
-            filtered = filtered.filter((r) => new Date(r.date) >= new Date(filters.startDate));
-        }
-        if (filters.endDate) {
-            filtered = filtered.filter((r) => new Date(r.date) <= new Date(filters.endDate));
-        }
-
-        setFilteredRequests(filtered);
-    };
+    /*Functions that deal with filters*/
+    const [filteredRequests, setFilteredRequests] = useState<Request[]>([]);
 
     return (
         <div className="min-h-screen p-6 bg-[#f4f5f7] flex gap-6">
             {/* Sidebar Filters */}
-            <div className="w-full md:w-1/4 bg-white rounded-lg shadow-md p-4">
-                <h2 className="text-xl font-semibold text-[#1A3C7E] mb-4">Filters</h2>
+            <RequestFilter requests={requests} filteredRequests={filteredRequests}>
 
-                {/* Status */}
-                <details className="mb-4">
-                    <summary className="cursor-pointer font-medium text-gray-700">Status</summary>
-                    <div className="mt-2 space-y-1">
-                        {['pending', 'completed'].map((status) => (
-                            <label key={status} className="block text-sm">
-                                <input
-                                    type="checkbox"
-                                    name="status"
-                                    value={status}
-                                    checked={filters.status.includes(status)}
-                                    onChange={handleCheckboxChange}
-                                    className="mr-2"
-                                />
-                                {status}
-                            </label>
-                        ))}
-                    </div>
-                </details>
-
-                {/* Type */}
-                <details className="mb-4">
-                    <summary className="cursor-pointer font-medium text-gray-700">Service Type</summary>
-                    <div className="mt-2 space-y-1">
-                        {['Equipment', 'Interpreter'].map((type) => (
-                            <label key={type} className="block text-sm">
-                                <input
-                                    type="checkbox"
-                                    name="serviceRequestType"
-                                    value={type}
-                                    checked={filters.serviceRequestType.includes(type)}
-                                    onChange={handleCheckboxChange}
-                                    className="mr-2"
-                                />
-                                {type}
-                            </label>
-                        ))}
-                    </div>
-                </details>
-
-                {/* Date Range */}
-                <details className="mb-4">
-                    <summary className="cursor-pointer font-medium text-gray-700">Date Range</summary>
-                    <div className="mt-2 space-y-2">
-                        <label className="block text-sm">
-                            Start Date
-                            <input
-                                type="date"
-                                name="startDate"
-                                value={filters.startDate}
-                                onChange={handleDateChange}
-                                className="w-full mt-1 p-1 border border-gray-300 rounded-md"
-                            />
-                        </label>
-                        <label className="block text-sm">
-                            End Date
-                            <input
-                                type="date"
-                                name="endDate"
-                                value={filters.endDate}
-                                onChange={handleDateChange}
-                                className="w-full mt-1 p-1 border border-gray-300 rounded-md"
-                            />
-                        </label>
-                    </div>
-                </details>
-
-                <button
-                    onClick={clearFilters}
-                    className="w-full mt-2 bg-red-500 text-white p-2 rounded-md hover:bg-red-600 transition"
-                >
-                    Clear Filters
-                </button>
-            </div>
+            </RequestFilter>
 
             {/* Main Content */}
             <div className="w-full">
