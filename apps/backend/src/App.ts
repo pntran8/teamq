@@ -46,7 +46,6 @@ app.use(API_ROUTES.ASSIGNED, assignedRouter);
 app.use(API_ROUTES.INTERPRETER, interpreterRouter);
 app.use(API_ROUTES.DIRECTORY, directoryRouter);
 
-
 // gg maps api key endpoint
 app.get('/api/maps/key', (req: Request, res: Response, next: NextFunction) => {
     const apiKey = process.env.GOOGLE_MAPS_API_KEY;
