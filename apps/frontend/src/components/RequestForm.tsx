@@ -119,6 +119,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                     required
                                 />
                             </div>
+                            <div className="text-xs">Developers: Cole & Abhi</div>
                         </>
                     )}
 
@@ -142,6 +143,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                 </div>
                             )}
                             {renderSelect('Communication Mode', 'commMode', newRequest.commMode ?? '', ['Speaking', 'Reading', 'Writing'], true)}
+                            <div className="text-xs">Created for Iteration 1</div>
                         </>
                     )}
 
@@ -161,6 +163,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                     required
                                 />
                             </div>
+                            <div className="text-xs">Developers: Cindy & Felicia</div>
                         </>
                     )}
 
@@ -177,6 +180,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                 className="w-full p-2 mt-1 border border-gray-300 rounded-md"
                                 required
                             />
+                            <div className="text-xs">Developers: Mike & Robbie</div>
                         </>
                     )}
 
