@@ -102,8 +102,7 @@ const DirectingMap: React.FC = () => {
     const [selectedFloor, setSelectedFloor] = useState<string | null>(null); 
 
 
-    const overlayP20Ref = useRef<any>(null); 
-    const overlayP22F1Ref = useRef<any>(null);
+    const overlayP20Ref = useRef<any>(null);
     const overlayP22F3Ref = useRef<any>(null);
     const overlayP22F4Ref = useRef<any>(null);
 
@@ -187,19 +186,23 @@ const DirectingMap: React.FC = () => {
         }
 
         const boundsP20 = new window.google.maps.LatLngBounds(
-            { lat: 42.092543, lng: -71.266610 },
-            { lat: 42.093138, lng: -71.265487 }  
+            { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
+            { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
         );
-        const boundsP22 = new window.google.maps.LatLngBounds(
-            { lat: 42.093250, lng: -71.267500 }, 
-            { lat: 42.093850, lng: -71.266400 }  
-        );
-        const rotationAngle = -18.75;
 
-        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", rotationAngle);
-        overlayP22F1Ref.current = new RotatedOverlay(boundsP22, "/22_Patriot_Place.png", rotationAngle); 
-        overlayP22F3Ref.current = new RotatedOverlay(boundsP22, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", rotationAngle);
-        overlayP22F4Ref.current = new RotatedOverlay(boundsP22, "/22-FLOOR4-TRANSPARENT.png", rotationAngle);
+        const boundsP22F3 = new window.google.maps.LatLngBounds(
+            { lat: 42.092309, lng: -71.267419 }, //south, west => west inc = more left
+            { lat: 42.092912, lng: -71.266224 } //north, east => east inc = more left
+        );
+
+        const boundsP22F4 = new window.google.maps.LatLngBounds(
+            { lat: 42.092365, lng: -71.267394 }, //south, west => west inc = more left
+            { lat: 42.092928, lng: -71.266349 } //north, east => east inc = more left
+        );
+
+        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
+        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
 
         overlayP20Ref.current.setMap(map);
         console.log("Overlay P20 added", overlayP20Ref.current);
@@ -252,11 +255,9 @@ const DirectingMap: React.FC = () => {
         const map = mapRef.current;
         if (!map) return; 
 
-        const f1Overlay = overlayP22F1Ref.current;
         const f3Overlay = overlayP22F3Ref.current;
         const f4Overlay = overlayP22F4Ref.current;
 
-        if (f1Overlay) f1Overlay.setMap(selectedFloor === 'F1' ? map : null);
         if (f3Overlay) f3Overlay.setMap(selectedFloor === 'F3' ? map : null);
         if (f4Overlay) f4Overlay.setMap(selectedFloor === 'F4' ? map : null);
 
@@ -276,7 +277,6 @@ const DirectingMap: React.FC = () => {
         }
 
         overlayP20Ref.current?.setMap(null);
-        overlayP22F1Ref.current?.setMap(null);
         overlayP22F3Ref.current?.setMap(null);
         overlayP22F4Ref.current?.setMap(null);
     }, []);
