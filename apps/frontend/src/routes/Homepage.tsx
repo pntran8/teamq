@@ -2,22 +2,21 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import HomePageHeader from '../components/home-page-header';
 import HomePageFooter from '../components/home-page-footer';
-import { useAuth0 } from "@auth0/auth0-react";
+import {useAuth0} from "@auth0/auth0-react";
+import "@fontsource/poppins";
+import "@fontsource/quicksand";
 
 const HomePage = () => {
-    const { isAuthenticated } = useAuth0();
+    const {isAuthenticated} = useAuth0();
     const navigate = useNavigate();
 
     const handleGotoDirectory = () => navigate('/directory');
 
     return (
-        <div className="min-h-screen font-poppins bg-[#9EC3C0] flex flex-col relative overflow-hidden">
-            <div className="absolute inset-0 z-0 overflow-hidden">
-                <div className="absolute top-0 left-0 w-[200%] h-full bg-[url('/wave.svg')] bg-repeat-x opacity-30 animate-[wave_10s_linear_infinite]" />
-            </div>
+        <div className="min-h-screen font-quicksand bg-[url('/BG_1.svg')] bg-cover bg-no-repeat bg-center flex flex-col">
             <HomePageHeader />
 
-            <div className="relative flex-grow px-16 py-10 overflow-hidden bg-gradient-to-r from-[#e1f4f3] to-[#c2e9e6] backdrop-blur-md rounded-2xl shadow-lg m-8">
+            <div className="relative flex-grow px-16 py-10 overflow-hidden bg-gradient-to-r from-[#78ABAF] to-[#D0E2E6] backdrop-blur-md rounded-2xl shadow-lg m-8">
                 {/* Background Image */}
                 <div className="absolute top-0 right-0 w-3/5 h-full">
                     <img
@@ -28,14 +27,14 @@ const HomePage = () => {
                 </div>
 
                 {/* Content */}
-                <div className="relative z-10 max-w-2xl text-left flex flex-col justify-center h-full">
-                    <h1 className="text-gray-900 text-5xl md:text-6xl font-bold mb-6 leading-tight drop-shadow-lg">
+                <div className="mt-10 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
+                    <h1 className="text-white text-3xl md:text-4xl text-center font-quicksand mb-6 leading-snug drop-shadow-lg">
                         Welcome to the <br />
                         Brigham and Women’s <br />
                         Hospital home page.
                     </h1>
                     <button
-                        className="flex items-center bg-black text-white text-lg font-semibold py-3 px-6 rounded-full shadow hover:bg-gray-800 transition w-fit"
+                        className="mx-14 mt-12 flex items-center bg-[#121E14] text-white text-lg font-poppins py-1 px-8 rounded-full shadow hover:bg-[#6A9091] transition"
                         onClick={handleGotoDirectory}
                     >
                         View Directories

@@ -1,9 +1,19 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import ProfileIcon from './ProfileIcon.tsx';
 
 const LogoBanner = () => {
     return (
         <div className="flex items-center bg-home-header h-20 w-full px-4">
-            <img src="/Group_2.svg" alt="logo" className="h-12" />
+            {/* Logo links to homepage */}
+            <Link to="/">
+                <img src="/Group_2.svg" alt="logo" className="h-12 cursor-pointer" />
+            </Link>
+
+            {/* Profile icon section (right-aligned) */}
+            <div className="flex justify-end ml-200">
+                <ProfileIcon />
+            </div>
         </div>
     );
 };
