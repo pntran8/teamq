@@ -26,7 +26,7 @@ router.get("/", async (req: Request, res: Response) => {
   }
 });
 
-router.post("/", async (req: Request, res: Response) => {
+/*router.post("/", async (req: Request, res: Response) => {
   try {
     if (!req.body.requestID) {
       return res.status(400).json({ error: "No request with that ID" });
@@ -44,5 +44,5 @@ router.post("/", async (req: Request, res: Response) => {
     res.status(400).json({ error: "Failed to delete service request" });
   }
 });
-
+*/
 export default router;
