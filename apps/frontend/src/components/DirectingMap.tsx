@@ -111,7 +111,9 @@ const DirectingMap: React.FC = ({isLoaded}) => {
     const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
     const [directionsError, setDirectionsError] = useState<string | null>(null);
     const [travelMode, setTravelMode] = useState<TravelMode>("DRIVING");
+    const [routesCleared, setRoutesCleared] = useState<boolean>(true);
     const mapRef = useRef<google.maps.Map | null>(null);
+    const directionsRendererRef = useRef<google.maps.DirectionsRenderer | null>(null);
     const lastRequestRef = useRef<{startPoint: string | null, destination: google.maps.LatLngLiteral, travelMode: TravelMode, waypoints?: google.maps.DirectionsWaypoint[]} | null>(null);
     const requestInProgressRef = useRef<boolean>(false);
     const requestTimeoutRef = useRef<number | null>(null);
@@ -223,13 +225,30 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         floorPlanOverlaysRef.current = [];
     }, []);
 
-    // also tries to clear all routes and visualizations
     const clearAllRoutes = useCallback(() => {
+        console.log("Clearing all routes...");
+        if (directionsRendererRef.current) {
+            console.log("Clearing DirectionsRenderer");
+            directionsRendererRef.current.setMap(null);
+            directionsRendererRef.current = null;
+        }
+        
         clearPathPolyline();
         clearFloorPlanOverlays();
         setDirectionsResponse(null);
-        // Reset last request reference so a new directions request will be made
+        setStartPoint(null);
+        setDestination(null);
+        setSelectedDepartment('');
+        setSelectedLocation(null);
+        setParkingLotWaypoint(null);
+        setDestinationName('');
+        setOriginAddress(null); 
         lastRequestRef.current = null;
+        setRoutesCleared(true); 
+        setReadyToSubmit(false); 
+
+        console.log("Routes cleared.");
+
     }, [clearPathPolyline, clearFloorPlanOverlays]);
 
     // function: load floor plan overlays
@@ -403,6 +422,12 @@ const DirectingMap: React.FC = ({isLoaded}) => {
             window.clearTimeout(requestTimeoutRef.current);
             requestTimeoutRef.current = null;
         }
+        
+        if (directionsRendererRef.current) {
+            directionsRendererRef.current.setMap(null);
+            directionsRendererRef.current = null;
+        }
+        
         clearPathPolyline();
         overlayP20Ref.current?.setMap(null);
         overlayP22F3Ref.current?.setMap(null);
@@ -410,7 +435,6 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         mapRef.current = null;
     }, [clearPathPolyline]);
 
-    // something something routes to the parking lot after
     const waypoints = useMemo((): google.maps.DirectionsWaypoint[] => {
         if (travelMode === 'DRIVING' && parkingLotWaypoint) {
             return [{ location: parkingLotWaypoint, stopover: true }];
@@ -418,23 +442,28 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         return [];
     }, [travelMode, parkingLotWaypoint]);
 
-    // doing the actual google maps routing
     const shouldFetchDirections = useCallback(() => {
         if (!startPoint || !destination) return false;
         if (requestInProgressRef.current) return false;
+        if (routesCleared) {
+            console.log("shouldFetchDirections: Aborting fetch because routesCleared=true");
+                return false; 
+            }
 
         const lastRequest = lastRequestRef.current;
-        if (!lastRequest) return true;
-
         const currentWaypointsString = JSON.stringify(waypoints);
-        const lastWaypointsString = JSON.stringify(lastRequest.waypoints || []);
+        const lastWaypointsString = JSON.stringify(lastRequest?.waypoints || []);
 
-        return lastRequest.startPoint !== startPoint ||
+        const needsFetch = !lastRequest ||
+            lastRequest.startPoint !== startPoint ||
             lastRequest.travelMode !== travelMode ||
             lastRequest.destination.lat !== destination.lat ||
             lastRequest.destination.lng !== destination.lng ||
             currentWaypointsString !== lastWaypointsString;
-    }, [startPoint, destination, travelMode, waypoints]);
+           
+        console.log(`shouldFetchDirections: Needs fetch? ${needsFetch}`);
+        return needsFetch;
+    }, [startPoint, destination, travelMode, waypoints, routesCleared]);
 
     // another useEffect... this time to set the directions for the map routing
     useEffect(() => {
@@ -462,6 +491,11 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         requestInProgressRef.current = false;
 
         if (status === 'OK' && response) {
+            if (directionsRendererRef.current) {
+                directionsRendererRef.current.setMap(null);
+                directionsRendererRef.current = null;
+            }
+            
             setDirectionsResponse(response);
             setDirectionsError(null);
 
@@ -475,6 +509,12 @@ const DirectingMap: React.FC = ({isLoaded}) => {
             }
         } else {
             console.error(`Error fetching directions ${status}`, response);
+        
+            if (directionsRendererRef.current) {
+                directionsRendererRef.current.setMap(null);
+                directionsRendererRef.current = null;
+            }
+            
             setDirectionsResponse(null);
             switch (status) {
                 case google.maps.DirectionsStatus.ZERO_RESULTS:
@@ -495,64 +535,120 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         }
     };
 
-    // what to do when address submitted
-    const handleAddressSubmit = useCallback((address: string) => {
-        if (address !== originAddress) {
-            // call to clear all existing routes and visualizations when a new address is entered
-            //@TODO: i don't think this actually works...
-            clearAllRoutes();
+    const handleOriginAddressChange = useCallback((newAddress: string) => {
+        setOriginAddress(newAddress);
+    }, []); 
 
-            // sets the new address
-            setOriginAddress(address);
-            setStartPoint(address);
+    const handleAddressSubmit = useCallback((currentAddressValue: string) => {
+
+        console.log("--- handleAddressSubmit Start ---");
+        console.log("Current address value:", currentAddressValue);
+        console.log("Current startPoint state:", startPoint);
+        console.log("Current destination state:", destination);
+        const trimmedAddress = currentAddressValue?.trim();
+
+        if (!trimmedAddress) {
+            console.log("Address empty, doing nothing.");
+            console.log("--- handleAddressSubmit End ---");
+            return;
         }
-    }, [originAddress, clearAllRoutes]);
 
-    // handles the department selection and change
+        if (trimmedAddress === startPoint) {
+            console.log("Start point already set to this address. No change.");
+             console.log("--- handleAddressSubmit End ---");
+            return; 
+        }
+
+        console.log("Confirming NEW startPoint as:", trimmedAddress);
+        
+        if (directionsRendererRef.current) {
+             console.log("Clearing previous DirectionsRenderer instance from map.");
+             directionsRendererRef.current.setMap(null);
+        }
+        setDirectionsResponse(null); 
+        console.log("Setting routesCleared = true");
+        setRoutesCleared(true); 
+
+        console.log("Setting startPoint state to:", trimmedAddress);
+        setStartPoint(trimmedAddress); 
+
+        if (destination) {
+            console.log("Destination exists. routesCleared = false. Allow fetch.");
+            setRoutesCleared(false); 
+        } else {
+            console.log("No destination selected yet. routesCleared=true. Fetching disabled.");
+        }
+         console.log("--- handleAddressSubmit End ---");
+
+    }, [startPoint, destination]);
+
     const handleDepartmentSelect = useCallback((departmentName: string, locationName: string) => {
         console.log("Department selected:", departmentName, locationName);
         const deptLower = departmentName.toLowerCase();
 
-        // first calls to clear existing visualizations, even tho it DOESN'T WORK PROPERLY @TODO
-        clearPathPolyline();
-        clearFloorPlanOverlays();
-
-        setSelectedDepartment(deptLower);
-        setSelectedLocation(locationName);
-
-        // sets parking lot waypoint for the selected location
-        const parkingLot = locationParkingLots[locationName];
-        if (parkingLot) {
-            setParkingLotWaypoint(parkingLot);
+        if (deptLower === selectedDepartment && locationName === selectedLocation) {
+            console.log("Same department selected, not clearing.");
+            return;
         }
 
-        // finds department entrance
-        const entrance = departmentDestinations[deptLower];
-        if (entrance) {
-            setDestination(entrance);
+        if (directionsRendererRef.current) {
+             directionsRendererRef.current.setMap(null);
+        }
+        setDirectionsResponse(null);
+        setDestination(null); 
+        setParkingLotWaypoint(null);
+        setDestinationName('');
+        setSelectedDepartment(''); 
+        setSelectedLocation(null);
+        setRoutesCleared(true); 
+        setReadyToSubmit(false);
 
-            // sets destination name for the routing API
-            const endpointCode = departmentEndpoints[deptLower] || '';
-            setDestinationName(endpointCode);
+        const newDestination = departmentDestinations[deptLower];
+        const newParkingLot = locationParkingLots[locationName];
+        const newEndpointCode = departmentEndpoints[deptLower] || '';
 
-            // updates map center and zoom when department is selected
-            if (mapRef.current) {
-                mapRef.current.setCenter(entrance);
+        if (newDestination) {
+           setDestination(newDestination);
+           setDestinationName(newEndpointCode);
+           setSelectedDepartment(deptLower); 
+           setSelectedLocation(locationName);
+           if(newParkingLot) setParkingLotWaypoint(newParkingLot);
+
+           console.log("Destination set:", newDestination, "Endpoint:", newEndpointCode);
+           if (mapRef.current) {
+                mapRef.current.setCenter(newDestination);
                 mapRef.current.setZoom(19);
             }
+           setReadyToSubmit(true);
+           
+           if (startPoint) {
+               console.log("Start point exists, allowing route fetch new destination.");
+               setRoutesCleared(false); 
+           } else {
+               console.log("Start point not set yet, route fetching disabled.");
+           }
 
-            // set readyToSubmit to true since we now have a department selected
-            setReadyToSubmit(true);
         } else {
-            // go back to location coordinates if no specific entrance is defined
             const location = locations.find(loc => loc.name === locationName);
             if (location) {
-                setDestination(location.coords);
-                setDestinationName(departmentName);
+               setDestination(location.coords);
+               setDestinationName(departmentName); 
+               setSelectedDepartment(deptLower);
+               setSelectedLocation(locationName);
+               if(newParkingLot) setParkingLotWaypoint(newParkingLot);
+                console.log("Destination set (location fallback):", location.coords);
                 setReadyToSubmit(true);
+                if (startPoint) {
+                     console.log("Start point exists, allowing route fetch for new destination (fallback).");
+                     setRoutesCleared(false);
+                } else {
+                   console.log("Start point not set yet, route fetching remains disabled (fallback).");
+               }
             }
         }
-    }, [clearPathPolyline, clearFloorPlanOverlays]);
+    }, [selectedDepartment, selectedLocation, startPoint]); 
+
+    console.log(`Rendering DirectingMap. State: startPoint=${startPoint}, destination=${destination?.lat}, routesCleared=${routesCleared}, directionsResponse exists? ${!!directionsResponse}`);
 
     // the actual html of this freaking long file
     return (
@@ -579,13 +675,6 @@ const DirectingMap: React.FC = ({isLoaded}) => {
                     zoomControl: true,
                     draggable: true,
                     gestureHandling: 'cooperative',
-                    styles: [
-                        {
-                            featureType: 'all',
-                            elementType: 'labels',
-                            stylers: [{ visibility: 'off' }],
-                        },
-                    ],
                 }}
             >
                 {travelMode === 'TRANSIT' && <TransitLayer />}
@@ -612,7 +701,12 @@ const DirectingMap: React.FC = ({isLoaded}) => {
                             </div>
 
                             <div className="w-full">
-                                <AddressInputBox onSubmit={handleAddressSubmit} isLoaded={isLoaded}/>
+                                <AddressInputBox 
+                                    onSubmit={handleAddressSubmit} 
+                                    isLoaded={isLoaded}
+                                    addressValue={originAddress ?? ''} 
+                                    onAddressChange={handleOriginAddressChange} 
+                                />
                             </div>
 
                             <div className="w-full mt-2 space-y-1 border-t pt-2">
@@ -709,25 +803,52 @@ const DirectingMap: React.FC = ({isLoaded}) => {
                     </button>
                 </div>
 
-                {startPoint && destination && shouldFetchDirections() && (
-                    <DirectionsService
-                        options={{
-                            destination: destination,
-                            origin: startPoint,
-                            travelMode: travelMode as google.maps.TravelMode,
-                            waypoints: waypoints,
-                            optimizeWaypoints: travelMode === 'DRIVING',
-                        }}
-                        callback={directionsCallback}
-                    />
-                )}
+                {(() => { 
+                    const shouldRenderService = startPoint && destination && shouldFetchDirections();
+                    console.log(`DirectionsService check: startPoint=${!!startPoint}, destination=${!!destination}, shouldFetchDirections=${shouldFetchDirections()}, RESULT=${shouldRenderService}`);
+                    if (shouldRenderService) {
+                        return (
+                            <DirectionsService
+                                key={`${startPoint}-${destination?.lat}-${destination?.lng}-${travelMode}-${JSON.stringify(waypoints)}`} 
+                                options={{ 
+                                    destination: destination,
+                                    origin: startPoint,
+                                    travelMode: travelMode as google.maps.TravelMode,
+                                    waypoints: waypoints,
+                                    optimizeWaypoints: travelMode === 'DRIVING',
+                                }}
+                                callback={directionsCallback} 
+                            />
+                        );
+                    }
+                    return null;
+                })()}
 
-                {directionsResponse && startPoint && destination && (
-                    <DirectionsRenderer
-                        directions={directionsResponse}
-                        options={directionsRendererOptions}
-                    />
-                )}
+                <React.Fragment>
+                    {(() => { 
+                        const shouldRenderRenderer = directionsResponse && startPoint && destination && !routesCleared;
+                         console.log(`DirectionsRenderer check: directionsResponse=${!!directionsResponse}, startPoint=${!!startPoint}, destination=${!!destination}, routesCleared=${routesCleared}, RESULT=${shouldRenderRenderer}`);
+                        if (shouldRenderRenderer) {
+                             console.log("Rendering/Updating DirectionsRenderer...");
+                            if (mapRef.current) {
+                                if (directionsRendererRef.current) {
+                                    directionsRendererRef.current.setMap(null); 
+                                }
+                                directionsRendererRef.current = new google.maps.DirectionsRenderer({
+                                    ...directionsRendererOptions,
+                                    map: mapRef.current
+                                });
+                                directionsRendererRef.current.setDirections(directionsResponse);
+                            } else {
+                                console.warn("Map ref not available for DirectionsRenderer");
+                            }
+                        } else if (directionsRendererRef.current && (!directionsResponse || routesCleared)) {
+                            console.log("Conditions not met for Renderer.");
+                             directionsRendererRef.current.setMap(null); 
+                        }
+                        return null; 
+                    })()}
+                </React.Fragment>
             </GoogleMap>
         </div>
     );
