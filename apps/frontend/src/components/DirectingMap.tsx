@@ -3,10 +3,7 @@ import {
     GoogleMap,
     DirectionsService,
     DirectionsRenderer,
-    TransitLayer,
-    GroundOverlay,
-    Polyline,
-    InfoWindow
+    TransitLayer
 } from '@react-google-maps/api';
 import AddressInputBox from "./AddressInputBox.tsx";
 
@@ -30,7 +27,7 @@ const rightEntrance2Coords: google.maps.LatLngLiteral = {
     lng: -71.26545542350333,
 };
 
-// Chestnut Hill parking and entrance
+// Chestnut Hill parking and entrance - NOT the right coords
 const chestnutHillParkingLotCoords: google.maps.LatLngLiteral = {
     lat: 42.3210,
     lng: -71.1670,
@@ -110,7 +107,7 @@ const TransitIcon = () => (
     </svg>
 );
 
-const DirectingMap: React.FC = () => {
+const DirectingMap: React.FC = ({isLoaded}) => {
     const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
     const [directionsError, setDirectionsError] = useState<string | null>(null);
     const [travelMode, setTravelMode] = useState<TravelMode>("DRIVING");
@@ -127,9 +124,13 @@ const DirectingMap: React.FC = () => {
     const [destination, setDestination] = useState<google.maps.LatLngLiteral | null>(null);
     const [parkingLotWaypoint, setParkingLotWaypoint] = useState<google.maps.LatLngLiteral | null>(null);
     const [destinationName, setDestinationName] = useState<string>('');
-    const [isLoaded, setIsLoaded] = useState<boolean>(true);
-    const [updateTrigger, setUpdateTrigger] = useState<number>(0);
-// Create RotatedOverlay class outside of the component
+
+    const [selectedFloor, setSelectedFloor] = useState<string | null>(null);
+    const overlayP20Ref = useRef<any>(null);
+    const overlayP22F3Ref = useRef<any>(null);
+    const overlayP22F4Ref = useRef<any>(null);
+
+    // Create RotatedOverlay class outside of the component
     class RotatedOverlay extends google.maps.OverlayView {
         private bounds: google.maps.LatLngBounds;
         private imageSrc: string;
@@ -186,7 +187,7 @@ const DirectingMap: React.FC = () => {
 
         onRemove() {
             if (this.div) {
-                this.div.parentNode?.removeChild(this.div);
+                (this.div.parentNode as HTMLElement).removeChild(this.div);
                 this.div = null;
             }
         }
@@ -243,32 +244,26 @@ const DirectingMap: React.FC = () => {
         console.log("Loading floor plans for:", selectedLocation, selectedDepartment);
 
         const boundsP20 = new window.google.maps.LatLngBounds(
-            { lat: 42.092543, lng: -71.266610 },
-            { lat: 42.093138, lng: -71.265487 }
+            { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
+            { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
         );
-
         const boundsP22F3 = new window.google.maps.LatLngBounds(
-            { lat: 42.094243, lng: -71.267610 },
-            { lat: 42.094138, lng: -71.266487 }
+            { lat: 42.092309, lng: -71.267419 }, //south, west => west inc = more left
+            { lat: 42.092912, lng: -71.266224 } //north, east => east inc = more left
         );
 
         const boundsP22F4 = new window.google.maps.LatLngBounds(
-            { lat: 42.092543, lng: -71.266610 },
-            { lat: 42.093138, lng: -71.265487 }
+            { lat: 42.092365, lng: -71.267394 }, //south, west => west inc = more left
+            { lat: 42.092928, lng: -71.266349 } //north, east => east inc = more left
         );
+        const rotationAngle = -18.75;
 
-        const overlayP20 = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
-        overlayP20.setMap(map);
-        floorPlanOverlaysRef.current.push(overlayP20);
-        console.log("Overlay added", overlayP20);
+        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
+        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
 
-        // Conditionally add other overlays based on department if needed
-        if (selectedDepartment === "wards") {
-            const overlayP22F3 = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -18.75);
-            overlayP22F3.setMap(map);
-            floorPlanOverlaysRef.current.push(overlayP22F3);
-            console.log("Overlay added", overlayP22F3);
-        }
+        overlayP20Ref.current.setMap(map);
+        console.log("Overlay P20 added", overlayP20Ref.current);
     }, [selectedLocation, selectedDepartment, clearFloorPlanOverlays]);
 
     // Function to render BFS path
@@ -346,6 +341,21 @@ const DirectingMap: React.FC = () => {
         }
     }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline]);
 
+    useEffect(() => {
+        const map = mapRef.current;
+        if (!map) return;
+
+        const f3Overlay = overlayP22F3Ref.current;
+        const f4Overlay = overlayP22F4Ref.current;
+
+        if (f3Overlay) f3Overlay.setMap(selectedFloor === 'F3' ? map : null);
+        if (f4Overlay) f4Overlay.setMap(selectedFloor === 'F4' ? map : null);
+
+        console.log(`Set map for floor: ${selectedFloor}`);
+
+
+    }, [selectedFloor]);
+
     // Combined function to update both floor plans and paths
     const updateMapVisualization = useCallback(() => {
         if (!mapRef.current) return;
@@ -387,9 +397,11 @@ const DirectingMap: React.FC = () => {
             requestTimeoutRef.current = null;
         }
         clearPathPolyline();
-        clearFloorPlanOverlays();
+        overlayP20Ref.current?.setMap(null);
+        overlayP22F3Ref.current?.setMap(null);
+        overlayP22F4Ref.current?.setMap(null);
         mapRef.current = null;
-    }, [clearPathPolyline, clearFloorPlanOverlays]);
+    }, [clearPathPolyline]);
 
     const waypoints = useMemo((): google.maps.DirectionsWaypoint[] => {
         if (travelMode === 'DRIVING' && parkingLotWaypoint) {
@@ -581,6 +593,30 @@ const DirectingMap: React.FC = () => {
 
                             <div className="w-full">
                                 <AddressInputBox onSubmit={handleAddressSubmit} isLoaded={isLoaded}/>
+                            </div>
+
+                            <div className="w-full mt-2 space-y-1 border-t pt-2">
+                                <p className="text-sm font-medium text-gray-600 px-2">22 Patriot Pl Floors:</p>
+                                <div className="flex justify-around gap-1">
+                                    <button
+                                        onClick={() => setSelectedFloor(prev => prev === 'F1' ? null : 'F1')}
+                                        className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'F1' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                    >
+                                        Floor 1
+                                    </button>
+                                    <button
+                                        onClick={() => setSelectedFloor(prev => prev === 'F3' ? null : 'F3')}
+                                        className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'F3' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                    >
+                                        Floor 3
+                                    </button>
+                                    <button
+                                        onClick={() => setSelectedFloor(prev => prev === 'F4' ? null : 'F4')}
+                                        className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'F4' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                    >
+                                        Floor 4
+                                    </button>
+                                </div>
                             </div>
 
                             <div className="w-full mt-4 space-y-2">
