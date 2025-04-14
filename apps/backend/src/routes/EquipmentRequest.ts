@@ -16,44 +16,24 @@ router.post("/", async (req: Request, res: Response) => {
       quantity,
     } = req.body;
 
-    const createdRequest = await PrismaClient.serviceRequest.upsert({
-      where: {
-        requestID: parseInt(req.body.requestID) || 0,
-      },
-      update: {
+    const createdRequest = await PrismaClient.serviceRequest.create({
+      data: {
         priority,
         location,
         status,
         date: new Date(date),
         comments,
-        employeeID: parseInt(employeeID),
-        EquipmentRequest: {
-          upsert: {
-            update: {
-              device: device,
-              quantity: parseInt(quantity),
-            },
-            create: {
-              device: device,
-              quantity: parseInt(quantity),
-            },
-          },
-        },
-      },
-      create: {
-        priority,
-        location,
-        status,
-        date: new Date(date),
-        comments,
-        employeeID: parseInt(employeeID),
+        employeeID,
         serviceRequestType: "Equipment",
         EquipmentRequest: {
           create: {
-            device: device,
+            device,
             quantity: parseInt(quantity),
           },
         },
+      },
+      include: {
+        EquipmentRequest: true,
       },
     });
 

@@ -4,7 +4,7 @@ generator client {
   provider        = "prisma-client-js"
   output          = "../.prisma/client"
   engineType      = "binary"
-  previewFeatures = ["relationJoins"] //Allows for joins to be used
+  previewFeatures = ["relationJoins"] // Allows for joins to be used
 }
 
 datasource db {
@@ -12,9 +12,9 @@ datasource db {
   url      = env("POSTGRES_URL")
 }
 
-//Employee table
+// Employee table
 model Employee {
-  eid            Int              @id @default(autoincrement())
+  eid            String           @id
   name           String
   dept           String
   email          String
@@ -22,14 +22,14 @@ model Employee {
 }
 
 model ServiceRequest {
-  requestID  Int      @id @default(autoincrement())
-  priority   String
-  location   String // Deopartment Name
-  status     String
-  date       DateTime
-  comments   String
-  employee   Employee @relation(fields: [employeeID], references: [eid])
-  employeeID Int
+  requestID          Int      @id @default(autoincrement())
+  priority           String
+  location           String // Deopartment Name
+  status             String
+  date               DateTime
+  comments           String
+  employee           Employee @relation(fields: [employeeID], references: [eid])
+  employeeID         String
   serviceRequestType String
 
   EquipmentRequest      EquipmentRequest?
@@ -47,22 +47,22 @@ model EquipmentRequest {
 
 model TransportationRequest {
   id          Int            @id
-  method      String //Transportation method
-  numPatients Int //Number of patients to be transported
+  method      String // Transportation method
+  numPatients Int // Number of patients to be transported
   service     ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
 }
 
 model MaintenanceRequest {
   id        Int            @id
-  equipment String //Broken Equipment
-  lastFixed DateTime //last time it was fixed
+  equipment String // Broken Equipment
+  lastFixed DateTime // last time it was fixed
   service   ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
 }
 
 model InterpreterRequest {
   id       Int            @id
   language String
-  commMode String //Communication Modes that patient can do: Speaking, Reading, Writing (checkbox field, multiple possible)
+  commMode String // Communication Modes that patient can do: Speaking, Reading, Writing (checkbox field, multiple possible)
   service  ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
 }
 

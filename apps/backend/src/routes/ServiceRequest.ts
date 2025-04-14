@@ -3,10 +3,13 @@ import PrismaClient from "../bin/prisma-client";
 
 const router: Router = express.Router();
 
-// GET all service requests including all request types
 router.get("/", async (req: Request, res: Response) => {
   try {
-    const requests = await PrismaClient.serviceRequest.findMany({
+    const isAdmin = req.query.isAdmin === "true";
+    const eid = req.query.eid as string;
+
+    const serviceRequests = await PrismaClient.serviceRequest.findMany({
+      where: isAdmin ? {} : { employeeID: eid },
       include: {
         EquipmentRequest: true,
         InterpreterRequest: true,
@@ -15,10 +18,11 @@ router.get("/", async (req: Request, res: Response) => {
         employee: true,
       },
     });
-    res.status(200).json(requests);
+
+    res.status(200).json(serviceRequests);
   } catch (error) {
     console.error("Error fetching service requests:", error);
-    res.status(400).send("Error fetching service requests");
+    res.status(500).json({ error: "Failed to fetch service requests" });
   }
 });
 

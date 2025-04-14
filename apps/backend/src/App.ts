@@ -64,26 +64,40 @@ app.get("/api/maps/key", (req: Request, res: Response, next: NextFunction) => {
 });
 
 // auth0 domain key
-app.get('/api/authodom/key', (req: Request, res: Response, next: NextFunction) => {
+app.get(
+  "/api/authodom/key",
+  (req: Request, res: Response, next: NextFunction) => {
     const authDomain = process.env.REACT_APP_AUTH0_DOMAIN;
 
     if (!authDomain) {
-        console.error('Auth0 Domain API Key not found in backend environment variables.');
-        return next(createError(500, 'Auth0 Domain API Key configuration error :('));
+      console.error(
+        "Auth0 Domain API Key not found in backend environment variables.",
+      );
+      return next(
+        createError(500, "Auth0 Domain API Key configuration error :("),
+      );
     }
     res.json({ authDomain });
-});
+  },
+);
 
 // auth0 client key
-app.get('/api/authocli/key', (req: Request, res: Response, next: NextFunction) => {
+app.get(
+  "/api/authocli/key",
+  (req: Request, res: Response, next: NextFunction) => {
     const authCli = process.env.REACT_APP_AUTH0_CLIENT_ID;
 
     if (!authCli) {
-        console.error('Auth0 Client API Key not found in backend environment variables.');
-        return next(createError(500, 'Auth0 Client API Key configuration error :('));
+      console.error(
+        "Auth0 Client API Key not found in backend environment variables.",
+      );
+      return next(
+        createError(500, "Auth0 Client API Key configuration error :("),
+      );
     }
     res.json({ authCli });
-});
+  },
+);
 
 //console.log(API_ROUTES);
 /*

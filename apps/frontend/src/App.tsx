@@ -9,7 +9,6 @@ import SubmittedInterpreterRequests from './routes/SubmittedInterpreterRequests.
 import AdminPage from './routes/AdminPage.tsx';
 import ContactUs from './routes/ContactUs.tsx';
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
-import {adminState} from "./components/IsAdmin.ts";
 import RequestDashboard from "./routes/RequestDashboard.tsx";
 
 import {Auth0Provider} from '@auth0/auth0-react';
@@ -48,6 +47,7 @@ const App: () => void = () => {
         } else {
             console.log("not logged in.");
         }
+
     }, [user, isAuthenticated]);
 
     const handleFormSubmit = (data: FormData) => {

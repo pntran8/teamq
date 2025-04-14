@@ -4,6 +4,7 @@ const prisma = new PrismaClient()
 async function main() {
     const john = await prisma.employee.create({
         data: {
+            eid: '67dase8be4d6d9e8922b654d',
             name: 'John Hall',
             dept: 'Clinical Lab',
             email: 'John@gmail.com',
@@ -58,6 +59,7 @@ async function main() {
 
     const aman = await prisma.employee.create({
         data: {
+            eid: '67aman8be4d6d9e8922b654d',
             name: 'Aman Smith',
             dept: 'Radiology',
             email: 'Aman@gmail.com',
@@ -112,6 +114,7 @@ async function main() {
 
     const scott = await prisma.employee.create({
         data: {
+            eid: '67scot8be4d6d9e8922b654d',
             name: 'Scott Lopez',
             dept: 'X-Ray',
             email: 'Scott@gmail.com',
@@ -166,6 +169,7 @@ async function main() {
 
     const david = await prisma.employee.create({
         data: {
+            eid: '67dave8be4d6d9e8922b654d',
             name: 'David Miller',
             dept: 'ICU',
             email: 'David@gmail.com',
@@ -220,6 +224,7 @@ async function main() {
 
     const wyatt = await prisma.employee.create({
         data: {
+            eid: '67wyat8be4d6d9e8922b654d',
             name: 'Wyatt Johnson',
             dept: 'Urology',
             email: 'Wyatt@gmail.com',

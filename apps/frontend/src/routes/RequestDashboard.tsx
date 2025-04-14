@@ -3,11 +3,13 @@ import RequestCard from '../components/RequestCard.tsx';
 import RequestForm from '../components/RequestForm.tsx';
 import RequestFilter from '../components/RequestFilter.tsx';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
+import {UserID} from "../components/UserID.tsx";
+import {useAdminState} from "../components/IsAdmin.ts";
 
 type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance';
 
 export type Request = {
-    id: number;
+    requestID?: number;
     name: string;
     status: string;
     priority: string;
@@ -57,11 +59,15 @@ export type MaintenanceRequest = {
     lastFixed?: string;
 }
 
+
 const RequestDashboard: React.FC = () => {
     const [requests, setRequests] = useState<Request[]>([]);
+    const userID = UserID();
+    const isAdmin = useAdminState()
+
+    console.log("user id in request dashbaord is: ", UserID());
 
     const [newRequest, setNewRequest] = useState<Request>({
-        id: 0,
         name: '',
         status: 'Unassigned',
         priority: '',
@@ -94,21 +100,22 @@ const RequestDashboard: React.FC = () => {
     const handleSubmitForm = async (e: React.FormEvent) => {
         e.preventDefault();
 
+
         const commonFields = {
             priority: newRequest.priority,
             location: newRequest.location,
             status: newRequest.status,
             date: newRequest.date,
             comments: newRequest.comments,
-            employeeID: 1,
+            employeeID: userID,
         };
 
-        let endpoint = '';
+        let endpoint = 'http://localhost:3001';
         let fullForm = {};
 
         switch (newRequest.serviceRequestType) {
             case 'Equipment':
-                endpoint = '/api/equipmentRequest';
+                endpoint += '/api/equipmentRequest';
                 fullForm = {
                     ...commonFields,
                     device: newRequest.device,
@@ -116,7 +123,7 @@ const RequestDashboard: React.FC = () => {
                 };
                 break;
             case 'Interpreter':
-                endpoint = '/api/interpreterRequest';
+                endpoint += '/api/interpreterRequest';
                 fullForm = {
                     ...commonFields,
                     language: newRequest.language === 'Other' ? newRequest.customLanguage : newRequest.language,
@@ -124,7 +131,7 @@ const RequestDashboard: React.FC = () => {
                 };
                 break;
             case 'Transportation':
-                endpoint = '/api/transportationRequest';
+                endpoint += '/api/transportationRequest';
                 fullForm = {
                     ...commonFields,
                     method: newRequest.method,
@@ -132,7 +139,7 @@ const RequestDashboard: React.FC = () => {
                 };
                 break;
             case 'Maintenance':
-                endpoint = '/api/maintenanceRequest';
+                endpoint += '/api/maintenanceRequest';
                 fullForm = {
                     ...commonFields,
                     equipment: newRequest.equipment,
@@ -140,19 +147,20 @@ const RequestDashboard: React.FC = () => {
                 };
                 break;
         }
-
+        console.log("full form: ", fullForm);
         const response = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(fullForm),
         });
+        console.log("response is: ", response);
 
         if (response.ok) {
-            const serviceRes = await fetch('/api/serviceRequest', {
+            const serviceRes = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`, {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' },
             });
-            if (serviceRes.ok) {
+        if (serviceRes.ok) {
                 const updatedRequests= await serviceRes.json();
     /*
                 const equipRes = await fetch('/api/equipmentRequest', {
@@ -172,13 +180,14 @@ const RequestDashboard: React.FC = () => {
                     })
                 }
 */
+            console.log("updated requests: ", updatedRequests);
                 setRequests(updatedRequests);
                 setFilteredRequests(updatedRequests);
             }
         }
+        console.log("requests is: ", requests);
 
         setNewRequest({
-            id: 0,
             name: '',
             status: 'Unassigned',
             priority: '',
@@ -229,7 +238,7 @@ const RequestDashboard: React.FC = () => {
                 <div className="bg-gray-800 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {requests.map((request, index) => (
                         <RequestCard
-                            key={`${request?.id ?? 'req'}-${request?.name ?? index}`}
+                            key={`${request?.requestID ?? 'req'}-${request?.name ?? index}`}
                             request={request}
                         />
                     ))}

@@ -16,44 +16,24 @@ router.post("/", async (req: Request, res: Response) => {
       numPatients,
     } = req.body;
 
-    const createdRequest = await PrismaClient.serviceRequest.upsert({
-      where: {
-        requestID: parseInt(req.body.requestID) || 0,
-      },
-      update: {
+    const createdRequest = await PrismaClient.serviceRequest.create({
+      data: {
         priority,
         location,
         status,
         date: new Date(date),
         comments,
-        employeeID: parseInt(employeeID),
-        TransportationRequest: {
-          upsert: {
-            update: {
-              method: method,
-              numPatients: parseInt(numPatients),
-            },
-            create: {
-              method: method,
-              numPatients: parseInt(numPatients),
-            },
-          },
-        },
-      },
-      create: {
-        priority,
-        location,
-        status,
-        date: new Date(date),
-        comments,
-        employeeID: parseInt(employeeID),
+        employeeID,
         serviceRequestType: "Transportation",
         TransportationRequest: {
           create: {
-            method: method,
+            method,
             numPatients: parseInt(numPatients),
           },
         },
+      },
+      include: {
+        TransportationRequest: true,
       },
     });
 
@@ -63,4 +43,5 @@ router.post("/", async (req: Request, res: Response) => {
     res.status(400).send("Transportation Request failed");
   }
 });
+
 export default router;
