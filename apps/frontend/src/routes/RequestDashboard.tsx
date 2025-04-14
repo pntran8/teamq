@@ -99,10 +99,66 @@ const RequestDashboard: React.FC = () => {
     });
 
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const handleInputChange = (
+        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    ) => {
         const { name, value } = e.target;
-        setNewRequest({ ...newRequest, [name]: value });
+
+        setNewRequest(prev => {
+            const updatedRequest: Request = { ...prev };
+
+            switch (prev.serviceRequestType) {
+                case 'Equipment':
+                    if (name === 'device' || name === 'quantity') {
+                        updatedRequest.EquipmentRequest = {
+                            device: name === 'device' ? value : prev.EquipmentRequest?.device ?? '',
+                            quantity: name === 'quantity' ? Number(value) : prev.EquipmentRequest?.quantity ?? 0,
+                        };
+                        return updatedRequest;
+                    }
+                    break;
+
+                case 'Interpreter':
+                    if (['language', 'commMode', 'customLanguage'].includes(name)) {
+                        updatedRequest.InterpreterRequest = {
+                            language: name === 'language' ? value : prev.InterpreterRequest?.language ?? '',
+                            commMode: name === 'commMode' ? value : prev.InterpreterRequest?.commMode ?? '',
+                            customLanguage: name === 'customLanguage' ? value : prev.InterpreterRequest?.customLanguage ?? '',
+                        };
+                        return updatedRequest;
+                    }
+                    break;
+
+                case 'Transportation':
+                    if (name === 'method' || name === 'numPatients') {
+                        updatedRequest.TransportationRequest = {
+                            method: name === 'method' ? value : prev.TransportationRequest?.method ?? '',
+                            numPatients: name === 'numPatients' ? Number(value) : prev.TransportationRequest?.numPatients ?? 0,
+                        };
+                        return updatedRequest;
+                    }
+                    break;
+
+                case 'Maintenance':
+                    if (name === 'equipment' || name === 'lastFixed') {
+                        updatedRequest.MaintenanceRequest = {
+                            equipment: name === 'equipment' ? value : prev.MaintenanceRequest?.equipment ?? '',
+                            lastFixed: name === 'lastFixed' ? value : prev.MaintenanceRequest?.lastFixed ?? '',
+                        };
+                        return updatedRequest;
+                    }
+                    break;
+            }
+
+            return {
+                ...prev,
+                [name]: value,
+            };
+        });
     };
+
+
+
 
     const [open, setOpen] = useState<boolean>();
 
