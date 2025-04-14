@@ -37,10 +37,12 @@ const GoogleMapContainer: React.FC<MapContainerProps> = ({
 
     return (
         <>
-            <div className="h-[calc(100vh-200px)] w-full p-5">
-                <DirectingMap
-                />
-            </div>
+            {isLoaded &&
+                <div className="h-[calc(100vh-200px)] w-full p-5">
+                    <DirectingMap />
+                </div>
+
+            }
         </>
     );
 };

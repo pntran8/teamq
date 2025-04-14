@@ -11,7 +11,9 @@ import {
 import AddressInputBox from "./AddressInputBox.tsx";
 
 type TravelMode = "DRIVING" | "TRANSIT";
-const parkingLotCoords: google.maps.LatLngLiteral = {
+
+// Patriot Place parking and entrances
+const patriotPlaceParkingLotCoords: google.maps.LatLngLiteral = {
     lat: 42.092252294892354,
     lng: -71.26653115057346,
 };
@@ -28,22 +30,50 @@ const rightEntrance2Coords: google.maps.LatLngLiteral = {
     lng: -71.26545542350333,
 };
 
+// Chestnut Hill parking and entrance
+const chestnutHillParkingLotCoords: google.maps.LatLngLiteral = {
+    lat: 42.3210,
+    lng: -71.1670,
+};
+const chestnutHillEntranceCoords: google.maps.LatLngLiteral = {
+    lat: 42.3212,
+    lng: -71.1662,
+};
+
 const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
+    // Patriot Place departments
     wards: leftEntranceCoords,
     imaging: rightEntrance1Coords,
     urgent: rightEntrance1Coords,
     phlebotomy: rightEntrance1Coords,
     pharmacy: rightEntrance1Coords,
     specialty: rightEntrance2Coords,
+
+    // Chestnut Hill departments
+    cardiology: chestnutHillEntranceCoords,
+    pediatrics: chestnutHillEntranceCoords,
 };
+
 const departmentEndpoints = {
+    // Patriot Place endpoints
     imaging: "AD",
     urgent: "AE",
     phlebotomy: "AF",
     pharmacy: "AG",
     specialty: "AH",
-    wards: "AI"
+    wards: "AI",
+
+    // Chestnut Hill endpoints
+    cardiology: "CA",
+    pediatrics: "CP",
 };
+
+const locationParkingLots: { [key: string]: google.maps.LatLngLiteral } = {
+    "20 Patriot Place": patriotPlaceParkingLotCoords,
+    "22 Patriot Place": patriotPlaceParkingLotCoords,
+    "Chestnut Hill": chestnutHillParkingLotCoords
+};
+
 const locations = [
     {
         name: 'Chestnut Hill',
@@ -88,7 +118,6 @@ const DirectingMap: React.FC = () => {
     const lastRequestRef = useRef<{startPoint: string | null, destination: google.maps.LatLngLiteral, travelMode: TravelMode, waypoints?: google.maps.DirectionsWaypoint[]} | null>(null);
     const requestInProgressRef = useRef<boolean>(false);
     const requestTimeoutRef = useRef<number | null>(null);
-    const overlayRef = useRef<google.maps.GroundOverlay | null>(null);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [expandedLocations, setExpandedLocations] = useState<string[]>([]);
     const [startPoint, setStartPoint] = useState<string | null>(null);
@@ -96,9 +125,79 @@ const DirectingMap: React.FC = () => {
     const [selectedDepartment, setSelectedDepartment] = useState<string>('');
     const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
     const [destination, setDestination] = useState<google.maps.LatLngLiteral | null>(null);
-    const [parkingLotWaypoint, setParkingLotWaypoint] = useState<google.maps.LatLngLiteral>(parkingLotCoords);
+    const [parkingLotWaypoint, setParkingLotWaypoint] = useState<google.maps.LatLngLiteral | null>(null);
     const [destinationName, setDestinationName] = useState<string>('');
-    const [isLoaded, setIsLoaded] = useState<boolean>(true); // assuming the map is loaded
+    const [isLoaded, setIsLoaded] = useState<boolean>(true);
+    const [updateTrigger, setUpdateTrigger] = useState<number>(0);
+// Create RotatedOverlay class outside of the component
+    class RotatedOverlay extends google.maps.OverlayView {
+        private bounds: google.maps.LatLngBounds;
+        private imageSrc: string;
+        private rotation: number;
+        private div: HTMLDivElement | null;
+
+        constructor(bounds: google.maps.LatLngBounds, imageSrc: string, rotation: number) {
+            super();
+            this.bounds = bounds;
+            this.imageSrc = imageSrc;
+            this.rotation = rotation;
+            this.div = null;
+        }
+
+        onAdd() {
+            const div = document.createElement("div");
+            div.style.borderStyle = "none";
+            div.style.borderWidth = "0px";
+            div.style.position = "absolute";
+
+            const img = document.createElement("img");
+            img.src = this.imageSrc;
+            img.style.width = "100%";
+            img.style.height = "100%";
+            img.style.position = "absolute";
+            img.style.transform = `rotate(${this.rotation}deg)`;
+            img.style.transformOrigin = "center center";
+
+            div.appendChild(img);
+            this.div = div;
+
+            const panes = this.getPanes();
+            if(panes != null) {
+                panes.overlayLayer.appendChild(div);
+            }
+        }
+
+        draw(): void {
+            const overlayProjection = this.getProjection();
+            const sw = overlayProjection.fromLatLngToDivPixel(
+                this.bounds.getSouthWest()
+            ) as google.maps.Point;
+            const ne = overlayProjection.fromLatLngToDivPixel(
+                this.bounds.getNorthEast()
+            ) as google.maps.Point;
+
+            if (this.div) {
+                this.div.style.left = `${sw.x}px`;
+                this.div.style.top = `${ne.y}px`;
+                this.div.style.width = `${ne.x - sw.x}px`;
+                this.div.style.height = `${sw.y - ne.y}px`;
+            }
+        }
+
+        onRemove() {
+            if (this.div) {
+                this.div.parentNode?.removeChild(this.div);
+                this.div = null;
+            }
+        }
+    }
+
+    // New state to track if we're ready to submit path finding
+    const [readyToSubmit, setReadyToSubmit] = useState<boolean>(false);
+
+    // References for overlays and paths
+    const pathPolylineRef = useRef<google.maps.Polyline | null>(null);
+    const floorPlanOverlaysRef = useRef<RotatedOverlay[]>([]);
 
     const directionsRendererOptions = useMemo((): google.maps.DirectionsRendererOptions => {
         return {
@@ -107,101 +206,127 @@ const DirectingMap: React.FC = () => {
         };
     }, []);
 
-    const onLoad = useCallback((map: google.maps.Map) => {
-        mapRef.current = map;
-        if (destination) {
-            map.setCenter(destination);
-            map.setZoom(19);
-        } else {
-            // default center if no destination is set
-            map.setCenter(parkingLotCoords);
-            map.setZoom(17);
+    // Clear any existing path polyline
+    const clearPathPolyline = useCallback(() => {
+        if (pathPolylineRef.current) {
+            pathPolylineRef.current.setMap(null);
+            pathPolylineRef.current = null;
+        }
+    }, []);
+
+    // Clear any existing floor plan overlays
+    const clearFloorPlanOverlays = useCallback(() => {
+        floorPlanOverlaysRef.current.forEach(overlay => {
+            overlay.setMap(null);
+        });
+        floorPlanOverlaysRef.current = [];
+    }, []);
+
+    // Clear all routes and visualizations
+    const clearAllRoutes = useCallback(() => {
+        clearPathPolyline();
+        clearFloorPlanOverlays();
+        setDirectionsResponse(null);
+        // Reset last request reference so a new directions request will be made
+        lastRequestRef.current = null;
+    }, [clearPathPolyline, clearFloorPlanOverlays]);
+
+    // Function to load floor plan overlays
+    const loadFloorPlans = useCallback((map: google.maps.Map) => {
+        // Clear existing overlays first
+        clearFloorPlanOverlays();
+
+        if (!selectedLocation || !selectedLocation.includes("Patriot Place")) {
+            return;
         }
 
-        class RotatedOverlay extends google.maps.OverlayView {
-            private bounds: google.maps.LatLngBounds;
-            private imageSrc: string;
-            private rotation: number;
-            private div: HTMLDivElement | null;
-            constructor(bounds: google.maps.LatLngBounds, imageSrc: string, rotation: number) {
-                super();
-                this.bounds = bounds;
-                this.imageSrc = imageSrc;
-                this.rotation = rotation;
-                this.div = null;
-            }
+        console.log("Loading floor plans for:", selectedLocation, selectedDepartment);
 
-            onAdd() {
-                const div = document.createElement("div");
-                div.style.borderStyle = "none";
-                div.style.borderWidth = "0px";
-                div.style.position = "absolute";
+        const boundsP20 = new window.google.maps.LatLngBounds(
+            { lat: 42.092543, lng: -71.266610 },
+            { lat: 42.093138, lng: -71.265487 }
+        );
 
-                const img = document.createElement("img");
-                img.src = this.imageSrc;
-                img.style.width = "100%";
-                img.style.height = "100%";
-                img.style.position = "absolute";
-                img.style.transform = `rotate(${this.rotation}deg)`;
-                img.style.transformOrigin = "center center";
+        const boundsP22F3 = new window.google.maps.LatLngBounds(
+            { lat: 42.094243, lng: -71.267610 },
+            { lat: 42.094138, lng: -71.266487 }
+        );
 
-                div.appendChild(img);
-                this.div = div;
+        const boundsP22F4 = new window.google.maps.LatLngBounds(
+            { lat: 42.092543, lng: -71.266610 },
+            { lat: 42.093138, lng: -71.265487 }
+        );
 
-                const panes = this.getPanes();
-                if(panes != null) {
-                    panes.overlayLayer.appendChild(div);
-                }
-            }
+        const overlayP20 = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
+        overlayP20.setMap(map);
+        floorPlanOverlaysRef.current.push(overlayP20);
+        console.log("Overlay added", overlayP20);
 
-            draw(): void {
-                const overlayProjection = this.getProjection();
-                const sw = overlayProjection.fromLatLngToDivPixel(
-                    this.bounds.getSouthWest()
-                ) as google.maps.Point;
-                const ne = overlayProjection.fromLatLngToDivPixel(
-                    this.bounds.getNorthEast()
-                ) as google.maps.Point;
+        // Conditionally add other overlays based on department if needed
+        if (selectedDepartment === "wards") {
+            const overlayP22F3 = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -18.75);
+            overlayP22F3.setMap(map);
+            floorPlanOverlaysRef.current.push(overlayP22F3);
+            console.log("Overlay added", overlayP22F3);
+        }
+    }, [selectedLocation, selectedDepartment, clearFloorPlanOverlays]);
 
-                if (this.div) {
-                    this.div.style.left = `${sw.x}px`;
-                    this.div.style.top = `${ne.y}px`;
-                    this.div.style.width = `${ne.x - sw.x}px`;
-                    this.div.style.height = `${sw.y - ne.y}px`;
-                }
-            }
+    // Function to render BFS path
+    const renderBFSPath = useCallback(async (map: google.maps.Map) => {
+        if (!destination || !parkingLotWaypoint || !destinationName) {
+            console.log("Missing data for BFS path rendering");
+            return;
         }
 
-        if (destination && parkingLotWaypoint && destinationName) {
-            (async () => {
-                const rawResponse = await fetch('/api/mapping', {
-                    method: 'POST',
-                    headers: {
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        filePath: "src/pathfinding/pathfindingNodes.json",
-                        startLat: parkingLotWaypoint.lat,
-                        startLong: parkingLotWaypoint.lng,
-                        destLat: destination.lat,
-                        destLong: destination.lng,
-                        destName: destinationName
-                    })
-                });
-                const content = await rawResponse.json();
-                console.log("printing out api call from directing map.tsx: ", content);
-                console.log("dest in directing map: ", destinationName);
-                const coords = [];
-                if(content && content.graphArr.length > 0) {
-                    for (let i = 0; i < content.graphArr.length; i++) {
-                        coords.push({
-                            lat: content.graphArr[i].x,
-                            lng: content.graphArr[i].y
-                        })
-                    }
+        clearPathPolyline(); // Clear any existing path
+
+        // Set appropriate filePath based on location
+        let filePath = "src/pathfinding/pathfindingNodes.json";
+        if (selectedLocation === "Chestnut Hill") {
+            filePath = "src/pathfinding/chestnutHillNodes.json";
+        }
+
+        console.log("Rendering BFS path with data:", {
+            filePath,
+            parkingLotWaypoint,
+            destination,
+            destinationName
+        });
+
+        try {
+            const rawResponse = await fetch('/api/mapping', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    filePath: filePath,
+                    startLat: parkingLotWaypoint.lat,
+                    startLong: parkingLotWaypoint.lng,
+                    destLat: destination.lat,
+                    destLong: destination.lng,
+                    destName: destinationName
+                })
+            });
+
+            if (!rawResponse.ok) {
+                throw new Error(`API returned ${rawResponse.status}`);
+            }
+
+            const content = await rawResponse.json();
+            console.log("API response for BFS path:", content);
+
+            const coords = [];
+            if (content && content.graphArr && content.graphArr.length > 0) {
+                for (let i = 0; i < content.graphArr.length; i++) {
+                    coords.push({
+                        lat: content.graphArr[i].x,
+                        lng: content.graphArr[i].y
+                    });
                 }
-                //defining a path from Google given a list of coordinates
+
+                // Create and set the polyline
                 const linePath = new google.maps.Polyline({
                     path: coords,
                     geodesic: true,
@@ -209,52 +334,62 @@ const DirectingMap: React.FC = () => {
                     strokeOpacity: 1.0,
                     strokeWeight: 2
                 });
-                console.log("line path is: ", linePath);
+
+                console.log("BFS path polyline created with points:", coords.length);
                 linePath.setMap(map);
-            })();
+                pathPolylineRef.current = linePath;
+            } else {
+                console.warn("No path data returned from API");
+            }
+        } catch (error) {
+            console.error("Error fetching or rendering BFS path:", error);
         }
+    }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline]);
 
-        const boundsP20 = new window.google.maps.LatLngBounds(
-            { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
-            { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
-        );
+    // Combined function to update both floor plans and paths
+    const updateMapVisualization = useCallback(() => {
+        if (!mapRef.current) return;
 
-        const boundsP22F3 = new window.google.maps.LatLngBounds(
-            { lat: 42.094243, lng: -71.267610 }, //south, west => west inc = more left
-            { lat: 42.094138, lng: -71.266487 } //north, east => east inc = more left
-        );
+        console.log("Updating map visualization");
+        loadFloorPlans(mapRef.current);
+        renderBFSPath(mapRef.current);
+    }, [loadFloorPlans, renderBFSPath]);
 
-        const boundsP22F4 = new window.google.maps.LatLngBounds(
-            { lat: 42.092543, lng: -71.266610 },
-            { lat: 42.093138, lng: -71.265487 }
-        )
+    // Handle submit button click
+    const handleSubmitPathfinding = useCallback(() => {
+        if (mapRef.current && selectedDepartment && selectedLocation) {
+            // Clear any existing paths first
+            clearPathPolyline();
 
-        const overlayP20 = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
-        const overlayP22F3 = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -18.75);
-        const overlayP22F4 = new RotatedOverlay(boundsP22F3, "/22-FLOOR4-TRANSPARENT.png", -18.75);
+            // Now update the visualizations
+            updateMapVisualization();
+        }
+    }, [clearPathPolyline, updateMapVisualization, selectedDepartment, selectedLocation]);
 
-        overlayP20.setMap(map);
-        console.log("Overlay added", overlayP20);
+    const onLoad = useCallback((map: google.maps.Map) => {
+        console.log("Map loaded");
+        mapRef.current = map;
 
-        //overlayP22F3.setMap(map);
-        //console.log("Overlay added", overlayP22F3);
-
-        //overlayP22F4.setMap(map);
-        //console.log("Overlay added", overlayP22F4);
-
-    }, [destination, parkingLotWaypoint, destinationName]);
+        if (destination) {
+            map.setCenter(destination);
+            map.setZoom(19);
+        } else {
+            // Default center if no destination is set
+            map.setCenter(patriotPlaceParkingLotCoords);
+            map.setZoom(16);
+        }
+    }, [destination]);
 
     const onUnmount = useCallback(() => {
-        mapRef.current = null;
+        console.log("Map unmounted");
         if (requestTimeoutRef.current) {
             window.clearTimeout(requestTimeoutRef.current);
             requestTimeoutRef.current = null;
         }
-        if (overlayRef.current) {
-            overlayRef.current.setMap(null);
-            overlayRef.current = null;
-        }
-    }, []);
+        clearPathPolyline();
+        clearFloorPlanOverlays();
+        mapRef.current = null;
+    }, [clearPathPolyline, clearFloorPlanOverlays]);
 
     const waypoints = useMemo((): google.maps.DirectionsWaypoint[] => {
         if (travelMode === 'DRIVING' && parkingLotWaypoint) {
@@ -337,57 +472,61 @@ const DirectingMap: React.FC = () => {
         }
     };
 
-    // find the appropriate location for a department
-    const findLocationForDepartment = (departmentName: string): { location: string, coords: google.maps.LatLngLiteral } | null => {
-        for (const location of locations) {
-            if (location.departments.includes(departmentName)) {
-                return { location: location.name, coords: location.coords };
-            }
-        }
-        return null;
-    };
-
-    // get the department entrance coordinates
-    const getDepartmentEntrance = (departmentName: string): google.maps.LatLngLiteral | null => {
-        const lowerDeptName = departmentName.toLowerCase();
-        if (departmentDestinations[lowerDeptName]) {
-            return departmentDestinations[lowerDeptName];
-        }
-        return null;
-    };
-
     const handleAddressSubmit = useCallback((address: string) => {
         if (address !== originAddress) {
+            // Clear all existing routes and visualizations when a new address is entered
+            clearAllRoutes();
+
+            // Set the new address
             setOriginAddress(address);
             setStartPoint(address);
         }
-    }, [originAddress]);
+    }, [originAddress, clearAllRoutes]);
 
     const handleDepartmentSelect = useCallback((departmentName: string, locationName: string) => {
-        setSelectedDepartment(departmentName.toLowerCase());
+        console.log("Department selected:", departmentName, locationName);
+        const deptLower = departmentName.toLowerCase();
+
+        // First clear existing visualizations
+        clearPathPolyline();
+        clearFloorPlanOverlays();
+
+        setSelectedDepartment(deptLower);
         setSelectedLocation(locationName);
 
-        // find location coordinates
-        const location = locations.find(loc => loc.name === locationName);
-        if (!location) return;
+        // Set parking lot waypoint for the selected location
+        const parkingLot = locationParkingLots[locationName];
+        if (parkingLot) {
+            setParkingLotWaypoint(parkingLot);
+        }
 
-        // set parking lot waypoint near the hospital
-        setParkingLotWaypoint(parkingLotCoords);
-
-        // find department entrance
-        const entrance = getDepartmentEntrance(departmentName.toLowerCase());
+        // Find department entrance
+        const entrance = departmentDestinations[deptLower];
         if (entrance) {
             setDestination(entrance);
 
-            // set dest name for the internal routing API thingy
-            const endpointCode = departmentEndpoints[departmentName.toLowerCase()] || '';
+            // Set destination name for the internal routing API
+            const endpointCode = departmentEndpoints[deptLower] || '';
             setDestinationName(endpointCode);
+
+            // Update map center and zoom when department is selected
+            if (mapRef.current) {
+                mapRef.current.setCenter(entrance);
+                mapRef.current.setZoom(19);
+            }
+
+            // Set readyToSubmit to true since we now have a department selected
+            setReadyToSubmit(true);
         } else {
-            // default to location coordinates if no specific entrance defined
-            setDestination(location.coords);
-            setDestinationName(departmentName);
+            // Fallback to location coordinates if no specific entrance is defined
+            const location = locations.find(loc => loc.name === locationName);
+            if (location) {
+                setDestination(location.coords);
+                setDestinationName(departmentName);
+                setReadyToSubmit(true);
+            }
         }
-    }, []);
+    }, [clearPathPolyline, clearFloorPlanOverlays]);
 
     return (
         <div className="w-full h-full relative">
@@ -418,7 +557,6 @@ const DirectingMap: React.FC = () => {
                     ],
                 }}
             >
-
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 
                 <div className="absolute top-0 left-0 h-full z-20 flex items-start">
@@ -456,7 +594,9 @@ const DirectingMap: React.FC = () => {
                                                         : [...prev, location.name]
                                                 );
                                             }}
-                                            className="w-full text-left flex justify-between items-center px-2 py-1 hover:bg-gray-200 rounded-md font-medium"
+                                            className={`w-full text-left flex justify-between items-center px-2 py-1 hover:bg-gray-200 rounded-md font-medium ${
+                                                selectedLocation === location.name ? 'bg-gray-200' : ''
+                                            }`}
                                         >
                                             {location.name}
                                             <span>{expandedLocations.includes(location.name) ? '▼' : '›'}</span>
@@ -482,6 +622,26 @@ const DirectingMap: React.FC = () => {
                                     </div>
                                 ))}
                             </div>
+
+                            {/* Submit button for pathfinding */}
+                            {readyToSubmit && (
+                                <button
+                                    onClick={handleSubmitPathfinding}
+                                    className="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-md transition-colors mt-4"
+                                >
+                                    Show Indoor Pathfinding
+                                </button>
+                            )}
+
+                            {/* Clear routes button */}
+                            {(directionsResponse || pathPolylineRef.current || floorPlanOverlaysRef.current.length > 0) && (
+                                <button
+                                    onClick={clearAllRoutes}
+                                    className="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-md transition-colors mt-2"
+                                >
+                                    Clear All Routes
+                                </button>
+                            )}
                         </div>
                     )}
 
