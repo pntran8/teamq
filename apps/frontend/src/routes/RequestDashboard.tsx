@@ -6,7 +6,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {UserID} from "../components/UserID.tsx";
 import {useAdminState} from "../components/IsAdmin.ts";
 
-type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance';
+type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | '';
 
 export type Request = {
     requestID?: number;
@@ -69,15 +69,15 @@ const RequestDashboard: React.FC = () => {
     const userID = UserID();
     const isAdmin = useAdminState()
 
-    console.log("user id in request dashbaord is: ", UserID());
+    console.log("user id in request dashboard is: ", UserID());
 
     const [newRequest, setNewRequest] = useState<Request>({
         name: '',
-        status: 'Unassigned',
+        status: '',
         priority: '',
         location: '',
         date: '',
-        serviceRequestType: 'Equipment',
+        serviceRequestType: '',
         comments: '',
         EquipmentRequest: {
             device: '',

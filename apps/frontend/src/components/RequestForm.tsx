@@ -30,7 +30,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                 className="w-full p-2 mt-1 border border-gray-300 rounded-md"
                 required={required}
             >
-                <option value="">Select {label}</option>{options
+                <option value="" disabled>Select {label}</option>{options
                 .filter((opt) => opt !== undefined && opt !== null)
                 .map((option, index) => (
                     <option key={option} value={option}>
@@ -47,7 +47,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
 
             <form onSubmit={handleSubmitForm}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
                     {/* Name */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700">Full Name</label>
@@ -75,7 +74,13 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     </div>
 
                     {/* Service Request Type */}
-                    {renderSelect('Service Request Type', 'serviceRequestType', newRequest.serviceRequestType, ['Equipment', 'Interpreter', 'Transportation', 'Maintenance'], true)}
+                    {renderSelect(
+                        'Service Request Type',
+                        'serviceRequestType',
+                        newRequest.serviceRequestType,
+                        ['Equipment', 'Interpreter', 'Transportation', 'Maintenance'],
+                        true
+                    )}
 
                     {/* Date */}
                     <div>
@@ -91,10 +96,22 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     </div>
 
                     {/* Priority */}
-                    {renderSelect('Priority', 'priority', newRequest.priority, ['Low', 'Medium', 'High', 'Emergency'], true)}
+                    {renderSelect(
+                        'Priority',
+                        'priority',
+                        newRequest.priority,
+                        ['Low', 'Medium', 'High', 'Emergency'],
+                        true
+                    )}
 
                     {/* Status */}
-                    {renderSelect('Status', 'status', newRequest.status, ['Unassigned', 'Assigned', 'Working', 'Done'], true)}
+                    {renderSelect(
+                        'Status',
+                        'status',
+                        newRequest.status,
+                        ['Unassigned', 'Assigned', 'Working', 'Done'],
+                        true
+                    )}
 
                     {/* Equipment */}
                     {newRequest.serviceRequestType === 'Equipment' && (
@@ -108,7 +125,9 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             )}
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700">Quantity</label>
+                                <label className="block text-sm font-medium text-gray-700">
+                                    Quantity
+                                </label>
                                 <input
                                     type="number"
                                     name="quantity"
@@ -126,11 +145,26 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     {/* Interpreter */}
                     {newRequest.serviceRequestType === 'Interpreter' && (
                         <>
-                            {renderSelect('Language', 'language', newRequest.InterpreterRequest?.language ?? '', ['English', 'Spanish', 'Portuguese', 'Mandarin', 'Haitian Creole', 'Other'], true)}
+                            {renderSelect(
+                                'Language',
+                                'language',
+                                newRequest.InterpreterRequest?.language ?? '',
+                                [
+                                    'English',
+                                    'Spanish',
+                                    'Portuguese',
+                                    'Mandarin',
+                                    'Haitian Creole',
+                                    'Other',
+                                ],
+                                true
+                            )}
 
                             {newRequest.InterpreterRequest?.language === 'Other' && (
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700">Custom Language</label>
+                                    <label className="block text-sm font-medium text-gray-700">
+                                        Custom Language
+                                    </label>
                                     <input
                                         type="text"
                                         name="customLanguage"
@@ -142,7 +176,17 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                     />
                                 </div>
                             )}
-                            {renderSelect('Communication Mode', 'commMode', newRequest.InterpreterRequest?.commMode ?? '', ['Speaking', 'Reading', 'Writing'], true)}
+                            <div>
+                                <input type="checkbox" id="speaking" value="Speaking" />
+                                <label htmlFor="speaking"> Reading</label>
+                                <br />
+                                <input type="checkbox" id="reading" value="Reading" />
+                                <label htmlFor="reading"> Reading</label>
+                                <br />
+                                <input type="checkbox" id="writing"value="Writing" />
+                                <label htmlFor="writing"> Writing</label>
+                                <br />
+                            </div>
                             <div className="text-xs">Created for Iteration 1</div>
                         </>
                     )}
@@ -150,9 +194,17 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     {/* Transportation */}
                     {newRequest.serviceRequestType === 'Transportation' && (
                         <>
-                            {renderSelect('Method', 'method', newRequest.TransportationRequest?.method ?? '', ['Helicopter', 'Ambulance', 'Wheelchair Van', 'Plane'], true)}
+                            {renderSelect(
+                                'Method',
+                                'method',
+                                newRequest.TransportationRequest?.method ?? '',
+                                ['Helicopter', 'Ambulance', 'Wheelchair Van', 'Plane'],
+                                true
+                            )}
                             <div>
-                                <label className="block text-sm font-medium text-gray-700">Number of Patients</label>
+                                <label className="block text-sm font-medium text-gray-700">
+                                    Number of Patients
+                                </label>
                                 <input
                                     type="number"
                                     name="numPatients"
@@ -170,23 +222,35 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     {/* Maintenance */}
                     {newRequest.serviceRequestType === 'Maintenance' && (
                         <>
-                            {renderSelect('Equipment', 'equipment', newRequest.MaintenanceRequest?.equipment ?? '', ['Elevator', 'Power', 'Plumbing', 'Lighting'], true)}
-                            <label className="block text-sm font-medium text-gray-700">Last Fixed</label>
-                            <input
-                                type="datetime-local"
-                                name="lastFixed"
-                                value={newRequest.MaintenanceRequest?.lastFixed ?? ''}
-                                onChange={handleInputChange}
-                                className="w-full p-2 mt-1 border border-gray-300 rounded-md"
-                                required
-                            />
+                            {renderSelect(
+                                'Equipment',
+                                'equipment',
+                                newRequest.MaintenanceRequest?.equipment ?? '',
+                                ['Elevator', 'Power', 'Plumbing', 'Lighting'],
+                                true
+                            )}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700">
+                                    Last Fixed
+                                </label>
+                                <input
+                                    type="datetime-local"
+                                    name="lastFixed"
+                                    value={newRequest.MaintenanceRequest?.lastFixed ?? ''}
+                                    onChange={handleInputChange}
+                                    className="w-full p-2 mt-1 border border-gray-300 rounded-md"
+                                    required
+                                />
+                            </div>
                             <div className="text-xs">Developers: Mike & Robbie</div>
                         </>
                     )}
 
                     {/* Comments */}
                     <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-gray-700">Comments (optional)</label>
+                        <label className="block text-sm font-medium text-gray-700">
+                            Comments (optional)
+                        </label>
                         <textarea
                             name="comments"
                             value={newRequest.comments}
