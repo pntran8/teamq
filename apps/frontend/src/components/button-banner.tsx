@@ -3,10 +3,13 @@ import ButtonBannerButton from "./button-banner-button.tsx";
 import ProfileIcon from "./ProfileIcon.tsx";
 import {useAdminState} from "./IsAdmin.ts";
 import {useAuth0} from "@auth0/auth0-react";
+import {UserID} from "./UserID.tsx";
 
 const ButtonBanner = () => {
     const isAdmin = useAdminState();
     console.log("is admin in button banner: ", isAdmin);
+    console.log("this is to test userid: ", UserID());
+
 
     return (
         <div className="bg-other-dark flex flex-row h-1/2">

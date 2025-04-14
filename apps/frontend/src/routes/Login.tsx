@@ -14,7 +14,6 @@ const Login: React.FC = () => {
         if (user) {
             console.log(user["https://brighamsandwomens.com/department"]);
         }
-
         console.log("email: adminD25X@gmail.com");
         console.log("pw: cs3733D25X");
     }, [isAuthenticated, user]);

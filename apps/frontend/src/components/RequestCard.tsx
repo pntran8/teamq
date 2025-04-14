@@ -1,0 +1,81 @@
+import React from 'react';
+import type {Request} from '../routes/RequestDashboard.tsx';
+
+interface RequestCardProps {
+    request: Request;
+    deleteCard: () => void;
+}
+
+const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
+    if (request.serviceRequestType === 'Equipment') {
+        return (
+            <div className="flex flex-row p-4 bg-white rounded-lg shadow-md mb-4">
+                <div>
+                    <h3 className="text-xl font-semibold text-[#1A3C7E]">{request.name}</h3>
+                    <p>Status: {request.status}</p>
+                    <p>Priority: {request.priority}</p>
+                    <p>Location: {request.location}</p>
+                    <p>Date: {new Date(request.date).toLocaleString()}</p>
+                    <p>Service Type: {request.serviceRequestType}</p>
+                    <p>Device: {request.EquipmentRequest?.device}</p>
+                    <p>Quantity: {request.EquipmentRequest?.quantity}</p>
+                    <p>Comments: {request.comments}</p>
+                </div>
+                <div>
+                    <button
+                        type={"button"}
+                        onClick={deleteCard}
+                    >
+                        Delete
+                    </button>
+                </div>
+            </div>
+        );
+    }
+    if (request.serviceRequestType === 'Interpreter') {
+        return (
+            <div className="p-4 bg-white rounded-lg shadow-md mb-4">
+                <h3 className="text-xl font-semibold text-[#1A3C7E]">{request.name}</h3>
+                <p>Status: {request.status}</p>
+                <p>Priority: {request.priority}</p>
+                <p>Location: {request.location}</p>
+                <p>Date: {new Date(request.date).toLocaleString()}</p>
+                <p>Service Type: {request.serviceRequestType}</p>
+                <p>Language: {request.InterpreterRequest?.language}</p>
+                <p>Communication Mode: {request.InterpreterRequest?.commMode}</p>
+                <p>Comments: {request.comments}</p>
+            </div>
+        );
+    }
+    if (request.serviceRequestType === 'Maintenance') {
+        return (
+            <div className="p-4 bg-white rounded-lg shadow-md mb-4">
+                <h3 className="text-xl font-semibold text-[#1A3C7E]">{request.name}</h3>
+                <p>Status: {request.status}</p>
+                <p>Priority: {request.priority}</p>
+                <p>Location: {request.location}</p>
+                <p>Date: {new Date(request.date).toLocaleString()}</p>
+                <p>Service Type: {request.serviceRequestType}</p>
+                <p>Equipment: {request.MaintenanceRequest?.equipment}</p>
+                <p>lastFixed: {request.MaintenanceRequest?.lastFixed ? new Date(request.MaintenanceRequest.lastFixed).toLocaleString() : 'Error'}</p>
+                <p>Comments: {request.comments}</p>
+            </div>
+        )
+    }
+    if (request.serviceRequestType === 'Transportation') {
+        return (
+            <div className="p-4 bg-white rounded-lg shadow-md mb-4">
+                <h3 className="text-xl font-semibold text-[#1A3C7E]">{request.name}</h3>
+                <p>Status: {request.status}</p>
+                <p>Priority: {request.priority}</p>
+                <p>Location: {request.location}</p>
+                <p>Date: {new Date(request.date).toLocaleString()}</p>
+                <p>Service Type: {request.serviceRequestType}</p>
+                <p>Transportation Method: {request.TransportationRequest?.method}</p>
+                <p>Number of Patients: {request.TransportationRequest?.numPatients}</p>
+                <p>Comments: {request.comments}</p>
+            </div>
+        );
+    }
+}
+export default RequestCard;
