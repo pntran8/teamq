@@ -20,13 +20,15 @@ body{
 
 @theme {
     --font-family: pt-serif, istok-web, sans-serif ;
-    --color-home-light: #6D9396;
-    --color-home-primary: #7F98BF;
-    --color-home-mid: #1C436D;
-    --color-home-dark: #032E58;
+    --color-home-light-light: #FBF8F3;
+    --color-home-light: #E9EEE8;
+    --color-home-primary: #D2DDD8;
+    --color-home-mid: #9EC3C0;
+    --color-home-dark: #78ABAF;
 
-    --color-other-light: #EBF4F9;
-    --color-other-primary: #9BAED4;
-    --color-other-mid: #032E58;
-    --color-other-dark: #131C3E;
+    --color-other-light: #D0E2E6;
+    --color-other-primary: #9BB8B9;
+    --color-other-mid: #6A9091;
+    --color-other-dark: #101E15;
+    --color-other-dark-light: #444443;
 }
