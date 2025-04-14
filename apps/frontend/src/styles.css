@@ -13,6 +13,6 @@
 }
 
 @theme {
-    --font-family: Atlasi, Poppins, sans-serif ;
-    
+    --font-family-default: Atlasi, sans-serif ;
+    --font-family-Banner:  Quicksand, sans-serif
 }

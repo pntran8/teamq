@@ -71,6 +71,28 @@ const RequestDashboard: React.FC = () => {
 
     console.log("user id in request dashboard is: ", UserID());
 
+    useEffect(() => {
+        const fetchRequestsOnLoad = async () => {
+            try {
+                const serviceRes = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' },
+                });
+                if (serviceRes.ok) {
+                    const updatedRequests = await serviceRes.json();
+                    setRequests(updatedRequests);
+                    setFilteredRequests(updatedRequests);
+                } else {
+                    console.error("Failed to fetch service requests");
+                }
+            } catch (error) {
+                console.error("Error fetching service requests:", error);
+            }
+        };
+        fetchRequestsOnLoad();
+    }, [userID, isAdmin]);
+
+
     const [newRequest, setNewRequest] = useState<Request>({
         name: '',
         status: '',
@@ -231,30 +253,10 @@ const RequestDashboard: React.FC = () => {
             });
         if (serviceRes.ok) {
                 const updatedRequests= await serviceRes.json();
-    /*
-                const equipRes = await fetch('/api/equipmentRequest', {
-                    method: 'GET',
-                    headers: { 'Content-Type': 'application/json' },
-                });
-                if(equipRes.ok) {
-                    const equipRequests = await equipRes.json();
-                    updatedRequests.forEach((request:Request) => {
-                        equipRequests.forEach((eRequest:Request) => {
-                            if (request.id === eRequest.id)
-                            {
-                                request.device = eRequest.device;
-                                request.quantity = eRequest.quantity;
-                            }
-                        })
-                    })
-                }
-*/
-            console.log("updated requests: ", updatedRequests);
                 setRequests(updatedRequests);
                 setFilteredRequests(updatedRequests);
             }
         }
-        console.log("requests is: ", requests);
 
         setNewRequest({
             name: '',
@@ -288,6 +290,11 @@ const RequestDashboard: React.FC = () => {
     /*Functions that deal with filters*/
     const [filteredRequests, setFilteredRequests] = useState<Request[]>([]);
 
+    /*Card functions*/
+    const deleteCard = () => ({
+
+    })
+
     return (
         <div className="min-h-screen p-6 bg-[#f4f5f7] flex gap-6">
             {/* Sidebar Filters */}
@@ -317,7 +324,7 @@ const RequestDashboard: React.FC = () => {
                     {requests.map((request, index) => (
                         <RequestCard
                             key={`${request?.requestID ?? 'req'}-${request?.name ?? index}`}
-                            request={request}
+                            request={request} deleteCard={deleteCard}
                         />
                     ))}
                 </div>

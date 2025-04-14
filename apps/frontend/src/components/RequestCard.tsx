@@ -3,21 +3,32 @@ import type {Request} from '../routes/RequestDashboard.tsx';
 
 interface RequestCardProps {
     request: Request;
+    deleteCard: () => void;
 }
 
-const RequestCard: React.FC<RequestCardProps> = ({ request }) => {
+const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
     if (request.serviceRequestType === 'Equipment') {
         return (
-            <div className="p-4 bg-white rounded-lg shadow-md mb-4">
-                <h3 className="text-xl font-semibold text-[#1A3C7E]">{request.name}</h3>
-                <p>Status: {request.status}</p>
-                <p>Priority: {request.priority}</p>
-                <p>Location: {request.location}</p>
-                <p>Date: {new Date(request.date).toLocaleString()}</p>
-                <p>Service Type: {request.serviceRequestType}</p>
-                <p>Device: {request.EquipmentRequest?.device}</p>
-                <p>Quantity: {request.EquipmentRequest?.quantity}</p>
-                <p>Comments: {request.comments}</p>
+            <div className="flex flex-row p-4 bg-white rounded-lg shadow-md mb-4">
+                <div>
+                    <h3 className="text-xl font-semibold text-[#1A3C7E]">{request.name}</h3>
+                    <p>Status: {request.status}</p>
+                    <p>Priority: {request.priority}</p>
+                    <p>Location: {request.location}</p>
+                    <p>Date: {new Date(request.date).toLocaleString()}</p>
+                    <p>Service Type: {request.serviceRequestType}</p>
+                    <p>Device: {request.EquipmentRequest?.device}</p>
+                    <p>Quantity: {request.EquipmentRequest?.quantity}</p>
+                    <p>Comments: {request.comments}</p>
+                </div>
+                <div>
+                    <button
+                        type={"button"}
+                        onClick={deleteCard}
+                    >
+                        Delete
+                    </button>
+                </div>
             </div>
         );
     }
