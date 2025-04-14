@@ -213,7 +213,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     {newRequest.serviceRequestType === 'Maintenance' && (
                         <>
                             {renderSelect(
-                                'Equipment',
+                                'Broken Item',
                                 'equipment',
                                 newRequest.MaintenanceRequest?.equipment ?? '',
                                 ['Elevator', 'Power', 'Plumbing', 'Lighting'],

@@ -76,7 +76,7 @@ const RequestDashboard: React.FC = () => {
             try {
                 const serviceRes = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`, {
                     method: 'GET',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {'Content-Type': 'application/json'},
                 });
                 if (serviceRes.ok) {
                     const updatedRequests = await serviceRes.json();
