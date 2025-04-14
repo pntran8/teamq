@@ -2,8 +2,8 @@ import React from 'react';
 
 const HomePageFooter = () => {
     return (
-        <div className="bottom-0 bg-home-dark h-16 text-home-light">
-            <h4 className="flex items-center p-5">© 2025 Brigham and Women's Hospital</h4>
+        <div className="bottom-0 bg-[#6D9396] h-14 text-white font-poppins flex items-center justify-start pl-6 text-sm font-semibold">
+            <h4 className="font-bold">© 2025 Brigham and Women's Hospital</h4>
         </div>
     );
 };

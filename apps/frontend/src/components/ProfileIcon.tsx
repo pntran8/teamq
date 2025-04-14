@@ -30,8 +30,8 @@ const ProfileSidebar: React.FC = () => {
         <Dialog.Root open={open} onOpenChange={setOpen}>
             <Dialog.Trigger asChild>
                 <Button variant="ghost" size="icon"
-                        className="rounded-full bg-blue-500 transition hover:bg-blue-700 duration-150">
-                    <User className="w-5 h-5"/>
+                        className="rounded-full bg-black transition hover:bg-neutral-800 duration-150">
+                    <User className="w-5 h-5 text-[#6D9396]"/>
                 </Button>
             </Dialog.Trigger>
 
