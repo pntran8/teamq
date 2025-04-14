@@ -130,7 +130,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
     const overlayP22F3Ref = useRef<any>(null);
     const overlayP22F4Ref = useRef<any>(null);
 
-    // Create RotatedOverlay class outside of the component
+    // creates RotatedOverlay class INSIDE of the component so google is loaded
     class RotatedOverlay extends google.maps.OverlayView {
         private bounds: google.maps.LatLngBounds;
         private imageSrc: string;
@@ -193,10 +193,10 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         }
     }
 
-    // New state to track if we're ready to submit path finding
+    // new state to track if we're ready to submit path finding
     const [readyToSubmit, setReadyToSubmit] = useState<boolean>(false);
 
-    // References for overlays and paths
+    // references for overlays and paths
     const pathPolylineRef = useRef<google.maps.Polyline | null>(null);
     const floorPlanOverlaysRef = useRef<RotatedOverlay[]>([]);
 
@@ -207,7 +207,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         };
     }, []);
 
-    // Clear any existing path polyline
+    // TRIES to clear any existing path polyline
     const clearPathPolyline = useCallback(() => {
         if (pathPolylineRef.current) {
             pathPolylineRef.current.setMap(null);
@@ -215,7 +215,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         }
     }, []);
 
-    // Clear any existing floor plan overlays
+    // TRIES to clear any existing floor plan overlays
     const clearFloorPlanOverlays = useCallback(() => {
         floorPlanOverlaysRef.current.forEach(overlay => {
             overlay.setMap(null);
@@ -223,7 +223,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         floorPlanOverlaysRef.current = [];
     }, []);
 
-    // Clear all routes and visualizations
+    // also tries to clear all routes and visualizations
     const clearAllRoutes = useCallback(() => {
         clearPathPolyline();
         clearFloorPlanOverlays();
@@ -232,7 +232,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         lastRequestRef.current = null;
     }, [clearPathPolyline, clearFloorPlanOverlays]);
 
-    // Function to load floor plan overlays
+    // function: load floor plan overlays
     const loadFloorPlans = useCallback((map: google.maps.Map) => {
         // Clear existing overlays first
         clearFloorPlanOverlays();
@@ -266,17 +266,19 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         console.log("Overlay P20 added", overlayP20Ref.current);
     }, [selectedLocation, selectedDepartment, clearFloorPlanOverlays]);
 
-    // Function to render BFS path
+    // function: render BFS path
     const renderBFSPath = useCallback(async (map: google.maps.Map) => {
         if (!destination || !parkingLotWaypoint || !destinationName) {
             console.log("Missing data for BFS path rendering");
             return;
         }
 
-        clearPathPolyline(); // Clear any existing path
+        clearPathPolyline(); // call to clear any existing path
 
-        // Set appropriate filePath based on location
+        // set filePath based on location
         let filePath = "src/pathfinding/pathfindingNodes.json";
+
+        //@TODO: need to make the chestnut hill stuff
         if (selectedLocation === "Chestnut Hill") {
             filePath = "src/pathfinding/chestnutHillNodes.json";
         }
@@ -288,6 +290,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
             destinationName
         });
 
+        // fetches graph from backend
         try {
             const rawResponse = await fetch('/api/mapping', {
                 method: 'POST',
@@ -296,6 +299,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
+                    //@TODO: is this the things we want to pass in??
                     filePath: filePath,
                     startLat: parkingLotWaypoint.lat,
                     startLong: parkingLotWaypoint.lng,
@@ -321,7 +325,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
                     });
                 }
 
-                // Create and set the polyline
+                // creates and set the polyline
                 const linePath = new google.maps.Polyline({
                     path: coords,
                     geodesic: true,
@@ -341,6 +345,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         }
     }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline]);
 
+    // useEffect to render overlay
     useEffect(() => {
         const map = mapRef.current;
         if (!map) return;
@@ -356,7 +361,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
 
     }, [selectedFloor]);
 
-    // Combined function to update both floor plans and paths
+    // conbined function to update BOTH floor plans and paths... i hope
     const updateMapVisualization = useCallback(() => {
         if (!mapRef.current) return;
 
@@ -365,17 +370,18 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         renderBFSPath(mapRef.current);
     }, [loadFloorPlans, renderBFSPath]);
 
-    // Handle submit button click
+    // handles submit button click
     const handleSubmitPathfinding = useCallback(() => {
         if (mapRef.current && selectedDepartment && selectedLocation) {
-            // Clear any existing paths first
+            // call to clear any existing paths first
             clearPathPolyline();
 
-            // Now update the visualizations
+            // THEN update the visualizations
             updateMapVisualization();
         }
     }, [clearPathPolyline, updateMapVisualization, selectedDepartment, selectedLocation]);
 
+    // on load, load the map lol
     const onLoad = useCallback((map: google.maps.Map) => {
         console.log("Map loaded");
         mapRef.current = map;
@@ -390,6 +396,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         }
     }, [destination]);
 
+    // on unmount, un mount the map and clear the lines
     const onUnmount = useCallback(() => {
         console.log("Map unmounted");
         if (requestTimeoutRef.current) {
@@ -403,6 +410,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         mapRef.current = null;
     }, [clearPathPolyline]);
 
+    // something something routes to the parking lot after
     const waypoints = useMemo((): google.maps.DirectionsWaypoint[] => {
         if (travelMode === 'DRIVING' && parkingLotWaypoint) {
             return [{ location: parkingLotWaypoint, stopover: true }];
@@ -410,6 +418,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         return [];
     }, [travelMode, parkingLotWaypoint]);
 
+    // doing the actual google maps routing
     const shouldFetchDirections = useCallback(() => {
         if (!startPoint || !destination) return false;
         if (requestInProgressRef.current) return false;
@@ -427,6 +436,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
             currentWaypointsString !== lastWaypointsString;
     }, [startPoint, destination, travelMode, waypoints]);
 
+    // another useEffect... this time to set the directions for the map routing
     useEffect(() => {
         if (startPoint && destination && shouldFetchDirections()) {
             setDirectionsError(null);
@@ -442,6 +452,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         }
     }, [startPoint, destination, shouldFetchDirections]);
 
+    // setting locations for the direction mappings
     const directionsCallback = (response: google.maps.DirectionsResult | null, status: google.maps.DirectionsStatus) => {
         if (requestTimeoutRef.current) {
             window.clearTimeout(requestTimeoutRef.current);
@@ -484,53 +495,56 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         }
     };
 
+    // what to do when address submitted
     const handleAddressSubmit = useCallback((address: string) => {
         if (address !== originAddress) {
-            // Clear all existing routes and visualizations when a new address is entered
+            // call to clear all existing routes and visualizations when a new address is entered
+            //@TODO: i don't think this actually works...
             clearAllRoutes();
 
-            // Set the new address
+            // sets the new address
             setOriginAddress(address);
             setStartPoint(address);
         }
     }, [originAddress, clearAllRoutes]);
 
+    // handles the department selection and change
     const handleDepartmentSelect = useCallback((departmentName: string, locationName: string) => {
         console.log("Department selected:", departmentName, locationName);
         const deptLower = departmentName.toLowerCase();
 
-        // First clear existing visualizations
+        // first calls to clear existing visualizations, even tho it DOESN'T WORK PROPERLY @TODO
         clearPathPolyline();
         clearFloorPlanOverlays();
 
         setSelectedDepartment(deptLower);
         setSelectedLocation(locationName);
 
-        // Set parking lot waypoint for the selected location
+        // sets parking lot waypoint for the selected location
         const parkingLot = locationParkingLots[locationName];
         if (parkingLot) {
             setParkingLotWaypoint(parkingLot);
         }
 
-        // Find department entrance
+        // finds department entrance
         const entrance = departmentDestinations[deptLower];
         if (entrance) {
             setDestination(entrance);
 
-            // Set destination name for the internal routing API
+            // sets destination name for the routing API
             const endpointCode = departmentEndpoints[deptLower] || '';
             setDestinationName(endpointCode);
 
-            // Update map center and zoom when department is selected
+            // updates map center and zoom when department is selected
             if (mapRef.current) {
                 mapRef.current.setCenter(entrance);
                 mapRef.current.setZoom(19);
             }
 
-            // Set readyToSubmit to true since we now have a department selected
+            // set readyToSubmit to true since we now have a department selected
             setReadyToSubmit(true);
         } else {
-            // Fallback to location coordinates if no specific entrance is defined
+            // go back to location coordinates if no specific entrance is defined
             const location = locations.find(loc => loc.name === locationName);
             if (location) {
                 setDestination(location.coords);
@@ -540,14 +554,19 @@ const DirectingMap: React.FC = ({isLoaded}) => {
         }
     }, [clearPathPolyline, clearFloorPlanOverlays]);
 
+    // the actual html of this freaking long file
     return (
-        <div className="w-full h-full relative">
+        <div className="w-full h-full absolute inset-0">
+
+            {/*gives the error screen thingy */}
             {directionsError && (
                 <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded z-10 shadow-md">
                     <strong className="font-bold">Error: </strong>
                     <span className="block sm:inline">{directionsError}</span>
                 </div>
             )}
+
+            {/*actually loads the map */}
             <GoogleMap
                 onLoad={onLoad}
                 onUnmount={onUnmount}
@@ -571,6 +590,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
             >
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 
+                {/*this is for the side bar */}
                 <div className="absolute top-0 left-0 h-full z-20 flex items-start">
                     {isSidebarOpen && (
                         <div className="w-64 max-h-full overflow-y-auto bg-white/95 backdrop-blur-md shadow-lg flex flex-col items-center p-4 gap-4 pointer-events-auto">

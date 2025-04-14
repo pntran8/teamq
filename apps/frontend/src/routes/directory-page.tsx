@@ -142,7 +142,7 @@ const DirectoryPage = () => {
     } else {
         console.log("origin address in direcotyr-page: ", originAddress);
         content = (
-            <div className="flex flex-col items-center w-full">
+            <div className="w-full h-full flex-1 flex flex-col">
                 <GoogleMapContainer
                     apiKey={apiKey}
                 />
@@ -152,9 +152,9 @@ const DirectoryPage = () => {
 
 
     return (
-        <div className="bg-other-primary">
+        <div className="bg-other-primary min-h-screen w-full flex flex-col">
             <HomePageHeader />
-            <div className="flex flex-row items-top w-full h-full">
+            <div className="w-full flex-1 flex flex-col">
                 {content}
             </div>
         </div>
