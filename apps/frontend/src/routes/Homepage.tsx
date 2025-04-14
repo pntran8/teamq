@@ -9,7 +9,6 @@ import { UserID } from '../components/UserID';
 const HomePage = () => {
     const {isAuthenticated, user} = useAuth0();
     const navigate = useNavigate();
-    let firstTime:boolean = true;
     const userID = UserID();
 
     const onLoad = () => {
