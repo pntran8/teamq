@@ -28,6 +28,8 @@
         "build": {
             "inputs": ["./env/*"],
             "env": [
+                "REACT_APP_AUTH0_DOMAIN",
+                "REACT_APP_AUTH0_CLIENT_ID",
                 "BACKEND_PORT",
                 "FRONTEND_PORT",
                 "BACKEND_SOURCE",
