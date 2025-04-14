@@ -176,17 +176,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                     />
                                 </div>
                             )}
-                            <div>
-                                <input type="checkbox" id="speaking" value="Speaking" />
-                                <label htmlFor="speaking"> Reading</label>
-                                <br />
-                                <input type="checkbox" id="reading" value="Reading" />
-                                <label htmlFor="reading"> Reading</label>
-                                <br />
-                                <input type="checkbox" id="writing"value="Writing" />
-                                <label htmlFor="writing"> Writing</label>
-                                <br />
-                            </div>
+                            {renderSelect('Preferred Communication Mode', 'commMode', newRequest.InterpreterRequest?.commMode ?? '', ['Speaking', 'Reading', 'Writing'], true)}
                             <div className="text-xs">Created for Iteration 1</div>
                         </>
                     )}
