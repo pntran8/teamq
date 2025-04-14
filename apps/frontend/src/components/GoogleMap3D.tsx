@@ -20,6 +20,12 @@ const GoogleMap3D: React.FC = () => {
     const retryCountRef = useRef(0); 
 
     useEffect(() => {
+        if (apiKey) {
+            console.log("API key already exists, skipping fetch.");
+            return;
+        }
+
+        console.log("Attempting to fetch API key...");
         const fetchApiKey = () => {
             fetch('/api/maps/key')
                 .then(res => {
@@ -60,42 +66,45 @@ const GoogleMap3D: React.FC = () => {
     }, []); 
 
     useEffect(() => {
-        if (!apiKey || isScriptAdded.current || window.google?.maps) {
-            if (apiKey && window.google?.maps && !mapInitialized) {
-                 initializeMap();
-            }
+        if (!apiKey) {
             return;
         }
 
-        window.initMap = () => {
-             console.log("Google Maps API loaded, initializing map...");
-             initializeMap();
-        };
+        if (isScriptAdded.current && window.google?.maps && !mapInitialized) {
+            console.log("Google Maps script already loaded, attempting re-initialization.");
+            initializeMap();
+            return;
+        }
 
-        const script = document.createElement('script');
-        script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&v=alpha&libraries=maps3d,marker&callback=initMap`;
-        script.async = true;
-        script.defer = true;
-        document.head.appendChild(script);
-        isScriptAdded.current = true;
+        if (!isScriptAdded.current && !window.google?.maps) {
+            console.log("Loading Google Maps script...");
+            window.initMap = () => {
+                console.log("Google Maps API loaded via callback, initializing map...");
+                isScriptAdded.current = true;
+                initializeMap();
+            };
+
+            const script = document.createElement('script');
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&v=alpha&libraries=maps3d,marker&callback=initMap`;
+            script.async = true;
+            script.defer = true;
+            script.onerror = () => {
+                console.error("Failed to load Google Maps script!");
+                if (window.initMap) delete window.initMap;
+            };
+            document.head.appendChild(script);
+        } else if (window.google?.maps && !mapInitialized) {
+            console.log("Google Maps script detected, initializing map directly.");
+            isScriptAdded.current = true;
+            initializeMap();
+        }
 
         return () => {
             if (animationFrameIdRef.current) {
                 cancelAnimationFrame(animationFrameIdRef.current);
                 animationFrameIdRef.current = null;
+                console.log("Map animation stopped on cleanup.");
             }
-            const existingScript = document.head.querySelector(`script[src^="https://maps.googleapis.com/maps/api/js?key=${apiKey}"]`);
-            if (existingScript && document.head.contains(existingScript)) { 
-                 try {
-                     document.head.removeChild(existingScript);
-                 } catch (e) {
-                     console.warn("Error removing Google Maps script:", e);
-                 }
-            }
-             if (window.initMap) {
-                 delete window.initMap;
-             }
-            isScriptAdded.current = false; 
         };
     }, [apiKey]); 
 
