@@ -46,7 +46,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request }) => {
                 <p>Date: {new Date(request.date).toLocaleString()}</p>
                 <p>Service Type: {request.serviceRequestType}</p>
                 <p>Equipment: {request.MaintenanceRequest?.equipment}</p>
-                <p>lastFixed: {request.MaintenanceRequest?.lastFixed}</p>
+                <p>lastFixed: {request.MaintenanceRequest?.lastFixed ? new Date(request.MaintenanceRequest.lastFixed).toLocaleString() : 'Error'}</p>
                 <p>Comments: {request.comments}</p>
             </div>
         )

@@ -18,22 +18,26 @@ export type Request = {
     serviceRequestType: RequestType;
     comments: string;
 
-    //Equipment
-    device?: string;
-    quantity?: string;
+    EquipmentRequest?: {
+        device: string;
+        quantity: number;
+    };
 
-    //Interpreter
-    language?: string;
-    commMode?: string;
-    customLanguage?: string;
+    InterpreterRequest?: {
+        language: string;
+        commMode: string;
+        customLanguage?: string;
+    };
 
-    //Transportation
-    method?: string;
-    numPatients?: string;
+    TransportationRequest?: {
+        method: string;
+        numPatients: number;
+    };
 
-    //Maintenance
-    equipment?: string;
-    lastFixed?: string;
+    MaintenanceRequest?: {
+        equipment: string;
+        lastFixed: string;
+    };
 };
 
 export type EquipmentRequest = {
@@ -75,16 +79,25 @@ const RequestDashboard: React.FC = () => {
         date: '',
         serviceRequestType: 'Equipment',
         comments: '',
-
-        device: '',
-        quantity: '',
-        language: '',
-        commMode: '',
-        method: '',
-        numPatients: '',
-        equipment: '',
-        lastFixed: '',
+        EquipmentRequest: {
+            device: '',
+            quantity: 0,
+        },
+        InterpreterRequest: {
+            language: '',
+            commMode: '',
+            customLanguage: '',
+        },
+        TransportationRequest: {
+            method: '',
+            numPatients: 0,
+        },
+        MaintenanceRequest: {
+            equipment: '',
+            lastFixed: '',
+        },
     });
+
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -118,32 +131,32 @@ const RequestDashboard: React.FC = () => {
                 endpoint += '/api/equipmentRequest';
                 fullForm = {
                     ...commonFields,
-                    device: newRequest.device,
-                    quantity: newRequest.quantity,
+                    device: newRequest.EquipmentRequest?.device,
+                    quantity: newRequest.EquipmentRequest?.quantity,
                 };
                 break;
             case 'Interpreter':
                 endpoint += '/api/interpreterRequest';
                 fullForm = {
                     ...commonFields,
-                    language: newRequest.language === 'Other' ? newRequest.customLanguage : newRequest.language,
-                    commMode: newRequest.commMode
+                    language: newRequest.InterpreterRequest?.language === 'Other' ? newRequest.InterpreterRequest?.customLanguage : newRequest.InterpreterRequest?.language,
+                    commMode: newRequest.InterpreterRequest?.commMode
                 };
                 break;
             case 'Transportation':
                 endpoint += '/api/transportationRequest';
                 fullForm = {
                     ...commonFields,
-                    method: newRequest.method,
-                    numPatients: newRequest.numPatients,
+                    method: newRequest.TransportationRequest?.method,
+                    numPatients: newRequest.TransportationRequest?.numPatients,
                 };
                 break;
             case 'Maintenance':
                 endpoint += '/api/maintenanceRequest';
                 fullForm = {
                     ...commonFields,
-                    equipment: newRequest.equipment,
-                    lastFixed: newRequest.lastFixed,
+                    equipment: newRequest.MaintenanceRequest?.equipment,
+                    lastFixed: newRequest.MaintenanceRequest?.lastFixed,
                 };
                 break;
         }
@@ -195,14 +208,23 @@ const RequestDashboard: React.FC = () => {
             date: '',
             serviceRequestType: 'Equipment',
             comments: '',
-            device: '',
-            quantity: '',
-            language: '',
-            commMode: '',
-            method: '',
-            numPatients: '',
-            equipment: '',
-            lastFixed: '',
+            EquipmentRequest: {
+                device: '',
+                quantity: 0,
+            },
+            InterpreterRequest: {
+                language: '',
+                commMode: '',
+                customLanguage: '',
+            },
+            TransportationRequest: {
+                method: '',
+                numPatients: 0,
+            },
+            MaintenanceRequest: {
+                equipment: '',
+                lastFixed: '',
+            },
         });
         setOpen(false);
     };
