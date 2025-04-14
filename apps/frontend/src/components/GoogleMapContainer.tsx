@@ -7,18 +7,10 @@ const libraries: ("marker" | "places")[] = ['marker', 'places'];
 
 interface MapContainerProps {
     apiKey: string;
-    originAddress: string | null;
-    finalDestination: google.maps.LatLngLiteral;
-    parkingLotCoords: google.maps.LatLngLiteral;
-    handleAddressSubmit: (address: string) => void;
 }
 
 const GoogleMapContainer: React.FC<MapContainerProps> = ({
-                                                             apiKey,
-                                                             originAddress,
-                                                             finalDestination,
-                                                             parkingLotCoords,
-                                                             handleAddressSubmit,
+                                                             apiKey
                                                          }) => {
     const { isLoaded, loadError } = useJsApiLoader({
         googleMapsApiKey: apiKey,
@@ -47,11 +39,6 @@ const GoogleMapContainer: React.FC<MapContainerProps> = ({
         <>
             <div className="h-[calc(100vh-200px)] w-full p-5">
                 <DirectingMap
-                    startPoint={originAddress}
-                    destination={finalDestination}
-                    parkingLotWaypoint={parkingLotCoords}
-                    isLoaded={isLoaded}
-                    handleAddressSubmit={handleAddressSubmit}
                 />
             </div>
         </>

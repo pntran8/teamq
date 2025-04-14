@@ -29,6 +29,14 @@ const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
     pharmacy: rightEntrance1Coords,
     specialty: rightEntrance2Coords,
 };
+const departmentEndpoints = {
+    imaging: "AD",
+    urgent: "AE",
+    phlebotomy: "AF",
+    pharmacy: "AG",
+    specialty: "AH",
+    wards: "AI"
+};
 const defaultDestination = leftEntranceCoords;
 
 const DirectoryPage = () => {
@@ -37,6 +45,7 @@ const DirectoryPage = () => {
     const [loadingState, setLoadingState] = useState<'idle' | 'fetching' | 'error'>('idle');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [selectedDepartment, setSelectedDepartment] = useState<string>('');
+    const [selectedEndpointName, setSelectedEndpointName] = useState<string>('');
 
     useEffect(() => {
         const cachedData = localStorage.getItem('mapsApiKeyData');
@@ -101,11 +110,6 @@ const DirectoryPage = () => {
         }
     }, [originAddress]);
 
-
-    const handleDepartmentChange = useCallback((departmentValue: string) => {
-        setSelectedDepartment(departmentValue);
-    }, []);
-
     const finalDestination = useMemo(() => {
         return departmentDestinations[selectedDepartment] || defaultDestination;
     }, [selectedDepartment]);
@@ -136,29 +140,22 @@ const DirectoryPage = () => {
             </div>
         );
     } else {
+        console.log("origin address in direcotyr-page: ", originAddress);
         content = (
             <div className="flex flex-col items-center w-full">
                 <GoogleMapContainer
                     apiKey={apiKey}
-                    originAddress={originAddress}
-                    finalDestination={finalDestination}
-                    parkingLotCoords={parkingLotCoords}
-                    handleAddressSubmit={handleAddressSubmit}
                 />
             </div>
         );
     }
 
-    console.log("content: ", content);
 
     return (
         <div className="bg-other-primary">
             <HomePageHeader />
             <div className="flex flex-row items-top w-full h-full">
-
-                <div className={"w-4/5"}>
-                    <DirectoryTabs toHospital={content}/>
-                </div>
+                {content}
             </div>
         </div>
     );
