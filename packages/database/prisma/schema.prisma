@@ -30,6 +30,7 @@ model ServiceRequest {
   comments   String
   employee   Employee @relation(fields: [employeeID], references: [eid])
   employeeID Int
+  serviceRequestType String
 
   EquipmentRequest      EquipmentRequest?
   InterpreterRequest    InterpreterRequest?

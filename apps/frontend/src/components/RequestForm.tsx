@@ -30,8 +30,9 @@ const RequestForm: React.FC<RequestFormProps> = ({
                 className="w-full p-2 mt-1 border border-gray-300 rounded-md"
                 required={required}
             >
-                <option value="">Select {label}</option>
-                {options.map((option) => (
+                <option value="">Select {label}</option>{options
+                .filter((opt) => opt !== undefined && opt !== null)
+                .map((option, index) => (
                     <option key={option} value={option}>
                         {option}
                     </option>
@@ -47,7 +48,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
             <form onSubmit={handleSubmitForm}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-                    {/* Requestor Name */}
+                    {/* Name */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700">Full Name</label>
                         <input
@@ -74,13 +75,13 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     </div>
 
                     {/* Service Request Type */}
-                    {renderSelect('Service Request Type', 'serviceRequestType', newRequest.serviceRequestType, ['Equipment', 'Interpreter'], true)}
+                    {renderSelect('Service Request Type', 'serviceRequestType', newRequest.serviceRequestType, ['Equipment', 'Interpreter', 'Transportation', 'Maintenance'], true)}
 
                     {/* Date */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700">Date</label>
                         <input
-                            type="date"
+                            type="datetime-local"
                             name="date"
                             value={newRequest.date}
                             onChange={handleInputChange}
@@ -95,39 +96,36 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     {/* Status */}
                     {renderSelect('Status', 'status', newRequest.status, ['Unassigned', 'Assigned', 'Working', 'Done'], true)}
 
-                    {/* Device */}
+                    {/* Equipment */}
                     {newRequest.serviceRequestType === 'Equipment' && (
-                        renderSelect(
-                        'Device', 'device', newRequest.device, ['Oxygen Mask', 'Wheelchair', 'Bed', 'Crutches', 'Ambulance'], false)}
-                        renderSelect(
-                        'Quantity', 'quantity', newRequest.quantity, [], false)}
-                    )
-
-                    {/* Language */}
-                    {newRequest.serviceRequestType === 'Interpreter' && (
                         <>
-                            {renderSelect('Language', 'language', newRequest.language, ['English', 'Spanish', 'Portuguese', 'Mandarin', 'Haitian Creole', 'Other'], true)}
-
-                            {newRequest.language === 'Other' && (
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700">Custom Language</label>
-                                    <input
-                                        type="text"
-                                        name="customLanguage"
-                                        value={newRequest.customLanguage || ''}
-                                        onChange={handleInputChange}
-                                        className="w-full p-2 mt-1 border border-gray-300 rounded-md"
-                                        placeholder="Enter custom language"
-                                    />
-                                </div>
+                            {renderSelect(
+                                'Device',
+                                'device',
+                                newRequest.device ?? '',
+                                ['Oxygen Mask', 'Wheelchair', 'Bed', 'Crutches', 'Ambulance'],
+                                true
                             )}
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700">Quantity</label>
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    value={newRequest.quantity || ''}
+                                    onChange={handleInputChange}
+                                    className="w-full p-2 mt-1 border border-gray-300 rounded-md"
+                                    placeholder="Enter Quantity"
+                                    required
+                                />
+                            </div>
                         </>
                     )}
 
-                    {/* Language */}
+                    {/* Interpreter */}
                     {newRequest.serviceRequestType === 'Interpreter' && (
                         <>
-                            {renderSelect('Language', 'language', newRequest.language, ['English', 'Spanish', 'Portuguese', 'Mandarin', 'Haitian Creole', 'Other'], true)}
+                            {renderSelect('Language', 'language', newRequest.language ?? '', ['English', 'Spanish', 'Portuguese', 'Mandarin', 'Haitian Creole', 'Other'], true)}
 
                             {newRequest.language === 'Other' && (
                                 <div>
@@ -139,30 +137,46 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                         onChange={handleInputChange}
                                         className="w-full p-2 mt-1 border border-gray-300 rounded-md"
                                         placeholder="Enter custom language"
+                                        required
                                     />
                                 </div>
                             )}
+                            {renderSelect('Communication Mode', 'commMode', newRequest.commMode ?? '', ['Speaking', 'Reading', 'Writing'], true)}
+                        </>
+                    )}
+
+                    {/* Transportation */}
+                    {newRequest.serviceRequestType === 'Transportation' && (
+                        <>
+                            {renderSelect('Method', 'method', newRequest.method ?? '', ['Helicopter', 'Ambulance', 'Wheelchair Van', 'Plane'], true)}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700">Number of Patients</label>
+                                <input
+                                    type="number"
+                                    name="numPatients"
+                                    value={newRequest.numPatients || ''}
+                                    onChange={handleInputChange}
+                                    className="w-full p-2 mt-1 border border-gray-300 rounded-md"
+                                    placeholder="Number Of Patients"
+                                    required
+                                />
+                            </div>
                         </>
                     )}
 
                     {/* Maintenance */}
                     {newRequest.serviceRequestType === 'Maintenance' && (
                         <>
-                            {renderSelect('Language', 'language', newRequest.language, ['English', 'Spanish', 'Portuguese', 'Mandarin', 'Haitian Creole', 'Other'], true)}
-
-                            {newRequest.language === 'Other' && (
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700">Custom Language</label>
-                                    <input
-                                        type="text"
-                                        name="customLanguage"
-                                        value={newRequest.customLanguage || ''}
-                                        onChange={handleInputChange}
-                                        className="w-full p-2 mt-1 border border-gray-300 rounded-md"
-                                        placeholder="Enter custom language"
-                                    />
-                                </div>
-                            )}
+                            {renderSelect('Equipment', 'equipment', newRequest.equipment ?? '', ['Elevator', 'Power', 'Plumbing', 'Lighting'], true)}
+                            <label className="block text-sm font-medium text-gray-700">Last Fixed</label>
+                            <input
+                                type="datetime-local"
+                                name="lastFixed"
+                                value={newRequest.lastFixed ?? ''}
+                                onChange={handleInputChange}
+                                className="w-full p-2 mt-1 border border-gray-300 rounded-md"
+                                required
+                            />
                         </>
                     )}
 

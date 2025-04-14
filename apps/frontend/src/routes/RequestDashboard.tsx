@@ -23,6 +23,7 @@ export type Request = {
     //Interpreter
     language?: string;
     commMode?: string;
+    customLanguage?: string;
 
     //Transportation
     method?: string;
@@ -32,6 +33,29 @@ export type Request = {
     equipment?: string;
     lastFixed?: string;
 };
+
+export type EquipmentRequest = {
+    device?: string;
+    quantity?: string;
+}
+
+export type InterpreterRequest = {
+    language?: string;
+    commMode?: string;
+    customLanguage?: string;
+}
+
+export type TransportationRequest = {
+    //Transportation
+    method?: string;
+    numPatients?: string;
+
+}
+
+export type MaintenanceRequest = {
+    equipment?: string;
+    lastFixed?: string;
+}
 
 const RequestDashboard: React.FC = () => {
     const [requests, setRequests] = useState<Request[]>([]);
@@ -95,8 +119,8 @@ const RequestDashboard: React.FC = () => {
                 endpoint = '/api/interpreterRequest';
                 fullForm = {
                     ...commonFields,
-                    language: newRequest.language,
-                    commMode: newRequest.commMode,
+                    language: newRequest.language === 'Other' ? newRequest.customLanguage : newRequest.language,
+                    commMode: newRequest.commMode
                 };
                 break;
             case 'Transportation':
@@ -124,14 +148,32 @@ const RequestDashboard: React.FC = () => {
         });
 
         if (response.ok) {
-            const res = await fetch('/api/serviceRequest', {
+            const serviceRes = await fetch('/api/serviceRequest', {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' },
             });
-            if (res.ok) {
-                const updatedRequests = await res.json();
+            if (serviceRes.ok) {
+                const updatedRequests= await serviceRes.json();
+    /*
+                const equipRes = await fetch('/api/equipmentRequest', {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' },
+                });
+                if(equipRes.ok) {
+                    const equipRequests = await equipRes.json();
+                    updatedRequests.forEach((request:Request) => {
+                        equipRequests.forEach((eRequest:Request) => {
+                            if (request.id === eRequest.id)
+                            {
+                                request.device = eRequest.device;
+                                request.quantity = eRequest.quantity;
+                            }
+                        })
+                    })
+                }
+*/
                 setRequests(updatedRequests);
-                //setFilteredRequests(updatedRequests);
+                setFilteredRequests(updatedRequests);
             }
         }
 
@@ -162,9 +204,7 @@ const RequestDashboard: React.FC = () => {
     return (
         <div className="min-h-screen p-6 bg-[#f4f5f7] flex gap-6">
             {/* Sidebar Filters */}
-            <RequestFilter requests={requests} filteredRequests={filteredRequests}>
-
-            </RequestFilter>
+            <RequestFilter requests={requests} filteredRequests={filteredRequests} setFilteredRequests={setFilteredRequests}/>
 
             {/* Main Content */}
             <div className="w-full">
@@ -186,10 +226,12 @@ const RequestDashboard: React.FC = () => {
                         </DialogPrimitive.Content>
                     </DialogPrimitive.Root>
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {filteredRequests.map((request) => (
-                        <RequestCard key={`${request.id}-${request.name}`} request={request} />
+                <div className="bg-gray-800 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {requests.map((request, index) => (
+                        <RequestCard
+                            key={`${request?.id ?? 'req'}-${request?.name ?? index}`}
+                            request={request}
+                        />
                     ))}
                 </div>
             </div>

@@ -1,18 +1,25 @@
 import React, { useEffect, useState } from 'react';
-import {Request} from "../routes/RequestDashboard.tsx";
+import type {Request} from '../routes/RequestDashboard.tsx';
 
 type RequestFilterProps = {
     requests: Request[];
     filteredRequests: Request[];
+    setFilteredRequests: (filters: Request[]) => void;
 };
 
-const RequestFilter: React.FC<RequestFilterProps> = ({requests},{filteredRequests}) => {
+const RequestFilter: React.FC<RequestFilterProps> = ({requests,filteredRequests,setFilteredRequests}) => {
 
     const [filters, setFilters] = useState({
-        status: [] as string[],
-        serviceRequestType: [] as string[],
-        startDate: '',
-        endDate: ''
+            status: [] as string[],
+            serviceRequestType: [] as string[],
+            startDate: '',
+            endDate: ''
+        }
+    );
+
+    const [selectedValues, setSelectedValues] = useState({
+        status: filters.status,
+        serviceRequestType: filters.serviceRequestType,
     });
 
     const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -39,7 +46,6 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests},{filteredRequest
             startDate: '',
             endDate: ''
         });
-        applyFilters();
     };
 
     const applyFilters = () => {
@@ -58,7 +64,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests},{filteredRequest
             filtered = filtered.filter((r) => new Date(r.date) <= new Date(filters.endDate));
         }
 
-        filteredRequests = filtered;
+        setFilteredRequests(filtered);
     };
 
     return (
@@ -74,6 +80,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests},{filteredRequest
                                     type="checkbox"
                                     name="status"
                                     value={status}
+                                    checked={selectedValues.status.includes(status)}
                                     onChange={handleCheckboxChange}
                                     className="mr-2"
                                 />
@@ -87,12 +94,13 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests},{filteredRequest
                 <details className="mb-4">
                     <summary className="cursor-pointer font-medium text-gray-700">Service Type</summary>
                     <div className="mt-2 space-y-1">
-                        {['Equipment', 'Interpreter'].map((type) => (
+                        {['Equipment', 'Interpreter', 'Transportation', 'Maintenance'].map((type) => (
                             <label key={type} className="block text-sm">
                                 <input
                                     type="checkbox"
                                     name="serviceRequestType"
                                     value={type}
+                                    checked={selectedValues.serviceRequestType.includes(type)}
                                     onChange={handleCheckboxChange}
                                     className="mr-2"
                                 />
@@ -105,29 +113,30 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests},{filteredRequest
                 {/* Date Range */}
                 <details className="mb-4">
                     <summary className="cursor-pointer font-medium text-gray-700">Date Range</summary>
-                    <div className="mt-2 space-y-2">
-                        <label className="block text-sm">
-                            Start Date
-                            <input
-                                type="date"
-                                name="startDate"
-                                value={filters.startDate}
-                                onChange={handleDateChange}
-                                className="w-full mt-1 p-1 border border-gray-300 rounded-md"
-                            />
-                        </label>
-                        <label className="block text-sm">
-                            End Date
-                            <input
-                                type="date"
-                                name="endDate"
-                                value={filters.endDate}
-                                onChange={handleDateChange}
-                                className="w-full mt-1 p-1 border border-gray-300 rounded-md"
-                            />
-                        </label>
-                    </div>
-                </details>
+                        <div className="mt-2 space-y-2">
+                            <label className="block text-sm">
+                                Start Date
+                                <input
+                                    type="date"
+                                    name="startDate"
+                                    value={filters.startDate}
+                                    onChange={handleDateChange}
+                                    className="w-full mt-1 p-1 border border-gray-300 rounded-md"
+                                />
+                            </label>
+                            <label className="block text-sm">
+                                End Date
+                                <input
+                                    type="date"
+                                    name="endDate"
+                                    min={filters.startDate || undefined}
+                                    value={filters.endDate}
+                                    onChange={handleDateChange}
+                                    className="w-full mt-1 p-1 border border-gray-300 rounded-md"
+                                />
+                            </label>
+                        </div>
+                    </details>
                 <button
                     onClick={applyFilters}
                     className="w-full mt-2 bg-red-500 text-white p-2 rounded-md hover:bg-green-600 transition"

@@ -15,6 +15,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-08-20 12:30:40'),
                         comments: 'New requirement for dept',
+                        serviceRequestType: 'Equipment',
                         EquipmentRequest: {
                             create: {
                                 device: 'EKG machine',
@@ -28,6 +29,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-09-14 01:15:35'),
                         comments: 'Need backups',
+                        serviceRequestType: 'Equipment',
                         EquipmentRequest: {
                             create: {
                                 device: 'Endoscope',
@@ -41,6 +43,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-08-20 12:30:40'),
                         comments: 'Interpreter needed',
+                        serviceRequestType: 'Interpreter',
                         InterpreterRequest: {
                             create: {
                                 language: 'Spanish',
@@ -66,6 +69,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2025-03-04 04:24:01'),
                         comments: 'New wing opening',
+                        serviceRequestType: 'Equipment',
                         EquipmentRequest: {
                             create: {
                                 device: 'MRI',
@@ -79,6 +83,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2025-01-27 06:56:10'),
                         comments: 'One missing',
+                        serviceRequestType: 'Equipment',
                         EquipmentRequest: {
                             create: {
                                 device: 'X-ray machine',
@@ -92,6 +97,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-08-20 12:30:40'),
                         comments: 'Interpreter needed',
+                        serviceRequestType: 'Interpreter',
                         InterpreterRequest: {
                             create: {
                                 language: 'Spanish',
@@ -117,6 +123,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-11-03 09:14:20'),
                         comments: '5 recently broken',
+                        serviceRequestType: 'Equipment',
                         EquipmentRequest: {
                             create: {
                                 device: 'Lead Apron',
@@ -130,6 +137,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-12-31 02:12:05'),
                         comments: 'Running low',
+                        serviceRequestType: 'Equipment',
                         EquipmentRequest: {
                             create: {
                                 device: 'Medical Gown',
@@ -143,6 +151,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-08-20 12:30:40'),
                         comments: 'Interpreter needed',
+                        serviceRequestType: 'Interpreter',
                         InterpreterRequest: {
                             create: {
                                 language: 'Portuguese',
@@ -168,6 +177,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2025-02-10 12:36:40'),
                         comments: 'Running low',
+                        serviceRequestType: 'Equipment',
                         EquipmentRequest: {
                             create: {
                                 device: 'Medical Gown',
@@ -181,6 +191,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-06-01 08:46:14'),
                         comments: 'Told by boss',
+                        serviceRequestType: 'Equipment',
                         EquipmentRequest: {
                             create: {
                                 device: 'Defibrillator',
@@ -194,6 +205,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-06-30 02:23:10'),
                         comments: 'Urgently need more',
+                        serviceRequestType: 'Equipment',
                         EquipmentRequest: {
                             create: {
                                 device: 'Ventilator',
@@ -219,6 +231,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2025-04-02 09:45:26'),
                         comments: 'Many new patients',
+                        serviceRequestType: 'Equipment',
                         EquipmentRequest: {
                             create: {
                                 device: 'Catheter',
@@ -232,6 +245,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2025-02-12 12:30:40'),
                         comments: 'Interpreter needed',
+                        serviceRequestType: 'Interpreter',
                         InterpreterRequest: {
                             create: {
                                 language: 'Mandarin',
@@ -245,6 +259,7 @@ async function main() {
                         status: 'Unassigned',
                         date: new Date('2024-06-05 01:30:40'),
                         comments: 'Interpreter needed',
+                        serviceRequestType: 'Interpreter',
                         InterpreterRequest: {
                             create: {
                                 language: 'Vietnamese',

@@ -8,12 +8,11 @@ dotenv.config();
 
 import employeeRouter from "./routes/Employee.ts";
 import assignedRouter from "./routes/Assigned.ts";
-import requestsRouter from "./routes/ServiceRequest.ts";
 import directoryRouter from "./routes/Directory.ts";
-import interpreterRequest from "./routes/InterpreterRequest.ts";
-import equipmentRequest from "./routes/EquipmentRequest.ts";
-import transportationRequest from "./routes/TransportationRequest.ts";
-import maintenanceRequest from "./routes/MaintenanceRequest.ts";
+import InterpreterRequest from "./routes/InterpreterRequest.ts";
+import EquipmentRequest from "./routes/EquipmentRequest.ts";
+import TransportationRequest from "./routes/TransportationRequest.ts";
+import MaintenanceRequest from "./routes/MaintenanceRequest.ts";
 import serviceRequest from "./routes/ServiceRequest.ts";
 import { API_ROUTES } from "common/src/constants.ts";
 
@@ -45,10 +44,10 @@ app.use(cookieParser()); // Cookie parser
 // won't be reached by the default proxy and prod setup
 app.use(API_ROUTES.EMPLOYEE, employeeRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
-app.use(API_ROUTES.INTERPRETERREQUEST, interpreterRequest);
-app.use(API_ROUTES.EQUIPMENTREQUEST, equipmentRequest);
-app.use(API_ROUTES.MAINTTENANCEREQUEST, maintenanceRequest);
-app.use(API_ROUTES.TRANSPORTATIONREQUEST, transportationRequest);
+app.use(API_ROUTES.INTERPRETERREQUEST, InterpreterRequest);
+app.use(API_ROUTES.EQUIPMENTREQUEST, EquipmentRequest);
+app.use(API_ROUTES.MAINTTENANCEREQUEST, MaintenanceRequest);
+app.use(API_ROUTES.TRANSPORTATIONREQUEST, TransportationRequest);
 app.use(API_ROUTES.SERVICEREQUEST, serviceRequest);
 app.use(API_ROUTES.DIRECTORY, directoryRouter);
 

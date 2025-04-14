@@ -46,35 +46,15 @@ const App: React.FC = () => {
         setSubmittedData(prevData => [...prevData, data]);
     };
 
-    const handleInterpreterSubmit = (data: InterpreterFormData) => {
-        //For saving data to database
-        fetch("http://localhost:3001/api/interpreter", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        })
-            .then((response) => response.json())
-            .then((formInfo) => {
-                console.log("Interpreter request submitted successfully:", formInfo);
-                //For fetching data from database for display
-                return fetch("http://localhost:3001/api/interpreter", {
-                    method: "GET",
-                    headers: {
-                        "Content-Type": "application/json",
-                    }
-                });
-            })
-            .then((response) => response.json())
-            .then((fetchedRequests) => {
-                console.log("Interpreter requests fetched successfully:", fetchedRequests);
-                setInterpreterData(fetchedRequests);
-            })
-            .catch((error) => {
-                console.error("Error with request:", error);
-            });
-    };
+    const handleInterpreterSubmit = async (data: InterpreterFormData) => {
+        const response = await fetch('/api/serviceRequest', {
+            method: 'GET',
+            headers: {'Content-Type': 'application/json'},
+        });
+        if (response.ok) {
+            const requests = await response.json();
+        }
+    }
 
     return (
         <Router>
@@ -89,7 +69,7 @@ const App: React.FC = () => {
                 <Route path="/interpreter-submissions" element={<SubmittedInterpreterRequests />} />
                 <Route path="/service-requests" element={<ServiceRequestsPage />} />
                 <Route path="/ContactUs" element={<ContactUs />} />
-                <Route path="/dashboard" element={<RequestDashboard />} />
+                <Route path="/dashboard" element={<RequestDashboard/>} />
             </Routes>
         </Router>
     );
