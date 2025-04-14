@@ -1,6 +1,8 @@
 import React from "react";
 import HomePageHeader from "../components/home-page-header";
 import "@fontsource/poppins";
+//import './styles.css';
+
 import { FaMapMarkerAlt, FaPhoneAlt } from "react-icons/fa";
 import {
   Card,
@@ -17,10 +19,10 @@ const ContactUs = () => {
             <HomePageHeader isAdmin={false} className="h-[40px]" />
 
             {/* Header Section */}
-            <section className="bg-[#6D9396] text-white py-1 px-4 text-center">
+            <section className="bg-[#6D9396] text-[white] py-1 px-4 text-center">
                 <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
                     <div className="md:w-1/2 flex flex-col items-center text-center">
-                        <Typography variant="h2" className="mb-4 text-white font-poppins">
+                        <Typography variant="h2" className="mb-4 text-[#121E14] font-pt-serif">
                             Contact Us
                         </Typography>
                         <Typography variant="paragraph" className="max-w-xl font-poppins">

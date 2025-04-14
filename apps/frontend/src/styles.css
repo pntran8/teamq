@@ -1,5 +1,11 @@
 @import 'tailwindcss';
+@import '@fontsource/pt-serif';
+@import '@fontsource/istok-web';
 
+
+body{
+    font-family: 'PT Serif', 'Istok Web', sans-serif;
+}
 :root {
     background-color: #ffffff;
     font-size: 18px;
@@ -13,8 +19,8 @@
 }
 
 @theme {
-    --font-family: Atlasi, Poppins, sans-serif ;
-    --color-home-light: #CCDAFF;
+    --font-family: pt-serif, istok-web, sans-serif ;
+    --color-home-light: #6D9396;
     --color-home-primary: #7F98BF;
     --color-home-mid: #1C436D;
     --color-home-dark: #032E58;

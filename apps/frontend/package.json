@@ -14,7 +14,11 @@
     "dependencies": {
         "@auth0/auth0-react": "^2.1.1",
         "@floating-ui/dom": "^1.6.13",
+        "@fontsource-variable/quicksand": "^5.2.6",
+        "@fontsource/inria-sans": "^5.2.5",
+        "@fontsource/istok-web": "^5.2.5",
         "@fontsource/poppins": "^5.2.5",
+        "@fontsource/pt-serif": "^5.2.5",
         "@fontsource/quicksand": "^5.2.6",
         "@material-tailwind/react": "^2.1.10",
         "@radix-ui/react-dialog": "^1.1.6",
