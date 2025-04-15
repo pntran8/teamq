@@ -40,7 +40,7 @@ const ContactUs = () => {
                             <img
                                 src="/BHBuilding.svg"
                                 alt="Brigham Building"
-                                className="w-full h-auto object-cover rounded-lg"
+                                className="w-full h-full object-cover "
                             />
                         </div>
                     </div>

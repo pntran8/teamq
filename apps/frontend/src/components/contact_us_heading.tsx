@@ -11,7 +11,7 @@ const HomePageHeader = () => {
             {/* Logo on the left */}
             <Link to="/">
                 <img src="/Group_2.svg" alt="logo"
-                     className="h-6.5 cursor-pointer" />
+                     className="h-7 cursor-pointer" />
             </Link>
 
             {/* Nav buttons in the center */}
