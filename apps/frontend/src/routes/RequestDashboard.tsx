@@ -72,7 +72,6 @@ const RequestDashboard: React.FC = () => {
     const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
     console.log("raw is admin BEFORE useeffect: ", rawIsAdmin);
 
-    const [userID, setUserID] = useState('');
     const [hasFetched, setHasFetched] = useState(false);
 
     useEffect(() => {
@@ -84,10 +83,11 @@ const RequestDashboard: React.FC = () => {
 
 // Only fetch when isAdmin is resolved
     useEffect(() => {
-        if (isAdmin !== null) {
+        if ((rawIsAdmin !== null)) {
+            console.log("raw user id", rawUserID);
             const fetchRequests = async () => {
                 try {
-                    const res = await fetch(`/api/serviceRequest?isAdmin=${rawIsAdmin}&eid=${userID}`, {
+                    const res = await fetch(`/api/serviceRequest?isAdmin=${rawIsAdmin}&eid=${rawUserID}`, {
                         method: 'GET',
                         headers: {'Content-Type': 'application/json'},
                     });
@@ -112,7 +112,7 @@ const RequestDashboard: React.FC = () => {
             fetchRequests();
             setHasFetched(true);
         }
-    }, [userID, isAdmin, hasFetched]);
+    }, [rawUserID, rawIsAdmin, hasFetched]);
 
     const [newRequest, setNewRequest] = useState<Request>({
         name: '',
@@ -216,7 +216,7 @@ const RequestDashboard: React.FC = () => {
             status: newRequest.status,
             date: newRequest.date,
             comments: newRequest.comments,
-            employeeID: userID,
+            employeeID: rawUserID,
         };
 
         let endpoint = 'http://localhost:3001';
@@ -265,7 +265,7 @@ const RequestDashboard: React.FC = () => {
         console.log("response is: ", response);
 
         if (response.ok) {
-            const serviceRes = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`, {
+            const serviceRes = await fetch(`/api/serviceRequest?isAdmin=${rawIsAdmin}&eid=${rawUserID}`, {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' },
             });
