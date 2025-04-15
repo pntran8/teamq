@@ -69,7 +69,9 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                     <p>Date: {new Date(request.date).toLocaleString()}</p>
                     <p>Service Type: {request.serviceRequestType}</p>
                     <p>Equipment: {request.MaintenanceRequest?.equipment}</p>
-                    <p>Last Fixed: {request.MaintenanceRequest?.lastFixed ? new Date(request.MaintenanceRequest.lastFixed).toLocaleString() : 'Error'}</p>
+                    <p className="whitespace-nowrap">
+                        Last Fixed: {request.MaintenanceRequest?.lastFixed ? new Date(request.MaintenanceRequest.lastFixed).toLocaleString() : 'Error'}
+                    </p>
                     <p>Comments: {request.comments}</p>
                 </div>
                 <div className="w-1/4">
