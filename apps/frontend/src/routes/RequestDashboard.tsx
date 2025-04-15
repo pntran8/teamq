@@ -69,48 +69,49 @@ const RequestDashboard: React.FC = () => {
     const [requests, setRequests] = useState<Request[]>([]);
     const rawUserID = UserID(); // assumed to be a string
     const rawIsAdmin = useAdminState(); // assumed to be initially undefined/null/false before resolving
+    const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+    console.log("raw is admin BEFORE useeffect: ", rawIsAdmin);
 
     const [userID, setUserID] = useState('');
-    const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
     const [hasFetched, setHasFetched] = useState(false);
 
-// Wait for userID and isAdmin to resolve
     useEffect(() => {
-        if (rawUserID) setUserID(rawUserID);
-        console.log("-----raw is admin: ", rawIsAdmin);
-        if (typeof rawIsAdmin === 'boolean') setIsAdmin(rawIsAdmin);
-        console.log("is admin after setisadmin: ", isAdmin);
-    }, [rawUserID, rawIsAdmin]);
+        if (rawIsAdmin !== null) {
+            console.log("resolved rawIsAdmin:", rawIsAdmin);
+            setIsAdmin(rawIsAdmin);
+        }
+    }, [rawIsAdmin]);
 
 // Only fetch when isAdmin is resolved
     useEffect(() => {
-        if (!userID || isAdmin === null) return;
+        if (isAdmin !== null) {
+            const fetchRequests = async () => {
+                try {
+                    const res = await fetch(`/api/serviceRequest?isAdmin=${rawIsAdmin}&eid=${userID}`, {
+                        method: 'GET',
+                        headers: {'Content-Type': 'application/json'},
+                    });
 
-        const fetchRequests = async () => {
-            try {
-                const res = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`, {
-                    method: 'GET',
-                    headers: { 'Content-Type': 'application/json' },
-                });
-
-                if (res.ok) {
-                    const data = await res.json();
-                    if (Array.isArray(data)) {
-                        setRequests(data);
-                        setFilteredRequests(data);
-                        //setHasFetched(true);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data)) {
+                            setRequests(data);
+                            setFilteredRequests(data);
+                            //setHasFetched(true);
+                        } else {
+                            console.warn('Unexpected response:', data);
+                        }
                     } else {
-                        console.warn('Unexpected response:', data);
+                        console.error('Fetch failed');
                     }
-                } else {
-                    console.error('Fetch failed');
+                } catch (err) {
+                    console.error('Fetch error:', err);
                 }
-            } catch (err) {
-                console.error('Fetch error:', err);
-            }
-        };
+            };
 
-        fetchRequests();
+            fetchRequests();
+            setHasFetched(true);
+        }
     }, [userID, isAdmin, hasFetched]);
 
     const [newRequest, setNewRequest] = useState<Request>({
