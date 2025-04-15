@@ -45,9 +45,10 @@ model InterpreterRequest {
 }
 
 model Nodes {
-  name String @id
-  lat  Float
-  leng Float
+  name        String   @id
+  lat         Float
+  lng         Float
+  connections String[]
 }
 
 model Directory {

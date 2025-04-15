@@ -2,6 +2,7 @@ import express, { Router, Request, Response } from 'express';
 import { bfs } from '../pathfinding/BFS.ts';
 import { Point } from '../pathfinding/Point.ts';
 import { parsePointsFromFile } from '../pathfinding/parsePointsFromFile.ts';
+import {Graph} from "../pathfinding/Graph.ts";
 const router: Router = express.Router();
 
 //Gets all employees and their requests from database
@@ -10,6 +11,9 @@ const router: Router = express.Router();
 // when calling, use [var name].data to get the json response as an array
 router.post('/', async function (req: Request, res: Response) {
     try {
+        const newGraph = new Graph();
+        for(const [key, value] in )
+
         const graphArr = bfs(
             parsePointsFromFile(req.body.filePath),
             new Point('AB', req.body.startLat, req.body.startLong),

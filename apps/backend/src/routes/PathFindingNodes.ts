@@ -28,16 +28,14 @@ router.post('/', async (req: Request, res: Response) => {
 //Gets info from database with the correct employee ID
 router.get('/', async function (req: Request, res: Response) {
     try {
-        const requests = await PrismaClient.interpreterRequest.findMany({
-            where: {
-                employeeID: 1, //Placeholder, will be based on login in future
-            },
-        });
+        const requests = await Prisma.Nodes.findMany();
         console.log(requests);
-        res.status(200).json(requests); // This must be done in one line. Doing setStatus, then Json will give an error
+        res.status(200).json(requests)
     } catch (error) {
         console.error('Error fetching requests:', error);
+        res.status(500).json({ error: 'Internal server error' });
     }
 });
+
 
 export default router;

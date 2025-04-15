@@ -75,7 +75,7 @@ async function main() {
                     },
                 ],
             }
-        },
+        }
     })
 
     const scott = await prisma.employee.create({
@@ -112,7 +112,7 @@ async function main() {
                     },
                 ],
             }
-        },
+        }
     })
 
     const david = await prisma.employee.create({
@@ -147,7 +147,7 @@ async function main() {
                     },
                 ],
             }
-        },
+        }
     })
 
     const wyatt = await prisma.employee.create({
@@ -183,8 +183,145 @@ async function main() {
                 ],
             }
 
-        },
+        }
     })
+
+    const AA = await prisma.Nodes.create({
+        data: {
+            name: 'AA',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AC"]
+        }
+    });
+    const AB = await prisma.Nodes.create({
+        data: {
+            name: 'AB',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AJ"]
+        }
+    });
+    const AC = await prisma.Nodes.create({
+        data: {
+            name: 'AC',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AA", "AD"]
+        }
+    });
+    const AD = await prisma.Nodes.create({
+        data: {
+            name: 'AD',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AC", "AE"]
+        }
+    });
+    const AE = await prisma.Nodes.create({
+        data: {
+            name: 'AE',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AD", "AF"]
+        }
+    });
+    const AF = await prisma.Nodes.create({
+        data: {
+            name: 'AF',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AE", "AG"]
+        }
+    });
+    const AG = await prisma.Nodes.create({
+        data: {
+            name: 'AG',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AF", "AH"]
+        }
+    });
+    const AH = await prisma.Nodes.create({
+        data: {
+            name: 'AH',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AG", "AI", "AQ"]
+        }
+    });
+    const AI = await prisma.Nodes.create({
+        data: {
+            name: 'AI',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AH"]
+        }
+    });
+    const AJ = await prisma.Nodes.create({
+        data: {
+            name: 'AJ',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AB", "AK"]
+        }
+    });
+    const AK = await prisma.Nodes.create({
+        data: {
+            name: 'AK',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AJ", "AL"]
+        }
+    });
+    const AL = await prisma.Nodes.create({
+        data: {
+            name: 'AL',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AK", "AM"]
+        }
+    });
+    const AM = await prisma.Nodes.create({
+        data: {
+            name: 'AM',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AL", "AN"]
+        }
+    });
+    const AN = await prisma.Nodes.create({
+        data: {
+            name: 'AN',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AM", "AO"]
+        }
+    });
+    const AO = await prisma.Nodes.create({
+        data: {
+            name: 'AO',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AM", "AO"]
+        }
+    });
+    const AP = await prisma.Nodes.create({
+        data: {
+            name: 'AP',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AO", "AQ"]
+        }
+    });
+    const AQ = await prisma.Nodes.create({
+        data: {
+            name: 'AQ',
+            x: 42.092763804985374,
+            y: -71.26640041005581,
+            connections: ["AP", "AH"]
+        }
+    });
 
     //console.log({ john, aman, scott, david, wyatt }) //print seeded data
 }
