@@ -1,5 +1,6 @@
 import React from 'react';
 import type {Request} from '../routes/RequestDashboard.tsx';
+import {Button} from '../components/button.tsx'
 
 interface RequestCardProps {
     request: Request;
@@ -22,12 +23,12 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                     <p>Comments: {request.comments}</p>
                 </div>
                 <div>
-                    <button
-                        type={"button"}
+                    <Button
+                        className={"bg-red-500 text-white"}
                         onClick={deleteCard}
                     >
                         Delete
-                    </button>
+                    </Button>
                 </div>
             </div>
         );
@@ -43,7 +44,14 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                 <p>Service Type: {request.serviceRequestType}</p>
                 <p>Language: {request.InterpreterRequest?.language}</p>
                 <p>Communication Mode: {request.InterpreterRequest?.commMode}</p>
-                <p>Comments: {request.comments}</p>
+                <p>Comments: {request.comments}</p><div>
+                <Button
+                    className={"bg-red-500 text-white"}
+                    onClick={deleteCard}
+                >
+                    Delete
+                </Button>
+            </div>
             </div>
         );
     }
@@ -58,7 +66,14 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                 <p>Service Type: {request.serviceRequestType}</p>
                 <p>Equipment: {request.MaintenanceRequest?.equipment}</p>
                 <p>lastFixed: {request.MaintenanceRequest?.lastFixed ? new Date(request.MaintenanceRequest.lastFixed).toLocaleString() : 'Error'}</p>
-                <p>Comments: {request.comments}</p>
+                <p>Comments: {request.comments}</p><div>
+                <Button
+                    className={"bg-red-500 text-white"}
+                    onClick={deleteCard}
+                >
+                    Delete
+                </Button>
+            </div>
             </div>
         )
     }
@@ -73,7 +88,14 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                 <p>Service Type: {request.serviceRequestType}</p>
                 <p>Transportation Method: {request.TransportationRequest?.method}</p>
                 <p>Number of Patients: {request.TransportationRequest?.numPatients}</p>
-                <p>Comments: {request.comments}</p>
+                <p>Comments: {request.comments}</p><div>
+                <Button
+                    className={"bg-red-500 text-white"}
+                    onClick={deleteCard}
+                >
+                    Delete
+                </Button>
+            </div>
             </div>
         );
     }

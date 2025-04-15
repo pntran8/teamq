@@ -291,9 +291,24 @@ const RequestDashboard: React.FC = () => {
     const [filteredRequests, setFilteredRequests] = useState<Request[]>([]);
 
     /*Card functions*/
-    const deleteCard = () => ({
-
-    })
+    const deleteCard = (): void => {
+        fetch('/api/deleteCard', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ cardID: 123 }), // Replace with actual card ID or dynamic value
+        })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error('Failed to delete card');
+                }
+                console.log('Card deleted successfully');
+            })
+            .catch((error) => {
+                console.error('Error deleting card:', error);
+            });
+    };
 
     return (
         <div className="min-h-screen p-6 bg-[#f4f5f7] flex gap-6">
