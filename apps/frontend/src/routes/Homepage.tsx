@@ -13,7 +13,7 @@ const HomePage = () => {
     const handleGotoDirectory = () => navigate('/directory');
 
     return (
-        <div className="min-h-screen font-pt-serif bg-[url('/BG_1.svg')] bg-cover bg-no-repeat bg-center flex flex-col">
+        <div className="min-h-screen font-pt-serif animated-bg flex flex-col">
             <HomePageHeader />
 
             <div className="relative flex-grow px-16 py-10 overflow-hidden bg-gradient-to-r from-[#78ABAF] to-[#D0E2E6] backdrop-blur-md rounded-2xl shadow-lg m-8">
