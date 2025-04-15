@@ -766,10 +766,45 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource-variable/quicksand@npm:^5.2.6":
+  version: 5.2.6
+  resolution: "@fontsource-variable/quicksand@npm:5.2.6"
+  checksum: 10c0/8335c2b6554e803989c0d2424eb2152f805bf7acb668e7c916061e65e231c71dbd62b26b84415efc925ad26aa135d3daba696b54f502d99dda682fbaa8680dad
+  languageName: node
+  linkType: hard
+
+"@fontsource/inria-sans@npm:^5.2.5":
+  version: 5.2.5
+  resolution: "@fontsource/inria-sans@npm:5.2.5"
+  checksum: 10c0/04d5abbd260292b232f7d90079f88489b3956677d68a0af5f0f27f59cd84fbdd1677ca02ee9c41d6193561b8cf185dfda4841acdfd00dd37404f9982814c1953
+  languageName: node
+  linkType: hard
+
+"@fontsource/istok-web@npm:^5.2.5":
+  version: 5.2.5
+  resolution: "@fontsource/istok-web@npm:5.2.5"
+  checksum: 10c0/d7aa5b5488796a92b7ffe8697e2df868aa73a3065285186aa19a1c988bac663a5f383f2a282e82463e2dc596e88ef6dd73bf81d78953145b39736f7f9d113f31
+  languageName: node
+  linkType: hard
+
 "@fontsource/poppins@npm:^5.2.5":
   version: 5.2.5
   resolution: "@fontsource/poppins@npm:5.2.5"
   checksum: 10c0/276872e5abaad9ab9bf2782882f530d25def70e8c90d0acf608dc99c3ab0ab07fd61b6454f68eeb6ddf7422ea1d4c63b95ba7d336af75d1d34f5631aef93ce4b
+  languageName: node
+  linkType: hard
+
+"@fontsource/pt-serif@npm:^5.2.5":
+  version: 5.2.5
+  resolution: "@fontsource/pt-serif@npm:5.2.5"
+  checksum: 10c0/3006569f76d49872d0091c3993ef675daafb4d066039e17eb8fe5178dbdee3abe3afe22bf60191b35cecdd1e9bf93cb7296f62998e7a7b4093b309be7b550d7b
+  languageName: node
+  linkType: hard
+
+"@fontsource/quicksand@npm:^5.2.6":
+  version: 5.2.6
+  resolution: "@fontsource/quicksand@npm:5.2.6"
+  checksum: 10c0/5cbc1736bb112b45067a479bc42e55f280533ff8664f50fb71057a4ebf58cde00fe36756d93ae55163f4a785de312298559847a6efed906a2196b4dd40e05c5a
   languageName: node
   linkType: hard
 
@@ -9297,7 +9332,12 @@ __metadata:
   dependencies:
     "@auth0/auth0-react": "npm:^2.1.1"
     "@floating-ui/dom": "npm:^1.6.13"
+    "@fontsource-variable/quicksand": "npm:^5.2.6"
+    "@fontsource/inria-sans": "npm:^5.2.5"
+    "@fontsource/istok-web": "npm:^5.2.5"
     "@fontsource/poppins": "npm:^5.2.5"
+    "@fontsource/pt-serif": "npm:^5.2.5"
+    "@fontsource/quicksand": "npm:^5.2.6"
     "@material-tailwind/react": "npm:^2.1.10"
     "@radix-ui/react-dialog": "npm:^1.1.6"
     "@radix-ui/react-dropdown-menu": "npm:^2.1.6"
@@ -15921,6 +15961,7 @@ __metadata:
   dependencies:
     "@auth0/auth0-react": "npm:^2.3.0"
     "@floating-ui/dom": "npm:^1.6.13"
+    "@fontsource/pt-serif": "npm:^5.2.5"
     "@prisma/client": "npm:^6.5.0"
     "@radix-ui/react-dialog": "npm:^1.1.7"
     "@radix-ui/react-tabs": "npm:^1.1.4"

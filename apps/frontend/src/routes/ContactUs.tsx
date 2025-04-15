@@ -19,7 +19,7 @@ const ContactUs = () => {
             <HomePageHeader isAdmin={false} className="h-[40px]" />
 
             {/* Header Section */}
-            <section className="bg-[#6D9396] text-[white] py-1 px-4 text-center">
+            <section className=" bg-[#6D9396] text-[white] py-1 px-4 text-center">
                 <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
                     <div className="md:w-1/2 flex flex-col items-center text-center">
                         <Typography variant="h2" className="mb-4 text-[#121E14] font-pt-serif">
@@ -44,31 +44,31 @@ const ContactUs = () => {
             {/* Contact Content */}
             <section className="flex flex-col md:flex-row justify-around items-start px-8 py-12 gap-8">
                 {/* Message Box */}
-                <Card className="w-full md:w-[30%] bg-[#D0E2E6] text-center">
+                <Card className="w-full md:w-[40%] bg-[#D0E2E6] text-center ml-6 mr-6">
                     <CardBody>
-                        <Typography variant="h5" className="mb-4 font-poppins">
+                        <Typography variant="h5" className="mb-4 mt-4 font-poppins text-[#101E15]">
                             Message Us
                         </Typography>
                         <form className="space-y-4 text-left">
                             <div>
-                                <label htmlFor="name" className="block mb-1 text-sm font-medium font-poppins">
+                                <label htmlFor="name" className="block mb-1 text-sm font-semibold font-istok-web text-[#101E15]">
                                     Your Name
                                 </label>
                                 <input
                                     type="text"
                                     id="name"
-                                    className="w-full p-2 border rounded bg-white text-sm font-poppins"
+                                    className="w-full p-2 border rounded-xl bg-[#EBF4F9] text-sm font-poppins"
                                     placeholder="Enter your name"
                                 />
                             </div>
                             <div>
-                                <label htmlFor="message" className="block mb-1 text-sm font-medium font-poppins">
+                                <label htmlFor="message" className="block mb-1 text-sm font-semibold font-poppins">
                                     Your Message
                                 </label>
                                 <textarea
                                     id="message"
                                     rows={4}
-                                    className="w-full p-2 border rounded bg-white text-sm font-poppins"
+                                    className="w-full p-2 border rounded-xl border-transparent bg-[#EBF4F9] text-sm font-poppins"
                                     placeholder="Write your message"
                                 ></textarea>
                             </div>
@@ -82,7 +82,7 @@ const ContactUs = () => {
                 </Card>
 
                 {/* Address Box */}
-                <Card className="w-full md:w-[30%] bg-[#D0E2E6] text-center">
+                <Card className="w-full md:w-[20%] bg-[#D0E2E6] text-center p-5 ">
                     <CardBody>
                         <Typography variant="h6" className="flex items-center justify-center gap-2 mb-2 font-bold font-poppins">
                             <FaMapMarkerAlt /> Foxborough, MA
@@ -93,7 +93,7 @@ const ContactUs = () => {
                 </Card>
 
                 {/* Phone Box */}
-                <Card className="w-full md:w-[30%] bg-[#D2DDD8] text-center">
+                <Card className="w-full md:w-[20%] bg-[#D2DDD8] text-center p-5">
                     <CardBody>
                         <Typography variant="h6" className="flex items-center justify-center gap-2 mb-2 font-poppins">
                             <FaPhoneAlt /> (617) 732-5500
@@ -109,17 +109,17 @@ const ContactUs = () => {
             </section>
 
             {/* External Link Box */}
-            <section className="bg-[#444443] text-white text-center p-6 mx-8 rounded-xl mb-12">
+            <div className="bg-[#444443] text-white text-center p-2 mx-3 rounded-2xl mb-8 mt-8 w-100">
                 <Typography className="text-lg font-semibold mb-2 font-poppins">
                     For more information, please visit us at:
                 </Typography>
-                <a href="https://www.brighamandwomens.org" className="underline hover:text-gray-300 font-poppins">
+                <a href="https://www.brighamandwomens.org" className="underline hover:text-gray-300 font-Istok-Web">
                     www.brighamandwomens.org ↗
                 </a>
-            </section>
+            </div>
 
             {/* Footer */}
-            <footer className="bg-[#669295] text-white text-left p-2 mt-auto font-poppins">
+            <footer className="bg-[#669295] text-white text-left p-2 mt-auto font-Istok-Web">
                 © 2025 Brigham and Women's Hospital
             </footer>
         </div>

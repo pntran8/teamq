@@ -64,6 +64,7 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@auth0/auth0-react", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:2.3.0"],\
           ["@floating-ui/dom", "npm:1.6.13"],\
+          ["@fontsource/pt-serif", "npm:5.2.5"],\
           ["@prisma/client", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:6.5.0"],\
           ["@radix-ui/react-dialog", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:1.1.7"],\
           ["@radix-ui/react-tabs", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:1.1.4"],\
@@ -1168,11 +1169,56 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["@fontsource-variable/quicksand", [\
+      ["npm:5.2.6", {\
+        "packageLocation": "./.yarn/cache/@fontsource-variable-quicksand-npm-5.2.6-06fae4c61d-8335c2b655.zip/node_modules/@fontsource-variable/quicksand/",\
+        "packageDependencies": [\
+          ["@fontsource-variable/quicksand", "npm:5.2.6"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@fontsource/inria-sans", [\
+      ["npm:5.2.5", {\
+        "packageLocation": "./.yarn/cache/@fontsource-inria-sans-npm-5.2.5-11a1c16a21-04d5abbd26.zip/node_modules/@fontsource/inria-sans/",\
+        "packageDependencies": [\
+          ["@fontsource/inria-sans", "npm:5.2.5"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@fontsource/istok-web", [\
+      ["npm:5.2.5", {\
+        "packageLocation": "./.yarn/cache/@fontsource-istok-web-npm-5.2.5-4e283c05e5-d7aa5b5488.zip/node_modules/@fontsource/istok-web/",\
+        "packageDependencies": [\
+          ["@fontsource/istok-web", "npm:5.2.5"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["@fontsource/poppins", [\
       ["npm:5.2.5", {\
         "packageLocation": "./.yarn/cache/@fontsource-poppins-npm-5.2.5-a3744e2794-276872e5ab.zip/node_modules/@fontsource/poppins/",\
         "packageDependencies": [\
           ["@fontsource/poppins", "npm:5.2.5"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@fontsource/pt-serif", [\
+      ["npm:5.2.5", {\
+        "packageLocation": "./.yarn/cache/@fontsource-pt-serif-npm-5.2.5-8a92b66bb0-3006569f76.zip/node_modules/@fontsource/pt-serif/",\
+        "packageDependencies": [\
+          ["@fontsource/pt-serif", "npm:5.2.5"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@fontsource/quicksand", [\
+      ["npm:5.2.6", {\
+        "packageLocation": "./.yarn/cache/@fontsource-quicksand-npm-5.2.6-50b15e8f76-5cbc1736bb.zip/node_modules/@fontsource/quicksand/",\
+        "packageDependencies": [\
+          ["@fontsource/quicksand", "npm:5.2.6"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -11600,7 +11646,12 @@ const RAW_RUNTIME_STATE =
           ["frontend", "workspace:apps/frontend"],\
           ["@auth0/auth0-react", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:2.3.0"],\
           ["@floating-ui/dom", "npm:1.6.13"],\
+          ["@fontsource-variable/quicksand", "npm:5.2.6"],\
+          ["@fontsource/inria-sans", "npm:5.2.5"],\
+          ["@fontsource/istok-web", "npm:5.2.5"],\
           ["@fontsource/poppins", "npm:5.2.5"],\
+          ["@fontsource/pt-serif", "npm:5.2.5"],\
+          ["@fontsource/quicksand", "npm:5.2.6"],\
           ["@material-tailwind/react", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:2.1.10"],\
           ["@radix-ui/react-dialog", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:1.1.6"],\
           ["@radix-ui/react-dropdown-menu", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:2.1.6"],\
@@ -18915,6 +18966,7 @@ const RAW_RUNTIME_STATE =
           ["softeng-startercode-d25", "workspace:."],\
           ["@auth0/auth0-react", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:2.3.0"],\
           ["@floating-ui/dom", "npm:1.6.13"],\
+          ["@fontsource/pt-serif", "npm:5.2.5"],\
           ["@prisma/client", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:6.5.0"],\
           ["@radix-ui/react-dialog", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:1.1.7"],\
           ["@radix-ui/react-tabs", "virtual:3154e7e2502d6821f7eea9434c4cdb00a42b4ad928bf283b9f5a1183af99307a4f66aca3e46a37d196a6c6b81c948321e804193e2cbecf9304b80a7023c19290#npm:1.1.4"],\
