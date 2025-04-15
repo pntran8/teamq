@@ -67,27 +67,24 @@ export type MaintenanceRequest = {
 
 const RequestDashboard: React.FC = () => {
     const [requests, setRequests] = useState<Request[]>([]);
-    const rawUserID = UserID(); // assumed to be a string
-    const rawIsAdmin = useAdminState(); // assumed to be initially undefined/null/false before resolving
-    const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-    console.log("raw is admin BEFORE useeffect: ", rawIsAdmin);
+    const userID = UserID();
+    const isAdmin = useAdminState();
+    console.log("is admin BEFORE useeffect: ", isAdmin);
 
     const [hasFetched, setHasFetched] = useState(false);
 
     useEffect(() => {
-        if (rawIsAdmin !== null) {
-            console.log("resolved rawIsAdmin:", rawIsAdmin);
-            setIsAdmin(rawIsAdmin);
+        if (isAdmin !== null) {
+            console.log("resolved IsAdmin:", isAdmin) ;
         }
-    }, [rawIsAdmin]);
+    }, [isAdmin]);
 
-// Only fetch when isAdmin is resolved
     useEffect(() => {
-        if ((rawIsAdmin !== null)) {
-            console.log("raw user id", rawUserID);
+        if ((isAdmin !== null)) {
+            console.log(" user id", userID);
             const fetchRequests = async () => {
                 try {
-                    const res = await fetch(`/api/serviceRequest?isAdmin=${rawIsAdmin}&eid=${rawUserID}`, {
+                    const res = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`, {
                         method: 'GET',
                         headers: {'Content-Type': 'application/json'},
                     });
@@ -112,7 +109,7 @@ const RequestDashboard: React.FC = () => {
             fetchRequests();
             setHasFetched(true);
         }
-    }, [rawUserID, rawIsAdmin, hasFetched]);
+    }, [userID, isAdmin, hasFetched]);
 
     const [newRequest, setNewRequest] = useState<Request>({
         name: '',
@@ -216,7 +213,7 @@ const RequestDashboard: React.FC = () => {
             status: newRequest.status,
             date: newRequest.date,
             comments: newRequest.comments,
-            employeeID: rawUserID,
+            employeeID: userID,
         };
 
         let endpoint = 'http://localhost:3001';
@@ -265,7 +262,7 @@ const RequestDashboard: React.FC = () => {
         console.log("response is: ", response);
 
         if (response.ok) {
-            const serviceRes = await fetch(`/api/serviceRequest?isAdmin=${rawIsAdmin}&eid=${rawUserID}`, {
+            const serviceRes = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`, {
                 method: 'GET',
                 headers: { 'Content-Type': 'application/json' },
             });
