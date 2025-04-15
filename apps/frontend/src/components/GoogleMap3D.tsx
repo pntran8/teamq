@@ -20,8 +20,8 @@ const GoogleMap3D: React.FC = () => {
     const retryCountRef = useRef(0); 
 
     useEffect(() => {
-        const fetchApiKey = () => {
-            fetch('/api/maps/key')
+        const fetchApiKey = async () => {
+            await fetch('/api/maps/key')
                 .then(res => {
                     if (!res.ok) {
                         throw new Error(`HTTP error! status: ${res.status}`);
