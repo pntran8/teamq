@@ -15,14 +15,14 @@ import {
 
 const ContactUs = () => {
     return (
-        <div className="text-gray-900 min-h-screen flex flex-col font-poppins">
-            {/* Green background container that spans the entire top section */}
+        <div className="text-gray-900 min-h-screen flex flex-col font-poppins ">
+            {/* Green background container that takes up the entire top section */}
             <div className="bg-[#6D9396] text-white">
                 {/* Header placed inside the green background */}
                 <HomePageHeader isAdmin={false} className="h-[40px] z-10" />
 
                 {/* Header Section-green container */}
-                <section className="py-1 px-4 text-center">
+                <section className="">
                     <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
                         <div className="md:w-1/2 flex flex-col items-center text-center">
                             <Typography variant="h1"

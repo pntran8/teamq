@@ -10,8 +10,8 @@ const HomePageHeader = () => {
         <div className="flex items-center justify-between w-full px-6 py-4 bg-[#6D9396] z-10">
             {/* Logo on the left */}
             <Link to="/">
-                <img src="/Group_3.svg" alt="logo"
-                     className="h-6.5 cursor-pointer " />
+                <img src="/Group_2.svg" alt="logo"
+                     className="h-6.5 cursor-pointer" />
             </Link>
 
             {/* Nav buttons in the center */}
