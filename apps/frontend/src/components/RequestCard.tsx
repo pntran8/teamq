@@ -4,7 +4,7 @@ import {Button} from '../components/button.tsx'
 
 interface RequestCardProps {
     request: Request;
-    deleteCard: () => void;
+    deleteCard: (id: number) => void;
 }
 
 const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
@@ -25,7 +25,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                 <div>
                     <Button
                         className={"bg-red-500 text-white"}
-                        onClick={deleteCard}
+                        onClick={() => deleteCard(request.requestID!)}
                     >
                         Delete
                     </Button>
@@ -47,7 +47,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                 <p>Comments: {request.comments}</p><div>
                 <Button
                     className={"bg-red-500 text-white"}
-                    onClick={deleteCard}
+                    onClick={() => deleteCard(request.requestID!)}
                 >
                     Delete
                 </Button>
@@ -69,7 +69,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                 <p>Comments: {request.comments}</p><div>
                 <Button
                     className={"bg-red-500 text-white"}
-                    onClick={deleteCard}
+                    onClick={() => deleteCard(request.requestID!)}
                 >
                     Delete
                 </Button>
@@ -91,7 +91,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                 <p>Comments: {request.comments}</p><div>
                 <Button
                     className={"bg-red-500 text-white"}
-                    onClick={deleteCard}
+                    onClick={() => deleteCard(request.requestID!)}
                 >
                     Delete
                 </Button>

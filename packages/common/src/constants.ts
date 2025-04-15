@@ -7,5 +7,5 @@ export const API_ROUTES = {
     TRANSPORTATIONREQUEST: '/api/transportationRequest',
     SERVICEREQUEST: '/api/serviceRequest',
     DIRECTORY: '/api/directory',
-    DELETE: '/api/delete',
+    DELETE: '/api/deleteRequest',
 };
