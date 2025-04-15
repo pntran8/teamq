@@ -62,3 +62,16 @@
 .animate-slide-in-left {
     animation: slideInLeft 1s ease-out forwards;
 }
+
+{/* Animated Background for Home Page*/}
+.animated-bg {
+    background: linear-gradient(270deg, #D0E2E6, #E9EEE8, #9BB8B9);
+    background-size: 600% 600%;
+    animation: gradientShift 10s ease infinite;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
