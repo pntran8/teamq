@@ -287,10 +287,6 @@ const RequestDashboard: React.FC = () => {
     /*Functions that deal with filters*/
     const [filteredRequests, setFilteredRequests] = useState<Request[]>([]);
 
-    useEffect(() => {
-        //Update request cards here
-    }, [filteredRequests]);
-
     /*Card functions*/
     const deleteCard = (): void => {
         fetch('/api/deleteCard', {
@@ -342,7 +338,7 @@ const RequestDashboard: React.FC = () => {
                         </DialogPrimitive.Content>
                     </DialogPrimitive.Root>
                 </div>
-                <div className="bg-gray-800 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className=" grid grid-cols-3 gap-6">
                     {filteredRequests.map((request, index) => (
                         <RequestCard
                             key={`${request?.requestID ?? 'req'}-${request?.name ?? index}`}
