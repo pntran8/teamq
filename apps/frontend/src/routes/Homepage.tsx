@@ -5,6 +5,7 @@ import HomePageFooter from '../components/home-page-footer';
 import {useAuth0} from "@auth0/auth0-react";
 import '@fontsource/pt-serif';
 import '@fontsource/istok-web';
+import GoogleMap3D from '../components/GoogleMap3D';
 
 const HomePage = () => {
     const {isAuthenticated} = useAuth0();
@@ -16,25 +17,24 @@ const HomePage = () => {
         <div className="min-h-screen font-pt-serif animated-bg flex flex-col">
             <HomePageHeader />
 
-            <div className="relative flex-grow px-16 py-10 overflow-hidden bg-gradient-to-t from-[#78ABAF] to-[#9EC3C0] backdrop-blur-md rounded-2xl shadow-lg m-8 z-10">
-                {/* Background Image */}
-                <div className="absolute top-0 right-0 w-3/5 h-full ">
-                    <img
-                        src="/BHBuilding.svg"
-                        alt="Hospital Building"
-                        className="w-full h-full object-cover opacity-70 mix-blend-multiply"
-                    />
+            <div className="relative flex-grow overflow-hidden rounded-2xl shadow-lg m-10 z-10">
+                {/* Background Image with Gradient Overlay */}
+                <div className="absolute inset-0 z-0">
+                    <div className="relative w-full h-full rounded-xl overflow-hidden">
+                        <GoogleMap3D />
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#406464]/95 via-white/70 to-transparent z-10 pointer-events-none rounded-xl" />
+                    </div>
                 </div>
 
                 {/* Content */}
-                <div className="mt-10 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
-                    <h1 className="text-white text-3xl md:text-4xl text-center font-istok-web mb-6 leading-snug drop-shadow-lg animate-fade-in">
+                <div className="mt-20 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
+                    <h1 className="text-white text-5xl md:text-4xl text-center font-istok-web mb-5 leading-snug drop-shadow-lg animate-fade-in">
                         Welcome to the <br />
                         Brigham and Women’s <br />
                         Hospital Home Page
                     </h1>
                     <button
-                        className="mx-14 mt-12 flex items-center bg-[#121E14] text-white text-lg font-istok-web py-1 px-8 rounded-full shadow hover:bg-[#6A9091] transition animate-slide-in-left"
+                        className="mx-15 mt-12 flex items-center bg-[#121E14] text-white text-lg font-istok-web py-1 px-8 rounded-full shadow hover:bg-[#6A9091] transition animate-slide-in-left"
                         onClick={handleGotoDirectory}
                     >
                         View Directories
