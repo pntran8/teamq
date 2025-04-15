@@ -16,9 +16,9 @@ const HomePage = () => {
         <div className="min-h-screen font-pt-serif animated-bg flex flex-col">
             <HomePageHeader />
 
-            <div className="relative flex-grow px-16 py-10 overflow-hidden bg-gradient-to-r from-[#78ABAF] to-[#D0E2E6] backdrop-blur-md rounded-2xl shadow-lg m-8">
+            <div className="relative flex-grow px-16 py-10 overflow-hidden bg-gradient-to-t from-[#78ABAF] to-[#9EC3C0] backdrop-blur-md rounded-2xl shadow-lg m-8 z-10">
                 {/* Background Image */}
-                <div className="absolute top-0 right-0 w-3/5 h-full">
+                <div className="absolute top-0 right-0 w-3/5 h-full ">
                     <img
                         src="/BHBuilding.svg"
                         alt="Hospital Building"

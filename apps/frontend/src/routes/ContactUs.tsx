@@ -46,7 +46,7 @@ const ContactUs = () => {
             {/* Contact Content */}
             <section className="flex flex-col md:flex-row justify-around items-start px-8 py-10 gap-8 ">
                 {/* Message Box */}
-                <Card className="w-full md:w-[40%] bg-[#D0E2E6] text-center ml-6 mr-6 pb-2">
+                <Card className="w-full md:w-[40%] bg-[#D0E2E6] text-center ml-6 mr-6 ">
                     <CardBody>
                         <Typography variant="h5" className="mb-2 mt-4 font-poppins text-[#101E15] text-2xl">
                             Message Us
@@ -113,9 +113,9 @@ const ContactUs = () => {
                 </Card>
             </section>
 
-            <section className="flex justify-end transform -translate-y-55 -translate-x-16 -mb-50">
+            <section className="flex justify-end transform -translate-y-55 -translate-x-16 -mb-40">
             {/* External Link Box */}
-            <div className="w-full md:w-[42%] bg-[#444443] text-white text-center p-6 pb-12 pt-12 m-3 rounded-3xl ">
+            <div className="w-full md:w-[42%] bg-[#444443] text-white text-center pb-10 pt-10 m-3 rounded-3xl ">
                 <Typography
                     className="text-lg  mb-2 font-Istok-Web">
                     For more information, please visit us at:
