@@ -3,9 +3,11 @@
 @import '@fontsource/istok-web';
 
 
-body{
+/* Apply font-family to ALL elements */
+* {
     font-family: 'PT Serif', 'Istok Web', sans-serif;
 }
+
 :root {
     background-color: #ffffff;
     font-size: 18px;

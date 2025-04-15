@@ -7,7 +7,7 @@ const LogoBanner = () => {
         <div className="flex items-center bg-home-header h-20 w-full px-4">
             {/* Logo links to homepage */}
             <Link to="/">
-                <img src="/Group_2.svg" alt="logo" className="h-12 cursor-pointer" />
+                <img src="/Group_3.svg" alt="logo" className="h-10 cursor-pointer" />
             </Link>
 
             {/* Profile icon section (right-aligned) */}
