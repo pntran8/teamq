@@ -15961,6 +15961,7 @@ __metadata:
   dependencies:
     "@auth0/auth0-react": "npm:^2.3.0"
     "@floating-ui/dom": "npm:^1.6.13"
+    "@fontsource/istok-web": "npm:^5.2.5"
     "@fontsource/pt-serif": "npm:^5.2.5"
     "@prisma/client": "npm:^6.5.0"
     "@radix-ui/react-dialog": "npm:^1.1.7"
