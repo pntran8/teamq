@@ -18,13 +18,13 @@ const rightEntrance2Coords: google.maps.LatLngLiteral = {
 
 // Chestnut Hill parking and entrance - NOT the right coords
 export const chestnutHillParkingLotCoords: google.maps.LatLngLiteral = {
-    lat: 42.32630301859912,
-    lng: -71.14960587348938
+    lat: 42.326363857462844,
+    lng: -71.1498681120102
 };
 
 const chestnutHillEntranceCoords: google.maps.LatLngLiteral = {
-    lat: 42.325932669143626,
-    lng: -71.15008603809716
+    lat: 42.32594687584469,
+    lng: -71.15009191964056
 };
 
 export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
@@ -66,7 +66,7 @@ export const locationParkingLots: { [key: string]: google.maps.LatLngLiteral } =
 export const locations = [
     {
         name: 'Chestnut Hill',
-        coords: { lat: 42.3212, lng: -71.1662 },
+        coords: { lat: 42.32596472308937, lng: -71.14973786806448 },
         departments: ['Cardiology', 'Pediatrics']
     },
     {

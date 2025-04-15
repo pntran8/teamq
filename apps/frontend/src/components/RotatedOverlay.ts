@@ -3,7 +3,7 @@ import {
 } from '@react-google-maps/api';
 
 // creates RotatedOverlay class INSIDE of the component so google is loaded
-export function createRotatedOverlayClass(): typeof OverlayView {
+export function createRotatedOverlayClass(): any {
     return class RotatedOverlay extends google.maps.OverlayView {
     private bounds: google.maps.LatLngBounds;
     private imageSrc: string;

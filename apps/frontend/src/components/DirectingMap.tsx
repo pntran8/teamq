@@ -22,7 +22,7 @@ import { CarIcon } from './CarIcon.tsx';
 import { TransitIcon } from './TransitIcon.tsx';
 import { createRotatedOverlayClass } from "./RotatedOverlay";
 
-const DirectingMap: React.FC = ({isLoaded} : {boolean}) => {
+const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const RotatedOverlay = createRotatedOverlayClass();
 
     const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
@@ -44,10 +44,39 @@ const DirectingMap: React.FC = ({isLoaded} : {boolean}) => {
     const [parkingLotWaypoint, setParkingLotWaypoint] = useState<google.maps.LatLngLiteral | null>(null);
     const [destinationName, setDestinationName] = useState<string>('');
 
+    const boundsP20 = new window.google.maps.LatLngBounds(
+        { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
+        { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
+    );
+    const boundsP22F3 = new window.google.maps.LatLngBounds(
+        { lat: 42.092309, lng: -71.267419 }, //south, west => west inc = more left
+        { lat: 42.092912, lng: -71.266224 } //north, east => east inc = more left
+    );
+
+    const boundsP22F4 = new window.google.maps.LatLngBounds(
+        { lat: 42.092365, lng: -71.267394 }, //south, west => west inc = more left
+        { lat: 42.092928, lng: -71.266349 } //north, east => east inc = more left
+    );
+
+// to add floors pt 2:
+    const boundsC1 = new window.google.maps.LatLngBounds(
+        { lat: 42.092365, lng: -71.267394 }, //south, west => west inc = more left
+        { lat: 42.092928, lng: -71.266349 } //north, east => east inc = more left
+    );
+
+    //to add floors pt 1:
     const [selectedFloor, setSelectedFloor] = useState<string | null>(null);
-    const overlayP20Ref = useRef<>(null);
-    const overlayP22F3Ref = useRef<>(null);
-    const overlayP22F4Ref = useRef<>(null);
+    const overlayP20Ref = useRef<google.maps.Map | null>(null);
+    const overlayP22F3Ref = useRef<google.maps.Map | null>(null);
+    const overlayP22F4Ref = useRef<google.maps.Map | null>(null);
+    const overlayC1Ref = useRef<google.maps.Map | null>(null);
+
+    overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
+    overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
+    overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
+    overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", 0);
+
+    const [isToggled, setIsToggled] = useState(false);
 
     // new state to track if we're ready to submit path finding
     const [readyToSubmit, setReadyToSubmit] = useState<boolean>(false);
@@ -55,6 +84,12 @@ const DirectingMap: React.FC = ({isLoaded} : {boolean}) => {
     // references for overlays and paths
     const pathPolylineRef = useRef<google.maps.Polyline | null>(null);
     const floorPlanOverlaysRef = useRef<RotatedOverlay[]>([]);
+    floorPlanOverlaysRef.current = [
+        overlayP20Ref.current,
+        overlayP22F3Ref.current,
+        overlayP22F4Ref.current,
+        overlayC1Ref.current,
+    ];
 
     const directionsRendererOptions = useMemo((): google.maps.DirectionsRendererOptions => {
         return {
@@ -73,10 +108,11 @@ const DirectingMap: React.FC = ({isLoaded} : {boolean}) => {
 
     // TRIES to clear any existing floor plan overlays
     const clearFloorPlanOverlays = useCallback(() => {
+        console.log("attempting to clear: ", floorPlanOverlaysRef.current);
         floorPlanOverlaysRef.current.forEach(overlay => {
             overlay.setMap(null);
         });
-        floorPlanOverlaysRef.current = [];
+        //floorPlanOverlaysRef.current = [];
     }, []);
 
     const clearAllRoutes = useCallback(() => {
@@ -106,37 +142,33 @@ const DirectingMap: React.FC = ({isLoaded} : {boolean}) => {
     }, [clearPathPolyline, clearFloorPlanOverlays]);
 
     // function: load floor plan overlays
+    // AHHHHHHHHHH
     const loadFloorPlans = useCallback((map: google.maps.Map) => {
-        // Clear existing overlays first
+        // clears existing overlays first
         clearFloorPlanOverlays();
-
-        if (!selectedLocation || !selectedLocation.includes("Patriot Place")) {
-            return;
-        }
 
         console.log("Loading floor plans for:", selectedLocation, selectedDepartment);
 
-        const boundsP20 = new window.google.maps.LatLngBounds(
-            { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
-            { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
-        );
-        const boundsP22F3 = new window.google.maps.LatLngBounds(
-            { lat: 42.092309, lng: -71.267419 }, //south, west => west inc = more left
-            { lat: 42.092912, lng: -71.266224 } //north, east => east inc = more left
-        );
+        console.log("== inside of load floor plan, selected floor: ", selectedFloor);
+        if(selectedFloor === "F1"){
+            console.log("inside load floor plans, selected floor F1 ");
+            clearFloorPlanOverlays();
 
-        const boundsP22F4 = new window.google.maps.LatLngBounds(
-            { lat: 42.092365, lng: -71.267394 }, //south, west => west inc = more left
-            { lat: 42.092928, lng: -71.266349 } //north, east => east inc = more left
-        );
-        const rotationAngle = -18.75;
+            overlayP20Ref.current?.setMap(map);
+        } else if (selectedFloor === "F3"){
+            clearFloorPlanOverlays();
+            overlayP22F3Ref.current?.setMap(map);
+        } else if (selectedFloor === "F4"){
+            clearFloorPlanOverlays();
+            overlayP22F4Ref.current?.setMap(map);
+        } else if (selectedFloor === "C1") {
+            clearFloorPlanOverlays();
+            overlayC1Ref.current?.setMap(map);
+        }
 
-        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
-        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
-        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
+        //overlayP20Ref.current?.setMap(map);
+        //console.log("Overlay P20 added", overlayP20Ref.current);
 
-        overlayP20Ref.current.setMap(map);
-        console.log("Overlay P20 added", overlayP20Ref.current);
     }, [selectedLocation, selectedDepartment, clearFloorPlanOverlays]);
 
     // function: render BFS path
@@ -218,19 +250,44 @@ const DirectingMap: React.FC = ({isLoaded} : {boolean}) => {
 
     // useEffect to render overlay
     useEffect(() => {
+        clearFloorPlanOverlays();
         const map = mapRef.current;
         if (!map) return;
 
         const f3Overlay = overlayP22F3Ref.current;
         const f4Overlay = overlayP22F4Ref.current;
+        const f1Overlay = overlayP20Ref.current;
+        const c1Overlay = overlayC1Ref.current;
 
-        if (f3Overlay) f3Overlay.setMap(selectedFloor === 'F3' ? map : null);
-        if (f4Overlay) f4Overlay.setMap(selectedFloor === 'F4' ? map : null);
+        if(selectedFloor === "F1"){
+            console.log("inside load floor plans, selected floor F1 ");
+            clearFloorPlanOverlays();
+            overlayP20Ref.current.setMap(map);
+        } else if (selectedFloor === "F3"){
+            clearFloorPlanOverlays();
+            overlayP22F3Ref.current.setMap(map);
+        } else if (selectedFloor === "F4"){
+            clearFloorPlanOverlays();
+            overlayP22F4Ref.current.setMap(map);
+        } else if (selectedFloor == "C1") {
+            clearFloorPlanOverlays();
+            overlayC1Ref.current.setMap(map);
+        }
 
         console.log(`Set map for floor: ${selectedFloor}`);
 
-
     }, [selectedFloor]);
+
+    // handles floor button click
+    const handleFloorClick = useCallback((floor: string) => {
+        setIsToggled(!isToggled);
+        clearFloorPlanOverlays();
+        console.log("=========floor clicking");
+        setSelectedFloor(floor);
+
+        console.log("selected floor: ", selectedFloor);
+
+    }, [clearFloorPlanOverlays, selectedFloor, setSelectedFloor]);
 
     // conbined function to update BOTH floor plans and paths... i hope
     const updateMapVisualization = useCallback(() => {
@@ -241,7 +298,6 @@ const DirectingMap: React.FC = ({isLoaded} : {boolean}) => {
         renderBFSPath(mapRef.current);
     }, [loadFloorPlans, renderBFSPath]);
 
-    // handles submit button click
     const handleSubmitPathfinding = useCallback(() => {
         if (mapRef.current && selectedDepartment && selectedLocation) {
             // call to clear any existing paths first
@@ -305,9 +361,12 @@ const DirectingMap: React.FC = ({isLoaded} : {boolean}) => {
         }
         
         clearPathPolyline();
+
         overlayP20Ref.current?.setMap(null);
         overlayP22F3Ref.current?.setMap(null);
         overlayP22F4Ref.current?.setMap(null);
+        overlayC1Ref.current?.setMap(null);
+
         mapRef.current = null;
     }, [clearPathPolyline]);
 
@@ -599,22 +658,33 @@ const DirectingMap: React.FC = ({isLoaded} : {boolean}) => {
                                 <p className="text-sm font-medium text-gray-600 px-2">22 Patriot Pl Floors:</p>
                                 <div className="flex justify-around gap-1">
                                     <button
-                                        onClick={() => setSelectedFloor(prev => prev === 'F1' ? null : 'F1')}
+                                        onClick={() => handleFloorClick("F1")}
                                         className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'F1' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
                                     >
                                         Floor 1
                                     </button>
                                     <button
-                                        onClick={() => setSelectedFloor(prev => prev === 'F3' ? null : 'F3')}
+                                        onClick={() => handleFloorClick("F3")}
                                         className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'F3' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
                                     >
                                         Floor 3
                                     </button>
                                     <button
-                                        onClick={() => setSelectedFloor(prev => prev === 'F4' ? null : 'F4')}
+                                        onClick={() => handleFloorClick("F4")}
                                         className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'F4' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
                                     >
                                         Floor 4
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="w-full mt-2 space-y-1 border-t pt-2">
+                                <p className="text-sm font-medium text-gray-600 px-2">Chestnut Hill Floors:</p>
+                                <div className="flex justify-around gap-1">
+                                    <button
+                                        onClick={() => handleFloorClick("C1")}
+                                        className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'C1' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                    >
+                                        Floor 1
                                     </button>
                                 </div>
                             </div>
