@@ -173,12 +173,10 @@ const DirectingMap: React.FC = ({isLoaded} : {boolean}) => {
                 },
                 body: JSON.stringify({
                     //@TODO: need to change based on the db
-                    filePath: filePath,
-                    startLat: parkingLotWaypoint.lat,
-                    startLong: parkingLotWaypoint.lng,
-                    destLat: 42.092720117123896,
-                    destLong: -71.26561485618643,
-                    destName: destinationName
+                    startName:"AA",
+                    destName: "AJ",
+                    building: "20P",
+                    floor: 1
                 })
             });
 

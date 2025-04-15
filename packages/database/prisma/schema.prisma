@@ -49,6 +49,8 @@ model Nodes {
   lat         Float
   lng         Float
   connections String[]
+  building    String
+  floor       Int
 }
 
 model Directory {

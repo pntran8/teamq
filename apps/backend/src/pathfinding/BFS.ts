@@ -15,9 +15,9 @@ function backtrace(parent: { [key: string]: Point }, start: Point, end: Point): 
 
 // breadth-first search on points from start to end
 export function bfs(pointMap: Graph, start: Point, end: Point): Point[] {
-    console.log('in bfs: ', pointMap);
-    console.log('start: ', start);
-    console.log('end: ', end);
+    //console.log('in bfs: ', pointMap);
+    //console.log('start: ', start);
+    //console.log('end: ', end);
 
     const queue = new Queue<Point>();
 
@@ -26,36 +26,36 @@ export function bfs(pointMap: Graph, start: Point, end: Point): Point[] {
 
     queue.enqueue(start);
 
-    console.log('queue is: ', queue);
-    console.log('visited: ', visited);
-    console.log('parent: ', parent);
+    //console.log('queue is: ', queue);
+    //console.log('visited: ', visited);
+    //console.log('parent: ', parent);
 
     while (queue.size() > 0) {
         const currentPoint = queue.dequeue();
-        console.log('current point in bfs: ', currentPoint);
+        //console.log('current point in bfs: ', currentPoint);
 
         if (currentPoint) {
-            console.log('currentPoint info: ', currentPoint.getName());
-            console.log('currentPoint info: ', currentPoint.getX());
-            console.log('currentPoint info: ', currentPoint.getY());
+            //console.log('currentPoint info: ', currentPoint.getName());
+            //console.log('currentPoint info: ', currentPoint.getX());
+            //console.log('currentPoint info: ', currentPoint.getY());
 
-            console.log('end info: ', end.getName());
-            console.log('end info: ', end.getX());
-            console.log('end info: ', end.getY());
+            //console.log('end info: ', end.getName());
+            //console.log('end info: ', end.getX());
+            //console.log('end info: ', end.getY());
 
             if (currentPoint.getName() === end.getName()) {
                 return backtrace(parent, start, end);
             }
 
             visited.add(currentPoint!);
-            console.log('visited: ', visited);
+            //console.log('visited: ', visited);
 
             const neighbors = pointMap.getConnections(currentPoint) || [];
-            console.log('neighbors: ', neighbors);
+            //console.log('neighbors: ', neighbors);
 
             for (const neighbor of neighbors) {
                 if (neighbor && !visited.has(neighbor) && !queue.contains(neighbor)) {
-                    console.log('yes for if statement in neighbors');
+                    //console.log('yes for if statement in neighbors');
                     queue.enqueue(neighbor);
                     parent[neighbor.getName()] = currentPoint!;
                 }

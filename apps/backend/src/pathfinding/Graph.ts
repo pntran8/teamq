@@ -31,6 +31,7 @@ export class Graph {
     }
 
     public setConnections(point: Point, pointArray: Point[]): void {
-        this.graph.set(point, pointArray);
+        const pointFromName = this.findPoint(point.getName());
+        this.graph.set(pointFromName, pointArray);
     }
 }
