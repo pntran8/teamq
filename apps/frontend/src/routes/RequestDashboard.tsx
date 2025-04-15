@@ -190,6 +190,7 @@ const RequestDashboard: React.FC = () => {
 
 
         const commonFields = {
+            name: newRequest.name,
             priority: newRequest.priority,
             location: newRequest.location,
             status: newRequest.status,

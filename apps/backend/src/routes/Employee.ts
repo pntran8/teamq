@@ -9,8 +9,8 @@ router.post("/", async (req: Request, res: Response) => {
   try {
     const employee = await PrismaClient.employee.upsert({
       where: { eid },
-      update: { name, dept, email },
-      create: { eid, name, dept, email },
+      update: {dept, email },
+      create: { eid, dept, email },
     });
     res.status(200).json(employee);
   } catch (error) {
