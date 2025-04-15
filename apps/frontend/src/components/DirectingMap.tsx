@@ -1,40 +1,41 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
+    map,
     GoogleMap,
     DirectionsService,
     DirectionsRenderer,
     TransitLayer
 } from '@react-google-maps/api';
 import AddressInputBox from "./AddressInputBox.tsx";
-
+import RotatedOverlay from './RotatedOverlay.ts'
 type TravelMode = "DRIVING" | "TRANSIT";
 
 // Patriot Place parking and entrances
 const patriotPlaceParkingLotCoords: google.maps.LatLngLiteral = {
     lat: 42.092252294892354,
-    lng: -71.26653115057346,
+    lng: -71.26653115057346
 };
 const leftEntranceCoords: google.maps.LatLngLiteral = {
     lat: 42.092344171652485,
-    lng: -71.26666858943464,
+    lng: -71.26666858943464
 };
 const rightEntrance1Coords: google.maps.LatLngLiteral = {
     lat: 42.09247625381589,
-    lng: -71.26643085933543,
+    lng: -71.26643085933543
 };
 const rightEntrance2Coords: google.maps.LatLngLiteral = {
     lat: 42.09261331915553,
-    lng: -71.26545542350333,
+    lng: -71.26545542350333
 };
 
 // Chestnut Hill parking and entrance - NOT the right coords
 const chestnutHillParkingLotCoords: google.maps.LatLngLiteral = {
-    lat: 42.3210,
-    lng: -71.1670,
+    lat: 42.32630301859912,
+    lng: -71.14960587348938
 };
 const chestnutHillEntranceCoords: google.maps.LatLngLiteral = {
-    lat: 42.3212,
-    lng: -71.1662,
+    lat: 42.325932669143626,
+    lng: -71.15008603809716
 };
 
 const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
@@ -51,6 +52,7 @@ const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
     pediatrics: chestnutHillEntranceCoords,
 };
 
+//todo: MAKE SURE THESE ARE THE RIGHT NAMES
 const departmentEndpoints = {
     // Patriot Place endpoints
     imaging: "AD",
@@ -60,7 +62,7 @@ const departmentEndpoints = {
     specialty: "AH",
     wards: "AI",
 
-    // Chestnut Hill endpoints
+    // Chestnut Hill endpoints, departments
     cardiology: "CA",
     pediatrics: "CP",
 };
@@ -71,6 +73,7 @@ const locationParkingLots: { [key: string]: google.maps.LatLngLiteral } = {
     "Chestnut Hill": chestnutHillParkingLotCoords
 };
 
+//TODO make the coordindates right
 const locations = [
     {
         name: 'Chestnut Hill',
@@ -89,25 +92,12 @@ const locations = [
     }
 ];
 
-const CarIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
-        <path d="M0 0h24v24H0V0z" fill="none"/>
-        <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.08 3.11H5.77L6.85 7zM19 17H5v-5h14v5z"/>
-        <circle cx="7.5" cy="14.5" r="1.5"/>
-        <circle cx="16.5" cy="14.5" r="1.5"/>
-    </svg>
-);
+import { CarIcon } from './CarIcon.tsx';
+import { TransitIcon } from './TransitIcon.tsx';
+import { createRotatedOverlayClass } from "./RotatedOverlay";
 
-const TransitIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6">
-        <path d="M0 0h24v24H0V0z" fill="none"/>
-        <path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h12v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zm5.66 3H6.43c.61-.52 2.06-1 5.57-1 3.71 0 5.12.46 5.66 1zM11 7v3H6V7h5zm2 0h5v3h-5V7zm3.5 10h-9c-.83 0-1.5-.67-1.5-1.5V12h12v3.5c0 .83-.67 1.5-1.5 1.5z"/>
-        <circle cx="8.5" cy="14.5" r="1.5"/>
-        <circle cx="15.5" cy="14.5" r="1.5"/>
-    </svg>
-);
-
-const DirectingMap: React.FC = ({isLoaded}) => {
+const DirectingMap: React.FC = ({isLoaded} : {boolean}) => {
+    const RotatedOverlay = createRotatedOverlayClass();
     const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
     const [directionsError, setDirectionsError] = useState<string | null>(null);
     const [travelMode, setTravelMode] = useState<TravelMode>("DRIVING");
@@ -131,69 +121,6 @@ const DirectingMap: React.FC = ({isLoaded}) => {
     const overlayP20Ref = useRef<any>(null);
     const overlayP22F3Ref = useRef<any>(null);
     const overlayP22F4Ref = useRef<any>(null);
-
-    // creates RotatedOverlay class INSIDE of the component so google is loaded
-    class RotatedOverlay extends google.maps.OverlayView {
-        private bounds: google.maps.LatLngBounds;
-        private imageSrc: string;
-        private rotation: number;
-        private div: HTMLDivElement | null;
-
-        constructor(bounds: google.maps.LatLngBounds, imageSrc: string, rotation: number) {
-            super();
-            this.bounds = bounds;
-            this.imageSrc = imageSrc;
-            this.rotation = rotation;
-            this.div = null;
-        }
-
-        onAdd() {
-            const div = document.createElement("div");
-            div.style.borderStyle = "none";
-            div.style.borderWidth = "0px";
-            div.style.position = "absolute";
-
-            const img = document.createElement("img");
-            img.src = this.imageSrc;
-            img.style.width = "100%";
-            img.style.height = "100%";
-            img.style.position = "absolute";
-            img.style.transform = `rotate(${this.rotation}deg)`;
-            img.style.transformOrigin = "center center";
-
-            div.appendChild(img);
-            this.div = div;
-
-            const panes = this.getPanes();
-            if(panes != null) {
-                panes.overlayLayer.appendChild(div);
-            }
-        }
-
-        draw(): void {
-            const overlayProjection = this.getProjection();
-            const sw = overlayProjection.fromLatLngToDivPixel(
-                this.bounds.getSouthWest()
-            ) as google.maps.Point;
-            const ne = overlayProjection.fromLatLngToDivPixel(
-                this.bounds.getNorthEast()
-            ) as google.maps.Point;
-
-            if (this.div) {
-                this.div.style.left = `${sw.x}px`;
-                this.div.style.top = `${ne.y}px`;
-                this.div.style.width = `${ne.x - sw.x}px`;
-                this.div.style.height = `${sw.y - ne.y}px`;
-            }
-        }
-
-        onRemove() {
-            if (this.div) {
-                (this.div.parentNode as HTMLElement).removeChild(this.div);
-                this.div = null;
-            }
-        }
-    }
 
     // new state to track if we're ready to submit path finding
     const [readyToSubmit, setReadyToSubmit] = useState<boolean>(false);
@@ -318,7 +245,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    //@TODO: is this the things we want to pass in??
+                    //@TODO: need to change based on the db
                     filePath: filePath,
                     startLat: parkingLotWaypoint.lat,
                     startLong: parkingLotWaypoint.lng,
@@ -407,13 +334,31 @@ const DirectingMap: React.FC = ({isLoaded}) => {
 
         if (destination) {
             map.setCenter(destination);
-            map.setZoom(19);
+            map.setZoom(17);
         } else {
             // Default center if no destination is set
             map.setCenter(patriotPlaceParkingLotCoords);
             map.setZoom(16);
         }
     }, [destination]);
+
+    const infoWindow = new google.maps.InfoWindow();
+
+    //show coordinates on mouse click
+    const onMouseClick = useCallback((map: google.maps.Map) => {
+        console.log("mouse click");
+        
+        infoWindow.setContent("Click the map to get Lat/Lang!");
+        infoWindow.setPosition(patriotPlaceParkingLotCoords);
+        infoWindow.open(map);
+
+        map.addListener("click", (mapsMouseEvent) => {
+            infoWindow.close(map);
+            infoWindow.setPosition(mapsMouseEvent.latLng);
+            infoWindow.setContent(JSON.stringify(mapsMouseEvent.latLng.toJSON(), null, 2));
+            infoWindow.open(map);
+        });
+    }, []);
 
     // on unmount, un mount the map and clear the lines
     const onUnmount = useCallback(() => {
@@ -582,6 +527,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
 
     }, [startPoint, destination]);
 
+
     const handleDepartmentSelect = useCallback((departmentName: string, locationName: string) => {
         console.log("Department selected:", departmentName, locationName);
         const deptLower = departmentName.toLowerCase();
@@ -646,7 +592,8 @@ const DirectingMap: React.FC = ({isLoaded}) => {
                }
             }
         }
-    }, [selectedDepartment, selectedLocation, startPoint]); 
+    }, [selectedDepartment, selectedLocation, startPoint]);
+
 
     console.log(`Rendering DirectingMap. State: startPoint=${startPoint}, destination=${destination?.lat}, routesCleared=${routesCleared}, directionsResponse exists? ${!!directionsResponse}`);
 
@@ -666,6 +613,7 @@ const DirectingMap: React.FC = ({isLoaded}) => {
             <GoogleMap
                 onLoad={onLoad}
                 onUnmount={onUnmount}
+                onClick={onMouseClick}
                 mapContainerStyle={{ width: '100%', height: '100%' }}
                 options={{
                     mapTypeId: 'roadmap',

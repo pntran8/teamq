@@ -44,6 +44,12 @@ model InterpreterRequest {
   employeeID Int
 }
 
+model Nodes {
+  name String @id
+  lat  Float
+  leng Float
+}
+
 model Directory {
   deptName String @id
   building String
