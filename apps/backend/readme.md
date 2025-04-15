@@ -10,7 +10,7 @@
         - [Nodemon](#nodemon)
         - [Miscellaneous](#miscellaneous)
     - [Code Structure](#code-structure)
-        <!-- TOC -->
+          <!-- TOC -->
 
 This package defines the backend server, and the RESTful API it
 represents. It also includes the packages used.
@@ -126,32 +126,10 @@ documents the recommended structure for using this.
   server on the correct port, provides clean output if that fails, and provides
   last-ditch exception handling and startup output. You probably don't need
   to edit this.
-- App.ts is the Express.js entrypoint. It defines the Express routers
+- app.ts is the Express.js entrypoint. It defines the Express routers
   (see Express docs for info), logging, and basic error trapping.
   routes/\* define the routers Express uses. This is where the bulk
   of processing is done
 - bin/database-connection.ts provides a database connection the rest of the
   database package can use. When this is required by www.ts, it automatically starts
   the database. It also automatically disconnects WHENEVER the client exits
-
-## Running Prisma seeding and Express server (For project 2 ProtoType)
-
-Add PostgreSQL as a data source if not already done (use postgres as username and password)
-
-yarn install
-
-yarn workspace database push
-
-yarn workspace database seed
-
-yarn dev
-
-After running yarn dev the final line should say "
-backend:dev: Server listening on port 3001
-backend:dev: Startup complete"
-Then use bruno or a browser to go to
-http://localhost:3000/api/employee
-http://localhost:3000/api/servicereqs
-http://localhost:3000/api/assigned
-
-They should also display database info
