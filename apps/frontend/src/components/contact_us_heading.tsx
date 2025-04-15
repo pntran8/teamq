@@ -2,20 +2,28 @@ import React from 'react';
 import ButtonBanner from "./button-banner.tsx";
 import LogoBanner from "./logo-banner.tsx";
 import ButtonBannerButton from "./button-banner-button.tsx";
+import ProfileIcon from "./ProfileIcon.tsx";
+import {Link} from "react-router-dom";
 
 const HomePageHeader = () => {
     return (
-        <div className="h-35 min-w-1em w-full p-0 m-0 z-10">
-            <LogoBanner />
+        <div className="flex items-center justify-between w-full px-6 py-4 bg-[#6D9396] z-10">
+            {/* Logo on the left */}
+            <Link to="/">
+                <img src="/Group_3.svg" alt="logo"
+                     className="h-6.5 cursor-pointer " />
+            </Link>
 
-                {/* Navigation Buttons Section (evenly spaced to the right) */}
-                <div className="flex-grow flex items-start justify-evenly w-[50%] ml-3 text-lg text-black font-thin">
-                    <ButtonBannerButton href="/directory" text="Directory" />
-                    <ButtonBannerButton href="" text="Appointments" />
-                    <ButtonBannerButton href="" text="Contact Us" />
-                </div>
+            {/* Nav buttons in the center */}
+            <div className="flex justify-center items-center gap-40 text-white text-l font-poppins">
+                <ButtonBannerButton href="/directory" text="Directory" />
+                <ButtonBannerButton href="/appointments" text="Appointments" />
+                <ButtonBannerButton href="/ContactUs" text="Contact Us" />
             </div>
+
+            {/* Profile icon on the right */}
+            <ProfileIcon />
+        </div>
     );
 };
-
 export default HomePageHeader;

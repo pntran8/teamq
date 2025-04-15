@@ -70,7 +70,7 @@ const ContactUs = () => {
                                     />
                                 </div>
                                 <div>
-                                    <label htmlFor="message" className="block mb-1 text-sm font-semibold font-poppins">
+                                    <label htmlFor="message" className="block mb-1 text-sm font-semibold font-poppins text-[#101E15]">
                                         Your Message
                                     </label>
                                     <textarea
@@ -80,6 +80,7 @@ const ContactUs = () => {
                                         placeholder="Write your message"
                                     ></textarea>
                                 </div>
+
                                 <div className="flex justify-end">
                                     <Button className="bg-[#121E14] hover:bg-[#669295] text-sm px-4 py-2 font-poppins">
                                         Submit
