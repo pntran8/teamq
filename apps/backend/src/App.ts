@@ -9,11 +9,12 @@ dotenv.config();
 import employeeRouter from "./routes/Employee.ts";
 import assignedRouter from "./routes/Assigned.ts";
 import directoryRouter from "./routes/Directory.ts";
-import InterpreterRequest from "./routes/InterpreterRequest.ts";
-import EquipmentRequest from "./routes/EquipmentRequest.ts";
-import TransportationRequest from "./routes/TransportationRequest.ts";
-import MaintenanceRequest from "./routes/MaintenanceRequest.ts";
-import serviceRequest from "./routes/ServiceRequest.ts";
+import InterpreterRouter from "./routes/InterpreterRequest.ts";
+import EquipmentRouter from "./routes/EquipmentRequest.ts";
+import TransportationRouter from "./routes/TransportationRequest.ts";
+import MaintenanceRouter from "./routes/MaintenanceRequest.ts";
+import serviceRouter from "./routes/ServiceRequest.ts";
+import deleteCardRouter from "./routes/DeleteCard";
 import { API_ROUTES } from "common/src/constants.ts";
 
 const app: Express = express(); // Set up the backend
@@ -44,12 +45,13 @@ app.use(cookieParser()); // Cookie parser
 // won't be reached by the default proxy and prod setup
 app.use(API_ROUTES.EMPLOYEE, employeeRouter);
 app.use(API_ROUTES.ASSIGNED, assignedRouter);
-app.use(API_ROUTES.INTERPRETERREQUEST, InterpreterRequest);
-app.use(API_ROUTES.EQUIPMENTREQUEST, EquipmentRequest);
-app.use(API_ROUTES.MAINTTENANCEREQUEST, MaintenanceRequest);
-app.use(API_ROUTES.TRANSPORTATIONREQUEST, TransportationRequest);
-app.use(API_ROUTES.SERVICEREQUEST, serviceRequest);
+app.use(API_ROUTES.INTERPRETERREQUEST, InterpreterRouter);
+app.use(API_ROUTES.EQUIPMENTREQUEST, EquipmentRouter);
+app.use(API_ROUTES.MAINTTENANCEREQUEST, MaintenanceRouter);
+app.use(API_ROUTES.TRANSPORTATIONREQUEST, TransportationRouter);
+app.use(API_ROUTES.SERVICEREQUEST, serviceRouter);
 app.use(API_ROUTES.DIRECTORY, directoryRouter);
+app.use(API_ROUTES.DELETE, deleteCardRouter);
 
 // gg maps api key endpoint
 app.get("/api/maps/key", (req: Request, res: Response, next: NextFunction) => {

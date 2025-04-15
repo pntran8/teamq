@@ -5,6 +5,8 @@ import RequestFilter from '../components/RequestFilter.tsx';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {UserID} from "../components/UserID.tsx";
 import {useAdminState} from "../components/IsAdmin.ts";
+import {Link} from "react-router-dom";
+import {Button} from "../components/button.tsx";
 
 type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | '';
 
@@ -92,7 +94,6 @@ const RequestDashboard: React.FC = () => {
         fetchRequestsOnLoad();
     }, [userID, isAdmin]);
 
-
     const [newRequest, setNewRequest] = useState<Request>({
         name: '',
         status: '',
@@ -119,7 +120,6 @@ const RequestDashboard: React.FC = () => {
             lastFixed: '',
         },
     });
-
 
     const handleInputChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -178,9 +178,6 @@ const RequestDashboard: React.FC = () => {
             };
         });
     };
-
-
-
 
     const [open, setOpen] = useState<boolean>();
 
@@ -291,15 +288,39 @@ const RequestDashboard: React.FC = () => {
     const [filteredRequests, setFilteredRequests] = useState<Request[]>([]);
 
     /*Card functions*/
-    const deleteCard = () => ({
+    const deleteCard = (requestID: number): void => {
+        fetch('/api/deleteRequest', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ requestID }),
+        })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error('Failed to delete Request');
+                }
+                console.log('Request deleted successfully');
+                setRequests(prev => prev.filter(req => req.requestID !== requestID));
+                setFilteredRequests(prev => prev.filter(req => req.requestID !== requestID));
+            })
+            .catch((error) => {
+                console.error('Error deleting card:', error);
+            });
+    };
 
-    })
 
     return (
         <div className="min-h-screen p-6 bg-[#f4f5f7] flex gap-6">
             {/* Sidebar Filters */}
-            <RequestFilter requests={requests} filteredRequests={filteredRequests} setFilteredRequests={setFilteredRequests}/>
-
+            <div className="flex flex-col gap-6">
+                <Link to={"/"}>
+                    <Button className="bg-[#0000FF] text-white">
+                        Back
+                    </Button>
+                </Link>
+                <RequestFilter requests={requests} filteredRequests={filteredRequests} setFilteredRequests={setFilteredRequests}/>
+            </div>
             {/* Main Content */}
             <div className="w-full">
                 <div className="flex justify-between items-center mb-6">
@@ -320,8 +341,8 @@ const RequestDashboard: React.FC = () => {
                         </DialogPrimitive.Content>
                     </DialogPrimitive.Root>
                 </div>
-                <div className="bg-gray-800 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {requests.map((request, index) => (
+                <div className=" grid grid-cols-3 gap-6">
+                    {filteredRequests.map((request, index) => (
                         <RequestCard
                             key={`${request?.requestID ?? 'req'}-${request?.name ?? index}`}
                             request={request} deleteCard={deleteCard}

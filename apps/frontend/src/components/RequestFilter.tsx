@@ -17,11 +17,6 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests,filteredRequests,
         }
     );
 
-    const [selectedValues, setSelectedValues] = useState({
-        status: filters.status,
-        serviceRequestType: filters.serviceRequestType,
-    });
-
     const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value, checked } = e.target;
         setFilters((prev) => {
@@ -46,21 +41,25 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests,filteredRequests,
             startDate: '',
             endDate: ''
         });
+        applyFilters();
     };
 
     const applyFilters = () => {
         let filtered = [...requests];
-
+        console.log(filters.status);
+        console.log(filters.serviceRequestType);
+        console.log(filters.startDate);
+        console.log(filters.endDate);
         if (filters.status.length) {
             filtered = filtered.filter((r) => filters.status.includes(r.status));
         }
         if (filters.serviceRequestType.length) {
             filtered = filtered.filter((r) => filters.serviceRequestType.includes(r.serviceRequestType));
         }
-        if (filters.startDate) {
+        if (filters.startDate.length) {
             filtered = filtered.filter((r) => new Date(r.date) >= new Date(filters.startDate));
         }
-        if (filters.endDate) {
+        if (filters.endDate.length) {
             filtered = filtered.filter((r) => new Date(r.date) <= new Date(filters.endDate));
         }
 
@@ -80,7 +79,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests,filteredRequests,
                                     type="checkbox"
                                     name="status"
                                     value={status}
-                                    checked={selectedValues.status.includes(status)}
+                                    checked={filters.status.includes(status)}
                                     onChange={handleCheckboxChange}
                                     className="mr-2"
                                 />
@@ -100,7 +99,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests,filteredRequests,
                                     type="checkbox"
                                     name="serviceRequestType"
                                     value={type}
-                                    checked={selectedValues.serviceRequestType.includes(type)}
+                                    checked={filters.serviceRequestType.includes(type)}
                                     onChange={handleCheckboxChange}
                                     className="mr-2"
                                 />
@@ -138,12 +137,14 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests,filteredRequests,
                         </div>
                     </details>
                 <button
+                    type={"button"}
                     onClick={applyFilters}
                     className="w-full mt-2 bg-red-500 text-white p-2 rounded-md hover:bg-green-600 transition"
                     >
                     Apply Filters
                 </button>
                 <button
+                    type={"button"}
                     onClick={clearFilters}
                     className="w-full mt-2 bg-red-500 text-white p-2 rounded-md hover:bg-green-600 transition"
                 >
