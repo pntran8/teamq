@@ -129,17 +129,17 @@ const ContactUs = () => {
                     <div className="w-[50vw] flex flex-row items-start">
                         <Card className=" ml-12 w-full md:w-[70%] bg-[#D2DDD8] text-[#121E14] text-center rounded-3xl">
                             <CardBody>
-                                <Typography className="text-bold mb-2 ">
+                                <Typography className="font-bold text-[#121E14] mb-2 font-istok-web ">
                                     Hours of Operation:
                                 </Typography>
                                 <div className=" p-5">
-                                    <p className="mb-4 text-bold"> Monday  10AM-9PM</p>
-                                    <p className="mb-4 text-semibold"> Tuesday 10AM-9PM</p>
-                                    <p className="mb-4 text-semibold"> Wednesday 10AM-9PM</p>
-                                    <p className="mb-4 text-semibold"> Thursday 10AM-9PM</p>
-                                    <p className="mb-4 text-semibold"> Friday 10AM-9PM</p>
-                                    <p className="mb-4 text-semibold"> Saturday 10AM-9PM</p>
-                                    <p className="mb-4 text-semibold"> Sunday  10AM-7PM</p>
+                                    <Typography className="mb-2 font-istok-web text-[#5A5B5B] text-sm font-semibold"> Monday  10AM-9PM</Typography>
+                                    <Typography className="mb-2 font-istok-web text-[#5A5B5B] text-sm font-semibold"> Tuesday 10AM-9PM</Typography>
+                                    <Typography className="mb-2 font-istok-web text-[#5A5B5B] text-sm font-semibold"> Wednesday 10AM-9PM</Typography>
+                                    <Typography className="mb-2 font-istok-web text-[#5A5B5B] text-sm font-semibold"> Thursday 10AM-9PM</Typography>
+                                    <Typography className="mb-2 font-istok-web text-[#5A5B5B] text-sm font-semibold"> Friday 10AM-9PM</Typography>
+                                    <Typography className="mb-2 font-istok-web text-[#5A5B5B] text-sm font-semibold"> Saturday 10AM-9PM</Typography>
+                                    <Typography className="mb-2 font-istok-web text-[#5A5B5B] text-sm font-semibold"> Sunday  10AM-7PM</Typography>
                                 </div>
                             </CardBody>
                         </Card>
