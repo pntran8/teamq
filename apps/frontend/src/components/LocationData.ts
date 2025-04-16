@@ -35,7 +35,7 @@ export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral 
     wards: patriotPlace22Entrance,
     imaging: patriotPlaceF1LeftEntrance,
     urgent: patriotPlaceF1LeftEntrance,
-    phlebotomy: patriotPlaceF1LeftEntrance,
+    phlebotomy: patriotPlace22Entrance,
     pharmacy: patriotPlaceF1LeftEntrance,
     specialty: patriotPlaceF1LeftEntrance,
 
@@ -45,18 +45,45 @@ export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral 
 };
 
 //todo: MAKE SURE THESE ARE THE RIGHT NAMES
+export const departmentStartpoints = {
+    // Patriot Place startpoints
+    'imaging': "RP101",
+    'urgent': "RP101",
+    'phlebotomy': "LP401",
+    'pharmacy': "RP101",
+    'specialty': "RP101",
+    'wards': "LP301",
+
+    // Chestnut Hill startpoints
+    'pediatrics': "CH101"
+};
+
+//todo: MAKE SURE THESE ARE THE RIGHT NAMES
 export const departmentEndpoints = {
     // Patriot Place endpoints
-    imaging: "RP105",
-    urgent: "RP110",
-    phlebotomy: "LP403",
-    pharmacy: "RP108",
-    specialty: "RP112",
-    wards: "LP304",
+    'imaging': "RP105",
+    'urgent': "RP110",
+    'phlebotomy': "LP403",
+    'pharmacy': "RP108",
+    'specialty': "RP112",
+    'wards': "LP304",
 
-    // Chestnut Hill endpoints, departments
-    cardiology: "CA",
-    pediatrics: "CP",
+    // Chestnut Hill endpoints
+    'pediatrics': "CH104"
+};
+
+//todo: MAKE SURE THESE ARE THE RIGHT NAMES
+export const departmentLocations = {
+    // Patriot Place department locations (building, floor)
+    'imaging': ["20P", 1],
+    'urgent': ["20P", 1],
+    'phlebotomy': ["22P", 4],
+    "pharmacy": ["20P", 1],
+    "specialty": ["20P", 1],
+    "wards": ["22P", 3],
+
+    // Chestnut Hill department locations (building, floor)
+    'pediatrics': ["CH", 1]
 };
 
 export const locationParkingLots: { [key: string]: google.maps.LatLngLiteral } = {
@@ -70,16 +97,11 @@ export const locations = [
     {
         name: 'Chestnut Hill',
         coords: { lat: 42.32596472308937, lng: -71.14973786806448 },
-        departments: ['Cardiology', 'Pediatrics']
+        departments: ['Pediatrics']
     },
     {
-        name: '20 Patriot Place',
+        name: 'Patriot Place',
         coords: { lat: 42.0905, lng: -71.2643 },
-        departments: ['Urgent', 'Phlebotomy', 'Pharmacy', 'Specialty']
-    },
-    {
-        name: '22 Patriot Place',
-        coords: { lat: 42.0906, lng: -71.2645 },
-        departments: ['Wards']
+        departments: ['Urgent', 'Imaging', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Wards']
     }
 ];

@@ -124,7 +124,7 @@ async function main() {
         }
     });
 
-// 22 (left) patriot place floor 3 nodes
+    // 22 (left) patriot place floor 3 nodes
     const LP301 = await prisma.nodes.create({
         data: {
             name: 'LP301',
@@ -166,7 +166,7 @@ async function main() {
         }
     });
 
-// 22 (left) patriot place floor 4 nodes
+    // 22 (left) patriot place floor 4 nodes
     const LP401 = await prisma.nodes.create({
         data: {
             name: 'LP401',
@@ -195,6 +195,48 @@ async function main() {
             connections: ["LP402"],
             building: "22P",
             floor: 4
+        }
+    });
+
+    // chestnut hill floor 1 nodes
+    const CH101 = await prisma.nodes.create({
+        data: {
+            name: 'CH101',
+            lat: 42.32599867704418,
+            lng: -71.1490826027019,
+            connections: ["CH102"],
+            building: "CH",
+            floor: 1
+        }
+    });
+    const CH102 = await prisma.nodes.create({
+        data: {
+            name: 'CH102',
+            lat: 42.325983560605955,
+            lng: -71.1492827683191,
+            connections: ["CH101", "CH103"],
+            building: "CH",
+            floor: 1
+        }
+    });
+    const CH103 = await prisma.nodes.create({
+        data: {
+            name: 'CH103',
+            lat: 42.326022229607865,
+            lng: -71.14928209776684,
+            connections: ["CH102", "CH104"],
+            building: "CH",
+            floor: 1
+        }
+    });
+    const CH104 = await prisma.nodes.create({
+        data: {
+            name: 'CH104',
+            lat: 42.32604119228281,
+            lng: -71.14930221433445,
+            connections: ["CH103"],
+            building: "CH",
+            floor: 1
         }
     });
 }
