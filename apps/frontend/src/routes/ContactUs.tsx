@@ -15,7 +15,7 @@ import {
 
 const ContactUs = () => {
     return (
-        <div className="text-gray-900 min-h-screen flex flex-col font-poppins ">
+        <div className="text-gray-900 flex flex-col font-poppins ">
             {/* Green background container that takes up the entire top section */}
             <div className="bg-[#6D9396] text-white">
                 {/* Header placed inside the green background */}
@@ -47,12 +47,12 @@ const ContactUs = () => {
                 </section>
             </div>
 
-            {/* The rest of the content with the light background */}
+            {/* !!!!!!!!!!The rest of the content with the light background!!!!!!!!!!!! */}
             <div className="bg-[#F8F9FB] flex-grow">
-                {/* Contact Content */}
-                <section className="flex flex-col md:flex-row justify-around items-start px-8 py-10 gap-8">
-                    {/* Message Box */}
-                    <Card className="w-full md:w-[40%] bg-[#D0E2E6] text-center ml-6 mr-6">
+                <section className="flex flex-col md:flex-row justify-center items-start gap-8 px-6 py-10">
+
+                    {/* Left: Message Card */}
+                    <Card className="w-full md:w-[50%] bg-[#D0E2E6] text-center">
                         <CardBody>
                             <Typography variant="h5" className="mb-2 mt-4 font-poppins text-[#101E15] text-2xl">
                                 Message Us
@@ -80,9 +80,8 @@ const ContactUs = () => {
                                         placeholder="Write your message"
                                     ></textarea>
                                 </div>
-
                                 <div className="flex justify-end">
-                                    <Button className="bg-[#121E14] hover:bg-[#669295] text-sm px-4 py-2 font-poppins">
+                                    <Button className="bg-[#121E14] hover:bg-[#669295] text-sm text-[#EBF4F9] px-4 py-2 font-poppins">
                                         Submit
                                     </Button>
                                 </div>
@@ -90,53 +89,72 @@ const ContactUs = () => {
                         </CardBody>
                     </Card>
 
-                    {/* Address Box */}
-                    <Card className="w-full md:w-[22%] bg-[#D0E2E6] text-center p-4 rounded-3xl">
-                        <CardBody>
-                            <Typography variant="h6"
-                                        className="flex items-center justify-center gap-2 mb-4 font-bold font-poppins text-lg"
-                            >
-                                <FaMapMarkerAlt className="text-2xl"/>
-                                <span className=""> Foxborough, MA </span>
-                            </Typography>
-                            <Typography className="font-poppins text-sm text-[#5A5B5B] font-semibold">20 &amp; 22 Patriot Place</Typography>
-                            <Typography className="font-poppins text-sm text-[#5A5B5B] font-semibold">Foxborough, MA 02035</Typography>
-                        </CardBody>
-                    </Card>
+                    {/* Right side */}
+                    <div className="w-full md:w-[50%] flex flex-col gap-6">
+                        {/* Top row div of location and phone box / flex-col*/}
+                        <div className="flex flex-col md:flex-row gap-6">
 
-                    {/* Phone Box */}
-                    <Card className="w-full md:w-[22%] bg-[#D2DDD8] text-center pt-4 pb-4 rounded-3xl">
-                        <CardBody>
-                            <Typography variant="h6" className="flex items-center justify-center gap-2 mb-4 font-poppins text-lg">
-                                <FaPhoneAlt className="text-2xl" /> (617) 732-5500
-                            </Typography>
-                            <Typography className="font-istok-web text-[#5A5B5B] text-sm font-semibold">
-                                <>New Patients:</> 1-800-294-9999
-                            </Typography>
-                            <Typography className="font-poppins text-sm text-[#5A5B5B] font-semibold">
-                                <>Existing Patients:</> (508) 718-4000
-                            </Typography>
-                        </CardBody>
-                    </Card>
-                </section>
+                            {/* Location box */}
+                            <Card className="w-full md:w-1/2 bg-[#D0E2E6] text-center p-4 rounded-3xl">
+                                <CardBody>
+                                    <Typography variant="h6" className="flex items-center justify-center gap-2 mb-4 font-bold font-poppins text-lg">
+                                        <FaMapMarkerAlt className="text-2xl" />
+                                        <span>Foxborough, MA</span>
+                                    </Typography>
+                                    <Typography className="font-poppins text-sm text-[#5A5B5B] font-semibold">20 &amp; 22 Patriot Place</Typography>
+                                    <Typography className="font-poppins text-sm text-[#5A5B5B] font-semibold">Foxborough, MA 02035</Typography>
+                                </CardBody>
+                            </Card>
 
-                <section className="flex justify-end transform -translate-y-55 -translate-x-16 -mb-40">
-                    {/* External Link Box */}
-                    <div className="w-full md:w-[42%] bg-[#444443] text-[#F8F9FB] text-center pb-10 pt-10 m-3 rounded-3xl">
-                        <Typography
-                            className="text-lg mb-2 font-Istok-Web">
-                            For more information, please visit us at:
-                        </Typography>
-                        <a href="https://www.brighamandwomens.org"
-                           className="font-semibold underline hover:text-gray-300 font-Istok-Web">
-                            www.brighamandwomens.org ↗
-                        </a>
+                            {/* Phone box */}
+                            <div className="flex flex-col ">
+                            <Card className="w-full md:w-[40%] bg-[#444443] text-[#F8F9FB] text-left rounded-3xl">
+                                <CardBody>
+                                    <Typography className="text-sm  mb-2 font-Istok-Web">
+                                        Hours of Operation:
+                                    </Typography>
+
+                                    <div className="text-sm p-2">
+                                        <p> Monday  10AM-9PM</p>
+                                        <p> Tuesday 10AM-9PM</p>
+                                        <p> Wednesday 10AM-9PM</p>
+                                        <p> Thursday 10AM-9PM</p>
+                                        <p> Friday 10AM-9PM</p>
+                                        <p> Saturday 10AM-9PM</p>
+                                        <p> Sunday 10AM-7PM</p>
+                                    </div>
+
+                                </CardBody>
+                            </Card>
+                            </div>
+                        </div>
+
+                        {/* Bottom centered the more info box */}
+                        <div className="flex-col justify-center mt-4">
+                            <Card className="w-full md:w-1/2 bg-[#D2DDD8] text-center p-4 rounded-3xl">
+                                <CardBody>
+                                    <Typography variant="h6" className="flex items-center justify-center gap-2 mb-4 font-poppins text-lg">
+                                        <FaPhoneAlt className="text-2xl" /> (617) 732-5500
+                                    </Typography>
+                                    <Typography className="font-istok-web text-[#5A5B5B] text-sm font-semibold">
+                                        <>New Patients:</> 1-800-294-9999
+                                    </Typography>
+                                    <Typography className="font-poppins text-sm text-[#5A5B5B] font-semibold">
+                                        <>Existing Patients:</> (508) 718-4000
+                                    </Typography>
+                                    <Typography className="font-poppins text-sm text-[#5A5B5B] font-semibold">
+                                        <>Urgent Care Line:</> (508) 718-4400
+                                    </Typography>
+
+                                </CardBody>
+                            </Card>
+                        </div>
                     </div>
                 </section>
             </div>
 
             {/* Footer */}
-            <footer className="bg-[#669295] text-white text-left pt-2 mt-0 font-Istok-Web">
+            <footer className="flex bg-[#669295] text-white text-left pt-2 mt-0 font-Istok-Web">
                 © 2025 Brigham and Women's Hospital
             </footer>
         </div>
