@@ -41,6 +41,9 @@ const App: () => void = () => {
     const [interpreterData, setInterpreterData] = useState<InterpreterFormData[]>([]);
     const { isAuthenticated, user } = useAuth0();
 
+    console.log("domain: ", domain);
+    console.log("clientID: ", clientID);
+
     useEffect(() => {
         if (isAuthenticated) {
             console.log("am logged in -- app.tsx");
