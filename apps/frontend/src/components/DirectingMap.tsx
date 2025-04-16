@@ -8,6 +8,7 @@ import {
 import AddressInputBox from "./AddressInputBox.tsx";
 import RotatedOverlay from './RotatedOverlay.ts';
 type TravelMode = "DRIVING" | "TRANSIT";
+import { useNavigate } from 'react-router-dom';
 
 
 import {
@@ -25,10 +26,12 @@ import { TransitIcon } from './TransitIcon.tsx';
 import { createRotatedOverlayClass } from "./RotatedOverlay";
 import ContactUsHeading from './contact_us_heading.tsx';
 
+import {useAdminState} from "./IsAdmin.ts";
+import EditMap from "./EditMap.tsx";
 
 const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const RotatedOverlay = createRotatedOverlayClass();
-
+    const navigate = useNavigate();
     const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
     const [directionsError, setDirectionsError] = useState<string | null>(null);
     const [travelMode, setTravelMode] = useState<TravelMode>("DRIVING");
@@ -47,6 +50,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [destination, setDestination] = useState<google.maps.LatLngLiteral | null>(null);
     const [parkingLotWaypoint, setParkingLotWaypoint] = useState<google.maps.LatLngLiteral | null>(null);
     const [destinationName, setDestinationName] = useState<string>('');
+    const isAdmin = useAdminState();
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -538,7 +542,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         console.log("Setting startPoint state to:", trimmedAddress);
         setStartPoint(trimmedAddress);
-        setDirectionsResponse(null); 
+        setDirectionsResponse(null);
         //console.log("Setting routesCleared = true");
         setRoutesCleared(true); 
 
@@ -595,14 +599,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (directionsRendererRef.current) {
              directionsRendererRef.current.setMap(null);
         }
-        setDirectionsResponse(null);
-        setDestination(null);
-        setParkingLotWaypoint(null);
-        setDestinationName('');
-        setSelectedDepartment('');
-        setSelectedLocation(null);
-        setRoutesCleared(true);
-        setReadyToSubmit(false);
 
         const newDestination = departmentDestinations[deptLower];
         const newParkingLot = locationParkingLots[locationName];
@@ -695,6 +691,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             >
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 
+                {/*this is for the side bar */}
                 <div className="z-20 flex items-start p-4 sm:p-6">
                     {isSidebarOpen && (
                         <div className="w-80 max-h-[calc(100vh-100px)] overflow-y-auto rounded-2xl shadow-xl bg-[#FBF8F3] backdrop-blur-md p-4 sm:p-6 flex flex-col gap-4 pointer-events-auto">
@@ -798,7 +795,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 ))}
                             </div>
 
-                            {/* Show path button */}
+                            {/* Submit button for pathfinding */}
                             {readyToSubmit && (
                                 <button
                                     onClick={handleSubmitPathfinding}
@@ -828,6 +825,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                         {isSidebarOpen ? '❮' : '❯'}
                     </button>
                 </div>
+
+                {isAdmin &&
+                    <div className="absolute top-0 right-0 h-full z-20 flex items-start p-2">
+                        <button
+                            onClick={() => navigate('/editmap')}
+                            className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+                        >
+                            Go to Editable Map
+                        </button>
+                    </div>
+                }
 
                 {(() => { 
                     const shouldRenderService = startPoint && destination && shouldFetchDirections();
