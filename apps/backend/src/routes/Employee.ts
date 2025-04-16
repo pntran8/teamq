@@ -1,18 +1,22 @@
-import express, { Router, Request, Response } from 'express';
-import { Prisma } from 'database';
-import PrismaClient from '../bin/prisma-client';
+import express, { Router, Request, Response } from "express";
+import PrismaClient from "../bin/prisma-client";
 
 const router: Router = express.Router();
 
-//Gets all employees from database
-router.get('/', async function (req: Request, res: Response) {
-    try {
-        const employees = await PrismaClient.employee.findMany();
-        console.log(employees);
-        res.status(200).json(employees); // This must be done in one line. Doing setStatus, then Json will give an error
-    } catch (error) {
-        console.error('Error fetching employees:', error);
-    }
+router.post("/", async (req: Request, res: Response) => {
+  const { eid, dept, email } = req.body;
+
+  try {
+    const employee = await PrismaClient.employee.upsert({
+      where: { eid },
+      update: { dept, email },
+      create: { eid, dept, email },
+    });
+    res.status(200).json(employee);
+  } catch (error) {
+    console.error("Error with employee:", error);
+    res.status(400).send("Error with employee");
+  }
 });
 
 export default router;

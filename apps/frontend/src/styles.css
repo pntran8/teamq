@@ -1,4 +1,12 @@
 @import 'tailwindcss';
+@import '@fontsource/pt-serif';
+@import '@fontsource/istok-web';
+
+
+/* Apply font-family to ALL elements */
+{
+  font-family: 'PT Serif', 'Istok Web', sans-serif;
+}
 
 :root {
     background-color: #ffffff;
@@ -13,14 +21,58 @@
 }
 
 @theme {
-    --font-family: Atlasi, Poppins, sans-serif ;
-    --color-home-light: #CCDAFF;
-    --color-home-primary: #7F98BF;
-    --color-home-mid: #1C436D;
-    --color-home-dark: #032E58;
+    --font-family: pt-serif, istok-web, sans-serif ;
+    --color-home-light-light: #FBF8F3;
+    --color-home-light: #E9EEE8;
+    --color-home-primary: #D2DDD8;
+    --color-home-mid: #9EC3C0;
+    --color-home-dark: #78ABAF;
 
-    --color-other-light: #EBF4F9;
-    --color-other-primary: #9BAED4;
-    --color-other-mid: #032E58;
-    --color-other-dark: #131C3E;
+    --color-other-light: #D0E2E6;
+    --color-other-primary: #9BB8B9;
+    --color-other-mid: #6A9091;
+    --color-other-dark: #101E15;
+    --color-other-dark-light: #444443;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 2.5s ease-out forwards;
+}
+
+@keyframes slideInLeft {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+
+.animate-slide-in-left {
+    animation: slideInLeft 1s ease-out forwards;
+}
+
+{/* Animated Background for Home Page*/}
+.animated-bg {
+    background: linear-gradient(270deg, #D0E2E6, #E9EEE8, #9BB8B9);
+    background-size: 600% 600%;
+    animation: gradientShift 10s ease infinite;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }

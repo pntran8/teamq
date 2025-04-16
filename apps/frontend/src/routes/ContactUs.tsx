@@ -1,80 +1,164 @@
 import React from "react";
-import HomePageHeader from "../components/home-page-header";
+import HomePageHeader from "../components/contact_us_heading.tsx";
+import "@fontsource/poppins";
+//import './styles.css';
+
+import { FaMapMarkerAlt, FaPhoneAlt } from "react-icons/fa";
+import {
+    Card,
+    CardBody,
+    Typography,
+    Button,
+    Input,
+    Textarea,
+} from "@material-tailwind/react";
 
 const ContactUs = () => {
-  return (
-    <div>
-      <HomePageHeader isAdmin={false} />
+    return (
+        <div className="text-gray-900 flex flex-col font-poppins ">
+            {/* Green background container that takes up the entire top section */}
+            <div className="bg-[#6D9396] text-white">
+                {/* Header placed inside the green background */}
+                <HomePageHeader isAdmin={false} className="h-[40px] z-10" />
 
-      <section className="relative">
-        <img
-          src="/hospitalimg.jpg"
-          alt="Hospital"
-          className="w-full h-[1000px] object-cover"
-        />
-        <div className="absolute top-[20%] left-1/2 transform -translate-x-1/2 w-[40%] bg-white text-[#002d62] p-12 rounded-xl shadow-2xl">
-          <h2 className="text-3xl font-bold mb-4">
-            Mass General Brigham Healthcare Centers (Foxborough)
-          </h2>
-          <div className="text-lg space-y-2">
-            <p>
-              <strong>Address:</strong><br />
-              20 &amp; 22 Patriot Place<br />
-              Foxborough, MA 02035
-            </p>
-            <p>
-              For new patients, to schedule an appointment: <strong>(866) 378-9164</strong>
-            </p>
-            <p>
-              For existing patients: <strong>(508) 718-4000</strong>
-            </p>
-            <p>
-              For insurance information: <strong>(508) 718-4196</strong>
-            </p>
-            <p>
-              To contact Urgent Care: <strong>(508) 718-4400</strong>
-            </p>
-          </div>
+                {/* Header Section-green container */}
+                <section className="">
+                    <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
+                        <div className="md:w-1/2 flex flex-col items-center text-center">
+                            <Typography variant="h1"
+                                        className="mb-4 text-5xl text-[#121E14] font-pt-serif">
+                                Contact Us
+                            </Typography>
+                            <Typography variant="paragraph"
+                                        className="max-w-xl pt-4 font-poppins text-[F8F9FB]">
+                                Need an expert? Find us through the below information.
+                                <br />
+                                We will be in touch shortly.
+                            </Typography>
+                        </div>
+                        <div className="md:w-1/2 flex justify-center">
+                            <img
+                                src="/BHBuilding.svg"
+                                alt="Brigham Building"
+                                className="w-full h-full object-cover "
+                            />
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            {/* !!!!!!!!!!The rest of the content with the light background!!!!!!!!!!!! */}
+            <div className="bg-[#F8F9FB] flex-grow">
+                <section className="flex flex-col md:flex-row justify-center items-start gap-8 px-6 py-10">
+
+                    {/* Left: Message Card */}
+                    <Card className="w-full md:w-[50%] bg-[#D0E2E6] text-center">
+                        <CardBody>
+                            <Typography variant="h5" className="mb-2 mt-4 font-poppins text-[#101E15] text-2xl">
+                                Message Us
+                            </Typography>
+                            <form className="space-y-4 text-left">
+                                <div>
+                                    <label htmlFor="name" className="block mb-1 text-sm font-semibold font-istok-web text-[#101E15]">
+                                        Your Name
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="name"
+                                        className="w-full p-2 border rounded-xl bg-[#EBF4F9] text-sm font-poppins"
+                                        placeholder="Enter your name"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="message" className="block mb-1 text-sm font-semibold font-poppins text-[#101E15]">
+                                        Your Message
+                                    </label>
+                                    <textarea
+                                        id="message"
+                                        rows={4}
+                                        className="w-full p-2 border rounded-xl border-transparent bg-[#EBF4F9] text-sm font-poppins"
+                                        placeholder="Write your message"
+                                    ></textarea>
+                                </div>
+                                <div className="flex justify-end">
+                                    <Button className="bg-[#121E14] hover:bg-[#669295] text-sm text-[#EBF4F9] px-4 py-2 font-poppins">
+                                        Submit
+                                    </Button>
+                                </div>
+                            </form>
+                        </CardBody>
+                    </Card>
+
+                    {/* Right side */}
+                    <div className="w-full md:w-[50%] flex flex-col gap-6">
+                        {/* Top row div of location and phone box / flex-col*/}
+                        <div className="flex flex-col md:flex-row gap-6">
+
+                            {/* Location box */}
+                            <Card className="w-full md:w-1/2 bg-[#D0E2E6] text-center p-4 rounded-3xl">
+                                <CardBody>
+                                    <Typography variant="h6" className="flex items-center justify-center gap-2 mb-4 font-bold font-poppins text-lg">
+                                        <FaMapMarkerAlt className="text-2xl" />
+                                        <span>Foxborough, MA</span>
+                                    </Typography>
+                                    <Typography className="font-poppins text-sm text-[#5A5B5B] font-semibold">20 &amp; 22 Patriot Place</Typography>
+                                    <Typography className="font-poppins text-sm text-[#5A5B5B] font-semibold">Foxborough, MA 02035</Typography>
+                                </CardBody>
+                            </Card>
+
+                            {/* Phone box */}
+                            <div className="flex flex-col ">
+                            <Card className="w-full md:w-[40%] bg-[#444443] text-[#F8F9FB] text-left rounded-3xl">
+                                <CardBody>
+                                    <Typography className="text-sm  mb-2 font-Istok-Web">
+                                        Hours of Operation:
+                                    </Typography>
+
+                                    <div className="text-sm p-2">
+                                        <p> Monday  10AM-9PM</p>
+                                        <p> Tuesday 10AM-9PM</p>
+                                        <p> Wednesday 10AM-9PM</p>
+                                        <p> Thursday 10AM-9PM</p>
+                                        <p> Friday 10AM-9PM</p>
+                                        <p> Saturday 10AM-9PM</p>
+                                        <p> Sunday 10AM-7PM</p>
+                                    </div>
+
+                                </CardBody>
+                            </Card>
+                            </div>
+                        </div>
+
+                        {/* Bottom centered the more info box */}
+                        <div className="flex-col justify-center mt-4">
+                            <Card className="w-full md:w-1/2 bg-[#D2DDD8] text-center p-4 rounded-3xl">
+                                <CardBody>
+                                    <Typography variant="h6" className="flex items-center justify-center gap-2 mb-4 font-poppins text-lg">
+                                        <FaPhoneAlt className="text-2xl" /> (617) 732-5500
+                                    </Typography>
+                                    <Typography className="font-istok-web text-[#5A5B5B] text-sm font-semibold">
+                                        <>New Patients:</> 1-800-294-9999
+                                    </Typography>
+                                    <Typography className="font-poppins text-sm text-[#5A5B5B] font-semibold">
+                                        <>Existing Patients:</> (508) 718-4000
+                                    </Typography>
+                                    <Typography className="font-poppins text-sm text-[#5A5B5B] font-semibold">
+                                        <>Urgent Care Line:</> (508) 718-4400
+                                    </Typography>
+
+                                </CardBody>
+                            </Card>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            {/* Footer */}
+            <footer className="flex bg-[#669295] text-white text-left pt-2 mt-0 font-Istok-Web">
+                © 2025 Brigham and Women's Hospital
+            </footer>
         </div>
-      </section>
-
-      <section className="bg-[#1a3a6f] py-8 px-6 text-white">
-        <h3 className="text-xl font-bold mb-6">Meet &amp; Contact Our Doctors</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Doctor Card 1 */}
-          <div className="bg-[#486288] p-4 text-center rounded-md">
-            <img
-              src="/ClaireSmith.jpg"
-              alt="Claire Smith"
-              className="mx-auto w-32 h-32 rounded-full mb-4"
-            />
-            <h4 className="font-bold text-lg">Claire Smith, MD, MHA</h4>
-            <p>Dermatology</p>
-          </div>
-
-          <div className="bg-[#486288] p-4 text-center rounded-md">
-            <img
-              src="/RichardBrown.png"
-              alt="Richard Brown"
-              className="mx-auto w-32 h-32 rounded-full mb-4"
-            />
-            <h4 className="font-bold text-lg">Richard Brown, MD</h4>
-            <p>Radiology</p>
-          </div>
-
-          <div className="bg-[#486288] p-4 text-center rounded-md">
-            <img
-              src="/KristineGarcia.png"
-              alt="Kristine Garcia"
-              className="mx-auto w-32 h-32 rounded-full mb-4"
-            />
-            <h4 className="font-bold text-lg">Kristine Garcia, DO</h4>
-            <p>Obstetrics/Gynecology</p>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
+    );
 };
 
-export  default ContactUs;
+export default ContactUs;

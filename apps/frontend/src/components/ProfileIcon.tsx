@@ -1,0 +1,77 @@
+import * as React from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { useAuth0 } from "@auth0/auth0-react";
+import { Button } from "./ui/Button.tsx";
+import { User } from "lucide-react";
+import { X } from "lucide-react";
+import {useNavigate} from "react-router-dom";
+
+const ProfileSidebar: React.FC = () => {
+    const {isAuthenticated, user, loginWithRedirect, logout} = useAuth0();
+    const [open, setOpen] = React.useState(false);
+    const navigate = useNavigate();
+
+    const handleAuthClick = async () => {
+        if (isAuthenticated) {
+            await logout({
+                logoutParams: {returnTo: window.location.origin}
+            });
+            navigate('/');
+        } else {
+            await loginWithRedirect();
+            console.log("profile icon authenticated");
+            setOpen(false);
+            navigate('/');
+        }
+    };
+
+
+    return (
+        <Dialog.Root open={open} onOpenChange={setOpen}>
+            <Dialog.Trigger asChild>
+                <Button variant="ghost" size="icon"
+                        className="rounded-full bg-black transition hover:bg-neutral-800 duration-150">
+                    <User className="w-5 h-5 text-[#6D9396]"/>
+                </Button>
+            </Dialog.Trigger>
+
+            <Dialog.Portal>
+                <Dialog.Overlay className="fixed inset-0 bg-black/20 z-40"/>
+                <Dialog.Content
+                    className="fixed top-0 right-0 w-75 h-full bg-white shadow-xl z-50 flex flex-col px-6 py-4 gap-4"
+                >
+                    <div className="flex justify-between items-center mb-2">
+                        <h2 className="text-lg font-semibold">
+                            {isAuthenticated && "Profile"}
+                            {!isAuthenticated && "Welcome"}
+                        </h2>
+                        <Dialog.Close asChild>
+                            <button aria-label="Close" className="hover:bg-sky-500 transition duration-150">
+                                <X className="w-5 h-5"/>
+                            </button>
+                        </Dialog.Close>
+                    </div>
+
+                    <div className="flex flex-col gap-4">
+                        {isAuthenticated && user && (
+                            <div className="text-sm text-gray-700">
+                                <p><strong>Name:</strong> {user.name}</p>
+                                <p><strong>Email:</strong> {user.email}</p>
+                                <p><strong>Department:</strong> {user["https://brighamsandwomens.com/department"]}</p>
+                                <p><strong>Employee ID:</strong> {user.sub?.split("|")[1].slice(0, 8).toUpperCase()}</p> {/*user.sub is the FULL unique id, but I cut  it to make it look nicer. When putting in db, use the one that cuts off the first part*/}
+                            </div>
+                        )}
+
+                        <Button onClick={handleAuthClick} variant="outline"
+                                className="hover:bg-sky-500 transition duration-230">
+                            {isAuthenticated && "Logout"}
+                            {!isAuthenticated && "Login"}
+                        </Button>
+                    </div>
+                </Dialog.Content>
+            </Dialog.Portal>
+        </Dialog.Root>
+    );
+};
+
+export default ProfileSidebar;

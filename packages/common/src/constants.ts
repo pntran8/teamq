@@ -1,7 +1,13 @@
 export const API_ROUTES = {
     EMPLOYEE: '/api/employee',
-    REQUESTS: '/api/servicereqs',
     ASSIGNED: '/api/assigned',
-    INTERPRETER: '/api/interpreter',
-    DIRECTORY: '/api/directory'
+    EQUIPMENTREQUEST: '/api/equipmentRequest',
+    INTERPRETERREQUEST: '/api/interpreterRequest',
+    MAINTTENANCEREQUEST: '/api/maintenanceRequest',
+    TRANSPORTATIONREQUEST: '/api/transportationRequest',
+    SERVICEREQUEST: '/api/serviceRequest',
+    DIRECTORY: '/api/directory',
+    DELETE: '/api/deleteRequest',
+    MAPPING: '/api/mapping',
+    NODES: '/api/nodes'
 };
