@@ -2,9 +2,8 @@
 @import '@fontsource/pt-serif';
 @import '@fontsource/istok-web';
 
-
 /* Apply font-family to ALL elements */
-{
+* {
     font-family: 'PT Serif', 'Istok Web', sans-serif;
 }
 
@@ -21,7 +20,7 @@
 }
 
 @theme {
-    --font-family: pt-serif, istok-web, sans-serif ;
+    --font-family: pt-serif, istok-web, sans-serif;
     --color-home-light-light: #FBF8F3;
     --color-home-light: #E9EEE8;
     --color-home-primary: #D2DDD8;
@@ -33,6 +32,22 @@
     --color-other-mid: #6A9091;
     --color-other-dark: #101E15;
     --color-other-dark-light: #444443;
+
+    --font-family-default: Atlasi, sans-serif;
+    --font-family-Banner: Quicksand, sans-serif;
+    --color-button-red: #F09381;
+    --color-button-blue: #1E2749;
+    --color-button-green: #121E14;
+
+    --color-background-white: #FFFFFF;
+    --color-background-light: #D0E2E6;
+    --color-background-primary: #9BB8B9;
+    --color-background-mid: #6A9091;
+    --color-background-dark: #101E15;
+
+    --color-font-white: #FFFFFF;
+    --color-font-gray: #62748E;
+    --color-font-black: #000000;
 }
 
 @keyframes fadeIn {
@@ -59,12 +74,11 @@
     }
 }
 
-
 .animate-slide-in-left {
     animation: slideInLeft 1s ease-out forwards;
 }
 
-{/* Animated Background for Home Page*/}
+/* Animated Background for Home Page */
 .animated-bg {
     background: linear-gradient(270deg, #D0E2E6, #E9EEE8, #9BB8B9);
     background-size: 600% 600%;
@@ -76,18 +90,3 @@
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
 }
-    --font-family-default: Atlasi, sans-serif ;
-    --font-family-Banner:  Quicksand, sans-serif;
-    --color-button-red: #F09381;
-    --color-button-blue: #1E2749;
-    --color-button-green: #121E14;
-
-    --color-background-white: #FFFFFF;
-    --color-background-light: #D0E2E6;
-    --color-background-primary: #9BB8B9;
-    --color-background-mid: #6A9091;
-    --color-background-dark: #101E15;
-
-    --color-font-white: #FFFFFF;
-    --color-font-gray: #62748E;
-    --color-font-black: #000000;

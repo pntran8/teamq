@@ -43,10 +43,10 @@ const ProfileSidebar: React.FC = () => {
                     <div className="flex justify-between items-center mb-2">
                         <h2 className="text-lg font-semibold">
                             {isAuthenticated && "Profile"}
-                            {!isAuthenticated && "Welcome"}
+                            {!isAuthenticated && "Welcome!"}
                         </h2>
                         <Dialog.Close asChild>
-                            <button aria-label="Close" className="hover:bg-sky-500 transition duration-150">
+                            <button aria-label="Close" className="hover:bg-[#9BB8B9] transition duration-150">
                                 <X className="w-5 h-5"/>
                             </button>
                         </Dialog.Close>
@@ -62,10 +62,12 @@ const ProfileSidebar: React.FC = () => {
                             </div>
                         )}
 
-                        <Button onClick={handleAuthClick} variant="outline"
-                                className="hover:bg-sky-500 transition duration-230">
-                            {isAuthenticated && "Logout"}
-                            {!isAuthenticated && "Login"}
+                        <Button
+                            onClick={handleAuthClick}
+                            variant="outline"
+                            className="bg-[#6A9091] text-white rounded-full px-6 py-2 hover:bg-[#9BB8B9] transition duration-230"
+                        >
+                            {isAuthenticated ? "Logout" : "Login"}
                         </Button>
                     </div>
                 </Dialog.Content>
