@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import HomePage from './routes/Homepage.tsx';
-import DirectoryPage from './routes/directory-page';
+import DirectoryPage from './routes/directory-page.tsx';
 import MedicalDeviceRequestForm from './routes/MedicalRequestForm.tsx';
 import SubmittedRequests from './routes/SubmittedRequest.tsx';
 import InterpreterRequestForm from './routes/InterpreterRequestForm.tsx';

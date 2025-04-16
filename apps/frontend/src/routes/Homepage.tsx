@@ -11,12 +11,12 @@ const HomePage = () => {
     const navigate = useNavigate();
     const userID = UserID();
 
-    const onLoad = () => {
+    const onLoad = async () => {
         const hasVisited = localStorage.getItem('hasVisited');
 
         if (isAuthenticated && !hasVisited) {
             // Make the API call to create employee
-            fetch('http://localhost:3001/api/employee', {
+            await fetch('http://localhost:3001/api/employee', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

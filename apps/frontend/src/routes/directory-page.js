@@ -4,10 +4,22 @@ import DirectoryTabs from '../components/DirectoryTabs.tsx';
 import GoogleMapContainer from "../components/GoogleMapContainer.tsx";
 import HomePageHeader from "../components/home-page-header.tsx";
 import { DirectoryCombobox } from "../components/directory-combobox.tsx";
-var parkingLotCoords = { lat: 42.09170687357097, lng: -71.2668870694923 };
-var leftEntranceCoords = { lat: 42.09234962928407, lng: -71.2665952555786 };
-var rightEntrance1Coords = { lat: 42.09256367693789, lng: -71.26649135169873 };
-var rightEntrance2Coords = { lat: 42.09263734176073, lng: -71.26538633017051 };
+var parkingLotCoords = {
+    lat: 42.092252294892354,
+    lng: -71.26653115057346,
+};
+var leftEntranceCoords = {
+    lat: 42.092344171652485,
+    lng: -71.26666858943464,
+};
+var rightEntrance1Coords = {
+    lat: 42.09247625381589,
+    lng: -71.26643085933543,
+};
+var rightEntrance2Coords = {
+    lat: 42.09261331915553,
+    lng: -71.26545542350333,
+};
 var departmentDestinations = {
     wards: leftEntranceCoords,
     imaging: rightEntrance1Coords,
@@ -22,7 +34,7 @@ var DirectoryPage = function () {
     var _b = useState(null), apiKey = _b[0], setApiKey = _b[1];
     var _c = useState('idle'), loadingState = _c[0], setLoadingState = _c[1];
     var _d = useState(null), errorMessage = _d[0], setErrorMessage = _d[1];
-    var _e = useState(""), selectedDepartment = _e[0], setSelectedDepartment = _e[1];
+    var _e = useState(''), selectedDepartment = _e[0], setSelectedDepartment = _e[1];
     useEffect(function () {
         var cachedData = localStorage.getItem('mapsApiKeyData');
         if (cachedData) {
@@ -36,8 +48,8 @@ var DirectoryPage = function () {
                 }
             }
             catch (e) {
-                console.error("Error parsing cached API key:", e);
-                setErrorMessage("Error reading cached map configuration. Fetching new configuration...");
+                console.error('Error parsing cached API key:', e);
+                setErrorMessage('Error reading cached map configuration. Fetching new configuration...');
             }
         }
         setLoadingState('fetching');
@@ -55,7 +67,7 @@ var DirectoryPage = function () {
                 setErrorMessage(null);
                 localStorage.setItem('mapsApiKeyData', JSON.stringify({
                     key: data.apiKey,
-                    timestamp: Date.now()
+                    timestamp: Date.now(),
                 }));
             }
             else {
@@ -63,9 +75,9 @@ var DirectoryPage = function () {
             }
         })
             .catch(function (error) {
-            console.error("Error fetching Google Maps API key:", error);
+            console.error('Error fetching Google Maps API key:', error);
             setLoadingState('error');
-            setErrorMessage(error.message || "Failed to fetch map configuration. Please try again later.");
+            setErrorMessage(error.message || 'Failed to fetch map configuration. Please try again later.');
         });
     }, []);
     var handleAddressSubmit = useCallback(function (address) {
@@ -81,10 +93,10 @@ var DirectoryPage = function () {
     }, [selectedDepartment]);
     var content;
     if (loadingState === 'fetching') {
-        content = (_jsx("div", { className: "p-4 bg-blue-100 border border-blue-400 text-blue-700 rounded", children: errorMessage || "Fetching map configuration..." }));
+        content = (_jsx("div", { className: "p-4 bg-blue-100 border border-blue-400 text-blue-700 rounded", children: errorMessage || 'Fetching map configuration...' }));
     }
     else if (loadingState === 'error') {
-        content = (_jsxs("div", { className: "p-4 bg-red-100 border border-red-400 text-red-700 rounded", children: [_jsx("strong", { className: "font-bold", children: "Error: " }), _jsx("span", { children: errorMessage || "Failed to load map configuration. Please check backend logs." })] }));
+        content = (_jsxs("div", { className: "p-4 bg-red-100 border border-red-400 text-red-700 rounded", children: [_jsx("strong", { className: "font-bold", children: "Error: " }), _jsx("span", { children: errorMessage || 'Failed to load map configuration. Please check backend logs.' })] }));
     }
     else if (!apiKey) {
         content = (_jsxs("div", { className: "p-4 bg-red-100 border border-red-400 text-red-700 rounded", children: [_jsx("strong", { className: "font-bold", children: "Error: " }), _jsx("span", { children: "Map API Key not available. Please contact support if this issue persists." })] }));

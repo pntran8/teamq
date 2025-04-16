@@ -16,6 +16,8 @@ import MaintenanceRouter from "./routes/MaintenanceRequest.ts";
 import serviceRouter from "./routes/ServiceRequest.ts";
 import deleteCardRouter from "./routes/DeleteCard";
 import { API_ROUTES } from "common/src/constants.ts";
+import mapRouter from "./routes/Map.ts";
+import nodeRouter from "./routes/PathFindingNodes.ts";
 
 const app: Express = express(); // Set up the backend
 var cors = require("cors");
@@ -52,6 +54,8 @@ app.use(API_ROUTES.TRANSPORTATIONREQUEST, TransportationRouter);
 app.use(API_ROUTES.SERVICEREQUEST, serviceRouter);
 app.use(API_ROUTES.DIRECTORY, directoryRouter);
 app.use(API_ROUTES.DELETE, deleteCardRouter);
+app.use(API_ROUTES.MAPPING, mapRouter);
+app.use(API_ROUTES.NODES, nodeRouter);
 
 // gg maps api key endpoint
 app.get("/api/maps/key", (req: Request, res: Response, next: NextFunction) => {

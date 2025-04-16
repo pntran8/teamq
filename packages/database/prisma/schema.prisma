@@ -66,6 +66,15 @@ model InterpreterRequest {
   service  ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
 }
 
+model Nodes {
+  name        String   @id
+  lat         Float
+  lng         Float
+  connections String[]
+  building    String
+  floor       Int
+}
+
 model Directory {
   deptName String @id
   building String
