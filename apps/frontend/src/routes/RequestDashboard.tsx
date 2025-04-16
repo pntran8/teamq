@@ -71,7 +71,7 @@ const RequestDashboard: React.FC = () => {
     const isAdmin = useAdminState();
     console.log("is admin BEFORE useeffect: ", isAdmin);
 
-    const [hasFetched, setHasFetched] = useState(false);
+    //const [hasFetched, setHasFetched] = useState(false);
 
     useEffect(() => {
         if (isAdmin !== null) {
@@ -107,9 +107,9 @@ const RequestDashboard: React.FC = () => {
             };
 
             fetchRequests();
-            setHasFetched(true);
+            //setHasFetched(true);
         }
-    }, [userID, isAdmin, hasFetched]);
+    }, [userID, isAdmin]);
 
     const [newRequest, setNewRequest] = useState<Request>({
         name: '',
