@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import DirectingMap from "../components/DirectingMap.tsx";
 import AddressInputBox from "../components/AddressInputBox.tsx";
 import { useJsApiLoader } from '@react-google-maps/api';
@@ -7,18 +7,10 @@ const libraries: ("marker" | "places")[] = ['marker', 'places'];
 
 interface MapContainerProps {
     apiKey: string;
-    originAddress: string | null;
-    finalDestination: google.maps.LatLngLiteral;
-    parkingLotCoords: google.maps.LatLngLiteral;
-    handleAddressSubmit: (address: string) => void;
 }
 
 const GoogleMapContainer: React.FC<MapContainerProps> = ({
-                                                             apiKey,
-                                                             originAddress,
-                                                             finalDestination,
-                                                             parkingLotCoords,
-                                                             handleAddressSubmit
+                                                             apiKey
                                                          }) => {
     const { isLoaded, loadError } = useJsApiLoader({
         googleMapsApiKey: apiKey,
@@ -45,17 +37,12 @@ const GoogleMapContainer: React.FC<MapContainerProps> = ({
 
     return (
         <>
-            <div className="w-full">
-                <AddressInputBox onSubmit={handleAddressSubmit} isLoaded={isLoaded} />
-            </div>
-            <div className="h-[calc(100vh-200px)] w-full p-5">
-                <DirectingMap
-                    origin={originAddress}
-                    destination={finalDestination}
-                    parkingLotWaypoint={parkingLotCoords}
-                    isLoaded={isLoaded}
-                />
-            </div>
+            {isLoaded &&
+                <div className="w-full flex-1 relative">
+                    <DirectingMap isLoaded={isLoaded}/>
+                </div>
+
+            }
         </>
     );
 };

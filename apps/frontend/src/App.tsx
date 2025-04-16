@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import HomePage from './routes/Homepage.tsx';
-import DirectoryPage from './routes/directory-page';
+import DirectoryPage from './routes/directory-page.tsx';
 import MedicalDeviceRequestForm from './routes/MedicalRequestForm.tsx';
 import SubmittedRequests from './routes/SubmittedRequest.tsx';
 import InterpreterRequestForm from './routes/InterpreterRequestForm.tsx';
@@ -41,6 +41,9 @@ const App: () => void = () => {
     const [interpreterData, setInterpreterData] = useState<InterpreterFormData[]>([]);
     const { isAuthenticated, user } = useAuth0();
 
+    console.log("domain: ", domain);
+    console.log("clientID: ", clientID);
+
     useEffect(() => {
         if (isAuthenticated) {
             console.log("am logged in -- app.tsx");
@@ -69,7 +72,7 @@ const App: () => void = () => {
             domain={domain}
             clientId={clientID}
             authorizationParams={{
-                redirect_uri: window.location.origin + '/directory',
+                redirect_uri: window.location.origin + '/',
             }}
         >
             <Router>

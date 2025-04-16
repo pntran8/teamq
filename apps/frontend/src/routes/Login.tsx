@@ -51,7 +51,7 @@ const Login: React.FC = () => {
                                 await loginWithRedirect(); // opens a login page
 
                                 if(isAuthenticated) {
-                                    navigate('/directory');
+                                    navigate('/');
                                 }
                             } catch (e) {
                                 console.error('Login failed', e);

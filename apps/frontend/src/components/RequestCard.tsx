@@ -1,6 +1,6 @@
 import React from 'react';
 import type {Request} from '../routes/RequestDashboard.tsx';
-import {Button} from '../components/button.tsx'
+import {Button} from "../components/ui/Button.tsx";
 
 interface RequestCardProps {
     request: Request;
