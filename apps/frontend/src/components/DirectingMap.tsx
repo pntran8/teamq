@@ -392,8 +392,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 return false;
             }
 
-            return false;
-        }
+
+
+
         console.log("+++++ lastrequestref: ", lastRequestRef.current);
 
         const lastRequest = lastRequestRef.current;
