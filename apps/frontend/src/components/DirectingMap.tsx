@@ -8,6 +8,7 @@ import {
 import AddressInputBox from "./AddressInputBox.tsx";
 import RotatedOverlay from './RotatedOverlay.ts';
 type TravelMode = "DRIVING" | "TRANSIT";
+import { useNavigate } from 'react-router-dom';
 
 import {
     patriotPlaceParkingLotCoords,
@@ -22,10 +23,12 @@ import {
 import { CarIcon } from './CarIcon.tsx';
 import { TransitIcon } from './TransitIcon.tsx';
 import { createRotatedOverlayClass } from "./RotatedOverlay";
+import {useAdminState} from "./IsAdmin.ts";
+import EditMap from "./EditMap.tsx";
 
 const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const RotatedOverlay = createRotatedOverlayClass();
-
+    const navigate = useNavigate();
     const [directionsResponse, setDirectionsResponse] = useState<google.maps.DirectionsResult | null>(null);
     const [directionsError, setDirectionsError] = useState<string | null>(null);
     const [travelMode, setTravelMode] = useState<TravelMode>("DRIVING");
@@ -44,6 +47,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [destination, setDestination] = useState<google.maps.LatLngLiteral | null>(null);
     const [parkingLotWaypoint, setParkingLotWaypoint] = useState<google.maps.LatLngLiteral | null>(null);
     const [destinationName, setDestinationName] = useState<string>('');
+    const isAdmin = useAdminState();
+    const [isEditMode, setIsEditMode] = useState(false);
+
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -648,6 +654,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             )}
 
             {/*actually loads the map */}
+            {!isEditMode &&
             <GoogleMap
                 onLoad={onLoad}
                 onUnmount={onUnmount}
@@ -667,9 +674,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             stylers: [{ visibility: "off" }]
                         }
                     ]
-
                 }}
-
             >
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 
@@ -808,6 +813,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     </button>
                 </div>
 
+                {isAdmin &&
+                    <div className="absolute top-0 right-0 h-full z-20 flex items-start p-2">
+                        <button
+                            onClick={() => setIsEditMode(prev => !prev)}
+                            className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+                        >
+                            Go to Editable Map
+                        </button>
+                    </div>
+                }
+
                 {(() => { 
                     const shouldRenderService = startPoint && destination && shouldFetchDirections();
 
@@ -872,6 +888,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     })()}
                 </React.Fragment>
             </GoogleMap>
+            }
+            {isEditMode && <EditMap />}
         </div>
     );
 };
