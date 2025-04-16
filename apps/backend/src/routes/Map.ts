@@ -28,7 +28,7 @@ router.post("/", async function (req: Request, res: Response) {
     }
 
     const data = await response.json();
-    //console.log('data is: ', data);
+    console.log("data is: ", data);
 
     // removed a for-loop that loops through the data, makes a new point, and use addPoint to newGraph
 

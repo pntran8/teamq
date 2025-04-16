@@ -4,12 +4,12 @@ import { DirectoryCombobox } from "./directory-combobox.tsx";
 
 // Map department values to endpoint node names
 const departmentEndpoints: Record<string, string> = {
-    imaging: "AD",
-    urgent: "AE",
-    phlebotomy: "AF",
-    pharmacy: "AG",
-    specialty: "AH",
-    wards: "AI"
+    imaging: "RP105",
+    urgent: "RP110",
+    phlebotomy: "LP403",
+    pharmacy: "RP108",
+    specialty: "RP112",
+    wards: "LP304"
 };
 interface DirectoryTabsProps {
     toHospital: React.ReactNode;
