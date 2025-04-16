@@ -591,8 +591,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     // the actual html of this freaking long file
     return (
-        <div className="w-full h-full absolute inset-0">
-
+        <div className="w-screen h-screen overflow-hidden relative">
             {/*givesf the error screen thingy */}
             {directionsError && (
                 <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded z-10 shadow-md">
@@ -627,9 +626,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             >
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 
-                <div className="z-20 flex items-start p-6">
+                <div className="z-20 flex items-start p-4 sm:p-6">
                     {isSidebarOpen && (
-                        <div className="w-80 max-h-[calc(100vh-100px)] overflow-y-auto rounded-2xl shadow-xl bg-[#FBF8F3] backdrop-blur-md p-6 flex flex-col gap-4 pointer-events-auto">
+                        <div className="w-80 max-h-[calc(100vh-100px)] overflow-y-auto rounded-2xl shadow-xl bg-[#FBF8F3] backdrop-blur-md p-4 sm:p-6 flex flex-col gap-4 pointer-events-auto">
                             {/* Mode toggle */}
                             <div className="flex justify-center gap-2">
                                 <button

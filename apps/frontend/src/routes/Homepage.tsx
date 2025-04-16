@@ -50,7 +50,7 @@ const HomePage = () => {
             <HomePageHeader />
 
             <div className="relative flex-grow overflow-hidden rounded-2xl shadow-lg mt-0 mx-10 mb-10 z-10">
-                {/* Background Image with Gradient Overlay */}
+                {/* background image with gradient overlay */}
                 <div className="absolute inset-0 z-0">
                     <div className="relative w-full h-full rounded-xl overflow-hidden">
                         <GoogleMap3D />
@@ -58,7 +58,7 @@ const HomePage = () => {
                     </div>
                 </div>
 
-                {/* Content */}
+                {/* content */}
                 <div className="mt-20 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
                     <h1 className="text-white text-6xl md:text-4xl text-center font-istok-web mb-5 leading-snug drop-shadow-lg animate-fade-in">
                         Welcome to the <br />

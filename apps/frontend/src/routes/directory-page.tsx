@@ -153,7 +153,7 @@ const DirectoryPage = () => {
 
     return (
         <div className="bg-other-primary min-h-screen w-full flex flex-col">
-            {  /*<HomePageHeader />*/}
+            {/*<HomePageHeader />*/}
             <div className="w-full flex-1 flex flex-col">
                 {content}
             </div>

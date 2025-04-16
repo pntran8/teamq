@@ -12,7 +12,7 @@ import {
 
 const ContactUs = () => {
     return (
-        <div className="text-gray-900 flex flex-col font-poppins w-full">
+        <div className="min-h-screen w-full text-gray-900 flex flex-col font-poppins">
             {/* green background container that takes up the entire top div */}
             <div className="bg-[#6D9396] text-white">
                 {/* header placed inside the green background */}
