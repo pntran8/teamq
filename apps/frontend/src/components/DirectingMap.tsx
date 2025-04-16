@@ -48,8 +48,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [parkingLotWaypoint, setParkingLotWaypoint] = useState<google.maps.LatLngLiteral | null>(null);
     const [destinationName, setDestinationName] = useState<string>('');
     const isAdmin = useAdminState();
-    const [isEditMode, setIsEditMode] = useState(false);
-
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -654,7 +652,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             )}
 
             {/*actually loads the map */}
-            {!isEditMode &&
             <GoogleMap
                 onLoad={onLoad}
                 onUnmount={onUnmount}
@@ -816,7 +813,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 {isAdmin &&
                     <div className="absolute top-0 right-0 h-full z-20 flex items-start p-2">
                         <button
-                            onClick={() => setIsEditMode(prev => !prev)}
+                            onClick={() => navigate('/editmap')}
                             className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
                         >
                             Go to Editable Map
@@ -888,8 +885,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     })()}
                 </React.Fragment>
             </GoogleMap>
-            }
-            {isEditMode && <EditMap />}
         </div>
     );
 };
