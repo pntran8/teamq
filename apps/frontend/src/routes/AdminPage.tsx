@@ -1,5 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth0 } from '@auth0/auth0-react';
+import HomePageHeader from '../components/home-page-header';
+import HomePageFooter from '../components/home-page-footer';
+import '@fontsource/pt-serif';
+import '@fontsource/istok-web';
+import { FiUpload, FiDownload } from 'react-icons/fi';
+import { useDropzone } from 'react-dropzone';
 
 interface CSVRow {
     [key: string]: string;
@@ -8,27 +15,27 @@ interface CSVRow {
 const AdminPage: React.FC = () => {
     const [csvData, setCsvData] = useState<CSVRow[]>([]);
     const [fileName, setFileName] = useState<string>('');
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const navigate = useNavigate();
+    const { isAuthenticated } = useAuth0();
 
-    //Imports CSV file to database
-    const handleCSVUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const csv = event.target.files?.[0];
-        if (!csv) return;
-
+    const handleFile = (csv: File) => {
         setFileName(csv.name);
         const reader = new FileReader();
         reader.onload = () => {
-            const csvData = reader.result as string;
-            const parsedCSV = parseCSV(csvData);
+            const csvText = reader.result as string;
+            const parsedCSV = parseCSV(csvText);
             setCsvData(parsedCSV);
+
             fetch("http://localhost:3001/api/directory", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(parsedCSV),
             })
-                .then((response) => response.json())
+                .then(() => {
+                    setSuccessMessage("CSV successfully imported!");
+                    setTimeout(() => setSuccessMessage(null), 4000);
+                })
                 .catch((error) => {
                     console.error("Error importing CSV:", error);
                 });
@@ -36,7 +43,18 @@ const AdminPage: React.FC = () => {
         reader.readAsText(csv);
     };
 
-    //Parses the CSV file and updates the headers
+    const onDrop = useCallback((acceptedFiles: File[]) => {
+        if (acceptedFiles.length > 0) {
+            handleFile(acceptedFiles[0]);
+        }
+    }, []);
+
+    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+        onDrop,
+        accept: { 'text/csv': ['.csv'] },
+        multiple: false
+    });
+
     const parseCSV = (csvText: string): CSVRow[] => {
         const lines = csvText.trim().split('\n');
         const currentHeaders = lines[0].split(',').map((m) => m.trim().toLowerCase());
@@ -50,16 +68,14 @@ const AdminPage: React.FC = () => {
         return lines.slice(1).map((line) => {
             const data = line.split(',');
             const row: CSVRow = {};
-            fixedHeaders.forEach((num, index) => {
-                row[num] = data[index]?.trim() || '';
+            fixedHeaders.forEach((key, index) => {
+                row[key] = data[index]?.trim() || '';
             });
             return row;
         });
     };
 
-    //Exports CSV file recieved from datbase
     const handleExport = () => {
-        // Fetch the CSV file from the server
         fetch("http://localhost:3001/api/directory")
             .then((response) => response.blob())
             .then((blob) => {
@@ -76,84 +92,81 @@ const AdminPage: React.FC = () => {
             });
     };
 
-
-
     return (
-        <div
-            className="min-h-screen w-full flex items-center justify-center bg-cover bg-center relative"
-            style={{ backgroundImage: "url('/hospitalblurry.jpg')" }}
-        >
-            <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-[#b5d6e6b3] z-0" />
+        <div className="h-screen flex flex-col bg-[#e0ecec] font-pt-serif">
+            <div className="bg-[#e0ecec]">
+                <HomePageHeader />
+            </div>
 
-            <div className="relative z-10 w-full max-w-md bg-[#98aad2e6] text-[#1e2749] rounded-3xl px-8 py-10 shadow-lg">
-                <h2 className="text-3xl font-bold text-center mb-4">Admin Page</h2>
-                <h3 className="text-xl font-semibold text-center mb-6">Manage CSV Data</h3>
+            <main className="flex-1 flex flex-col lg:flex-row items-center justify-center gap-10 px-6 py-8 overflow-hidden">
+                {/* Left Panel */}
+                <div className="bg-[#1c3b32] text-white p-8 rounded-xl shadow-lg w-full max-w-md">
+                    <h1 className="text-3xl font-bold mb-4">Welcome Admin</h1>
+                    <p className="mb-6 text-lg">Manage your CSV files in this page.</p>
 
-                {/* Upload Button */}
-                <div className="flex flex-col items-center space-y-2 mb-6">
                     <input
-                        id="csv-file"
+                        id="csv-upload"
                         type="file"
                         accept=".csv"
-                        onChange={handleCSVUpload}
+                        onChange={(e) => {
+                            if (e.target.files?.[0]) {
+                                handleFile(e.target.files[0]);
+                            }
+                        }}
                         className="hidden"
                     />
-                    <button
-                        onClick={() => document.getElementById('csv-file')?.click()}
-                        className="w-full h-12 rounded-full bg-[#1e2749] text-white font-semibold hover:bg-[#35408f] transition"
-                    >
-                        Import CSV
-                    </button>
-                    {fileName && (
-                        <p className="text-sm text-[#1e2749]/80">Selected file: {fileName}</p>
+
+                    <div className="flex flex-col gap-4">
+                        <button
+                            onClick={() => document.getElementById('csv-upload')?.click()}
+                            className="flex items-center justify-center gap-2 bg-[#8cc2c3] text-[#0b2e2e] font-semibold py-3 px-4 rounded-md hover:bg-[#71a7a8] transition"
+                        >
+                            Import CSV <FiDownload size={18} />
+                        </button>
+
+                        <button
+                            onClick={handleExport}
+                            className="flex items-center justify-center gap-2 bg-[#888888] text-white font-semibold py-3 px-4 rounded-md hover:bg-[#666666] transition"
+                        >
+                            Export CSV <FiUpload size={18} />
+                        </button>
+
+                        <button
+                            onClick={() => navigate('/')}
+                            className="bg-black text-white py-2 px-4 rounded-full mt-6 hover:bg-gray-800"
+                        >
+                            Back
+                        </button>
+                    </div>
+
+                    {successMessage && (
+                        <p className="mt-6 text-green-400 font-semibold">{successMessage}</p>
                     )}
                 </div>
 
-                {/* CSV Preview */}
-                {csvData.length > 0 && (
-                    <div className="bg-white rounded-lg shadow-md p-4 mb-6 overflow-x-auto max-h-60 overflow-y-auto">
-                        <h4 className="text-base font-semibold mb-2">Data Successfully imported:</h4>
-                        <table className="w-full text-sm border-collapse">
-                            <thead>
-                            <tr>
-                                {Object.keys(csvData[0]).map((header, idx) => (
-                                    <th key={idx} className="border px-2 py-1 bg-[#f2f2f2] text-left">
-                                        {header}
-                                    </th>
-                                ))}
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {csvData.map((row, rowIndex) => (
-                                <tr key={rowIndex}>
-                                    {Object.values(row).map((value, cellIndex) => (
-                                        <td key={cellIndex} className="border px-2 py-1 bg-[#fafafa]">
-                                            {value}
-                                        </td>
-                                    ))}
-                                </tr>
-                            ))}
-                            </tbody>
-                        </table>
+                {/* Right Panel - Dropzone */}
+                <div
+                    {...getRootProps()}
+                    className={`bg-white p-10 rounded-xl w-full max-w-md border-4 border-dashed cursor-pointer transition ${
+                        isDragActive ? 'border-green-400' : 'border-gray-400'
+                    }`}
+                >
+                    <input {...getInputProps()} />
+                    <div className="flex flex-col items-center text-gray-500">
+                        <FiDownload size={64} />
+                        <p className="mt-4 text-center">
+                            {isDragActive
+                                ? "Drop the CSV file here..."
+                                : "Drag & drop a CSV file here, or click Import CSV"}
+                        </p>
+                        {fileName && (
+                            <p className="text-sm mt-2 text-gray-700">Selected: {fileName}</p>
+                        )}
                     </div>
-                )}
-
-                {/* Stacked Buttons */}
-                <div className="space-y-4">
-                    <button
-                        onClick={handleExport}
-                        className="w-full h-12 rounded-full bg-[#1e2749] text-white font-semibold hover:bg-[#35408f] transition"
-                    >
-                        Export CSV
-                    </button>
-                    <button
-                        onClick={() => navigate('/')}
-                        className="w-full h-12 rounded-full bg-[#1e2749] text-white font-semibold hover:bg-[#35408f] transition"
-                    >
-                        Back to Home
-                    </button>
                 </div>
-            </div>
+            </main>
+
+            <HomePageFooter />
         </div>
     );
 };
