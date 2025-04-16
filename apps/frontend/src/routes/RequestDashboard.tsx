@@ -65,34 +65,51 @@ export type MaintenanceRequest = {
     lastFixed?: string;
 }
 
-
 const RequestDashboard: React.FC = () => {
     const [requests, setRequests] = useState<Request[]>([]);
     const userID = UserID();
-    const isAdmin = useAdminState()
+    const isAdmin = useAdminState();
+    console.log("is admin BEFORE useeffect: ", isAdmin);
 
-    console.log("user id in request dashboard is: ", UserID());
+    const [hasFetched, setHasFetched] = useState(false);
 
     useEffect(() => {
-        const fetchRequestsOnLoad = async () => {
-            try {
-                const serviceRes = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`, {
-                    method: 'GET',
-                    headers: {'Content-Type': 'application/json'},
-                });
-                if (serviceRes.ok) {
-                    const updatedRequests = await serviceRes.json();
-                    setRequests(updatedRequests);
-                    setFilteredRequests(updatedRequests);
-                } else {
-                    console.error("Failed to fetch service requests");
+        if (isAdmin !== null) {
+            console.log("resolved IsAdmin:", isAdmin) ;
+        }
+    }, [isAdmin]);
+
+    useEffect(() => {
+        if ((isAdmin !== null)) {
+            console.log(" user id", userID);
+            const fetchRequests = async () => {
+                try {
+                    const res = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`, {
+                        method: 'GET',
+                        headers: {'Content-Type': 'application/json'},
+                    });
+
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data)) {
+                            setRequests(data);
+                            setFilteredRequests(data);
+                            //setHasFetched(true);
+                        } else {
+                            console.warn('Unexpected response:', data);
+                        }
+                    } else {
+                        console.error('Fetch failed');
+                    }
+                } catch (err) {
+                    console.error('Fetch error:', err);
                 }
-            } catch (error) {
-                console.error("Error fetching service requests:", error);
-            }
-        };
-        fetchRequestsOnLoad();
-    }, [userID, isAdmin]);
+            };
+
+            fetchRequests();
+            setHasFetched(true);
+        }
+    }, [userID, isAdmin, hasFetched]);
 
     const [newRequest, setNewRequest] = useState<Request>({
         name: '',
