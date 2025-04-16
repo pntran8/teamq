@@ -358,7 +358,7 @@ const RequestDashboard: React.FC = () => {
                             </DialogPrimitive.Content>
                         </DialogPrimitive.Root>
                     </div>
-                    <div className="m-5 h-3/7 bg-[#FFFFFF] rounded-md overflow-y-scroll">
+                    <div className="m-5 h-4/7 bg-[#FFFFFF] rounded-md overflow-y-scroll">
                         <div className="grid grid-cols-3 gap-6 p-5">
                             {filteredRequests.map((request, index) => (
                                 <RequestCard
