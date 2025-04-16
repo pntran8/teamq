@@ -76,3 +76,19 @@
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
 }
+    --font-family-default: Atlasi, sans-serif ;
+    --font-family-Banner:  Quicksand, sans-serif;
+    --color-button-red: #F09381;
+    --color-button-blue: #1E2749;
+    --color-button-green: #121E14;
+
+    --color-background-white: #FFFFFF;
+    --color-background-light: #D0E2E6;
+    --color-background-primary: #9BB8B9;
+    --color-background-mid: #6A9091;
+    --color-background-dark: #101E15;
+
+    --color-font-white: #FFFFFF;
+    --color-font-gray: #62748E;
+    --color-font-black: #000000;
+}
