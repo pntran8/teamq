@@ -132,7 +132,7 @@ const GoogleMap3D: React.FC = () => {
             hospitalLogoImg.src = "/Transparent.png";
             hospitalLogoImg.style.width = '80px';
             hospitalLogoImg.style.height = 'auto';
-            hospitalLogoImg.alt = "Hospital Logo SVG Marker";
+            hospitalLogoImg.alt = "Transparent Box";
 
             const hospitalMarker = new Marker3DElement({
                 position: { ...bwhCoords, altitude: 20 },

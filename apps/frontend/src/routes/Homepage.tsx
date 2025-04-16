@@ -33,7 +33,7 @@ const HomePage = () => {
                         Brigham and Women’s <br />
                         Hospital Home Page
                     </h1>
-                    <p className="text-white text-md font-istok-web px-30 w-full mt-10">
+                    <p className="text-white text-md font-istok-web px-30 w-full mt-10 animate-fade-in">
                         Lost? Click here
                     </p>
                     <button

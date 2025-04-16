@@ -17,7 +17,7 @@ const HomePageHeader = () => {
             {/* Nav buttons in the center */}
             <div className="flex justify-center items-center gap-40 text-white text-l font-poppins">
                 <ButtonBannerButton href="/directory" text="Directory" />
-                <ButtonBannerButton href="/appointments" text="Appointments" />
+                <ButtonBannerButton href="/dashboard" text="Requests" />
                 <ButtonBannerButton href="/ContactUs" text="Contact Us" />
             </div>
 
