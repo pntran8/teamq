@@ -9,6 +9,7 @@ import AddressInputBox from "./AddressInputBox.tsx";
 import RotatedOverlay from './RotatedOverlay.ts'
 type TravelMode = "DRIVING" | "TRANSIT";
 
+
 import {
     patriotPlaceParkingLotCoords,
     chestnutHillParkingLotCoords,
@@ -21,6 +22,7 @@ import {
 import { CarIcon } from './CarIcon.tsx';
 import { TransitIcon } from './TransitIcon.tsx';
 import { createRotatedOverlayClass } from "./RotatedOverlay";
+
 
 const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const RotatedOverlay = createRotatedOverlayClass();
@@ -122,7 +124,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             directionsRendererRef.current.setMap(null);
             directionsRendererRef.current = null;
         }
-        
+
         clearPathPolyline();
         clearFloorPlanOverlays();
         setDirectionsResponse(null);
@@ -132,10 +134,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         setSelectedLocation(null);
         setParkingLotWaypoint(null);
         setDestinationName('');
-        setOriginAddress(null); 
+        setOriginAddress(null);
         lastRequestRef.current = null;
-        setRoutesCleared(true); 
-        setReadyToSubmit(false); 
+        setRoutesCleared(true);
+        setReadyToSubmit(false);
 
         console.log("Routes cleared.");
 
@@ -354,12 +356,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             window.clearTimeout(requestTimeoutRef.current);
             requestTimeoutRef.current = null;
         }
-        
+
         if (directionsRendererRef.current) {
             directionsRendererRef.current.setMap(null);
             directionsRendererRef.current = null;
         }
-        
+
         clearPathPolyline();
 
         overlayP20Ref.current?.setMap(null);
@@ -382,7 +384,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (requestInProgressRef.current) return false;
         if (routesCleared) {
             console.log("shouldFetchDirections: Aborting fetch because routesCleared=true");
-                return false; 
+                return false;
             }
 
         const lastRequest = lastRequestRef.current;
@@ -395,7 +397,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             lastRequest.destination.lat !== destination.lat ||
             lastRequest.destination.lng !== destination.lng ||
             currentWaypointsString !== lastWaypointsString;
-           
+
         console.log(`shouldFetchDirections: Needs fetch? ${needsFetch}`);
         return needsFetch;
     }, [startPoint, destination, travelMode, waypoints, routesCleared]);
@@ -430,7 +432,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 directionsRendererRef.current.setMap(null);
                 directionsRendererRef.current = null;
             }
-            
+
             setDirectionsResponse(response);
             setDirectionsError(null);
 
@@ -444,12 +446,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             }
         } else {
             console.error(`Error fetching directions ${status}`, response);
-        
+
             if (directionsRendererRef.current) {
                 directionsRendererRef.current.setMap(null);
                 directionsRendererRef.current = null;
             }
-            
+
             setDirectionsResponse(null);
             switch (status) {
                 case google.maps.DirectionsStatus.ZERO_RESULTS:
@@ -472,7 +474,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     const handleOriginAddressChange = useCallback((newAddress: string) => {
         setOriginAddress(newAddress);
-    }, []); 
+    }, []);
 
     const handleAddressSubmit = useCallback((currentAddressValue: string) => {
 
@@ -491,25 +493,25 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (trimmedAddress === startPoint) {
             console.log("Start point already set to this address. No change.");
              console.log("--- handleAddressSubmit End ---");
-            return; 
+            return;
         }
 
         console.log("Confirming NEW startPoint as:", trimmedAddress);
-        
+
         if (directionsRendererRef.current) {
              console.log("Clearing previous DirectionsRenderer instance from map.");
              directionsRendererRef.current.setMap(null);
         }
-        setDirectionsResponse(null); 
+        setDirectionsResponse(null);
         console.log("Setting routesCleared = true");
-        setRoutesCleared(true); 
+        setRoutesCleared(true);
 
         console.log("Setting startPoint state to:", trimmedAddress);
-        setStartPoint(trimmedAddress); 
+        setStartPoint(trimmedAddress);
 
         if (destination) {
             console.log("Destination exists. routesCleared = false. Allow fetch.");
-            setRoutesCleared(false); 
+            setRoutesCleared(false);
         } else {
             console.log("No destination selected yet. routesCleared=true. Fetching disabled.");
         }
@@ -531,12 +533,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
              directionsRendererRef.current.setMap(null);
         }
         setDirectionsResponse(null);
-        setDestination(null); 
+        setDestination(null);
         setParkingLotWaypoint(null);
         setDestinationName('');
-        setSelectedDepartment(''); 
+        setSelectedDepartment('');
         setSelectedLocation(null);
-        setRoutesCleared(true); 
+        setRoutesCleared(true);
         setReadyToSubmit(false);
 
         const newDestination = departmentDestinations[deptLower];
@@ -546,7 +548,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (newDestination) {
            setDestination(newDestination);
            setDestinationName(newEndpointCode);
-           setSelectedDepartment(deptLower); 
+           setSelectedDepartment(deptLower);
            setSelectedLocation(locationName);
            if(newParkingLot) setParkingLotWaypoint(newParkingLot);
 
@@ -556,10 +558,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 mapRef.current.setZoom(19);
             }
            setReadyToSubmit(true);
-           
+
            if (startPoint) {
                console.log("Start point exists, allowing route fetch new destination.");
-               setRoutesCleared(false); 
+               setRoutesCleared(false);
            } else {
                console.log("Start point not set yet, route fetching disabled.");
            }
@@ -568,7 +570,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             const location = locations.find(loc => loc.name === locationName);
             if (location) {
                setDestination(location.coords);
-               setDestinationName(departmentName); 
+               setDestinationName(departmentName);
                setSelectedDepartment(deptLower);
                setSelectedLocation(locationName);
                if(newParkingLot) setParkingLotWaypoint(newParkingLot);
@@ -590,7 +592,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     return (
         <div className="w-full h-full absolute inset-0">
 
-            {/*gives the error screen thingy */}
+            {/*givesf the error screen thingy */}
             {directionsError && (
                 <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded z-10 shadow-md">
                     <strong className="font-bold">Error: </strong>
@@ -624,72 +626,70 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             >
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 
-                {/*this is for the side bar */}
-                <div className="absolute top-0 left-0 h-full z-20 flex items-start">
+                <div className="z-20 flex items-start p-6">
                     {isSidebarOpen && (
-                        <div className="w-64 max-h-full overflow-y-auto bg-white/95 backdrop-blur-md shadow-lg flex flex-col items-center p-4 gap-4 pointer-events-auto">
-                            <div className="flex gap-2">
+                        <div className="w-80 max-h-[calc(100vh-100px)] overflow-y-auto rounded-2xl shadow-xl bg-[#FBF8F3] backdrop-blur-md p-6 flex flex-col gap-4 pointer-events-auto">
+                            {/* Mode toggle */}
+                            <div className="flex justify-center gap-2">
                                 <button
                                     title="Driving"
                                     onClick={() => setTravelMode('DRIVING')}
-                                    className={`p-2 rounded-md border ${travelMode === 'DRIVING' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                    className={`p-2 rounded-md border ${travelMode === 'DRIVING' ? 'bg-[#9EC3C0]' : 'hover:bg-[#D0E2E6]'}`}
                                 >
                                     <CarIcon />
                                 </button>
                                 <button
                                     title="Transit"
                                     onClick={() => setTravelMode('TRANSIT')}
-                                    className={`p-2 rounded-md border ${travelMode === 'TRANSIT' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                    className={`p-2 rounded-md border ${travelMode === 'TRANSIT' ? 'bg-[#9EC3C0]' : 'hover:bg-[#D0E2E6]'}`}
                                 >
                                     <TransitIcon />
                                 </button>
                             </div>
 
+                            {/* Address Box */}
                             <div className="w-full">
-                                <AddressInputBox 
-                                    onSubmit={handleAddressSubmit} 
+                                <AddressInputBox
+                                    onSubmit={handleAddressSubmit}
                                     isLoaded={isLoaded}
-                                    addressValue={originAddress ?? ''} 
-                                    onAddressChange={handleOriginAddressChange} 
+                                    addressValue={originAddress ?? ''}
+                                    onAddressChange={handleOriginAddressChange}
                                 />
                             </div>
 
-                            <div className="w-full mt-2 space-y-1 border-t pt-2">
-                                <p className="text-sm font-medium text-gray-600 px-2">22 Patriot Pl Floors:</p>
-                                <div className="flex justify-around gap-1">
-                                    <button
-                                        onClick={() => handleFloorClick("F1")}
-                                        className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'F1' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
-                                    >
-                                        Floor 1
-                                    </button>
-                                    <button
-                                        onClick={() => handleFloorClick("F3")}
-                                        className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'F3' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
-                                    >
-                                        Floor 3
-                                    </button>
-                                    <button
-                                        onClick={() => handleFloorClick("F4")}
-                                        className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'F4' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
-                                    >
-                                        Floor 4
-                                    </button>
-                                </div>
-                            </div>
-                            <div className="w-full mt-2 space-y-1 border-t pt-2">
-                                <p className="text-sm font-medium text-gray-600 px-2">Chestnut Hill Floors:</p>
-                                <div className="flex justify-around gap-1">
-                                    <button
-                                        onClick={() => handleFloorClick("C1")}
-                                        className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'C1' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
-                                    >
-                                        Floor 1
-                                    </button>
+                            {/* Floors */}
+                            <div className="w-full border-t border-gray-300 pt-4">
+                                <p className="text-sm font-semibold text-gray-700 mb-1">22 Patriot Pl Floors:</p>
+                                <div className="flex justify-between gap-2">
+                                    {["F1", "F3", "F4"].map(floor => (
+                                        <button
+                                            key={floor}
+                                            onClick={() => handleFloorClick(floor)}
+                                            className={`flex-1 px-3 py-1 rounded border text-sm font-medium  
+                                            ${selectedFloor === floor 
+                                                ? 'bg-[#9EC3C0] text-gray border-[#669295]'
+                                                : 'bg-[#D0E2E6] hover:bg-[#FFFFFF] text-green-800 border-[#6A9091]'}`}
+                                        >
+                                            Floor {floor.slice(1)}
+                                        </button>
+                                    ))}
                                 </div>
                             </div>
 
-                            <div className="w-full mt-4 space-y-2">
+                            <div className="w-full border-t border-gray-300 pt-4">
+                                <p className="text-sm font-semibold text-gray-700 mb-1">Chestnut Hill Floors:</p>
+                                <button
+                                    onClick={() => handleFloorClick("C1")}
+                                    className={`w-full px-3 py-1 rounded border text-sm ${selectedFloor === 'C1' 
+                                        ? 'bg-[#9EC3C0] text-gray border-[#669295]'
+                                        : 'bg-[#D0E2E6] hover:bg-[#FFFFFF] text-green-800 border-[#6A9091]'}`}
+                                >
+                                    Floor 1
+                                </button>
+                            </div>
+
+                            {/* Department / Locations */}
+                            <div className="w-full pt-4 space-y-2">
                                 {locations.map(location => (
                                     <div key={location.name}>
                                         <button
@@ -700,7 +700,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                                         : [...prev, location.name]
                                                 );
                                             }}
-                                            className={`w-full text-left flex justify-between items-center px-2 py-1 hover:bg-gray-200 rounded-md font-medium ${
+                                            className={`w-full text-left flex justify-between items-center px-2 py-1 hover:bg-gray-200 border-black rounded-md font-medium ${
                                                 selectedLocation === location.name ? 'bg-gray-200' : ''
                                             }`}
                                         >
@@ -729,21 +729,21 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 ))}
                             </div>
 
-                            {/* Submit button for pathfinding */}
+                            {/* Show path button */}
                             {readyToSubmit && (
                                 <button
                                     onClick={handleSubmitPathfinding}
-                                    className="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-md transition-colors mt-4"
+                                    className="w-full bg-[#669295] hover:bg-[#D7E4E1] text-white font-medium py-2 px-4 rounded-md transition-colors"
                                 >
                                     Show Indoor Pathfinding
                                 </button>
                             )}
 
-                            {/* Clear routes button */}
+                            {/* Clear routes */}
                             {(directionsResponse || pathPolylineRef.current || floorPlanOverlaysRef.current.length > 0) && (
                                 <button
                                     onClick={clearAllRoutes}
-                                    className="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-md transition-colors mt-2"
+                                    className="w-full bg-[#ADA771] hover:bg-[#D9D4AB] text-white font-medium py-2 px-4 rounded-md transition-colors"
                                 >
                                     Clear All Routes
                                 </button>
@@ -751,9 +751,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                         </div>
                     )}
 
+                    {/* Collapse toggle */}
                     <button
                         onClick={() => setIsSidebarOpen(prev => !prev)}
-                        className="bg-white shadow-md rounded-r-md px-2 py-2 hover:bg-gray-100 transition-all mt-4 z-30"
+                        className="bg-[#FBF8F3] shadow-md rounded-r-md px-2 py-2 hover:bg-gray-100 transition-all mt-4 z-30"
                     >
                         {isSidebarOpen ? '❮' : '❯'}
                     </button>

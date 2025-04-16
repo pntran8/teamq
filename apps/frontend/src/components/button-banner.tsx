@@ -16,11 +16,10 @@ const ButtonBanner = () => {
 
     return (
         // Container for the entire button banner
-        <div className="bg-[#6D9396] text-white flex items-center justify-between px-25 py-2.5 w-fit shadow-sm font-poppins rounded-full mx-auto">
+        <div className="bg-[#6D9396] text-white flex items-center justify-between px-30 py-2.5 w-fit shadow-sm font-poppins rounded-full mx-auto">
 
             {/* Center navigation buttons */}
             <div className="flex justify-center items-center gap-30 flex-1">
-                <ButtonBannerButton href="/departments" text={<><FaRegHospital className="inline mr-2" />Hospital Departments</>} />
                 <ButtonBannerButton href="/directory" text={<><FiMapPin className="inline mr-2" />Directory</>} />
                 <ButtonBannerButton href="/dashboard" text={<><FiCalendar className="inline mr-2" />Requests</>} />
                 <ButtonBannerButton href="/ContactUs" text={<><FiPhone className="inline mr-2" />Contact Us</>} />

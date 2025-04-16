@@ -49,7 +49,7 @@ const HomePage = () => {
         <div className="min-h-screen font-pt-serif animated-bg flex flex-col">
             <HomePageHeader />
 
-            <div className="relative flex-grow overflow-hidden rounded-2xl shadow-lg m-10 z-10">
+            <div className="relative flex-grow overflow-hidden rounded-2xl shadow-lg mt-0 mx-10 mb-10 z-10">
                 {/* Background Image with Gradient Overlay */}
                 <div className="absolute inset-0 z-0">
                     <div className="relative w-full h-full rounded-xl overflow-hidden">

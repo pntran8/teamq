@@ -93,7 +93,6 @@ const ContactUs = () => {
                     <div className="w-full md:w-[50%] flex flex-col gap-6">
                         {/* Top row div of location and phone box / flex-col*/}
                         <div className="flex flex-col md:flex-row gap-6">
-
                             {/* Location box */}
                             <Card className="w-full md:w-1/2 bg-[#D0E2E6] text-center p-4 rounded-3xl">
                                 <CardBody>
@@ -107,8 +106,7 @@ const ContactUs = () => {
                             </Card>
 
                             {/* Phone box */}
-                            <div className="flex flex-col ">
-                            <Card className="w-full md:w-[40%] bg-[#444443] text-[#F8F9FB] text-left rounded-3xl">
+                            <Card className="w-full md:w-1/2 bg-[#444443] text-[#F8F9FB] text-left rounded-3xl">
                                 <CardBody>
                                     <Typography className="text-sm  mb-2 font-Istok-Web">
                                         Hours of Operation:
@@ -126,12 +124,11 @@ const ContactUs = () => {
 
                                 </CardBody>
                             </Card>
-                            </div>
                         </div>
 
                         {/* Bottom centered the more info box */}
                         <div className="flex-col justify-center mt-4">
-                            <Card className="w-full md:w-1/2 bg-[#D2DDD8] text-center p-4 rounded-3xl">
+                            <Card className="w-full bg-[#D2DDD8] text-center p-4 rounded-3xl">
                                 <CardBody>
                                     <Typography variant="h6" className="flex items-center justify-center gap-2 mb-4 font-poppins text-lg">
                                         <FaPhoneAlt className="text-2xl" /> (617) 732-5500
