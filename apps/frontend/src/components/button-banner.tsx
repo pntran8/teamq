@@ -1,13 +1,18 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import ButtonBannerButton from "./button-banner-button.tsx";
+import ProfileIcon from "./ProfileIcon.tsx";
 import {useAdminState} from "./IsAdmin.ts";
 import { FiBook, FiHome, FiCalendar, FiPhone, FiSettings, FiMapPin } from 'react-icons/fi';
 import { FaBook, FaHome, FaCalendarAlt, FaPhoneAlt, FaTools, FaRegHospital } from 'react-icons/fa';
+import {useAuth0} from "@auth0/auth0-react";
+import {UserID} from "./UserID.tsx";
 
 const ButtonBanner = () => {
     const isAdmin = useAdminState(); // Determine if the current user is an admin
     console.log("is admin in button banner: ", isAdmin);
+    console.log("this is to test userid: ", UserID());
+
 
     return (
         // Container for the entire button banner

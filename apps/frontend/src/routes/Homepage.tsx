@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import { useNavigate } from 'react-router-dom';
 import HomePageHeader from '../components/home-page-header';
 import HomePageFooter from '../components/home-page-footer';
@@ -6,10 +6,42 @@ import {useAuth0} from "@auth0/auth0-react";
 import '@fontsource/pt-serif';
 import '@fontsource/istok-web';
 import GoogleMap3D from '../components/GoogleMap3D';
+import { UserID } from '../components/UserID';
 
 const HomePage = () => {
-    const {isAuthenticated} = useAuth0();
+    const {isAuthenticated, user} = useAuth0();
     const navigate = useNavigate();
+    const userID = UserID();
+
+    const onLoad = async () => {
+        const hasVisited = localStorage.getItem('hasVisited');
+
+        if (isAuthenticated && !hasVisited) {
+            // Make the API call to create employee
+            await fetch('http://localhost:3001/api/employee', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    eid: userID,
+                    name: user?.name,
+                    dept: user["https://brighamsandwomens.com/department"],
+                    email: user?.email
+                })
+            });
+
+            localStorage.setItem('hasVisited', 'true');
+        }
+
+        if (!isAuthenticated) {
+            // Reset visit count when logged out
+            localStorage.removeItem('hasVisited');
+        }
+    };
+
+    useEffect(() => {
+        onLoad();
+    })
+
 
     const handleGotoDirectory = () => navigate('/directory');
 
