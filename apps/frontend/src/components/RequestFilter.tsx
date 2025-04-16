@@ -72,79 +72,86 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests,filteredRequests,
                 {/* Status */}
                 <details className="mb-4">
                     <summary className="cursor-pointer font-medium text-gray-700">Status</summary>
-                    <div className="mt-2 space-y-1">
+
                         {['Unassigned', 'Assigned', 'Working', 'Done'].map((status) => (
-                            <label key={status} className="block text-sm">
-                                <input
-                                    type="checkbox"
-                                    name="status"
-                                    value={status}
-                                    checked={filters.status.includes(status)}
-                                    onChange={handleCheckboxChange}
-                                    className="mr-2"
-                                />
-                                {status}
-                            </label>
+                            <div className="flex fex-row items-center gap-2">
+                                <label key={status} className="flex flex-row items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        name="status"
+                                        value={status}
+                                        checked={filters.status.includes(status)}
+                                        onChange={handleCheckboxChange}
+                                        className="w-1/8 mt-2"
+                                    />
+                                    <div className={"w-7/8"}>
+                                         {status}
+                                    </div>
+                                </label>
+                            </div>
                         ))}
-                    </div>
                 </details>
 
                 {/* Service Type */}
                 <details className="mb-4">
-                    <summary className="cursor-pointer font-medium text-gray-700">Service Type</summary>
-                    <div className="mt-2 space-y-1">
-                        {['Equipment', 'Interpreter', 'Transportation', 'Maintenance'].map((type) => (
-                            <label key={type} className="block text-sm">
+                    <summary className="cursor-pointer font-medium text-gray-700">Request Type</summary>
+                    {['Equipment', 'Interpreter', 'Transportation', 'Maintenance'].map((type) => (
+                        <div className="flex fex-row items-center gap-2">
+                            <label key={type} className="flex flex-row items-center gap-2">
                                 <input
                                     type="checkbox"
-                                    name="serviceRequestType"
+                                    name="status"
                                     value={type}
                                     checked={filters.serviceRequestType.includes(type)}
                                     onChange={handleCheckboxChange}
-                                    className="mr-2"
+                                    className="w-1/8 mt-2"
                                 />
-                                {type}
+                                <div className={"w-7/8"}>
+                                    {type}
+                                </div>
                             </label>
-                        ))}
-                    </div>
+                        </div>
+                    ))}
                 </details>
 
                 {/* Date Range */}
                 <details className="mb-4">
-                    <summary className="cursor-pointer font-medium text-gray-700">Date Range</summary>
-                        <div className="mt-2 space-y-2">
-                            <label className="block text-sm">
-                                Start Date
-                                <input
-                                    type="date"
-                                    name="startDate"
-                                    value={filters.startDate}
-                                    onChange={handleDateChange}
-                                    className="w-full mt-1 p-1 border border-gray-300 rounded-md"
-                                />
-                            </label>
-                            <label className="block text-sm">
-                                End Date
-                                <input
-                                    type="date"
-                                    name="endDate"
-                                    min={filters.startDate || undefined}
-                                    value={filters.endDate}
-                                    onChange={handleDateChange}
-                                    className="w-full mt-1 p-1 border border-gray-300 rounded-md"
-                                />
-                            </label>
-                        </div>
-                    </details>
+                    <summary className="cursor-pointer font-medium text-gray-700">
+                        Date Range
+                    </summary>
+                    <div className="mt-2 space-y-2">
+                        <label className="text-sm">
+                            Start Date
+                            <input
+                                type="date"
+                                name="startDate"
+                                value={filters.startDate}
+                                onChange={handleDateChange}
+                                className="w-full mt-1 p-1 border border-gray-300 rounded-md"
+                            />
+                        </label>
+                        <label className="text-sm">
+                            End Date
+                            <input
+                                type="date"
+                                name="endDate"
+                                min={filters.startDate || undefined}
+                                value={filters.endDate}
+                                onChange={handleDateChange}
+                                className="w-full mt-1 p-1 border border-gray-300 rounded-md"
+                            />
+                        </label>
+                    </div>
+                </details>
                 <button
-                    type={"button"}
+                    type={'button'}
                     onClick={applyFilters}
                     className="w-full mt-2 bg-red-500 text-white p-2 rounded-md hover:bg-green-600 transition"
-                    >
+                >
                     Apply Filters
                 </button>
                 <button
-                    type={"button"}
+                    type={'button'}
                     onClick={clearFilters}
                     className="w-full mt-2 bg-red-500 text-white p-2 rounded-md hover:bg-green-600 transition"
                 >

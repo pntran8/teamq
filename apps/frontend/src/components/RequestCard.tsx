@@ -95,7 +95,9 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                     <p>Location: {request.location}</p>
                     <p>Date: {new Date(request.date).toLocaleString()}</p>
                     <p>Service Type: {request.serviceRequestType}</p>
-                    <p>Transportation Method: {request.TransportationRequest?.method}</p>
+                    <p className="whitespace-nowrap">
+                        <p>Transportation Method: {request.TransportationRequest?.method}</p>
+                    </p>
                     <p>Number of Patients: {request.TransportationRequest?.numPatients}</p>
                     <p>Comments: {request.comments}</p>
                 </div>
