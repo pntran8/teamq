@@ -22,6 +22,7 @@ import {
 import { CarIcon } from './CarIcon.tsx';
 import { TransitIcon } from './TransitIcon.tsx';
 import { createRotatedOverlayClass } from "./RotatedOverlay";
+import ContactUsHeading from './contact_us_heading.tsx';
 
 
 const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
@@ -599,7 +600,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     <span className="block sm:inline">{directionsError}</span>
                 </div>
             )}
-
+            <ContactUsHeading />
             {/*actually loads the map */}
             <GoogleMap
                 onLoad={onLoad}
