@@ -3,18 +3,21 @@ export const patriotPlaceParkingLotCoords: google.maps.LatLngLiteral = {
     lat: 42.092252294892354,
     lng: -71.26653115057346
 };
-const leftEntranceCoords: google.maps.LatLngLiteral = {
-    lat: 42.092344171652485,
-    lng: -71.26666858943464
+
+const patriotPlaceF1LeftEntrance: google.maps.LatLngLiteral = {
+    lat: 42.092474372300536,
+    lng: -71.26643009047065
 };
-const rightEntrance1Coords: google.maps.LatLngLiteral = {
-    lat: 42.09247625381589,
-    lng: -71.26643085933543
-};
-const rightEntrance2Coords: google.maps.LatLngLiteral = {
-    lat: 42.09261331915553,
-    lng: -71.26545542350333
-};
+
+const patriotPlaceF1RightEntrance: google.maps.LatLngLiteral = {
+    lat: 42.09260254062617,
+    lng: -71.26550954736699
+}
+
+const patriotPlace22Entrance: google.maps.LatLngLiteral = {
+    lat: 42.092449614967315,
+    lng: -71.26658042566508
+}
 
 // Chestnut Hill parking and entrance - NOT the right coords
 export const chestnutHillParkingLotCoords: google.maps.LatLngLiteral = {
@@ -29,27 +32,27 @@ const chestnutHillEntranceCoords: google.maps.LatLngLiteral = {
 
 export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
     // Patriot Place departments
-    wards: leftEntranceCoords,
-    imaging: rightEntrance1Coords,
-    urgent: rightEntrance1Coords,
-    phlebotomy: rightEntrance1Coords,
-    pharmacy: rightEntrance1Coords,
-    specialty: rightEntrance2Coords,
+    wards: patriotPlace22Entrance,
+    imaging: patriotPlaceF1LeftEntrance,
+    urgent: patriotPlaceF1LeftEntrance,
+    phlebotomy: patriotPlaceF1LeftEntrance,
+    pharmacy: patriotPlaceF1LeftEntrance,
+    specialty: patriotPlaceF1LeftEntrance,
 
     // Chestnut Hill departments
     cardiology: chestnutHillEntranceCoords,
-    pediatrics: chestnutHillEntranceCoords,
+    pediatrics: chestnutHillEntranceCoords
 };
 
 //todo: MAKE SURE THESE ARE THE RIGHT NAMES
 export const departmentEndpoints = {
     // Patriot Place endpoints
-    imaging: "AD",
-    urgent: "AE",
-    phlebotomy: "AF",
-    pharmacy: "AG",
-    specialty: "AH",
-    wards: "AI",
+    imaging: "RP105",
+    urgent: "RP110",
+    phlebotomy: "LP403",
+    pharmacy: "RP108",
+    specialty: "RP112",
+    wards: "LP304",
 
     // Chestnut Hill endpoints, departments
     cardiology: "CA",

@@ -205,8 +205,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 },
                 body: JSON.stringify({
                     //@TODO: need to change based on the db
-                    startName:"AA",
-                    destName: "AJ",
+                    startName:"RP101",
+                    destName: "RP105",
                     building: "20P",
                     floor: 1
                 })
@@ -227,6 +227,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                         lng: content.graphArr[i].y
                     });
                 }
+
+                console.log("Set of coordinates" + coords);
 
                 // creates and set the polyline
                 const linePath = new google.maps.Polyline({
