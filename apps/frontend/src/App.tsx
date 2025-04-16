@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import HomePage from './routes/Homepage.tsx';
-import DirectoryPage from './routes/directory-page';
+import DirectoryPage from './routes/directory-page.tsx';
 import MedicalDeviceRequestForm from './routes/MedicalRequestForm.tsx';
 import SubmittedRequests from './routes/SubmittedRequest.tsx';
 import InterpreterRequestForm from './routes/InterpreterRequestForm.tsx';
@@ -9,6 +9,8 @@ import SubmittedInterpreterRequests from './routes/SubmittedInterpreterRequests.
 import AdminPage from './routes/AdminPage.tsx';
 import ContactUs from './routes/ContactUs.tsx';
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
+import RequestDashboard from "./routes/RequestDashboard.tsx";
+
 import {Auth0Provider} from '@auth0/auth0-react';
 import { useAuth0 } from '@auth0/auth0-react';
 import Logout from "./routes/Logout.tsx";
@@ -39,47 +41,31 @@ const App: () => void = () => {
     const [interpreterData, setInterpreterData] = useState<InterpreterFormData[]>([]);
     const { isAuthenticated, user } = useAuth0();
 
+    console.log("domain: ", domain);
+    console.log("clientID: ", clientID);
+
     useEffect(() => {
         if (isAuthenticated) {
             console.log("am logged in -- app.tsx");
         } else {
             console.log("not logged in.");
         }
+
     }, [user, isAuthenticated]);
 
     const handleFormSubmit = (data: FormData) => {
         setSubmittedData(prevData => [...prevData, data]);
     };
 
-    const handleInterpreterSubmit = (data: InterpreterFormData) => {
-        //For saving data to database
-        fetch("http://localhost:3001/api/interpreter", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        })
-            .then((response) => response.json())
-            .then((formInfo) => {
-                console.log("Interpreter request submitted successfully:", formInfo);
-                //For fetching data from database for display
-                return fetch("http://localhost:3001/api/interpreter", {
-                    method: "GET",
-                    headers: {
-                        "Content-Type": "application/json",
-                    }
-                });
-            })
-            .then((response) => response.json())
-            .then((fetchedRequests) => {
-                console.log("Interpreter requests fetched successfully:", fetchedRequests);
-                setInterpreterData(fetchedRequests);
-            })
-            .catch((error) => {
-                console.error("Error with request:", error);
-            });
-    };
+    const handleInterpreterSubmit = async (data: InterpreterFormData) => {
+        const response = await fetch('/api/serviceRequest', {
+            method: 'GET',
+            headers: {'Content-Type': 'application/json'},
+        });
+        if (response.ok) {
+            const requests = await response.json();
+        }
+    }
 
     return (
         <Auth0Provider
@@ -113,6 +99,7 @@ const App: () => void = () => {
                     />
                     <Route path="/service-requests" element={<ServiceRequestsPage />} />
                     <Route path="/ContactUs" element={<ContactUs />} />
+                <Route path="/dashboard" element={<RequestDashboard/>} />
                 </Routes>
             </Router>
         </Auth0Provider>
