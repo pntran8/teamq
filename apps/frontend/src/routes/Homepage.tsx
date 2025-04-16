@@ -39,12 +39,12 @@ const HomePage = () => {
     };
 
     useEffect(() => {
-        console.log("====================in homepage use effect", isAuthenticated);
-        console.log("====================in homepage use effect", isLoading);
-        if (!isLoading && isAuthenticated) {
-            onLoad();
+        if (!isLoading) {
+            if (isAuthenticated) {
+                onLoad();
+            }
         }
-    },[isLoading, isAuthenticated]);
+    }, [isLoading, isAuthenticated]);
 
 
     const handleGotoDirectory = () => navigate('/directory');
