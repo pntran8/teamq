@@ -3,18 +3,21 @@ export const patriotPlaceParkingLotCoords: google.maps.LatLngLiteral = {
     lat: 42.092252294892354,
     lng: -71.26653115057346
 };
-const leftEntranceCoords: google.maps.LatLngLiteral = {
-    lat: 42.092344171652485,
-    lng: -71.26666858943464
+
+const patriotPlaceF1LeftEntrance: google.maps.LatLngLiteral = {
+    lat: 42.092474372300536,
+    lng: -71.26643009047065
 };
-const rightEntrance1Coords: google.maps.LatLngLiteral = {
-    lat: 42.09247625381589,
-    lng: -71.26643085933543
-};
-const rightEntrance2Coords: google.maps.LatLngLiteral = {
-    lat: 42.09261331915553,
-    lng: -71.26545542350333
-};
+
+const patriotPlaceF1RightEntrance: google.maps.LatLngLiteral = {
+    lat: 42.09260254062617,
+    lng: -71.26550954736699
+}
+
+const patriotPlace22Entrance: google.maps.LatLngLiteral = {
+    lat: 42.092449614967315,
+    lng: -71.26658042566508
+}
 
 // Chestnut Hill parking and entrance - NOT the right coords
 export const chestnutHillParkingLotCoords: google.maps.LatLngLiteral = {
@@ -23,37 +26,64 @@ export const chestnutHillParkingLotCoords: google.maps.LatLngLiteral = {
 };
 
 const chestnutHillEntranceCoords: google.maps.LatLngLiteral = {
-    lat: 42.32594687584469,
-    lng: -71.15009191964056
+    lat: 42.32599867704418,
+    lng: -71.1490826027019
 };
 
 export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
     // Patriot Place departments
-    wards: leftEntranceCoords,
-    imaging: rightEntrance1Coords,
-    urgent: rightEntrance1Coords,
-    phlebotomy: rightEntrance1Coords,
-    pharmacy: rightEntrance1Coords,
-    specialty: rightEntrance2Coords,
+    wards: patriotPlace22Entrance,
+    imaging: patriotPlaceF1LeftEntrance,
+    urgent: patriotPlaceF1LeftEntrance,
+    phlebotomy: patriotPlace22Entrance,
+    pharmacy: patriotPlaceF1LeftEntrance,
+    specialty: patriotPlaceF1LeftEntrance,
 
     // Chestnut Hill departments
     cardiology: chestnutHillEntranceCoords,
-    pediatrics: chestnutHillEntranceCoords,
+    pediatrics: chestnutHillEntranceCoords
+};
+
+//todo: MAKE SURE THESE ARE THE RIGHT NAMES
+export const departmentStartpoints = {
+    // Patriot Place startpoints
+    'imaging': "RP101",
+    'urgent': "RP101",
+    'phlebotomy': "LP401",
+    'pharmacy': "RP101",
+    'specialty': "RP101",
+    'wards': "LP301",
+
+    // Chestnut Hill startpoints
+    'pediatrics': "CH101"
 };
 
 //todo: MAKE SURE THESE ARE THE RIGHT NAMES
 export const departmentEndpoints = {
     // Patriot Place endpoints
-    imaging: "AD",
-    urgent: "AE",
-    phlebotomy: "AF",
-    pharmacy: "AG",
-    specialty: "AH",
-    wards: "AI",
+    'imaging': "RP105",
+    'urgent': "RP110",
+    'phlebotomy': "LP403",
+    'pharmacy': "RP108",
+    'specialty': "RP112",
+    'wards': "LP304",
 
-    // Chestnut Hill endpoints, departments
-    cardiology: "CA",
-    pediatrics: "CP",
+    // Chestnut Hill endpoints
+    'pediatrics': "CH104"
+};
+
+//todo: MAKE SURE THESE ARE THE RIGHT NAMES
+export const departmentLocations = {
+    // Patriot Place department locations (building, floor)
+    'imaging': ["20P", 1],
+    'urgent': ["20P", 1],
+    'phlebotomy': ["22P", 4],
+    "pharmacy": ["20P", 1],
+    "specialty": ["20P", 1],
+    "wards": ["22P", 3],
+
+    // Chestnut Hill department locations (building, floor)
+    'pediatrics': ["CH", 1]
 };
 
 export const locationParkingLots: { [key: string]: google.maps.LatLngLiteral } = {
@@ -67,16 +97,11 @@ export const locations = [
     {
         name: 'Chestnut Hill',
         coords: { lat: 42.32596472308937, lng: -71.14973786806448 },
-        departments: ['Cardiology', 'Pediatrics']
+        departments: ['Pediatrics']
     },
     {
-        name: '20 Patriot Place',
+        name: 'Patriot Place',
         coords: { lat: 42.0905, lng: -71.2643 },
-        departments: ['Urgent', 'Phlebotomy', 'Pharmacy', 'Specialty']
-    },
-    {
-        name: '22 Patriot Place',
-        coords: { lat: 42.0906, lng: -71.2645 },
-        departments: ['Wards']
+        departments: ['Urgent', 'Imaging', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Wards']
     }
 ];

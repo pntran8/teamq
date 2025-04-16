@@ -6,7 +6,7 @@ import {
     TransitLayer
 } from '@react-google-maps/api';
 import AddressInputBox from "./AddressInputBox.tsx";
-import RotatedOverlay from './RotatedOverlay.ts'
+import RotatedOverlay from './RotatedOverlay.ts';
 type TravelMode = "DRIVING" | "TRANSIT";
 
 
@@ -15,8 +15,9 @@ import {
     chestnutHillParkingLotCoords,
     departmentDestinations,
     departmentEndpoints,
+    departmentStartpoints,
     locationParkingLots,
-    locations
+    locations, departmentLocations
 } from './LocationData.ts'
 
 import { CarIcon } from './CarIcon.tsx';
@@ -61,10 +62,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         { lat: 42.092928, lng: -71.266349 } //north, east => east inc = more left
     );
 
-// to add floors pt 2:
+    // to add floors pt 2:
     const boundsC1 = new window.google.maps.LatLngBounds(
-        { lat: 42.092365, lng: -71.267394 }, //south, west => west inc = more left
-        { lat: 42.092928, lng: -71.266349 } //north, east => east inc = more left
+        { lat: 42.325591243466434, lng: -71.15019104709803 }, //south, west => west inc = more left
+        { lat: 42.32627613443433, lng: -71.14905509794758 } //north, east => east inc = more left
     );
 
     //to add floors pt 1:
@@ -77,7 +78,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
     overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
     overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
-    overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", 0);
+    overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);
 
     const [isToggled, setIsToggled] = useState(false);
 
@@ -176,7 +177,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     // function: render BFS path
     const renderBFSPath = useCallback(async (map: google.maps.Map) => {
-        if (!destination || !parkingLotWaypoint || !destinationName) {
+        if (!destination || !destinationName) {
             console.log("Missing data for BFS path rendering");
             return;
         }
@@ -184,15 +185,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         clearPathPolyline(); // call to clear any existing path
 
         // set filePath based on location
-        let filePath = "src/pathfinding/pathfindingNodes.json";
 
-        //@TODO: need to make the chestnut hill stuff
-        if (selectedLocation === "Chestnut Hill") {
-            filePath = "src/pathfinding/chestnutHillNodes.json";
-        }
 
         console.log("Rendering BFS path with data:", {
-            filePath,
             parkingLotWaypoint,
             destination,
             destinationName
@@ -208,10 +203,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 },
                 body: JSON.stringify({
                     //@TODO: need to change based on the db
-                    startName:"AA",
-                    destName: "AJ",
-                    building: "20P",
-                    floor: 1
+                    startName: departmentStartpoints[selectedDepartment.toLowerCase()],
+                    destName: departmentEndpoints[selectedDepartment.toLowerCase()],
+                    building: departmentLocations[selectedDepartment.toLowerCase()][0],
+                    floor: departmentLocations[selectedDepartment.toLowerCase()][1]
                 })
             });
 
@@ -230,6 +225,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                         lng: content.graphArr[i].y
                     });
                 }
+
+                console.log("Set of coordinates" + coords);
 
                 // creates and set the polyline
                 const linePath = new google.maps.Polyline({
@@ -284,11 +281,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     // handles floor button click
     const handleFloorClick = useCallback((floor: string) => {
         setIsToggled(!isToggled);
-        clearFloorPlanOverlays();
-        console.log("=========floor clicking");
-        setSelectedFloor(floor);
 
+        console.log("=========floor clicking");
+        clearFloorPlanOverlays();
+        setSelectedFloor(floor);
         console.log("selected floor: ", selectedFloor);
+
+        if(floor === "C1"){
+            mapRef.current?.setCenter(chestnutHillParkingLotCoords)
+        } else {
+            mapRef.current?.setCenter(patriotPlaceParkingLotCoords)
+        }
 
     }, [clearFloorPlanOverlays, selectedFloor, setSelectedFloor]);
 
@@ -385,15 +388,39 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (requestInProgressRef.current) return false;
         if (routesCleared) {
             console.log("shouldFetchDirections: Aborting fetch because routesCleared=true");
+
                 return false;
             }
+
+            return false;
+        }
+        console.log("+++++ lastrequestref: ", lastRequestRef.current);
 
         const lastRequest = lastRequestRef.current;
         const currentWaypointsString = JSON.stringify(waypoints);
         const lastWaypointsString = JSON.stringify(lastRequest?.waypoints || []);
 
+        console.log("+++++ !lastRequest :", !lastRequest);
+        console.log("+++++ lastRequest.startPoint !== startPoint :", lastRequest?.startPoint !== startPoint);
+        console.log("+++++ lastRequest.travelMode !== travelMode :", lastRequest?.travelMode !== travelMode);
+        console.log("+++++ lastRequest.destination.lat !== destination.lat :", lastRequest?.destination?.lat !== destination.lat);
+        console.log("+++++ lastRequest.destination.lng !== destination.lng :", lastRequest?.destination?.lng !== destination.lng);
+        console.log("+++++ currentWaypointsString !== lastWaypointsString :", currentWaypointsString !== lastWaypointsString);
+
+
+        const sameDestination =
+            lastRequestRef.current &&
+            lastRequestRef.current.destination.lat === destination.lat &&
+            lastRequestRef.current.destination.lng === destination.lng &&
+            lastRequestRef.current.travelMode === travelMode &&
+            JSON.stringify(lastRequestRef.current.waypoints || []) === JSON.stringify(waypoints);
+
+        if (sameDestination) {
+            console.log("Same destination clicked, skipping clear");
+            return;
+        }
+
         const needsFetch = !lastRequest ||
-            lastRequest.startPoint !== startPoint ||
             lastRequest.travelMode !== travelMode ||
             lastRequest.destination.lat !== destination.lat ||
             lastRequest.destination.lng !== destination.lng ||
@@ -498,7 +525,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         }
 
         console.log("Confirming NEW startPoint as:", trimmedAddress);
-
+        //console.log("Confirming NEW startPoint as:", trimmedAddress);
+        
         if (directionsRendererRef.current) {
              console.log("Clearing previous DirectionsRenderer instance from map.");
              directionsRendererRef.current.setMap(null);
@@ -509,6 +537,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         console.log("Setting startPoint state to:", trimmedAddress);
         setStartPoint(trimmedAddress);
+        setDirectionsResponse(null); 
+        //console.log("Setting routesCleared = true");
+        setRoutesCleared(true); 
+
+        //console.log("Setting startPoint state to:", trimmedAddress);
+        setStartPoint(trimmedAddress); 
 
         if (destination) {
             console.log("Destination exists. routesCleared = false. Allow fetch.");
@@ -516,7 +550,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         } else {
             console.log("No destination selected yet. routesCleared=true. Fetching disabled.");
         }
-         console.log("--- handleAddressSubmit End ---");
+         //console.log("--- handleAddressSubmit End ---");
 
     }, [startPoint, destination]);
 
@@ -524,6 +558,33 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const handleDepartmentSelect = useCallback((departmentName: string, locationName: string) => {
         console.log("Department selected:", departmentName, locationName);
         const deptLower = departmentName.toLowerCase();
+        console.log("Department Node: ", departmentStartpoints[deptLower]);
+        console.log("End Node: ", departmentEndpoints[deptLower]);
+        console.log("Building: ", departmentLocations[deptLower][0]);
+        console.log("Floor: ", departmentLocations[deptLower][1]);
+
+        const newDe = departmentDestinations[deptLower];
+        const selectedCoords = departmentDestinations[selectedDepartment];
+
+        // If the new destination is the same as the one currently selected
+        const sameDestinationCoords =
+            selectedCoords &&
+            newDe &&
+            selectedCoords.lat === newDe.lat &&
+            selectedCoords.lng === newDe.lng;
+
+        if (!sameDestinationCoords && locationName != selectedLocation) {
+            console.log("Same destination coordinates and location selected, skipping clear.");
+            setDirectionsResponse(null);
+            setDestination(null);
+            setParkingLotWaypoint(null);
+            setDestinationName('');
+            setSelectedDepartment('');
+            setSelectedLocation(null);
+            setRoutesCleared(true);
+            setReadyToSubmit(false);
+
+        }
 
         if (deptLower === selectedDepartment && locationName === selectedLocation) {
             console.log("Same department selected, not clearing.");
@@ -544,10 +605,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         const newDestination = departmentDestinations[deptLower];
         const newParkingLot = locationParkingLots[locationName];
+
+        // new constants
+        console.log("selected department?? ", selectedDepartment);
+        const newStartpointCode = departmentStartpoints[deptLower] || '';
         const newEndpointCode = departmentEndpoints[deptLower] || '';
+        const newDepartmentBuilding = departmentLocations[deptLower][0] || undefined;
+        const newDepartmentFloor = departmentLocations[deptLower][1] || undefined;
 
         if (newDestination) {
-           setDestination(newDestination);
+            console.log("[[[[[[ new dest: ", newDestination);
+            setDestination(newDestination);
            setDestinationName(newEndpointCode);
            setSelectedDepartment(deptLower);
            setSelectedLocation(locationName);
@@ -587,7 +655,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         }
     }, [selectedDepartment, selectedLocation, startPoint]);
 
-    console.log(`Rendering DirectingMap. State: startPoint=${startPoint}, destination=${destination?.lat}, routesCleared=${routesCleared}, directionsResponse exists? ${!!directionsResponse}`);
+    //console.log(`Rendering DirectingMap. State: startPoint=${startPoint}, destination=${destination?.lat}, routesCleared=${routesCleared}, directionsResponse exists? ${!!directionsResponse}`);
 
     // the actual html of this freaking long file
     return (
@@ -716,7 +784,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                                         onClick={() => handleDepartmentSelect(dept, location.name)}
                                                         className={`w-full text-left text-sm px-2 py-1 rounded ${
                                                             selectedDepartment === dept.toLowerCase() && selectedLocation === location.name
-                                                                ? 'bg-blue-100'
+                                                                ? 'bg-red-100'
                                                                 : 'hover:bg-blue-50'
                                                         }`}
                                                     >
@@ -762,7 +830,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
                 {(() => { 
                     const shouldRenderService = startPoint && destination && shouldFetchDirections();
+
                     console.log(`DirectionsService check: startPoint=${!!startPoint}, destination=${!!destination}, shouldFetchDirections=${shouldFetchDirections()}, RESULT=${shouldRenderService}`);
+
+
                     if (shouldRenderService) {
                         return (
                             <DirectionsService
@@ -783,9 +854,19 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
                 <React.Fragment>
                     {(() => { 
-                        const shouldRenderRenderer = directionsResponse && startPoint && destination && !routesCleared;
+                        const shouldRenderRenderer: boolean = (directionsResponse != null) && (startPoint != null) && (destination != null);
+
+                        console.log("------------");
+                        //console.log("start pt: ", startPoint);
+                        //console.log("destination pt: ", destination);
+                        //console.log("directionsResponse: ", (directionsResponse != null));
+                        //console.log("!routesClear: ", !routesCleared);
+
+
                          console.log(`DirectionsRenderer check: directionsResponse=${!!directionsResponse}, startPoint=${!!startPoint}, destination=${!!destination}, routesCleared=${routesCleared}, RESULT=${shouldRenderRenderer}`);
-                        if (shouldRenderRenderer) {
+                        
+                         console.log("+====+ shouldRenderRenderer: ", shouldRenderRenderer);
+                         if (shouldRenderRenderer) {
                              console.log("Rendering/Updating DirectionsRenderer...");
                             if (mapRef.current) {
                                 if (directionsRendererRef.current) {
@@ -799,7 +880,11 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             } else {
                                 console.warn("Map ref not available for DirectionsRenderer");
                             }
-                        } else if (directionsRendererRef.current && (!directionsResponse || routesCleared)) {
+                        } else if (directionsRendererRef.current && (!directionsResponse)) {
+                            console.log("dir render ref curr: ", directionsRendererRef.current);
+                            console.log("!directionsResponse: ", !directionsResponse);
+                            console.log("routesClear: ", routesCleared);
+
                             console.log("Conditions not met for Renderer.");
                              directionsRendererRef.current.setMap(null); 
                         }

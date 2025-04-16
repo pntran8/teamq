@@ -11,6 +11,14 @@
     - [Miscellaneous](#miscellaneous)
   - [Code Structure](#code-structure)
       <!-- TOC -->
+    - [RESTful API Basics](#restful-api-basics)
+    - [Package Overview](#package-overview)
+      - [Express.js](#expressjs)
+      - [ts-node](#ts-node)
+      - [Nodemon](#nodemon)
+      - [Miscellaneous](#miscellaneous)
+    - [Code Structure](#code-structure)
+      <!-- TOC -->
 
 This package defines the backend server, and the RESTful API it
 represents. It also includes the packages used.
@@ -126,7 +134,7 @@ documents the recommended structure for using this.
   server on the correct port, provides clean output if that fails, and provides
   last-ditch exception handling and startup output. You probably don't need
   to edit this.
-- App.ts is the Express.js entrypoint. It defines the Express routers
+- app.ts is the Express.js entrypoint. It defines the Express routers
   (see Express docs for info), logging, and basic error trapping.
   routes/\* define the routers Express uses. This is where the bulk
   of processing is done
@@ -154,4 +162,4 @@ http://localhost:3000/api/employee
 http://localhost:3000/api/servicereqs
 http://localhost:3000/api/assigned
 
-They should also display database inf
+# They should also display database inf

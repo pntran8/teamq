@@ -3,7 +3,8 @@ import react from '@vitejs/plugin-react-swc';
 import eslint from 'vite-plugin-eslint';
 import tailwindcss from '@tailwindcss/vite';
 import * as process from 'process';
-import path from "path"
+import path from "path";
+import { pnpPlugin } from '@yarnpkg/esbuild-plugin-pnp'; // <-- ADD THIS
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -27,6 +28,11 @@ export default defineConfig({
         outDir: 'build',
     },
     cacheDir: '.vite',
+    optimizeDeps: {
+        esbuildOptions: {
+            plugins: [pnpPlugin()], // <-- ADD THIS TOO
+        },
+    },
     plugins: [
         tailwindcss(),
         react(),

@@ -72,7 +72,7 @@ const App: () => void = () => {
             domain={domain}
             clientId={clientID}
             authorizationParams={{
-                redirect_uri: window.location.origin + '/directory',
+                redirect_uri: window.location.origin + '/',
             }}
         >
             <Router>

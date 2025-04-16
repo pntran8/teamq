@@ -3,8 +3,8 @@
 @import '@fontsource/istok-web';
 
 /* Apply font-family to ALL elements */
-* {
-    font-family: 'PT Serif', 'Istok Web', sans-serif;
+{
+  font-family: 'PT Serif', 'Istok Web', sans-serif;
 }
 
 :root {

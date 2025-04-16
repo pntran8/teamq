@@ -100,7 +100,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests,filteredRequests,
                             <label key={type} className="flex flex-row items-center gap-2">
                                 <input
                                     type="checkbox"
-                                    name="status"
+                                    name="serviceRequestType"
                                     value={type}
                                     checked={filters.serviceRequestType.includes(type)}
                                     onChange={handleCheckboxChange}

@@ -40,6 +40,7 @@
         "match-sorter": "^6.3.1",
         "react": "^18.2.0",
         "react-dom": "^18.2.0",
+        "react-dropzone": "^14.3.8",
         "react-icons": "^5.5.0",
         "react-router-bootstrap": "^0.26.2",
         "react-router-dom": "^6.11.2",
