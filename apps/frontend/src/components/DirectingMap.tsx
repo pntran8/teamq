@@ -323,7 +323,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         console.log("Map loaded");
         mapRef.current = map;
 
-        onMouseClick(map);
+        //onMouseClick(map);
 
         if (destination) {
             map.setCenter(destination);
@@ -347,14 +347,15 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         infoWindow.setContent("Click the map to get Lat/Lang!");
         infoWindow.setPosition(patriotPlaceParkingLotCoords);
-        infoWindow.open(mapHere);
+        //infoWindow.open(mapHere);
 
-        mapHere.addListener("click", (mapsMouseEvent) => {
+        /*mapHere.addListener("click", (mapsMouseEvent) => {
             infoWindow.close(mapHere);
             infoWindow.setPosition(mapsMouseEvent.latLng);
             infoWindow.setContent(JSON.stringify(mapsMouseEvent.latLng.toJSON(), null, 2));
             infoWindow.open(mapHere);
         });
+        */
     }, []);
 
     // on unmount, un mount the map and clear the lines
@@ -393,11 +394,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (routesCleared) {
             console.log("shouldFetchDirections: Aborting fetch because routesCleared=true");
 
-                return false;
-            }
-
-
-
+            return false;
+        }
 
         console.log("+++++ lastrequestref: ", lastRequestRef.current);
 
