@@ -144,7 +144,7 @@ See https://vitejs.dev/guide/assets.html#the-public-directory for details.
 Routes is the folder where the individual pages that get rendered
 are stored, as a part of react-router's navigation setup.
 
-The root (defined by App.tsx) is simply the navbar and navigation to
+The root (defined by App.ts) is simply the navbar and navigation to
 other pages, stored in Routes.
 
 ### main.tsx

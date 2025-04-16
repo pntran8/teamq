@@ -4,7 +4,7 @@ generator client {
   provider        = "prisma-client-js"
   output          = "../.prisma/client"
   engineType      = "binary"
-  previewFeatures = ["relationJoins"] //Allows for joins to be used
+  previewFeatures = ["relationJoins"] // Allows for joins to be used
 }
 
 datasource db {
@@ -12,36 +12,58 @@ datasource db {
   url      = env("POSTGRES_URL")
 }
 
-//Employee table
+// Employee table
 model Employee {
-  eid                   Int                     @id @default(autoincrement())
-  name                  String
-  dept                  String
-  medicalServiceRequest MedicalServiceRequest[] //Links tables
-  interpreterRequest    InterpreterRequest[] //Links tables
+  eid            String           @id
+  dept           String
+  email          String
+  ServiceRequest ServiceRequest[]
 }
 
-//Service request table
-model MedicalServiceRequest {
-  requestID  Int      @id @default(autoincrement())
-  device     String
-  room       Int
-  date       DateTime
-  reason     String
-  quantity   Int
-  email      String
-  employee   Employee @relation(fields: [employeeID], references: [eid])
-  employeeID Int
+model ServiceRequest {
+  requestID          Int      @id @default(autoincrement())
+  name               String
+  priority           String
+  location           String // Deopartment Name
+  status             String
+  date               DateTime
+  comments           String
+  employee           Employee @relation(fields: [employeeID], references: [eid])
+  employeeID         String
+  serviceRequestType String
+
+  EquipmentRequest      EquipmentRequest?
+  InterpreterRequest    InterpreterRequest?
+  TransportationRequest TransportationRequest?
+  MaintenanceRequest    MaintenanceRequest?
+}
+
+model EquipmentRequest {
+  id       Int            @id
+  device   String
+  quantity Int
+  service  ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
+}
+
+model TransportationRequest {
+  id          Int            @id
+  method      String // Transportation method
+  numPatients Int // Number of patients to be transported
+  service     ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
+}
+
+model MaintenanceRequest {
+  id        Int            @id
+  equipment String // Broken Equipment
+  lastFixed DateTime // last time it was fixed
+  service   ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
 }
 
 model InterpreterRequest {
-  requestID  Int      @id @default(autoincrement())
-  email      String
-  language   String
-  room       Int
-  date       DateTime
-  employee   Employee @relation(fields: [employeeID], references: [eid])
-  employeeID Int
+  id       Int            @id
+  language String
+  commMode String // Communication Modes that patient can do: Speaking, Reading, Writing (checkbox field, multiple possible)
+  service  ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
 }
 
 model Nodes {
