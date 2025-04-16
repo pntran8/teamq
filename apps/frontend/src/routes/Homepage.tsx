@@ -9,21 +9,21 @@ import GoogleMap3D from '../components/GoogleMap3D';
 import { UserID } from '../components/UserID';
 
 const HomePage = () => {
-    const {isAuthenticated, user} = useAuth0();
+    const {isAuthenticated, user, isLoading} = useAuth0();
     const navigate = useNavigate();
     const userID = UserID();
 
     const onLoad = async () => {
         const hasVisited = localStorage.getItem('hasVisited');
 
-        if (isAuthenticated && !hasVisited) {
+        console.log("hasVisited", hasVisited);
+        if (isAuthenticated) {
             // Make the API call to create employee
             await fetch('http://localhost:3001/api/employee', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     eid: userID,
-                    name: user?.name,
                     dept: user["https://brighamsandwomens.com/department"],
                     email: user?.email
                 })
@@ -39,8 +39,12 @@ const HomePage = () => {
     };
 
     useEffect(() => {
-        onLoad();
-    })
+        if (!isLoading) {
+            if (isAuthenticated) {
+                onLoad();
+            }
+        }
+    }, [isLoading, isAuthenticated]);
 
 
     const handleGotoDirectory = () => navigate('/directory');

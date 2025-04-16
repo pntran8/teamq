@@ -4,7 +4,7 @@ import PrismaClient from "../bin/prisma-client";
 const router: Router = express.Router();
 
 router.post("/", async (req: Request, res: Response) => {
-  const { eid, name, dept, email } = req.body;
+  const { eid, dept, email } = req.body;
 
   try {
     const employee = await PrismaClient.employee.upsert({
