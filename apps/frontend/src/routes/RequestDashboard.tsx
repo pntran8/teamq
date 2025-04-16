@@ -7,6 +7,7 @@ import {UserID} from "../components/UserID.tsx";
 import {useAdminState} from "../components/IsAdmin.ts";
 import {Link} from "react-router-dom";
 import {Button} from "../components/ui/Button.tsx";
+import HomePageHeader from "../components/home-page-header.tsx";
 
 type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | '';
 
@@ -203,6 +204,7 @@ const RequestDashboard: React.FC = () => {
     }
 
     const handleSubmitForm = async (e: React.FormEvent) => {
+        console.log("hello????")
         e.preventDefault();
 
 
@@ -329,43 +331,43 @@ const RequestDashboard: React.FC = () => {
 
 
     return (
-        <div className="min-h-screen p-6 bg-[#f4f5f7] flex gap-6">
-            {/* Sidebar Filters */}
-            <div className="flex flex-col gap-6">
-                <Link to={"/"}>
-                    <Button className="bg-[#0000FF] text-white">
-                        Back
-                    </Button>
-                </Link>
-                <RequestFilter requests={requests} filteredRequests={filteredRequests} setFilteredRequests={setFilteredRequests}/>
-            </div>
-            {/* Main Content */}
-            <div className="w-full">
-                <div className="flex justify-between items-center mb-6">
-                    <h1 className="text-3xl font-semibold text-[#1A3C7E]">Request Dashboard</h1>
-                    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-                        <DialogPrimitive.Trigger className="px-4 py-2 bg-[#1A3C7E] text-white rounded-md hover:bg-[#35408f] transition">
-                            Create New Request
-                        </DialogPrimitive.Trigger>
-                        <DialogPrimitive.Overlay className="fixed inset-0 bg-black/50"/>
-                        <DialogPrimitive.Content className="fixed inset-0 flex items-center justify-center">
-                            <RequestForm
-                                newRequest={newRequest}
-                                handleInputChange={handleInputChange}
-                                handleSubmitForm={handleSubmitForm}
-                                handleCloseForm={handleCloseForm}
-                            />
-                            <DialogPrimitive.Close />
-                        </DialogPrimitive.Content>
-                    </DialogPrimitive.Root>
+        <div className="min-h-screen p-6 bg-[#D2DDD8] flex flex-col gap-6">
+            <HomePageHeader />
+            <div className="max-h-3/4 flex flex-row">
+                {/* Sidebar Filters */}
+                <div className="p-2 h-3/7 w-1/6 rounded-md bg-[#6A9091]">
+                    <RequestFilter requests={requests} filteredRequests={filteredRequests} setFilteredRequests={setFilteredRequests}/>
                 </div>
-                <div className=" grid grid-cols-3 gap-6">
-                    {filteredRequests.map((request, index) => (
-                        <RequestCard
-                            key={`${request?.requestID ?? 'req'}-${request?.name ?? index}`}
-                            request={request} deleteCard={deleteCard}
-                        />
-                    ))}
+                {/* Main Content */}
+                <div className="w-full ">
+                    <div className="rounded-md p-2 m-5 flex justify-between items-center mb-6 bg-[#6A9091]">
+                        <h1 className="pl-5 text-3xl font-semibold text-black">Request Dashboard</h1>
+                        <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+                            <DialogPrimitive.Trigger className="px-4 py-2 bg-black text-white rounded-md hover:bg-[#35408f] transition">
+                                Create New Request
+                            </DialogPrimitive.Trigger>
+                            <DialogPrimitive.Overlay className="fixed inset-0 bg-black/50"/>
+                            <DialogPrimitive.Content className="fixed inset-0 flex items-center justify-center">
+                                <RequestForm
+                                    newRequest={newRequest}
+                                    handleInputChange={handleInputChange}
+                                    handleSubmitForm={handleSubmitForm}
+                                    handleCloseForm={handleCloseForm}
+                                />
+                                <DialogPrimitive.Close />
+                            </DialogPrimitive.Content>
+                        </DialogPrimitive.Root>
+                    </div>
+                    <div className="m-5 h-3/7 bg-[#FFFFFF] rounded-md overflow-y-scroll">
+                        <div className="grid grid-cols-3 gap-6 p-5">
+                            {filteredRequests.map((request, index) => (
+                                <RequestCard
+                                    key={`${request?.requestID ?? 'req'}-${request?.name ?? index}`}
+                                    request={request} deleteCard={deleteCard}
+                                />
+                            ))}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
