@@ -323,7 +323,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         console.log("Map loaded");
         mapRef.current = map;
 
-        onMouseClick(map);
+        // onMouseClick(map);
 
         if (destination) {
             map.setCenter(destination);

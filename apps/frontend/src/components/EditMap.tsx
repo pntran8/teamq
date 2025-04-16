@@ -442,7 +442,7 @@ const EditMap: React.FC = () => {
                             </div>
                         </div>
 
-                        <div className="w-full mt-4 space-y-2">
+                        {/*<div className="w-full mt-4 space-y-2">
                             {locations.map(location => (
                                 <div key={location.name}>
                                     <button
@@ -480,7 +480,7 @@ const EditMap: React.FC = () => {
                                     )}
                                 </div>
                             ))}
-                        </div>
+                        </div>*/}
                     </div>
                 </div>
 
