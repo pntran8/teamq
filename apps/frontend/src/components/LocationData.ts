@@ -23,8 +23,8 @@ export const chestnutHillParkingLotCoords: google.maps.LatLngLiteral = {
 };
 
 const chestnutHillEntranceCoords: google.maps.LatLngLiteral = {
-    lat: 42.32594687584469,
-    lng: -71.15009191964056
+    lat: 42.32599867704418,
+    lng: -71.1490826027019
 };
 
 export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {

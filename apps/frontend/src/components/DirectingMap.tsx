@@ -58,10 +58,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         { lat: 42.092928, lng: -71.266349 } //north, east => east inc = more left
     );
 
-// to add floors pt 2:
+    // to add floors pt 2:
     const boundsC1 = new window.google.maps.LatLngBounds(
-        { lat: 42.092365, lng: -71.267394 }, //south, west => west inc = more left
-        { lat: 42.092928, lng: -71.266349 } //north, east => east inc = more left
+        { lat: 42.325591243466434, lng: -71.15019104709803 }, //south, west => west inc = more left
+        { lat: 42.32627613443433, lng: -71.14905509794758 } //north, east => east inc = more left
     );
 
     //to add floors pt 1:
@@ -74,7 +74,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
     overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
     overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
-    overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", 0);
+    overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);
 
     const [isToggled, setIsToggled] = useState(false);
 
@@ -279,13 +279,20 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     }, [selectedFloor]);
 
     // handles floor button click
+
     const handleFloorClick = useCallback((floor: string) => {
         setIsToggled(!isToggled);
-        clearFloorPlanOverlays();
-        console.log("=========floor clicking");
-        setSelectedFloor(floor);
 
+        console.log("=========floor clicking");
+        clearFloorPlanOverlays();
+        setSelectedFloor(floor);
         console.log("selected floor: ", selectedFloor);
+
+        if(floor === "C1"){
+            mapRef.current?.setCenter(chestnutHillParkingLotCoords)
+        } else {
+            mapRef.current?.setCenter(patriotPlaceParkingLotCoords)
+        }
 
     }, [clearFloorPlanOverlays, selectedFloor, setSelectedFloor]);
 
