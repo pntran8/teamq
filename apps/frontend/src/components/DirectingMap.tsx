@@ -604,7 +604,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             <GoogleMap
                 onLoad={onLoad}
                 onUnmount={onUnmount}
-                mapContainerStyle={{ width: '100%', height: '100%' }}
+                mapContainerStyle={{ width: '100%', height: '90%' }}
                 options={{
                     mapTypeId: 'roadmap',
                     streetViewControl: false,
