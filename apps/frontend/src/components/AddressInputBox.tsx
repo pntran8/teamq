@@ -105,12 +105,12 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
                         required
                         value={addressValue}
                         onChange={handleInputChange}
-                        className="w-auto h-9 border border-gray-300 rounded-md text-sm p-2 bg-white text-black shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                        className="w-auto h-9 border border-gray-300 rounded-md text-sm p-2 bg-white text-black shadow-sm focus:ring-[#669295] focus:border-[#669295]"
                         disabled={!isLoaded}
                     />
                     <button
                         type="submit"
-                        className="absolute top-0 right-0 h-9 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium px-3 rounded-r-md transition-colors disabled:opacity-50"
+                        className="absolute top-0 right-0 h-9 bg-[#669295] hover:bg-[#D0E2E6] text-white text-sm font-medium px-3 rounded-r-md transition-colors"
                         disabled={!isLoaded || !addressValue || !addressValue.trim()}
                     >
                         Submit

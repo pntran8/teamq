@@ -4,6 +4,7 @@ import LogoBanner from "./logo-banner.tsx";
 import ButtonBannerButton from "./button-banner-button.tsx";
 import ProfileIcon from "./ProfileIcon.tsx";
 import {Link} from "react-router-dom";
+import { FiBook, FiHome, FiCalendar, FiPhone, FiSettings, FiMapPin } from 'react-icons/fi';
 
 const HomePageHeader = () => {
     return (
@@ -16,9 +17,9 @@ const HomePageHeader = () => {
 
             {/* Nav buttons in the center */}
             <div className="flex justify-center items-center gap-40 text-white text-l font-poppins">
-                <ButtonBannerButton href="/directory" text="Directory" />
-                <ButtonBannerButton href="/dashboard" text="Requests" />
-                <ButtonBannerButton href="/ContactUs" text="Contact Us" />
+                <ButtonBannerButton href="/directory" text={<><FiMapPin className="inline mr-2" />Directory</>} />
+                <ButtonBannerButton href="/dashboard" text={<><FiCalendar className="inline mr-2" />Requests</>} />
+                <ButtonBannerButton href="/ContactUs" text={<><FiPhone className="inline mr-2" />Contact Us</>} />
             </div>
 
             {/* Profile icon on the right */}
