@@ -28,13 +28,16 @@ const HomePage = () => {
 
                 {/* Content */}
                 <div className="mt-20 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
-                    <h1 className="text-white text-5xl md:text-4xl text-center font-istok-web mb-5 leading-snug drop-shadow-lg animate-fade-in">
+                    <h1 className="text-white text-6xl md:text-4xl text-center font-istok-web mb-5 leading-snug drop-shadow-lg animate-fade-in">
                         Welcome to the <br />
                         Brigham and Women’s <br />
                         Hospital Home Page
                     </h1>
+                    <p className="text-white text-md font-istok-web px-30 w-full mt-10">
+                        Lost? Click here
+                    </p>
                     <button
-                        className="mx-15 mt-12 flex items-center bg-[#121E14] text-white text-lg font-istok-web py-1 px-8 rounded-full shadow hover:bg-[#6A9091] transition animate-slide-in-left"
+                        className="mx-15 mt-1 flex items-center bg-[#121E14] text-white text-lg font-istok-web py-1 px-8 rounded-full shadow hover:bg-[#6A9091] transition animate-slide-in-left"
                         onClick={handleGotoDirectory}
                     >
                         View Directories
