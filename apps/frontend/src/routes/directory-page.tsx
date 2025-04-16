@@ -4,10 +4,22 @@ import GoogleMapContainer from "../components/GoogleMapContainer.tsx";
 import HomePageHeader from "../components/home-page-header.tsx";
 import {DirectoryCombobox} from "../components/directory-combobox.tsx";
 
-const parkingLotCoords: google.maps.LatLngLiteral = { lat: 42.09170687357097, lng: -71.2668870694923 };
-const leftEntranceCoords: google.maps.LatLngLiteral = { lat: 42.09234962928407, lng: -71.2665952555786 };
-const rightEntrance1Coords: google.maps.LatLngLiteral = { lat: 42.09256367693789, lng: -71.26649135169873 };
-const rightEntrance2Coords: google.maps.LatLngLiteral = { lat: 42.09263734176073, lng: -71.26538633017051 };
+const parkingLotCoords: google.maps.LatLngLiteral = {
+    lat: 42.092252294892354,
+    lng: -71.26653115057346,
+};
+const leftEntranceCoords: google.maps.LatLngLiteral = {
+    lat: 42.092344171652485,
+    lng: -71.26666858943464,
+};
+const rightEntrance1Coords: google.maps.LatLngLiteral = {
+    lat: 42.09247625381589,
+    lng: -71.26643085933543,
+};
+const rightEntrance2Coords: google.maps.LatLngLiteral = {
+    lat: 42.09261331915553,
+    lng: -71.26545542350333,
+};
 
 const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
     wards: leftEntranceCoords,
@@ -17,6 +29,14 @@ const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
     pharmacy: rightEntrance1Coords,
     specialty: rightEntrance2Coords,
 };
+const departmentEndpoints = {
+    imaging: "AD",
+    urgent: "AE",
+    phlebotomy: "AF",
+    pharmacy: "AG",
+    specialty: "AH",
+    wards: "AI"
+};
 const defaultDestination = leftEntranceCoords;
 
 const DirectoryPage = () => {
@@ -24,7 +44,8 @@ const DirectoryPage = () => {
     const [apiKey, setApiKey] = useState<string | null>(null);
     const [loadingState, setLoadingState] = useState<'idle' | 'fetching' | 'error'>('idle');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    const [selectedDepartment, setSelectedDepartment] = useState<string>("");
+    const [selectedDepartment, setSelectedDepartment] = useState<string>('');
+    const [selectedEndpointName, setSelectedEndpointName] = useState<string>('');
 
     useEffect(() => {
         const cachedData = localStorage.getItem('mapsApiKeyData');
@@ -40,37 +61,46 @@ const DirectoryPage = () => {
                     return;
                 }
             } catch (e) {
-                console.error("Error parsing cached API key:", e);
-                setErrorMessage("Error reading cached map configuration. Fetching new configuration...");
+                console.error('Error parsing cached API key:', e);
+                setErrorMessage(
+                    'Error reading cached map configuration. Fetching new configuration...'
+                );
             }
         }
 
         setLoadingState('fetching');
         fetch('/api/maps/key')
-            .then(res => {
+            .then((res) => {
                 if (!res.ok) {
-                    throw new Error(`Server returned status ${res.status}. Please try again later.`);
+                    throw new Error(
+                        `Server returned status ${res.status}. Please try again later.`
+                    );
                 }
                 return res.json();
             })
-            .then(data => {
+            .then((data) => {
                 if (data.apiKey) {
                     setApiKey(data.apiKey);
                     setLoadingState('idle');
                     setErrorMessage(null);
 
-                    localStorage.setItem('mapsApiKeyData', JSON.stringify({
-                        key: data.apiKey,
-                        timestamp: Date.now()
-                    }));
+                    localStorage.setItem(
+                        'mapsApiKeyData',
+                        JSON.stringify({
+                            key: data.apiKey,
+                            timestamp: Date.now(),
+                        })
+                    );
                 } else {
                     throw new Error('Invalid response from server: API key not found');
                 }
             })
-            .catch(error => {
-                console.error("Error fetching Google Maps API key:", error);
+            .catch((error) => {
+                console.error('Error fetching Google Maps API key:', error);
                 setLoadingState('error');
-                setErrorMessage(error.message || "Failed to fetch map configuration. Please try again later.");
+                setErrorMessage(
+                    error.message || 'Failed to fetch map configuration. Please try again later.'
+                );
             });
     }, []);
 
@@ -80,10 +110,6 @@ const DirectoryPage = () => {
         }
     }, [originAddress]);
 
-    const handleDepartmentChange = useCallback((departmentValue: string) => {
-        setSelectedDepartment(departmentValue);
-    }, []);
-
     const finalDestination = useMemo(() => {
         return departmentDestinations[selectedDepartment] || defaultDestination;
     }, [selectedDepartment]);
@@ -92,47 +118,44 @@ const DirectoryPage = () => {
     if (loadingState === 'fetching') {
         content = (
             <div className="p-4 bg-blue-100 border border-blue-400 text-blue-700 rounded">
-                {errorMessage || "Fetching map configuration..."}
+                {errorMessage || 'Fetching map configuration...'}
             </div>
         );
     } else if (loadingState === 'error') {
         content = (
             <div className="p-4 bg-red-100 border border-red-400 text-red-700 rounded">
                 <strong className="font-bold">Error: </strong>
-                <span>{errorMessage || "Failed to load map configuration. Please check backend logs."}</span>
+                <span>
+                    {errorMessage || 'Failed to load map configuration. Please check backend logs.'}
+                </span>
             </div>
         );
     } else if (!apiKey) {
         content = (
             <div className="p-4 bg-red-100 border border-red-400 text-red-700 rounded">
                 <strong className="font-bold">Error: </strong>
-                <span>Map API Key not available. Please contact support if this issue persists.</span>
+                <span>
+                    Map API Key not available. Please contact support if this issue persists.
+                </span>
             </div>
         );
     } else {
-            content = (
-        <div className="flex flex-col items-center w-full">
-            <GoogleMapContainer
-                apiKey={apiKey}
-                originAddress={originAddress}
-                finalDestination={finalDestination}
-                parkingLotCoords={parkingLotCoords}
-                handleAddressSubmit={handleAddressSubmit}
-            />
-        </div>
-    );
-}
+        console.log("origin address in direcotyr-page: ", originAddress);
+        content = (
+            <div className="w-full h-full flex-1 flex flex-col">
+                <GoogleMapContainer
+                    apiKey={apiKey}
+                />
+            </div>
+        );
+    }
+
 
     return (
-        <div className="bg-other-primary">
+        <div className="bg-other-primary min-h-screen w-full flex flex-col">
             <HomePageHeader />
-            <div className="flex flex-row items-top w-full h-full">
-                <div className="flex items-start">
-                    <DirectoryCombobox onDepartmentChange={handleDepartmentChange}/>
-                 </div>
-                <div className={"w-4/5"}>
-                    <DirectoryTabs toHospital={content}/>
-                </div>
+            <div className="w-full flex-1 flex flex-col">
+                {content}
             </div>
         </div>
     );

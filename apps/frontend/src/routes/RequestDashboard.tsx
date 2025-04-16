@@ -6,7 +6,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {UserID} from "../components/UserID.tsx";
 import {useAdminState} from "../components/IsAdmin.ts";
 import {Link} from "react-router-dom";
-import {Button} from "../components/button.tsx";
+import {Button} from "../components/ui/Button.tsx";
 
 type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | '';
 

@@ -8,4 +8,6 @@ export const API_ROUTES = {
     SERVICEREQUEST: '/api/serviceRequest',
     DIRECTORY: '/api/directory',
     DELETE: '/api/deleteRequest',
+    MAPPING: '/api/mapping',
+    NODES: '/api/nodes'
 };
