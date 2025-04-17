@@ -68,6 +68,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests,filteredRequests,
 
     return (
         <div>
+            <div className="text-left text-3xl text-black pb-5">Filters</div>
             <form>
                 {/* Status */}
                 <details className="mb-4">
@@ -146,14 +147,14 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests,filteredRequests,
                 <button
                     type={'button'}
                     onClick={applyFilters}
-                    className="w-full mt-2 bg-red-500 text-white p-2 rounded-md hover:bg-green-600 transition"
+                    className="w-full mt-2 bg-[#1D2D24] text-white p-2 rounded-md hover:bg-green-600 transition"
                 >
                     Apply Filters
                 </button>
                 <button
                     type={'button'}
                     onClick={clearFilters}
-                    className="w-full mt-2 bg-red-500 text-white p-2 rounded-md hover:bg-green-600 transition"
+                    className="w-full mt-2 bg-[#CB8A8B] text-white p-2 rounded-md hover:bg-red-600 transition"
                 >
                     Clear Filters
                 </button>

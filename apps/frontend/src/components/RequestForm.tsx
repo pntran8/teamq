@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import type { Request } from '../routes/RequestDashboard.tsx';
 
 type RequestFormProps = {
@@ -14,6 +14,12 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                                      handleSubmitForm,
                                                      handleCloseForm,
                                                  }) => {
+
+    const[today, setToday]= useState<string|undefined>();
+    useEffect(() => {
+        setToday(new Date().toISOString().substring(0, 16))
+    });
+
     const renderSelect = (
         label: string,
         name: string,
@@ -42,10 +48,9 @@ const RequestForm: React.FC<RequestFormProps> = ({
     );
 
     return (
-        <div className="bg-white p-6 rounded-lg shadow-lg max-w-4xl w-full">
+        <div className="bg-white p-6 rounded-lg shadow-lg max-w-4xl w-full h-3/4 overflow-y-auto">
             <h2 className="text-2xl font-semibold text-[#1A3C7E] mb-6">Create New Request</h2>
-
-            <form onSubmit={handleSubmitForm}>
+            <form onSubmit={handleSubmitForm} >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Name */}
                     <div>
@@ -61,17 +66,13 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     </div>
 
                     {/* Location */}
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700">Location</label>
-                        <input
-                            type="text"
-                            name="location"
-                            value={newRequest.location}
-                            onChange={handleInputChange}
-                            className="w-full p-2 mt-1 border border-gray-300 rounded-md"
-                            required
-                        />
-                    </div>
+                    {renderSelect(
+                        'Location',
+                        'location',
+                        newRequest.location,
+                        ['Imaging', 'Urgent Care', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Hospital Wards'],
+                        true
+                    )}
 
                     {/* Service Request Type */}
                     {renderSelect(
@@ -82,13 +83,15 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         true
                     )}
 
-                    {/* Date */}
+                    {/* Schedule For Date */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Date</label>
+                        <label className="block text-sm font-medium text-gray-700">Schedule For Date</label>
                         <input
                             type="datetime-local"
+                            id={"Schedule For Date"}
                             name="date"
                             value={newRequest.date}
+                            min = {today}
                             onChange={handleInputChange}
                             className="w-full p-2 mt-1 border border-gray-300 rounded-md"
                             required
@@ -227,11 +230,17 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                     type="datetime-local"
                                     name="lastFixed"
                                     value={newRequest.MaintenanceRequest?.lastFixed ?? ''}
+                                    max={today}
                                     onChange={handleInputChange}
                                     className="w-full p-2 mt-1 border border-gray-300 rounded-md"
                                     required
                                 />
                             </div>
+                            <script>
+                                const datetimeLocalInput = document.getElementById('date') as HTMLInputElement;
+                                const maxDate = new Date().toISOString().slice(0, 16);
+                                datetimeLocalInput.max = maxDate;
+                            </script>
                             <div className="text-xs">Developers: Mike & Robbie</div>
                         </>
                     )}
@@ -251,7 +260,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         />
                     </div>
                 </div>
-
                 <div className="mt-6 flex justify-between">
                     <button
                         type="submit"
@@ -268,6 +276,8 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         Cancel
                     </button>
                 </div>
+
+
             </form>
         </div>
     );

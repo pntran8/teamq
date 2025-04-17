@@ -10,10 +10,10 @@ import AdminPage from './routes/AdminPage.tsx';
 import ContactUs from './routes/ContactUs.tsx';
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
 import RequestDashboard from "./routes/RequestDashboard.tsx";
-
 import {Auth0Provider} from '@auth0/auth0-react';
 import { useAuth0 } from '@auth0/auth0-react';
 import Logout from "./routes/Logout.tsx";
+import EditMap from "./components/EditMap.tsx"
 interface FormData {
     name: string;
     email: string;
@@ -84,6 +84,8 @@ const App: () => void = () => {
                         path="/request-device"
                         element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />}
                     />
+                    <Route path="/editmap" element={<EditMap />} />
+
                     <Route
                         path="/submissions"
                         element={<SubmittedRequests data={submittedData} />}
