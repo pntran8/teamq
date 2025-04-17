@@ -24,7 +24,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                 </div>
                 <div className="w-1/4">
                     <Button
-                        className={"bg-[#CB8A8B] text-white"}
+                        className={"bg-[#CB8A8B] text-white hover:bg-[#BE6D6F]"}
                         onClick={() => deleteCard(request.requestID!)}
                     >
                         Delete
@@ -49,7 +49,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                 </div>
                 <div  className="w-1/4">
                         <Button
-                            className={"bg-[#CB8A8B] text-white"}
+                            className={"bg-[#CB8A8B] hover:bg-[#BE6D6F] text-white"}
                             onClick={() => deleteCard(request.requestID!)}
                         >
                             Delete
@@ -76,7 +76,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                 </div>
                 <div className="w-1/4">
                     <Button
-                        className={"bg-[#CB8A8B] text-white "}
+                        className={"bg-[#CB8A8B] hover:bg-[#BE6D6F] text-white "}
                         onClick={() => deleteCard(request.requestID!)}
                     >
                         Delete
@@ -103,7 +103,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard }) => {
                 </div>
                 <div className="w-1/4">
                     <Button
-                        className={"bg-[#CB8A8B] text-white "}
+                        className={"bg-[#CB8A8B] hover:bg-[#BE6D6F] text-white "}
                         onClick={() => deleteCard(request.requestID!)}
                     >
                         Delete

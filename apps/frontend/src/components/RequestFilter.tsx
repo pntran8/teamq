@@ -147,14 +147,14 @@ const RequestFilter: React.FC<RequestFilterProps> = ({requests,filteredRequests,
                 <button
                     type={'button'}
                     onClick={applyFilters}
-                    className="w-full mt-2 bg-[#1D2D24] text-white p-2 rounded-md hover:bg-green-600 transition"
+                    className="w-full mt-2 bg-[#1D2D24] hover:bg-[#213C2D] text-white p-2 rounded-md transition"
                 >
                     Apply Filters
                 </button>
                 <button
                     type={'button'}
                     onClick={clearFilters}
-                    className="w-full mt-2 bg-[#CB8A8B] text-white p-2 rounded-md hover:bg-red-600 transition"
+                    className="w-full mt-2 bg-[#CB8A8B] hover:bg-[#BE6D6F] text-white p-2 rounded-md transition"
                 >
                     Clear Filters
                 </button>
