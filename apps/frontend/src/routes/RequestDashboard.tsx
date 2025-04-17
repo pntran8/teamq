@@ -347,7 +347,7 @@ const RequestDashboard: React.FC = () => {
                                 Create New Request
                             </DialogPrimitive.Trigger>
                             <DialogPrimitive.Overlay className="fixed inset-0 bg-black/50"/>
-                            <DialogPrimitive.Content className="fixed inset-0 flex items-center justify-center">
+                            <DialogPrimitive.Content className="h-full fixed inset-0 flex items-center justify-center">
                                 <RequestForm
                                     newRequest={newRequest}
                                     handleInputChange={handleInputChange}
