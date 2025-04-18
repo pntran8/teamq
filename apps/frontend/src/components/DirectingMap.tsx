@@ -74,17 +74,24 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     //to add floors pt 1:
     const [selectedFloor, setSelectedFloor] = useState<string | null>(null);
-    const overlayP20Ref = useRef<google.maps.Map | null>(null);
-    const overlayP22F3Ref = useRef<google.maps.Map | null>(null);
-    const overlayP22F4Ref = useRef<google.maps.Map | null>(null);
-    const overlayC1Ref = useRef<google.maps.Map | null>(null);
+    const overlayP20Ref = useRef<RotatedOverlay | null>(null);
+    const overlayP22F3Ref = useRef<RotatedOverlay | null>(null);
+    const overlayP22F4Ref = useRef<RotatedOverlay | null>(null);
+    const overlayC1Ref = useRef<RotatedOverlay | null>(null);
 
-    overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
-    overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
-    overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
-    overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);
+    useEffect(() => {
+        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
+        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);
 
-    const [isToggled, setIsToggled] = useState(false);
+        return () => {
+            overlayP20Ref.current?.setMap(null);
+            overlayP22F3Ref.current?.setMap(null);
+            overlayP22F4Ref.current?.setMap(null);
+            overlayC1Ref.current?.setMap(null);
+        };
+    }, []);
 
     // new state to track if we're ready to submit path finding
     const [readyToSubmit, setReadyToSubmit] = useState<boolean>(false);
@@ -114,13 +121,25 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         }
     }, []);
 
-    // TRIES to clear any existing floor plan overlays
+    // clear existing floor plan overlays
     const clearFloorPlanOverlays = useCallback(() => {
-        console.log("attempting to clear: ", floorPlanOverlaysRef.current);
-        floorPlanOverlaysRef.current.forEach(overlay => {
-            overlay.setMap(null);
+        const overlays = [
+            overlayP20Ref.current,
+            overlayP22F3Ref.current,
+            overlayP22F4Ref.current,
+            overlayC1Ref.current,
+        ];
+
+        console.log("attempting to clear overlays:", overlays);
+
+        overlays.forEach((overlay, i) => {
+            if (overlay) {
+                console.log(`Clearing overlay ${i}`);
+                overlay.setMap(null);
+            } else {
+                console.warn(`Overlay ${i} is undefined`);
+            }
         });
-        //floorPlanOverlaysRef.current = [];
     }, []);
 
     const clearAllRoutes = useCallback(() => {
@@ -262,11 +281,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         const map = mapRef.current;
         if (!map) return;
 
-        const f3Overlay = overlayP22F3Ref.current;
-        const f4Overlay = overlayP22F4Ref.current;
-        const f1Overlay = overlayP20Ref.current;
-        const c1Overlay = overlayC1Ref.current;
-
         if(selectedFloor === "F1"){
             console.log("inside load floor plans, selected floor F1 ");
             clearFloorPlanOverlays();
@@ -285,23 +299,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         console.log(`Set map for floor: ${selectedFloor}`);
 
     }, [selectedFloor]);
-
-    // handles floor button click
-    const handleFloorClick = useCallback((floor: string) => {
-        setIsToggled(!isToggled);
-
-        console.log("=========floor clicking");
-        clearFloorPlanOverlays();
-        setSelectedFloor(floor);
-        console.log("selected floor: ", selectedFloor);
-
-        if(floor === "C1"){
-            mapRef.current?.setCenter(chestnutHillParkingLotCoords)
-        } else {
-            mapRef.current?.setCenter(patriotPlaceParkingLotCoords);
-        }
-
-    }, [clearFloorPlanOverlays, selectedFloor, setSelectedFloor]);
 
     // conbined function to update BOTH floor plans and paths... i hope
     const updateMapVisualization = useCallback(() => {
@@ -400,26 +397,25 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (requestInProgressRef.current) return false;
         if (routesCleared) {
             console.log("shouldFetchDirections: Aborting fetch because routesCleared=true");
+            return false;
+        }
 
-                return false;
-            }
-
-
-
-
+/*
         console.log("+++++ lastrequestref: ", lastRequestRef.current);
+*/
 
         const lastRequest = lastRequestRef.current;
         const currentWaypointsString = JSON.stringify(waypoints);
         const lastWaypointsString = JSON.stringify(lastRequest?.waypoints || []);
 
+/*
         console.log("+++++ !lastRequest :", !lastRequest);
         console.log("+++++ lastRequest.startPoint !== startPoint :", lastRequest?.startPoint !== startPoint);
         console.log("+++++ lastRequest.travelMode !== travelMode :", lastRequest?.travelMode !== travelMode);
         console.log("+++++ lastRequest.destination.lat !== destination.lat :", lastRequest?.destination?.lat !== destination.lat);
         console.log("+++++ lastRequest.destination.lng !== destination.lng :", lastRequest?.destination?.lng !== destination.lng);
         console.log("+++++ currentWaypointsString !== lastWaypointsString :", currentWaypointsString !== lastWaypointsString);
-
+*/
 
         const sameDestination =
             lastRequestRef.current &&
@@ -494,6 +490,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             }
 
             setDirectionsResponse(null);
+            clearFloorPlanOverlays();
             switch (status) {
                 case google.maps.DirectionsStatus.ZERO_RESULTS:
                     setDirectionsError("Could not find directions for the selected route.");
@@ -518,11 +515,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     }, []);
 
     const handleAddressSubmit = useCallback((currentAddressValue: string) => {
-
-        console.log("--- handleAddressSubmit Start ---");
+        /*console.log("--- handleAddressSubmit Start ---");
         console.log("Current address value:", currentAddressValue);
         console.log("Current startPoint state:", startPoint);
-        console.log("Current destination state:", destination);
+        console.log("Current destination state:", destination);*/
         const trimmedAddress = currentAddressValue?.trim();
 
         if (!trimmedAddress) {
@@ -596,7 +592,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             setSelectedLocation(null);
             setRoutesCleared(true);
             setReadyToSubmit(false);
-
         }
 
         if (deptLower === selectedDepartment && locationName === selectedLocation) {
@@ -639,7 +634,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
            } else {
                console.log("Start point not set yet, route fetching disabled.");
            }
-
         } else {
             const location = locations.find(loc => loc.name === locationName);
             if (location) {
@@ -693,9 +687,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             stylers: [{ visibility: "off" }]
                         }
                     ]
-
                 }}
-
             >
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 

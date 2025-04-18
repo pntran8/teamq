@@ -14,7 +14,7 @@ const GoogleMapContainer: React.FC<MapContainerProps> = ({
                                                          }) => {
     const { isLoaded, loadError } = useJsApiLoader({
         googleMapsApiKey: apiKey,
-        libraries: libraries
+        libraries: ['marker', 'places']
     });
 
     if (loadError) {
