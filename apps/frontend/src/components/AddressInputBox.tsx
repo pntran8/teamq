@@ -7,10 +7,17 @@ interface AddressInputBoxProps {
     onAddressChange: (newAddress: string) => void;
 }
 
+import PlacesAutocomplete, {
+    geocodeByAddress,
+    getLatLng,
+} from "react-places-autocomplete";
+
 const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, addressValue, onAddressChange }) => {
     const [debouncedInput, setDebouncedInput] = useState(addressValue);
     const inputRef = useRef<HTMLInputElement>(null);
-    const autoCompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
+    //const autoCompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
+    const placeAutocomplete = new google.maps.places.PlaceAutocompleteElement();
+
     const debounceTimerRef = useRef<number | null>(null);
 
     const initAutocomplete = useCallback(() => {
@@ -20,7 +27,7 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
         }
 
         if (window.google && inputRef.current) {
-            autoCompleteRef.current = new window.google.maps.places.Autocomplete(
+            /*autoCompleteRef.current = new window.google.maps.places.PlaceAutocompleteElement(
                 inputRef.current,
                 {
                     types: ['address'],
@@ -37,6 +44,21 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
                         console.warn('onAddressChange became invalid in place_changed listener?');
                     }
                 }
+            });*/
+            const selectedPlaceTitle = document.createElement('p');
+            selectedPlaceTitle.textContent = '';
+            document.body.appendChild(selectedPlaceTitle);
+
+            const selectedPlaceInfo = document.createElement('pre');
+            selectedPlaceInfo.textContent = '';
+            document.body.appendChild(selectedPlaceInfo);
+
+            placeAutocomplete.addEventListener('gmp-select', async ({ placePrediction }) => {
+                const place = placePrediction.toPlace();
+                await place.fetchFields({ fields: ['displayName', 'formattedAddress', 'location'] });
+                selectedPlaceTitle.textContent = 'Selected Place:';
+                selectedPlaceInfo.textContent = JSON.stringify(
+                    place.toJSON(), /* replacer / null, / space */ 2);
             });
         }
     }, [onAddressChange]);
@@ -47,9 +69,9 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
         }
 
         return () => {
-            if (autoCompleteRef.current) {
+            if (placeAutocomplete.current) {
                 if (window.google && window.google.maps && window.google.maps.event) {
-                    window.google.maps.event.clearInstanceListeners(autoCompleteRef.current);
+                    window.google.maps.event.clearInstanceListeners(placeAutocomplete.current);
                 }
             }
             if (debounceTimerRef.current) {

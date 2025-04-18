@@ -158,25 +158,30 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         console.log("Loading floor plans for:", selectedLocation, selectedDepartment);
 
         console.log("== inside of load floor plan, selected floor: ", selectedFloor);
-        if(selectedFloor === "F1"){
-            console.log("inside load floor plans, selected floor F1 ");
-            clearFloorPlanOverlays();
 
-            overlayP20Ref.current?.setMap(map);
-        } else if (selectedFloor === "F3"){
-            clearFloorPlanOverlays();
-            overlayP22F3Ref.current?.setMap(map);
-        } else if (selectedFloor === "F4"){
-            clearFloorPlanOverlays();
-            overlayP22F4Ref.current?.setMap(map);
-        } else if (selectedFloor === "C1") {
-            clearFloorPlanOverlays();
-            overlayC1Ref.current?.setMap(map);
+        // switch floors based on what department is selected using departmentLocations to figure out
+        // the building and the floor to show
+        switch (departmentLocations[selectedDepartment.toLowerCase()][0]) {
+            case "20P":
+                overlayP20Ref.current?.setMap(map);
+                break;
+            case "22P":
+                switch(departmentLocations[selectedDepartment.toLowerCase()][1]) {
+                    case 3:
+                        overlayP22F3Ref.current?.setMap(map);
+                        break;
+                    case 4:
+                        overlayP22F4Ref.current?.setMap(map);
+                        break;
+                }
+                break;
+            case "CH":
+                overlayC1Ref.current?.setMap(map);
+                break;
+            default:
+                console.log("Can't find associated building/floor :(");
+                break;
         }
-
-        //overlayP20Ref.current?.setMap(map);
-        //console.log("Overlay P20 added", overlayP20Ref.current);
-
     }, [selectedLocation, selectedDepartment, clearFloorPlanOverlays]);
 
     // function: render BFS path
@@ -206,7 +211,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    //@TODO: need to change based on the db
                     startName: departmentStartpoints[selectedDepartment.toLowerCase()],
                     destName: departmentEndpoints[selectedDepartment.toLowerCase()],
                     building: departmentLocations[selectedDepartment.toLowerCase()][0],
@@ -294,14 +298,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if(floor === "C1"){
             mapRef.current?.setCenter(chestnutHillParkingLotCoords)
         } else {
-            mapRef.current?.setCenter(patriotPlaceParkingLotCoords)
+            mapRef.current?.setCenter(patriotPlaceParkingLotCoords);
         }
 
     }, [clearFloorPlanOverlays, selectedFloor, setSelectedFloor]);
 
     // conbined function to update BOTH floor plans and paths... i hope
     const updateMapVisualization = useCallback(() => {
-        if (!mapRef.current) return;
+        if (!mapRef.current) {
+            console.log("there's no current map");
+            return
+        };
 
         console.log("Updating map visualization");
         loadFloorPlans(mapRef.current);
@@ -312,11 +319,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (mapRef.current && selectedDepartment && selectedLocation) {
             // call to clear any existing paths first
             clearPathPolyline();
+            clearFloorPlanOverlays();
 
             // THEN update the visualizations
             updateMapVisualization();
         }
-    }, [clearPathPolyline, updateMapVisualization, selectedDepartment, selectedLocation]);
+    }, [clearPathPolyline, updateMapVisualization, selectedDepartment, selectedLocation, clearFloorPlanOverlays]);
 
     // on load, load the map lol
     const onLoad = useCallback((map: google.maps.Map) => {
@@ -723,7 +731,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 />
                             </div>
 
-                            {/* Floors */}
+                            {/*
                             <div className="w-full border-t border-gray-300 pt-4">
                                 <p className="text-sm font-semibold text-gray-700 mb-1">22 Patriot Pl Floors:</p>
                                 <div className="flex justify-between gap-2">
@@ -753,6 +761,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                     Floor 1
                                 </button>
                             </div>
+                            */}
 
                             {/* Department / Locations */}
                             <div className="w-full pt-4 space-y-2">
@@ -782,7 +791,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                                         onClick={() => handleDepartmentSelect(dept, location.name)}
                                                         className={`w-full text-left text-sm px-2 py-1 rounded ${
                                                             selectedDepartment === dept.toLowerCase() && selectedLocation === location.name
-                                                                ? 'bg-red-100'
+                                                                ? 'bg-gray-200'
                                                                 : 'hover:bg-blue-50'
                                                         }`}
                                                     >
