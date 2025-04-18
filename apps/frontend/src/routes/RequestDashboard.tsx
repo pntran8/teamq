@@ -7,7 +7,7 @@ import {UserID} from "../components/UserID.tsx";
 import {useAdminState} from "../components/IsAdmin.ts";
 import {Link} from "react-router-dom";
 import {Button} from "../components/ui/Button.tsx";
-import HomePageHeader from "../components/home-page-header.tsx";
+import HomePageHeader from "../components/contact_us_heading.tsx";
 
 type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | '';
 
@@ -331,11 +331,11 @@ const RequestDashboard: React.FC = () => {
 
 
     return (
-        <div className="min-h-screen p-6 bg-[#D2DDD8] flex flex-col gap-6">
+        <div className="min-h-screen p-0  bg-[#D2DDD8] flex flex-col gap-6">
             <HomePageHeader />
             <div className="max-h-3/4 flex flex-row">
                 {/* Sidebar Filters */}
-                <div className="p-2 h-3/7 w-1/6 rounded-md bg-[#6A9091]">
+                <div className="p-2 h-2/7 w-1/6 rounded-md bg-[#6A9091]">
                     <RequestFilter requests={requests} filteredRequests={filteredRequests} setFilteredRequests={setFilteredRequests}/>
                 </div>
                 {/* Main Content */}
