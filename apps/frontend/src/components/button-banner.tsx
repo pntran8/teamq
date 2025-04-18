@@ -4,7 +4,6 @@ import ButtonBannerButton from "./button-banner-button.tsx";
 import ProfileIcon from "./ProfileIcon.tsx";
 import {useAdminState} from "./IsAdmin.ts";
 import { FiBook, FiHome, FiCalendar, FiPhone, FiSettings, FiMapPin } from 'react-icons/fi';
-import { FaBook, FaHome, FaCalendarAlt, FaPhoneAlt, FaTools, FaRegHospital } from 'react-icons/fa';
 import {useAuth0} from "@auth0/auth0-react";
 import {UserID} from "./UserID.tsx";
 
