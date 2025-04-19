@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { Request } from '../routes/RequestDashboard.tsx';
+import type { Request } from '../routes/RequestDashboard';
 
 type RequestFormProps = {
     newRequest: Request;
@@ -14,10 +14,14 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                                      handleSubmitForm,
                                                      handleCloseForm,
                                                  }) => {
-    const [today, setToday] = useState<string>();
+    const [today, setToday] = useState('');
 
     useEffect(() => {
-        setToday(new Date().toISOString().slice(0, 16));
+        const now = new Date();
+        const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+            .toISOString()
+            .slice(0, 16);
+        setToday(local);
     }, []);
 
     const renderSelect = (
@@ -25,7 +29,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
         name: string,
         value: string,
         options: string[],
-        required: boolean = false
+        required = false
     ) => (
         <div>
             <label className="block text-sm font-medium text-[#1D2D24]">{label}</label>
@@ -37,21 +41,18 @@ const RequestForm: React.FC<RequestFormProps> = ({
                 required={required}
             >
                 <option value="" disabled>Select {label}</option>
-                {options.map((option) => (
-                    <option key={option} value={option}>
-                        {option}
-                    </option>
+                {options.map(opt => (
+                    <option key={opt} value={opt}>{opt}</option>
                 ))}
             </select>
         </div>
     );
 
     return (
-        <div className="bg-[#D0E2E6] p-6 rounded-lg max-w-4xl w-full max-h-[85vh] overflow-y-auto">
+        <div className="bg-[#D0E2E6] p-6 rounded-lg max-w-xl w-full max-h-[85vh] overflow-y-auto">
             <h2 className="text-2xl font-semibold text-black mb-6">Create New Request</h2>
             <form onSubmit={handleSubmitForm}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Name */}
                     <div>
                         <label className="block text-sm font-medium text-[#1D2D24]">Full Name</label>
                         <input
@@ -64,7 +65,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         />
                     </div>
 
-                    {/* Location */}
                     {renderSelect(
                         'Location',
                         'location',
@@ -73,7 +73,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         true
                     )}
 
-                    {/* Service Request Type */}
                     {renderSelect(
                         'Service Request Type',
                         'serviceRequestType',
@@ -82,9 +81,8 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         true
                     )}
 
-                    {/* Schedule For Date */}
                     <div>
-                        <label className="block text-sm font-medium text-[#1D2D24]">Schedule For Date</label>
+                        <label className="block text-sm font-medium text-[#1D2D24]">Date</label>
                         <input
                             type="datetime-local"
                             name="date"
@@ -96,7 +94,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         />
                     </div>
 
-                    {/* Priority */}
                     {renderSelect(
                         'Priority',
                         'priority',
@@ -105,7 +102,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         true
                     )}
 
-                    {/* Status */}
                     {renderSelect(
                         'Status',
                         'status',
@@ -114,7 +110,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         true
                     )}
 
-                    {/* Equipment */}
                     {newRequest.serviceRequestType === 'Equipment' && (
                         <>
                             {renderSelect(
@@ -124,13 +119,12 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                 ['Oxygen Mask', 'Wheelchair', 'Bed', 'Crutches', 'Ambulance'],
                                 true
                             )}
-
                             <div>
                                 <label className="block text-sm font-medium text-[#1D2D24]">Quantity</label>
                                 <input
                                     type="number"
                                     name="quantity"
-                                    value={newRequest.EquipmentRequest?.quantity || ''}
+                                    value={newRequest.EquipmentRequest?.quantity ?? ''}
                                     onChange={handleInputChange}
                                     className="w-full border-[2px] border-black p-2 mt-1 rounded-md"
                                     placeholder="Enter Quantity"
@@ -141,7 +135,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         </>
                     )}
 
-                    {/* Interpreter */}
                     {newRequest.serviceRequestType === 'Interpreter' && (
                         <>
                             {renderSelect(
@@ -151,7 +144,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                 ['English', 'Spanish', 'Portuguese', 'Mandarin', 'Haitian Creole', 'Other'],
                                 true
                             )}
-
                             {newRequest.InterpreterRequest?.language === 'Other' && (
                                 <div>
                                     <label className="block text-sm font-medium text-[#1D2D24]">Custom Language</label>
@@ -166,7 +158,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                     />
                                 </div>
                             )}
-
                             {renderSelect(
                                 'Preferred Communication Mode',
                                 'commMode',
@@ -178,7 +169,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         </>
                     )}
 
-                    {/* Transportation */}
                     {newRequest.serviceRequestType === 'Transportation' && (
                         <>
                             {renderSelect(
@@ -193,7 +183,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                 <input
                                     type="number"
                                     name="numPatients"
-                                    value={newRequest.TransportationRequest?.numPatients || ''}
+                                    value={newRequest.TransportationRequest?.numPatients ?? ''}
                                     onChange={handleInputChange}
                                     className="w-full p-2 mt-1 border-[2px] border-black rounded-md"
                                     placeholder="Number Of Patients"
@@ -204,7 +194,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         </>
                     )}
 
-                    {/* Maintenance */}
                     {newRequest.serviceRequestType === 'Maintenance' && (
                         <>
                             {renderSelect(
@@ -230,7 +219,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         </>
                     )}
 
-                    {/* Comments */}
                     <div className="md:col-span-2">
                         <label className="block text-sm font-medium text-[#1D2D24]">Comments (optional)</label>
                         <textarea
@@ -251,7 +239,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     >
                         Submit Request
                     </button>
-
                     <button
                         type="button"
                         className="mt-2 bg-[#CB8A8B] hover:bg-[#BE6D6F] text-white p-2 rounded-md transition"

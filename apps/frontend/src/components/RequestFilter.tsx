@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { Request } from '../routes/RequestDashboard.tsx';
+import type { Request } from '../routes/RequestDashboard';
 
 type RequestFilterProps = {
     requests: Request[];
@@ -12,6 +12,8 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
     const [filters, setFilters] = useState({
         status: [] as string[],
         serviceRequestType: [] as string[],
+        location: [] as string[],
+        priority: [] as string[],
         startDate: '',
         endDate: ''
     });
@@ -36,6 +38,8 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
         setFilters({
             status: [],
             serviceRequestType: [],
+            location: [],
+            priority: [],
             startDate: '',
             endDate: ''
         });
@@ -51,6 +55,12 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
         if (filters.serviceRequestType.length) {
             filtered = filtered.filter(r => filters.serviceRequestType.includes(r.serviceRequestType));
         }
+        if (filters.location.length) {
+            filtered = filtered.filter(r => filters.location.includes(r.location));
+        }
+        if (filters.priority.length) {
+            filtered = filtered.filter(r => filters.priority.includes(r.priority));
+        }
         if (filters.startDate) {
             filtered = filtered.filter(r => new Date(r.date) >= new Date(filters.startDate));
         }
@@ -61,57 +71,37 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
         closeFilter();
     };
 
+    const renderCheckboxGroup = (label: string, name: string, options: string[], color: string) => (
+        <details className="group open:mb-2">
+            <summary className={`cursor-pointer px-2 py-1 rounded-md font-medium`} style={{ backgroundColor: color }}>
+                {label}
+            </summary>
+            <div className="mt-2 flex flex-col gap-2">
+                {options.map(opt => (
+                    <label key={opt} className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            name={name}
+                            value={opt}
+                            checked={(filters as any)[name]?.includes(opt)}
+                            onChange={handleCheckboxChange}
+                        />
+                        {opt}
+                    </label>
+                ))}
+            </div>
+        </details>
+    );
+
     return (
         <div className="relative text-sm text-black space-y-4 px-2">
             <div className="text-lg font-bold">Filters</div>
-
-            {/* Status Filter */}
+            {renderCheckboxGroup('Status', 'status', ['Unassigned', 'Assigned', 'Working', 'Done'], '#d3e4e4')}
+            {renderCheckboxGroup('Request Type', 'serviceRequestType', ['Equipment', 'Interpreter', 'Transportation', 'Maintenance'], '#f0e2cc')}
+            {renderCheckboxGroup('Location', 'location', ['Imaging', 'Urgent Care', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Hospital Wards'], '#e0f1e0')}
+            {renderCheckboxGroup('Priority', 'priority', ['Low', 'Medium', 'High', 'Emergency'], '#fce2e2')}
             <details className="group open:mb-2">
-                <summary className="cursor-pointer px-2 py-1 bg-[#d3e4e4] rounded-md font-medium transition hover:bg-[#bdd4d4] group-open:bg-[#a9c9c9]">
-                    Status
-                </summary>
-                <div className="mt-2 flex flex-col gap-2">
-                    {['Unassigned', 'Assigned', 'Working', 'Done'].map(status => (
-                        <label key={status} className="flex items-center text-left gap-2 m-0 p-0">
-                            <input
-                                type="checkbox"
-                                name="status"
-                                value={status}
-                                checked={filters.status.includes(status)}
-                                onChange={handleCheckboxChange}
-                                className="m-0"
-                            />
-                            {status}
-                        </label>
-                    ))}
-                </div>
-            </details>
-
-            {/* Request Type Filter */}
-            <details className="group open:mb-2">
-                <summary className="cursor-pointer px-2 py-1 bg-[#f0e2cc] rounded-md font-medium transition hover:bg-[#e6d4ba] group-open:bg-[#dec9aa]">
-                    Request Type
-                </summary>
-                <div className="mt-2 flex flex-col gap-2">
-                    {['Equipment', 'Interpreter', 'Transportation', 'Maintenance'].map(type => (
-                        <label key={type} className="flex items-center text-left gap-2 m-0 p-0">
-                            <input
-                                type="checkbox"
-                                name="serviceRequestType"
-                                value={type}
-                                checked={filters.serviceRequestType.includes(type)}
-                                onChange={handleCheckboxChange}
-                                className="m-0"
-                            />
-                            {type}
-                        </label>
-                    ))}
-                </div>
-            </details>
-
-            {/* Date Range Filter */}
-            <details className="group open:mb-2">
-                <summary className="cursor-pointer px-2 py-1 bg-[#dee1f5] rounded-md font-medium transition hover:bg-[#ccd0ee] group-open:bg-[#bcc0e7]">
+                <summary className="cursor-pointer px-2 py-1 bg-[#dee1f5] rounded-md font-medium">
                     Date Range
                 </summary>
                 <div className="mt-2 flex flex-col gap-2">
@@ -130,7 +120,6 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
                         <input
                             type="date"
                             name="endDate"
-                            min={filters.startDate || undefined}
                             value={filters.endDate}
                             onChange={handleDateChange}
                             className="w-full mt-1 p-1 border border-gray-300 rounded-md"
@@ -138,14 +127,11 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
                     </label>
                 </div>
             </details>
-
-            {/* Action Buttons */}
             <div className="flex flex-col items-start gap-2 pt-2">
                 <button
                     type="button"
                     onClick={applyFilters}
                     className="bg-[#1D2D24] hover:bg-[#213C2D] text-white px-4 py-2 rounded-md transition text-sm"
-                    style={{ width: 'fit-content' }}
                 >
                     Apply Filters
                 </button>
@@ -153,7 +139,6 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
                     type="button"
                     onClick={clearFilters}
                     className="bg-[#CB8A8B] hover:bg-[#BE6D6F] text-white px-4 py-2 rounded-md transition text-sm"
-                    style={{ width: 'fit-content' }}
                 >
                     Clear Filters
                 </button>

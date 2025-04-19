@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import RequestCard from '../components/RequestCard.tsx';
-import RequestForm from '../components/RequestForm.tsx';
-import RequestFilter from '../components/RequestFilter.tsx';
+import RequestCard from '../components/RequestCard';
+import RequestForm from '../components/RequestForm';
+import RequestFilter from '../components/RequestFilter';
+import RequestTable from '../components/RequestTable';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { UserID } from "../components/UserID.tsx";
-import { useAdminState } from "../components/IsAdmin.ts";
-import HomePageHeader from "../components/home-page-header.tsx";
+import { UserID } from '../components/UserID';
+import { useAdminState } from '../components/IsAdmin';
+import HomePageHeader from '../components/home-page-header';
 
-type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | '';
+export type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | '';
 
 export type Request = {
     requestID?: number;
@@ -29,8 +30,9 @@ const RequestDashboard: React.FC = () => {
     const [filteredRequests, setFilteredRequests] = useState<Request[]>([]);
     const userID = UserID();
     const isAdmin = useAdminState();
-    const [open, setOpen] = useState<boolean>(false);
-    const [filterOpen, setFilterOpen] = useState<boolean>(false);
+    const [open, setOpen] = useState(false);
+    const [filterOpen, setFilterOpen] = useState(false);
+    const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
 
     useEffect(() => {
         if (isAdmin !== null) {
@@ -224,23 +226,39 @@ const RequestDashboard: React.FC = () => {
             <HomePageHeader />
 
             <div className="flex items-center justify-between px-2">
-                <div className="relative">
+                <div className="flex gap-4 items-start relative">
+                    <div className="relative">
+                        <button
+                            onClick={() => setFilterOpen(prev => !prev)}
+                            className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition"
+                        >
+                            {filterOpen ? 'Close Filters' : 'Filter'}
+                        </button>
+                        {filterOpen && (
+                            <div className="absolute mt-2 z-50 w-64 bg-white rounded-lg shadow-lg p-4">
+                                <RequestFilter
+                                    requests={requests}
+                                    filteredRequests={filteredRequests}
+                                    setFilteredRequests={setFilteredRequests}
+                                    closeFilter={() => setFilterOpen(false)}
+                                />
+                            </div>
+                        )}
+                    </div>
+
                     <button
-                        onClick={() => setFilterOpen(prev => !prev)}
-                        className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition"
+                        onClick={() => setViewMode('card')}
+                        className={`px-4 py-2 rounded-md ${viewMode === 'card' ? 'bg-[#1D2D24] text-white' : 'bg-white border'}`}
                     >
-                        {filterOpen ? 'Close Filters' : 'Filter'}
+                        Card View
                     </button>
-                    {filterOpen && (
-                        <div className="absolute z-50 mt-2 w-64 bg-white rounded-lg shadow-lg p-4">
-                            <RequestFilter
-                                requests={requests}
-                                filteredRequests={filteredRequests}
-                                setFilteredRequests={setFilteredRequests}
-                                closeFilter={() => setFilterOpen(false)}
-                            />
-                        </div>
-                    )}
+
+                    <button
+                        onClick={() => setViewMode('table')}
+                        className={`px-4 py-2 rounded-md ${viewMode === 'table' ? 'bg-[#1D2D24] text-white' : 'bg-white border'}`}
+                    >
+                        Table View
+                    </button>
                 </div>
 
                 <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
@@ -263,16 +281,20 @@ const RequestDashboard: React.FC = () => {
             <div className="px-2 text-2xl font-semibold text-black">Request Dashboard</div>
 
             <div className="m-2 bg-white rounded-md overflow-y-scroll h-[75vh]">
-                <div className="grid grid-cols-3 gap-4 p-4">
-                    {filteredRequests.map((request, index) => (
-                        <RequestCard
-                            key={`${request?.requestID ?? 'req'}-${index}`}
-                            request={request}
-                            deleteCard={deleteCard}
-                            editCard={editCard}
-                        />
-                    ))}
-                </div>
+                {viewMode === 'card' ? (
+                    <div className="grid grid-cols-3 gap-4 p-4">
+                        {filteredRequests.map((request, index) => (
+                            <RequestCard
+                                key={`${request?.requestID ?? 'req'}-${index}`}
+                                request={request}
+                                deleteCard={deleteCard}
+                                editCard={editCard}
+                            />
+                        ))}
+                    </div>
+                ) : (
+                    <RequestTable requests={filteredRequests} deleteCard={deleteCard} editCard={editCard} />
+                )}
             </div>
         </div>
     );
