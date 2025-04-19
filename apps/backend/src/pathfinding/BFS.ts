@@ -3,14 +3,12 @@ import { Graph } from "./Graph.ts";
 
 // class for breadth first search functionalities
 export class BFS {
-  public constructor() {
-
-  }
+  public constructor() {}
   // backtraces the path that the breadth first search took
   public bfsBacktrace(
-      parent: { [key: string]: Point },
-      start: Point,
-      end: Point,
+    parent: { [key: string]: Point },
+    start: Point,
+    end: Point,
   ): Point[] {
     const path: Point[] = [end];
     while (path[path.length - 1] !== start) {

@@ -18,7 +18,7 @@ export class DFS {
     end: Point,
   ): Point[] {
     const path: Point[] = [end];
-    // loop til start node reach 
+    // loop til start node reach
     while (path[path.length - 1] !== start) {
       const currentNode = path[path.length - 1];
       const parentNode = parent[currentNode.getName()];
@@ -28,7 +28,8 @@ export class DFS {
           "DFS Backtrace Error: Parent not found for",
           currentNode.getName(),
         );
-        return []; // Return empty array = issue 
+        return []; // Return empty array = issue
+      }
       path.push(parentNode);
     }
     path.reverse(); // reverse the path to get start -> end order
@@ -37,7 +38,7 @@ export class DFS {
 
   /**
    * dfs on ggraph to find a path between two points.
-   * iterative with stack 
+   * iterative with stack
    * @param graph The graph structure containing points and connections.
    * @param start The starting point for the search.
    * @param end The target end point for the search.
@@ -78,7 +79,9 @@ export class DFS {
     }
 
     // No path found if the stack becomes empty
-    console.log(`DFS: No path found from ${start.getName()} to ${end.getName()}`);
+    console.log(
+      `DFS: No path found from ${start.getName()} to ${end.getName()}`,
+    );
     return [];
   }
 }
