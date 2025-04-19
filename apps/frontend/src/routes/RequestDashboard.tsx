@@ -232,7 +232,7 @@ const RequestDashboard: React.FC = () => {
                         {filterOpen ? 'Close Filters' : 'Filter'}
                     </button>
                     {filterOpen && (
-                        <div className="absolute z-50 mt-2 w-64 bg-white border-2 border-red-500 rounded-lg shadow-lg p-4">
+                        <div className="absolute z-50 mt-2 w-64 bg-white rounded-lg shadow-lg p-4">
                             <RequestFilter
                                 requests={requests}
                                 filteredRequests={filteredRequests}
@@ -244,7 +244,7 @@ const RequestDashboard: React.FC = () => {
                 </div>
 
                 <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-                    <DialogPrimitive.Trigger className="px-4 py-2 bg-black text-white rounded-md hover:bg-[#35408f] transition">
+                    <DialogPrimitive.Trigger className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition">
                         Create New Request
                     </DialogPrimitive.Trigger>
                     <DialogPrimitive.Overlay className="fixed inset-0 bg-black/50" />
