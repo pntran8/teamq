@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Request } from '../routes/RequestDashboard.tsx';
 import { Button } from './ui/Button.tsx';
+import { Pencil, Trash2 } from 'lucide-react';
 
 interface RequestCardProps {
     request: Request;
@@ -22,11 +23,19 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard, editCard
     );
 
     const ActionButtons = (
-        <div className="w-1/4">
-            <Button className="bg-[#CB8A8B] text-white hover:bg-[#BE6D6F]" onClick={() => deleteCard(request.requestID!)}>
+        <div className="flex gap-2 mt-4">
+            <Button
+                className="flex items-center gap-1 bg-[#CB8A8B] text-white hover:bg-[#BE6D6F]"
+                onClick={() => deleteCard(request.requestID!)}
+            >
+                <Trash2 size={16} />
                 Delete
             </Button>
-            <Button className="ml-2 bg-[#35408f] text-white hover:bg-[#2a326e]" onClick={() => editCard(request)}>
+            <Button
+                className="flex items-center gap-1 bg-[#35408f] text-white hover:bg-[#2a326e]"
+                onClick={() => editCard(request)}
+            >
+                <Pencil size={16} />
                 Edit
             </Button>
         </div>
@@ -52,7 +61,12 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard, editCard
                 return (
                     <>
                         <p className="text-gray-700">Equipment: {request.MaintenanceRequest?.equipment}</p>
-                        <p className="text-gray-700">Last Fixed: {request.MaintenanceRequest?.lastFixed ? new Date(request.MaintenanceRequest.lastFixed).toLocaleString() : 'N/A'}</p>
+                        <p className="text-gray-700">
+                            Last Fixed:{' '}
+                            {request.MaintenanceRequest?.lastFixed
+                                ? new Date(request.MaintenanceRequest.lastFixed).toLocaleString()
+                                : 'N/A'}
+                        </p>
                     </>
                 );
             case 'Transportation':
@@ -66,8 +80,8 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard, editCard
     };
 
     return (
-        <div className="flex flex-row p-4 bg-[#9BB8B9] rounded-lg shadow-md mb-4">
-            <div className="w-3/4">
+        <div className="flex flex-col p-4 bg-[#9BB8B9] rounded-lg shadow-md">
+            <div>
                 {CommonFields}
                 {renderDetails()}
             </div>

@@ -5,7 +5,6 @@ import RequestFilter from '../components/RequestFilter.tsx';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { UserID } from "../components/UserID.tsx";
 import { useAdminState } from "../components/IsAdmin.ts";
-import { Button } from "../components/ui/Button.tsx";
 import HomePageHeader from "../components/home-page-header.tsx";
 
 type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | '';
@@ -19,7 +18,6 @@ export type Request = {
     date: string;
     serviceRequestType: RequestType;
     comments: string;
-
     EquipmentRequest?: { device: string; quantity: number };
     InterpreterRequest?: { language: string; commMode: string; customLanguage?: string };
     TransportationRequest?: { method: string; numPatients: number };
@@ -32,6 +30,7 @@ const RequestDashboard: React.FC = () => {
     const userID = UserID();
     const isAdmin = useAdminState();
     const [open, setOpen] = useState<boolean>(false);
+    const [filterOpen, setFilterOpen] = useState<boolean>(false);
 
     useEffect(() => {
         if (isAdmin !== null) {
@@ -69,8 +68,10 @@ const RequestDashboard: React.FC = () => {
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
+
         setNewRequest(prev => {
-            const updatedRequest = { ...prev };
+            const updatedRequest: Request = { ...prev };
+
             switch (prev.serviceRequestType) {
                 case 'Equipment':
                     updatedRequest.EquipmentRequest = {
@@ -98,8 +99,11 @@ const RequestDashboard: React.FC = () => {
                     };
                     break;
                 default:
-                    (updatedRequest as any)[name] = value;
+                    if (name in updatedRequest) {
+                        updatedRequest[name as keyof Request] = value as never;
+                    }
             }
+
             return updatedRequest;
         });
     };
@@ -108,6 +112,7 @@ const RequestDashboard: React.FC = () => {
 
     const handleSubmitForm = async (e: React.FormEvent) => {
         e.preventDefault();
+
         const commonFields = {
             name: newRequest.name,
             priority: newRequest.priority,
@@ -119,7 +124,7 @@ const RequestDashboard: React.FC = () => {
         };
 
         let endpoint = 'http://localhost:3001';
-        let fullForm = {};
+        let fullForm: Record<string, unknown> = {};
         let method = 'POST';
 
         switch (newRequest.serviceRequestType) {
@@ -135,9 +140,10 @@ const RequestDashboard: React.FC = () => {
                 endpoint += '/api/interpreterRequest';
                 fullForm = {
                     ...commonFields,
-                    language: newRequest.InterpreterRequest?.language === 'Other' ?
-                        newRequest.InterpreterRequest?.customLanguage :
-                        newRequest.InterpreterRequest?.language,
+                    language:
+                        newRequest.InterpreterRequest?.language === 'Other'
+                            ? newRequest.InterpreterRequest?.customLanguage
+                            : newRequest.InterpreterRequest?.language,
                     commMode: newRequest.InterpreterRequest?.commMode,
                 };
                 break;
@@ -160,8 +166,8 @@ const RequestDashboard: React.FC = () => {
         }
 
         if (newRequest.requestID) {
+            fullForm = { ...fullForm, requestID: newRequest.requestID };
             method = 'PUT';
-            (fullForm as any).requestID = newRequest.requestID;
         }
 
         const response = await fetch(endpoint, {
@@ -214,43 +220,58 @@ const RequestDashboard: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen p-6 bg-[#D2DDD8] flex flex-col gap-6">
+        <div className="min-h-screen bg-[#D2DDD8] p-4 flex flex-col gap-4 relative">
             <HomePageHeader />
-            <div className="max-h-3/4 flex flex-row">
-                <div className="p-2 h-3/7 w-1/6 rounded-md bg-[#6A9091]">
-                    <RequestFilter requests={requests} filteredRequests={filteredRequests} setFilteredRequests={setFilteredRequests} />
-                </div>
-                <div className="w-full">
-                    <div className="rounded-md p-2 m-5 flex justify-between items-center mb-6 bg-[#6A9091]">
-                        <h1 className="pl-5 text-3xl font-semibold text-black">Request Dashboard</h1>
-                        <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-                            <DialogPrimitive.Trigger className="px-4 py-2 bg-black text-white rounded-md hover:bg-[#35408f] transition">
-                                Create New Request
-                            </DialogPrimitive.Trigger>
-                            <DialogPrimitive.Overlay className="fixed inset-0 bg-black/50" />
-                            <DialogPrimitive.Content className="h-full fixed inset-0 flex items-center justify-center">
-                                <RequestForm
-                                    newRequest={newRequest}
-                                    handleInputChange={handleInputChange}
-                                    handleSubmitForm={handleSubmitForm}
-                                    handleCloseForm={handleCloseForm}
-                                />
-                                <DialogPrimitive.Close />
-                            </DialogPrimitive.Content>
-                        </DialogPrimitive.Root>
-                    </div>
-                    <div className="m-5 h-4/7 bg-[#FFFFFF] rounded-md overflow-y-scroll">
-                        <div className="grid grid-cols-3 gap-6 p-5">
-                            {filteredRequests.map((request, index) => (
-                                <RequestCard
-                                    key={`${request?.requestID ?? 'req'}-${index}`}
-                                    request={request}
-                                    deleteCard={deleteCard}
-                                    editCard={editCard}
-                                />
-                            ))}
+
+            <div className="flex items-center justify-between px-2">
+                <div className="relative">
+                    <button
+                        onClick={() => setFilterOpen(prev => !prev)}
+                        className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition"
+                    >
+                        {filterOpen ? 'Close Filters' : 'Filter'}
+                    </button>
+                    {filterOpen && (
+                        <div className="absolute z-50 mt-2 w-64 bg-white border-2 border-red-500 rounded-lg shadow-lg p-4">
+                            <RequestFilter
+                                requests={requests}
+                                filteredRequests={filteredRequests}
+                                setFilteredRequests={setFilteredRequests}
+                                closeFilter={() => setFilterOpen(false)}
+                            />
                         </div>
-                    </div>
+                    )}
+                </div>
+
+                <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+                    <DialogPrimitive.Trigger className="px-4 py-2 bg-black text-white rounded-md hover:bg-[#35408f] transition">
+                        Create New Request
+                    </DialogPrimitive.Trigger>
+                    <DialogPrimitive.Overlay className="fixed inset-0 bg-black/50" />
+                    <DialogPrimitive.Content className="fixed inset-0 flex items-center justify-center">
+                        <RequestForm
+                            newRequest={newRequest}
+                            handleInputChange={handleInputChange}
+                            handleSubmitForm={handleSubmitForm}
+                            handleCloseForm={handleCloseForm}
+                        />
+                        <DialogPrimitive.Close />
+                    </DialogPrimitive.Content>
+                </DialogPrimitive.Root>
+            </div>
+
+            <div className="px-2 text-2xl font-semibold text-black">Request Dashboard</div>
+
+            <div className="m-2 bg-white rounded-md overflow-y-scroll h-[75vh]">
+                <div className="grid grid-cols-3 gap-4 p-4">
+                    {filteredRequests.map((request, index) => (
+                        <RequestCard
+                            key={`${request?.requestID ?? 'req'}-${index}`}
+                            request={request}
+                            deleteCard={deleteCard}
+                            editCard={editCard}
+                        />
+                    ))}
                 </div>
             </div>
         </div>
