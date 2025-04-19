@@ -93,15 +93,12 @@ const AdminPage: React.FC = () => {
     };
 
     return (
-        <div className="h-screen flex flex-col bg-[#e0ecec] font-pt-serif">
-            <div className="bg-[#e0ecec]">
-                <HomePageHeader />
-            </div>
+        <div className="min-h-screen flex flex-col font-pt-serif bg-gradient-to-br from-[#b7d6dd] to-[#e0ecec]">
+            <HomePageHeader />
 
-            <main className="flex-1 flex flex-col lg:flex-row items-center justify-center gap-10 px-6 py-8 overflow-hidden">
-                {/* Left Panel */}
-                <div className="bg-[#1c3b32] text-white p-8 rounded-xl shadow-lg w-full max-w-md">
-                    <h1 className="text-3xl font-bold mb-4">Welcome Admin</h1>
+            <main className="flex-1 flex items-center justify-center px-6 py-12">
+                <div className="bg-[#1c3b32] text-white p-10 rounded-2xl shadow-xl w-full max-w-5xl">
+                    <h1 className="text-4xl font-bold mb-3">Welcome Admin</h1>
                     <p className="mb-6 text-lg">Manage your CSV files in this page.</p>
 
                     <input
@@ -116,53 +113,86 @@ const AdminPage: React.FC = () => {
                         className="hidden"
                     />
 
-                    <div className="flex flex-col gap-4">
-                        <button
-                            onClick={() => document.getElementById('csv-upload')?.click()}
-                            className="flex items-center justify-center gap-2 bg-[#8cc2c3] text-[#0b2e2e] font-semibold py-3 px-4 rounded-md hover:bg-[#71a7a8] transition"
-                        >
-                            Import CSV <FiDownload size={18} />
-                        </button>
+                    <div className="flex flex-col lg:flex-row gap-10">
+                        {/* Buttons Section */}
+                        <div className="flex flex-col gap-4 w-full max-w-sm">
+                            <button
+                                onClick={() => document.getElementById('csv-upload')?.click()}
+                                className="flex items-center justify-center gap-2 bg-[#8cc2c3] text-[#0b2e2e] font-semibold py-3 px-4 rounded-md hover:bg-[#71a7a8] transition"
+                            >
+                                Import CSV <FiDownload size={18} />
+                            </button>
 
-                        <button
-                            onClick={handleExport}
-                            className="flex items-center justify-center gap-2 bg-[#888888] text-white font-semibold py-3 px-4 rounded-md hover:bg-[#666666] transition"
-                        >
-                            Export CSV <FiUpload size={18} />
-                        </button>
+                            <button
+                                onClick={handleExport}
+                                className="flex items-center justify-center gap-2 bg-[#888888] text-white font-semibold py-3 px-4 rounded-md hover:bg-[#666666] transition"
+                            >
+                                Export CSV <FiUpload size={18} />
+                            </button>
 
-                        <button
-                            onClick={() => navigate('/')}
-                            className="bg-black text-white py-2 px-4 rounded-full mt-6 hover:bg-gray-800"
+                            <button
+                                onClick={() => navigate('/')}
+                                className="bg-black text-white py-2 px-4 rounded-full mt-6 hover:bg-gray-800"
+                            >
+                                Back
+                            </button>
+
+                            {successMessage && (
+                                <p className="mt-4 text-green-400 font-semibold">{successMessage}</p>
+                            )}
+                        </div>
+
+                        {/* Dropzone Section */}
+                        <div
+                            {...getRootProps()}
+                            className={`bg-white text-gray-700 p-10 rounded-xl w-full border-4 border-dashed transition ${
+                                isDragActive ? 'border-green-400' : 'border-gray-400'
+                            }`}
                         >
-                            Back
-                        </button>
+                            <input {...getInputProps()} />
+                            <div className="flex flex-col items-center">
+                                <div className="p-6 border-2 border-dashed border-gray-300 rounded-xl">
+                                    <FiDownload size={72} />
+                                </div>
+                                <p className="mt-6 text-center text-base">
+                                    {isDragActive
+                                        ? "Drop the CSV file here..."
+                                        : "Drag & drop a CSV file here, or click Import CSV"}
+                                </p>
+                                {fileName && (
+                                    <p className="text-sm mt-2 text-gray-700">Selected: {fileName}</p>
+                                )}
+                            </div>
+                        </div>
                     </div>
 
-                    {successMessage && (
-                        <p className="mt-6 text-green-400 font-semibold">{successMessage}</p>
+                    {/* CSV Preview */}
+                    {csvData.length > 0 && (
+                        <div className="mt-10 bg-white text-black p-6 rounded-lg overflow-auto max-h-96">
+                            <h2 className="text-xl font-semibold mb-4">CSV Preview</h2>
+                            <table className="w-full text-sm border">
+                                <thead>
+                                <tr className="bg-gray-200">
+                                    {Object.keys(csvData[0]).map((key) => (
+                                        <th key={key} className="text-left p-2 border-b">{key}</th>
+                                    ))}
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {csvData.slice(0, 10).map((row, idx) => (
+                                    <tr key={idx} className="border-t hover:bg-gray-100">
+                                        {Object.values(row).map((value, i) => (
+                                            <td key={i} className="p-2">{value}</td>
+                                        ))}
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                            <p className="mt-2 text-sm text-gray-600">
+                                Showing first {Math.min(10, csvData.length)} of {csvData.length} rows
+                            </p>
+                        </div>
                     )}
-                </div>
-
-                {/* Right Panel - Dropzone */}
-                <div
-                    {...getRootProps()}
-                    className={`bg-white p-10 rounded-xl w-full max-w-md border-4 border-dashed cursor-pointer transition ${
-                        isDragActive ? 'border-green-400' : 'border-gray-400'
-                    }`}
-                >
-                    <input {...getInputProps()} />
-                    <div className="flex flex-col items-center text-gray-500">
-                        <FiDownload size={64} />
-                        <p className="mt-4 text-center">
-                            {isDragActive
-                                ? "Drop the CSV file here..."
-                                : "Drag & drop a CSV file here, or click Import CSV"}
-                        </p>
-                        {fileName && (
-                            <p className="text-sm mt-2 text-gray-700">Selected: {fileName}</p>
-                        )}
-                    </div>
                 </div>
             </main>
 
