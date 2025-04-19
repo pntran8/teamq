@@ -1,5 +1,6 @@
 import { Point } from "./Point.ts";
 import { Graph } from "./Graph.ts";
+import { PathfindingStrategy } from "./PathfindingStrategy.ts";
 
 // class for breadth first search functionalities
 export class BFS {
@@ -69,5 +70,15 @@ export class BFS {
       }
     }
     return [];
+  }
+}
+
+/**
+ * BFSStrategy implements the PathfindingStrategy interface for the strategy pattern.
+ */
+export class BFSStrategy implements PathfindingStrategy {
+  findPath(graph: Graph, start: Point, end: Point): Point[] {
+    const bfs = new BFS();
+    return bfs.bfs(graph, start, end);
   }
 }

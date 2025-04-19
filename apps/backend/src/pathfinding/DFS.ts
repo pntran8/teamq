@@ -1,5 +1,6 @@
 import { Point } from "./Point.ts";
 import { Graph } from "./Graph.ts";
+import { PathfindingStrategy } from "./PathfindingStrategy.ts";
 
 /**
  * dfs class
@@ -83,5 +84,15 @@ export class DFS {
       `DFS: No path found from ${start.getName()} to ${end.getName()}`,
     );
     return [];
+  }
+}
+
+/**
+ * DFSStrategy implements the PathfindingStrategy interface for the strategy pattern.
+ */
+export class DFSStrategy implements PathfindingStrategy {
+  findPath(graph: Graph, start: Point, end: Point): Point[] {
+    const dfs = new DFS();
+    return dfs.dfs(graph, start, end);
   }
 }

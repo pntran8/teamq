@@ -1,10 +1,21 @@
 import express, { Router, Request, Response } from "express";
-import { BFS } from "../pathfinding/BFS.ts";
-import { DFS } from "../pathfinding/DFS.ts";
+import { BFSStrategy } from "../pathfinding/BFS.ts";
+import { DFSStrategy } from "../pathfinding/DFS.ts";
+import { DijkstraStrategy } from "../pathfinding/Dijkstra.ts";
+import { AStarStrategy } from "../pathfinding/AStar.ts";
+import { PathfindingStrategy } from "../pathfinding/PathfindingStrategy.ts";
 import { Point } from "../pathfinding/Point.ts";
 import { parsePointsFromFile } from "../pathfinding/parsePointsFromFile.ts";
 import { Graph } from "../pathfinding/Graph.ts";
 const router: Router = express.Router();
+
+// Map of available strategies
+const strategies: Record<string, PathfindingStrategy> = {
+  BFS: new BFSStrategy(),
+  DFS: new DFSStrategy(),
+  DIJKSTRA: new DijkstraStrategy(),
+  ASTAR: new AStarStrategy(),
+};
 
 //Gets all employees and their requests from database
 // request.body has 8 params: startname, startlat, startlong, destname, destlat, dest long, building, floor
@@ -12,7 +23,7 @@ const router: Router = express.Router();
 // when calling, use [var name].data to get the json response as an array
 router.post("/", async function (req: Request, res: Response) {
   try {
-    const { algorithm = 'BFS' } = req.body;
+    const { algorithm = "BFS" } = req.body;
     const newGraph = new Graph();
     const response = await fetch(
       `http://localhost:3001/api/nodes?building=${req.body.building}&floor=${req.body.floor}`,
@@ -51,24 +62,13 @@ router.post("/", async function (req: Request, res: Response) {
     }
     console.log("new graph is: ", newGraph);
 
-    let graphArr: Point[] = [];
-    if (algorithm === 'DFS') {
-      const dfsInstance = new DFS();
-      console.log(`Finding path using DFS from ${req.body.startName} to ${req.body.destName}`);
-      graphArr = dfsInstance.dfs(
-        newGraph,
-        newGraph.findPoint(req.body.startName),
-        newGraph.findPoint(req.body.destName),
-      );
-    } else {
-      const bfsInstance = new BFS();
-      console.log(`Finding path using BFS from ${req.body.startName} to ${req.body.destName}`);
-      graphArr = bfsInstance.bfs(
-        newGraph,
-        newGraph.findPoint(req.body.startName),
-        newGraph.findPoint(req.body.destName),
-      );
-    }
+    const strategyKey = (algorithm || "BFS").toUpperCase();
+    const strategy = strategies[strategyKey] || strategies["BFS"];
+    console.log(`Using pathfinding strategy: ${strategyKey}`);
+
+    const startPoint = newGraph.findPoint(req.body.startName);
+    const endPoint = newGraph.findPoint(req.body.destName);
+    const graphArr = strategy.findPath(newGraph, startPoint, endPoint);
 
     res.status(200).json({ graphArr });
   } catch (error) {

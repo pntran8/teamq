@@ -52,6 +52,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [destinationName, setDestinationName] = useState<string>('');
     const isAdmin = useAdminState();
     const [indoorAlgorithm, setIndoorAlgorithm] = useState<'BFS' | 'DFS'>('BFS');
+    const [showSettings, setShowSettings] = useState(false);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -651,9 +652,54 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     //console.log(`Rendering DirectingMap. State: startPoint=${startPoint}, destination=${destination?.lat}, routesCleared=${routesCleared}, directionsResponse exists? ${!!directionsResponse}`);
 
+    // On mount, i think we should loaddefault formm localStorage?
+    useEffect(() => {
+        const saved = localStorage.getItem('defaultIndoorAlgorithm');
+        if (saved && ['BFS','DFS','DIJKSTRA','ASTAR'].includes(saved)) {
+            setIndoorAlgorithm(saved as any);
+        }
+    }, []);
+
+    // user save settings
+    const handleSaveSettings = () => {
+        localStorage.setItem('defaultIndoorAlgorithm', indoorAlgorithm);
+        setShowSettings(false);
+    };
+
     // the actual html of this freaking long file
     return (
         <div className="w-screen h-screen overflow-hidden relative">
+            {/* Settings Modal/Drawer */}
+            {showSettings && (
+                <div className="fixed top-0 left-0 w-80 h-full bg-[#FBF8F3] z-50 shadow-2xl flex flex-col p-6 rounded-2xl animate-slide-in border border-[#D0E2E6]" style={{maxWidth:'100vw'}}>
+                    <div className="flex justify-between items-center mb-4">
+                        <h2 className="text-lg font-bold text-[#669295]">Settings</h2>
+                        <button onClick={() => setShowSettings(false)} className="text-[#669295] font-semibold hover:underline px-2 py-1 rounded transition" title="Close settings">Close</button>
+                    </div>
+                    <div className="mb-6">
+                        <label className="block text-sm font-semibold mb-2 text-[#669295]">Indoor Pathfinding Algorithm:</label>
+                        <div className="flex flex-col gap-2">
+                            <label className="flex items-center gap-2 cursor-pointer" title="Breadth-First Search: Finds the shortest path in terms of number of steps.">
+                                <input type="radio" name="algo" value="BFS" checked={indoorAlgorithm==='BFS'} onChange={()=>setIndoorAlgorithm('BFS')} />
+                                <span>BFS</span>
+                            </label>
+                            <label className="flex items-center gap-2 cursor-pointer" title="Depth-First Search: Explores as far as possible along each branch before backtracking.">
+                                <input type="radio" name="algo" value="DFS" checked={indoorAlgorithm==='DFS'} onChange={()=>setIndoorAlgorithm('DFS')} />
+                                <span>DFS</span>
+                            </label>
+                            <label className="flex items-center gap-2 cursor-pointer" title="Dijkstra's Algorithm: Finds the shortest path using a priority queue. (All edges = 1)">
+                                <input type="radio" name="algo" value="DIJKSTRA" checked={indoorAlgorithm==='DIJKSTRA'} onChange={()=>setIndoorAlgorithm('DIJKSTRA')} />
+                                <span>Dijkstra</span>
+                            </label>
+                            <label className="flex items-center gap-2 cursor-pointer" title="A*: Uses a heuristic (Euclidean distance) to find the shortest path more efficiently.">
+                                <input type="radio" name="algo" value="ASTAR" checked={indoorAlgorithm==='ASTAR'} onChange={()=>setIndoorAlgorithm('ASTAR')} />
+                                <span>A*</span>
+                            </label>
+                        </div>
+                    </div>
+                    <button onClick={handleSaveSettings} className="w-full bg-[#669295] hover:bg-[#507875] text-white font-medium py-2 px-4 rounded-md transition-colors">Save</button>
+                </div>
+            )}
             {/*givesf the error screen thingy */}
             {directionsError && (
                 <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded z-10 shadow-md">
@@ -791,31 +837,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 ))}
                             </div>
 
-                            {/* Indoor Pathfinding Algorithm */}
-                            <div className="w-full border-t border-gray-300 pt-4">
-                                <p className="text-sm font-semibold text-gray-700 mb-2">Indoor Pathfinding Algorithm:</p>
-                                <div className="flex justify-center gap-2">
-                                    <button
-                                        onClick={() => setIndoorAlgorithm('BFS')}
-                                        title="Breadth-First Search: Finds the shortest path in terms of number of steps."
-                                        className={`flex-1 px-3 py-1 rounded border text-sm font-medium transition-colors ${indoorAlgorithm === 'BFS' 
-                                            ? 'bg-[#669295] text-white border-[#507875] font-bold shadow-md ring-2 ring-[#507875]' 
-                                            : 'bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-300'}`}
-                                    >
-                                        BFS
-                                    </button>
-                                    <button
-                                        onClick={() => setIndoorAlgorithm('DFS')}
-                                        title="Depth-First Search: Explores as far as possible along each branch before backtracking."
-                                        className={`flex-1 px-3 py-1 rounded border text-sm font-medium transition-colors ${indoorAlgorithm === 'DFS' 
-                                            ? 'bg-[#669295] text-white border-[#507875] font-bold shadow-md ring-2 ring-[#507875]' 
-                                            : 'bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-300'}`}
-                                    >
-                                        DFS
-                                    </button>
-                                </div>
-                            </div>
-
                             {/* Submit button for pathfinding */}
                             {readyToSubmit && (
                                 <button
@@ -833,6 +854,16 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                     className="w-full bg-[#ADA771] hover:bg-[#D9D4AB] text-white font-medium py-2 px-4 rounded-md transition-colors"
                                 >
                                     Clear All Routes
+                                </button>
+                            )}
+
+                            {isSidebarOpen && (
+                                <button
+                                    onClick={() => setShowSettings(true)}
+                                    className="self-center mb-2 px-4 py-1 rounded-full border text-sm font-medium transition-colors bg-gray-100 hover:bg-[#D0E2E6] text-[#669295] border-[#D0E2E6] shadow"
+                                    style={{ marginTop: 0 }}
+                                >
+                                    Settings
                                 </button>
                             )}
                         </div>
