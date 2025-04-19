@@ -65,6 +65,7 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
         };
     }, [isLoaded, initAutocomplete]);
 
+
     /*useEffect(() => {
         if (inputRef.current && inputRef.current.value !== addressValue) {
             inputRef.current.value = addressValue;

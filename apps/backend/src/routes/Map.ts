@@ -1,5 +1,5 @@
 import express, { Router, Request, Response } from "express";
-import { bfs } from "../pathfinding/BFS.ts";
+import { BFS } from "../pathfinding/BFS.ts";
 import { Point } from "../pathfinding/Point.ts";
 import { parsePointsFromFile } from "../pathfinding/parsePointsFromFile.ts";
 import { Graph } from "../pathfinding/Graph.ts";
@@ -51,7 +51,9 @@ router.post("/", async function (req: Request, res: Response) {
     }
     console.log("new graph is: ", newGraph);
 
-    const graphArr = bfs(
+    const bfsInstance = new BFS();
+
+    const graphArr = bfsInstance.bfs(
       newGraph,
       newGraph.findPoint(req.body.startName),
       newGraph.findPoint(req.body.destName),
