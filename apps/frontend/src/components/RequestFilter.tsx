@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { Request } from '../routes/RequestDashboard';
+import type { Request } from '../routes/RequestDashboard.tsx';
 
 type RequestFilterProps = {
     requests: Request[];
@@ -76,10 +76,11 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
             <summary className={`cursor-pointer px-2 py-1 rounded-md font-medium`} style={{ backgroundColor: color }}>
                 {label}
             </summary>
-            <div className="mt-2 flex flex-col gap-2">
+            <div className="mt-2 flex flex-col items-start justify-center gap-2">
                 {options.map(opt => (
-                    <label key={opt} className="flex items-center gap-2">
+                    <label key={opt} className="flex items-center gap-2 whitespace-nowrap">
                         <input
+                            className="mt-2"
                             type="checkbox"
                             name={name}
                             value={opt}
@@ -94,55 +95,57 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
     );
 
     return (
-        <div className="relative text-sm text-black space-y-4 px-2">
+        <div className="h-[75vh] flex flex-col justify-between">
             <div className="text-lg font-bold">Filters</div>
-            {renderCheckboxGroup('Status', 'status', ['Unassigned', 'Assigned', 'Working', 'Done'], '#d3e4e4')}
-            {renderCheckboxGroup('Request Type', 'serviceRequestType', ['Equipment', 'Interpreter', 'Transportation', 'Maintenance'], '#f0e2cc')}
-            {renderCheckboxGroup('Location', 'location', ['Imaging', 'Urgent Care', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Hospital Wards'], '#e0f1e0')}
-            {renderCheckboxGroup('Priority', 'priority', ['Low', 'Medium', 'High', 'Emergency'], '#fce2e2')}
-            <details className="group open:mb-2">
-                <summary className="cursor-pointer px-2 py-1 bg-[#dee1f5] rounded-md font-medium">
-                    Date Range
-                </summary>
-                <div className="mt-2 flex flex-col gap-2">
-                    <label className="text-sm text-left">
-                        Start Date
-                        <input
-                            type="date"
-                            name="startDate"
-                            value={filters.startDate}
-                            onChange={handleDateChange}
-                            className="w-full mt-1 p-1 border border-gray-300 rounded-md"
-                        />
-                    </label>
-                    <label className="text-sm text-left">
-                        End Date
-                        <input
-                            type="date"
-                            name="endDate"
-                            value={filters.endDate}
-                            onChange={handleDateChange}
-                            className="w-full mt-1 p-1 border border-gray-300 rounded-md"
-                        />
-                    </label>
-                </div>
-            </details>
-            <div className="flex flex-col items-start gap-2 pt-2">
-                <button
-                    type="button"
-                    onClick={applyFilters}
-                    className="bg-[#1D2D24] hover:bg-[#213C2D] text-white px-4 py-2 rounded-md transition text-sm"
-                >
-                    Apply Filters
-                </button>
-                <button
-                    type="button"
-                    onClick={clearFilters}
-                    className="bg-[#CB8A8B] hover:bg-[#BE6D6F] text-white px-4 py-2 rounded-md transition text-sm"
-                >
-                    Clear Filters
-                </button>
+            <div className="flex flex-col justify-start relative text-sm text-black space-y-4 px-2 h-75 overflow-y-scroll">
+                {renderCheckboxGroup('Status', 'status', ['Unassigned', 'Assigned', 'Working', 'Done'], '#d3e4e4')}
+                {renderCheckboxGroup('Request Type', 'serviceRequestType', ['Equipment', 'Interpreter', 'Transportation', 'Maintenance'], '#f0e2cc')}
+                {renderCheckboxGroup('Location', 'location', ['Imaging', 'Urgent Care', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Hospital Wards'], '#e0f1e0')}
+                {renderCheckboxGroup('Priority', 'priority', ['Low', 'Medium', 'High', 'Emergency'], '#fce2e2')}
+                <details className="group open:mb-2">
+                    <summary className="cursor-pointer px-2 py-1 bg-[#dee1f5] rounded-md font-medium">
+                        Date Range
+                    </summary>
+                    <div className="mt-2 flex flex-col gap-2">
+                        <label className="text-sm text-left">
+                            Start Date
+                            <input
+                                type="date"
+                                name="startDate"
+                                value={filters.startDate}
+                                onChange={handleDateChange}
+                                className="w-full mt-1 p-1 border border-gray-300 rounded-md"
+                            />
+                        </label>
+                        <label className="text-sm text-left">
+                            End Date
+                            <input
+                                type="date"
+                                name="endDate"
+                                value={filters.endDate}
+                                onChange={handleDateChange}
+                                className="w-full mt-1 p-1 border border-gray-300 rounded-md"
+                            />
+                        </label>
+                    </div>
+                </details>
             </div>
+                <div className="flex flex-col items-center gap-2 pt-2">
+                    <button
+                        type="button"
+                        onClick={applyFilters}
+                        className="bg-[#1D2D24] hover:bg-[#213C2D] text-white px-4 py-2 rounded-md transition text-sm"
+                    >
+                        Apply Filters
+                    </button>
+                    <button
+                        type="button"
+                        onClick={clearFilters}
+                        className="bg-[#CB8A8B] hover:bg-[#BE6D6F] text-white px-4 py-2 rounded-md transition text-sm"
+                    >
+                        Clear Filters
+                    </button>
+                </div>
         </div>
     );
 };

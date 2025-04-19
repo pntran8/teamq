@@ -37,7 +37,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                 name={name}
                 value={value}
                 onChange={handleInputChange}
-                className="w-full p-2 mt-1 border-[2px] border-black rounded-md"
+                className="w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white"
                 required={required}
             >
                 <option value="" disabled>Select {label}</option>
@@ -60,7 +60,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             name="name"
                             value={newRequest.name}
                             onChange={handleInputChange}
-                            className="w-full p-2 mt-1 border-[2px] border-black rounded-md"
+                            className="w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white"
                             required
                         />
                     </div>
@@ -89,7 +89,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             value={newRequest.date}
                             min={today}
                             onChange={handleInputChange}
-                            className="w-full border-[2px] border-black p-2 mt-1 rounded-md"
+                            className="w-full border-[2px] border-black p-2 mt-1 rounded-md bg-white"
                             required
                         />
                     </div>
@@ -126,7 +126,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                     name="quantity"
                                     value={newRequest.EquipmentRequest?.quantity ?? ''}
                                     onChange={handleInputChange}
-                                    className="w-full border-[2px] border-black p-2 mt-1 rounded-md"
+                                    className="w-full border-[2px] border-black p-2 mt-1 rounded-md bg-white"
                                     placeholder="Enter Quantity"
                                     required
                                 />
@@ -152,7 +152,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                         name="customLanguage"
                                         value={newRequest.InterpreterRequest?.customLanguage || ''}
                                         onChange={handleInputChange}
-                                        className="w-full p-2 border-[2px] border-black mt-1 rounded-md"
+                                        className="w-full p-2 border-[2px] border-black mt-1 rounded-md bg-white"
                                         placeholder="Enter custom language"
                                         required
                                     />
@@ -185,7 +185,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                     name="numPatients"
                                     value={newRequest.TransportationRequest?.numPatients ?? ''}
                                     onChange={handleInputChange}
-                                    className="w-full p-2 mt-1 border-[2px] border-black rounded-md"
+                                    className="w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white"
                                     placeholder="Number Of Patients"
                                     required
                                 />
@@ -211,7 +211,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                     value={newRequest.MaintenanceRequest?.lastFixed ?? ''}
                                     max={today}
                                     onChange={handleInputChange}
-                                    className="w-full p-2 mt-1 border-[2px] border-black rounded-md"
+                                    className="w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white"
                                     required
                                 />
                             </div>
@@ -225,7 +225,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             name="comments"
                             value={newRequest.comments}
                             onChange={handleInputChange}
-                            className="w-full p-2 mt-1 border-[2px] border-black rounded-md"
+                            className="w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white"
                             rows={3}
                             placeholder="Additional details..."
                         />
@@ -235,7 +235,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                 <div className="mt-6 flex justify-between">
                     <button
                         type="submit"
-                        className="mt-2 bg-[#1D2D24] hover:bg-[#213C2D] text-white p-2 rounded-md transition"
+                        className="mt-2 bg-[#1D2D24] hover:bg-[#213C2D] text-white p-2 rounded-md transition "
                     >
                         Submit Request
                     </button>
