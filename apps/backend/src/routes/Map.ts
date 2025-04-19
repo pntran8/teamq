@@ -12,6 +12,7 @@ const router: Router = express.Router();
 // when calling, use [var name].data to get the json response as an array
 router.post("/", async function (req: Request, res: Response) {
   try {
+    const { algorithm = 'BFS' } = req.body;
     const newGraph = new Graph();
     const response = await fetch(
       `http://localhost:3001/api/nodes?building=${req.body.building}&floor=${req.body.floor}`,
@@ -30,8 +31,6 @@ router.post("/", async function (req: Request, res: Response) {
 
     const data = await response.json();
     console.log("data is: ", data);
-
-    // removed a for-loop that loops through the data, makes a new point, and use addPoint to newGraph
 
     for (const p1 of data) {
       const newPoint = new Point(p1.name, p1.lat, p1.lng);
@@ -52,17 +51,26 @@ router.post("/", async function (req: Request, res: Response) {
     }
     console.log("new graph is: ", newGraph);
 
-    // const bfsInstance = new BFS();
-    const dfsInstance = new DFS();
+    let graphArr: Point[] = [];
+    if (algorithm === 'DFS') {
+      const dfsInstance = new DFS();
+      console.log(`Finding path using DFS from ${req.body.startName} to ${req.body.destName}`);
+      graphArr = dfsInstance.dfs(
+        newGraph,
+        newGraph.findPoint(req.body.startName),
+        newGraph.findPoint(req.body.destName),
+      );
+    } else {
+      const bfsInstance = new BFS();
+      console.log(`Finding path using BFS from ${req.body.startName} to ${req.body.destName}`);
+      graphArr = bfsInstance.bfs(
+        newGraph,
+        newGraph.findPoint(req.body.startName),
+        newGraph.findPoint(req.body.destName),
+      );
+    }
 
-    // const graphArr = bfsInstance.bfs(
-    const graphArr = dfsInstance.dfs(
-      newGraph,
-      newGraph.findPoint(req.body.startName),
-      newGraph.findPoint(req.body.destName),
-    );
-
-    res.status(200).json({ graphArr }); // This must be done in one line. Doing setStatus, then Json will give an error
+    res.status(200).json({ graphArr });
   } catch (error) {
     console.error("Error fetching requests:", error);
   }

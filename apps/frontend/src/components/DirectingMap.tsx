@@ -51,6 +51,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [parkingLotWaypoint, setParkingLotWaypoint] = useState<google.maps.LatLngLiteral | null>(null);
     const [destinationName, setDestinationName] = useState<string>('');
     const isAdmin = useAdminState();
+    const [indoorAlgorithm, setIndoorAlgorithm] = useState<'BFS' | 'DFS'>('BFS');
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -203,25 +204,20 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         }
     }, [selectedLocation, selectedDepartment, clearFloorPlanOverlays]);
 
-    // function: render BFS path
-    const renderBFSPath = useCallback(async (map: google.maps.Map) => {
+    // function: render indoor path (BFS or DFS)
+    const renderIndoorPath = useCallback(async (map: google.maps.Map) => {
         if (!destination || !destinationName) {
-            console.log("Missing data for BFS path rendering");
+            console.log(`Missing data for ${indoorAlgorithm} path rendering`);
             return;
         }
 
-        clearPathPolyline(); // call to clear any existing path
-
-        // set filePath based on location
-
-
-        console.log("Rendering BFS path with data:", {
+        clearPathPolyline();
+        console.log(`Rendering ${indoorAlgorithm} path with data:`, {
             parkingLotWaypoint,
             destination,
             destinationName
         });
 
-        // fetches graph from backend
         try {
             const rawResponse = await fetch('/api/mapping', {
                 method: 'POST',
@@ -233,7 +229,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     startName: departmentStartpoints[selectedDepartment.toLowerCase()],
                     destName: departmentEndpoints[selectedDepartment.toLowerCase()],
                     building: departmentLocations[selectedDepartment.toLowerCase()][0],
-                    floor: departmentLocations[selectedDepartment.toLowerCase()][1]
+                    floor: departmentLocations[selectedDepartment.toLowerCase()][1],
+                    algorithm: indoorAlgorithm
                 })
             });
 
@@ -242,7 +239,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             }
 
             const content = await rawResponse.json();
-            console.log("API response for BFS path:", content);
+            console.log(`API response for ${indoorAlgorithm} path:`, content);
 
             const coords = [];
             if (content && content.graphArr && content.graphArr.length > 0) {
@@ -255,7 +252,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
                 console.log("Set of coordinates" + coords);
 
-                // creates and set the polyline
                 const linePath = new google.maps.Polyline({
                     path: coords,
                     geodesic: true,
@@ -264,16 +260,16 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     strokeWeight: 2
                 });
 
-                console.log("BFS path polyline created with points:", coords.length);
+                console.log(`${indoorAlgorithm} path polyline created with points:`, coords.length);
                 linePath.setMap(map);
                 pathPolylineRef.current = linePath;
             } else {
                 console.warn("No path data returned from API");
             }
         } catch (error) {
-            console.error("Error fetching or rendering BFS path:", error);
+            console.error(`Error fetching or rendering ${indoorAlgorithm} path:`, error);
         }
-    }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline]);
+    }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline, indoorAlgorithm, selectedDepartment]);
 
     // useEffect to render overlay
     useEffect(() => {
@@ -306,11 +302,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             console.log("there's no current map");
             return
         };
-
         console.log("Updating map visualization");
         loadFloorPlans(mapRef.current);
-        renderBFSPath(mapRef.current);
-    }, [loadFloorPlans, renderBFSPath]);
+        renderIndoorPath(mapRef.current);
+    }, [loadFloorPlans, renderIndoorPath]);
 
     const handleSubmitPathfinding = useCallback(() => {
         if (mapRef.current && selectedDepartment && selectedLocation) {
@@ -794,6 +789,31 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                         )}
                                     </div>
                                 ))}
+                            </div>
+
+                            {/* Indoor Pathfinding Algorithm */}
+                            <div className="w-full border-t border-gray-300 pt-4">
+                                <p className="text-sm font-semibold text-gray-700 mb-2">Indoor Pathfinding Algorithm:</p>
+                                <div className="flex justify-center gap-2">
+                                    <button
+                                        onClick={() => setIndoorAlgorithm('BFS')}
+                                        title="Breadth-First Search: Finds the shortest path in terms of number of steps."
+                                        className={`flex-1 px-3 py-1 rounded border text-sm font-medium transition-colors ${indoorAlgorithm === 'BFS' 
+                                            ? 'bg-[#669295] text-white border-[#507875] font-bold shadow-md ring-2 ring-[#507875]' 
+                                            : 'bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-300'}`}
+                                    >
+                                        BFS
+                                    </button>
+                                    <button
+                                        onClick={() => setIndoorAlgorithm('DFS')}
+                                        title="Depth-First Search: Explores as far as possible along each branch before backtracking."
+                                        className={`flex-1 px-3 py-1 rounded border text-sm font-medium transition-colors ${indoorAlgorithm === 'DFS' 
+                                            ? 'bg-[#669295] text-white border-[#507875] font-bold shadow-md ring-2 ring-[#507875]' 
+                                            : 'bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-300'}`}
+                                    >
+                                        DFS
+                                    </button>
+                                </div>
                             </div>
 
                             {/* Submit button for pathfinding */}
