@@ -253,17 +253,65 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
                 console.log("Set of coordinates" + coords);
 
+                // create the indoor pathfinding line
                 const linePath = new google.maps.Polyline({
                     path: coords,
                     geodesic: true,
+                    icons: [],
                     strokeColor: "#FF0000",
                     strokeOpacity: 1.0,
-                    strokeWeight: 2
+                    strokeWeight: 6
                 });
 
                 console.log(`${indoorAlgorithm} path polyline created with points:`, coords.length);
                 linePath.setMap(map);
                 pathPolylineRef.current = linePath;
+
+                // start playing the animation for the arrows
+                animateArrow(linePath);
+
+                // function for animating the arrows along the line
+                function animateArrow(line: google.maps.Polyline) {
+                    let count = 0;
+
+                    // calculate how many arrows are needed based on length of the line
+                    const lineLength = google.maps.geometry.spherical.computeLength(line.getPath());
+                    const spacing = 3;
+                    const arrowCount = Math.floor(lineLength / spacing);
+
+                    // calculate animation speed based on length of the line
+                    const metersPerSecond = 30;
+                    const tickInterval = 7.5; // in milliseconds
+                    const ticksPerSecond = 1000 / 7.5;
+                    const metersPerTick = metersPerSecond / ticksPerSecond;
+                    const animationSpeed = (metersPerTick / lineLength) * 100;
+
+                    window.setInterval(() => {
+                        count = (count + animationSpeed) % 200;
+                        const newIcons = [];
+
+                        // add arrowCount number of arrows to the line
+                        for (let i = 0; i < arrowCount; i++) {
+                            newIcons.push({
+                                icon: {
+                                    path: google.maps.SymbolPath.FORWARD_OPEN_ARROW,
+                                    scale: 1.5,
+                                    strokeColor: "#FFFFFF"
+                                },
+                                offset: (((100 / arrowCount) * i) % 100) + "%"
+                            })
+                        }
+                        line.set("icons", newIcons);
+
+                        const icons = line.get("icons");
+
+                        // animate the arrows (with proper spacing between)
+                        for (let i = 0; i < icons.length; i++) {
+                            icons[i].offset = ((count / 2 + ((100 / arrowCount) * i)) % 100) + "%";
+                            line.set("icons", icons);
+                        }
+                    }, 20);
+                }
             } else {
                 console.warn("No path data returned from API");
             }
@@ -652,7 +700,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     //console.log(`Rendering DirectingMap. State: startPoint=${startPoint}, destination=${destination?.lat}, routesCleared=${routesCleared}, directionsResponse exists? ${!!directionsResponse}`);
 
-    // On mount, i think we should loaddefault formm localStorage?
+    // On mount, loaddefault from localStorage
     useEffect(() => {
         const saved = localStorage.getItem('defaultIndoorAlgorithm');
         if (saved && ['BFS','DFS','DIJKSTRA','ASTAR'].includes(saved)) {
@@ -687,14 +735,14 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 <input type="radio" name="algo" value="DFS" checked={indoorAlgorithm==='DFS'} onChange={()=>setIndoorAlgorithm('DFS')} />
                                 <span>DFS</span>
                             </label>
-                            <label className="flex items-center gap-2 cursor-pointer" title="Dijkstra's Algorithm: Finds the shortest path using a priority queue. (All edges = 1)">
+                            {/*<label className="flex items-center gap-2 cursor-pointer" title="Dijkstra's Algorithm: Finds the shortest path using a priority queue. (All edges = 1)">
                                 <input type="radio" name="algo" value="DIJKSTRA" checked={indoorAlgorithm==='DIJKSTRA'} onChange={()=>setIndoorAlgorithm('DIJKSTRA')} />
                                 <span>Dijkstra</span>
                             </label>
                             <label className="flex items-center gap-2 cursor-pointer" title="A*: Uses a heuristic (Euclidean distance) to find the shortest path more efficiently.">
                                 <input type="radio" name="algo" value="ASTAR" checked={indoorAlgorithm==='ASTAR'} onChange={()=>setIndoorAlgorithm('ASTAR')} />
                                 <span>A*</span>
-                            </label>
+                            </label>*/}
                         </div>
                     </div>
                     <button onClick={handleSaveSettings} className="w-full bg-[#669295] hover:bg-[#507875] text-white font-medium py-2 px-4 rounded-md transition-colors">Save</button>
