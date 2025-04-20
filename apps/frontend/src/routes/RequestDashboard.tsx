@@ -335,7 +335,7 @@ const RequestDashboard: React.FC = () => {
             <HomePageHeader />
             <div className="max-h-3/4 flex flex-row">
                 {/* Sidebar Filters */}
-                <div className="p-2 h-2/7 w-1/6 rounded-md bg-[#6A9091]">
+                <div className="p-2 h-2/7 w-1/6 ml-6 rounded-md bg-[#6A9091]">
                     <RequestFilter requests={requests} filteredRequests={filteredRequests} setFilteredRequests={setFilteredRequests}/>
                 </div>
                 {/* Main Content */}
@@ -343,7 +343,7 @@ const RequestDashboard: React.FC = () => {
                     <div className="rounded-md p-2 m-5 flex justify-between items-center mb-6 bg-[#6A9091]">
                         <h1 className="pl-5 text-3xl font-semibold text-black">Request Dashboard</h1>
                         <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-                            <DialogPrimitive.Trigger className="px-4 py-2 bg-black text-white rounded-md hover:bg-[#35408f] transition">
+                            <DialogPrimitive.Trigger className="px-4 py-2 bg-[#101E15] text-white rounded-md hover:bg-[#213C2D] transition">
                                 Create New Request
                             </DialogPrimitive.Trigger>
                             <DialogPrimitive.Overlay className="fixed inset-0 bg-black/50"/>
