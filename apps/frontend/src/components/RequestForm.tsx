@@ -25,7 +25,8 @@ const RequestForm: React.FC<RequestFormProps> = ({
         name: string,
         value: string,
         options: string[],
-        required: boolean = false
+        required: boolean = false,
+        disabled: boolean = false
     ) => (
         <div>
             <label className="block text-sm font-medium text-[#1D2D24]">{label}</label>
@@ -35,6 +36,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                 onChange={handleInputChange}
                 className="w-full p-2 mt-1 border-[2px] border-black rounded-md"
                 required={required}
+                disabled={disabled}
             >
                 <option value="" disabled>Select {label}</option>{options
                 .filter((opt) => opt !== undefined && opt !== null)
@@ -71,7 +73,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         'location',
                         newRequest.location,
                         ['Imaging', 'Urgent Care', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Hospital Wards'],
-                        true
+                        true,
                     )}
 
                     {/* Service Request Type */}
@@ -80,7 +82,8 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         'serviceRequestType',
                         newRequest.serviceRequestType,
                         ['Equipment', 'Interpreter', 'Transportation', 'Maintenance'],
-                        true
+                        true,
+                        !!newRequest?.requestID
                     )}
 
                     {/* Schedule For Date */}

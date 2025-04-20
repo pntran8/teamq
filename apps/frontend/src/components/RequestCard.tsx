@@ -14,10 +14,9 @@ interface RequestCardProps {
 
 const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard, setOpen, setNewRequest }) => {
     function editCard() {
-        setNewRequest(request); // This populates the form with the selected request
-        setOpen(true);          // This opens the dialog
+        setNewRequest(request);
+        setOpen(true);
     }
-
 
     if (request.serviceRequestType === 'Equipment') {
         return (
