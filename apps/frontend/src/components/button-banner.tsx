@@ -3,8 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import ButtonBannerButton from "./button-banner-button.tsx";
 import ProfileIcon from "./ProfileIcon.tsx";
 import {useAdminState} from "./IsAdmin.ts";
-import { FiBook, FiHome, FiCalendar, FiPhone, FiSettings, FiMapPin } from 'react-icons/fi';
-import { FaBook, FaHome, FaCalendarAlt, FaPhoneAlt, FaTools, FaRegHospital } from 'react-icons/fa';
+import { FiCalendar, FiPhone, FiSettings, FiMapPin } from 'react-icons/fi';
+import { TbHorseToy } from "react-icons/tb";
 import {useAuth0} from "@auth0/auth0-react";
 import {UserID} from "./UserID.tsx";
 
@@ -23,6 +23,7 @@ const ButtonBanner = () => {
                 <ButtonBannerButton href="/directory" text={<><FiMapPin className="inline mr-2" />Directory</>} />
                 <ButtonBannerButton href="/dashboard" text={<><FiCalendar className="inline mr-2" />Requests</>} />
                 <ButtonBannerButton href="/ContactUs" text={<><FiPhone className="inline mr-2" />Contact Us</>} />
+                <ButtonBannerButton href="/ForKids" text={<><TbHorseToy className="inline mr-2" />For Kids</>} />
                 {isAdmin && <ButtonBannerButton href="/AdminPage" text={<><FiSettings className="inline mr-2" />Admin Page</>} />}
             </div>
         </div>
