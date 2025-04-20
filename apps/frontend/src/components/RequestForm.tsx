@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { Request } from '../routes/RequestDashboard.tsx';
+import {useAdminState} from "./IsAdmin.ts";
 
 type RequestFormProps = {
     newRequest: Request;
@@ -7,6 +8,13 @@ type RequestFormProps = {
     handleSubmitForm: (e: React.FormEvent) => void;
     handleCloseForm: () => void;
 };
+
+type Employee = {
+    eid: string;
+    dept: string;
+    email: string;
+};
+
 
 const RequestForm: React.FC<RequestFormProps> = ({
                                                      newRequest,
@@ -16,9 +24,28 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                                  }) => {
 
     const[today, setToday]= useState<string|undefined>();
+    const isAdmin = useAdminState();
+    const [employees, setEmployees] = useState<Employee[]>([]);
+    const [loadingEmployees, setLoadingEmployees] = useState<boolean>(true);
+
     useEffect(() => {
         setToday(new Date().toISOString().substring(0, 16))
-    });
+
+        if (isAdmin) {
+            const fetchEmployees = async () => {
+                try {
+                    const response = await fetch('/api/employee');
+                    const data = await response.json();
+                    console.log("Data: ", data);
+                    setEmployees(data);
+                } catch (error) {
+                    console.error('Error fetching employees:', error);
+                }
+            };
+            fetchEmployees();
+            console.log("employees fetch: ", employees);
+        }
+    }, [isAdmin]);
 
     const renderSelect = (
         label: string,
@@ -117,6 +144,31 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         newRequest.status,
                         ['Unassigned', 'Assigned', 'Working', 'Done'],
                         true
+                    )}
+
+                    {/* if they picked assigned, select employees to it */}
+                    {newRequest.status === 'Assigned' && isAdmin && !loadingEmployees && (
+                        <div>
+                            <label className="block text-sm font-medium text-[#1D2D24]">
+                                Assign Employee
+                            </label>
+                            <select
+                                name="employeeID"
+                                value={newRequest.assignedEmpID}
+                                onChange={handleInputChange}
+                                className="w-full p-2 mt-1 border-[2px] border-black rounded-md"
+                                required
+                            >
+                                <option value="" disabled>
+                                    Select Employee
+                                </option>
+                                {employees.map((employee) => (
+                                    <option key={employee.eid} value={employee.eid}>
+                                        {employee.eid} - {employee.dept} ({employee.email})
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
                     )}
 
                     {/* Equipment */}
