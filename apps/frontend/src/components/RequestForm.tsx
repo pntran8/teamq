@@ -259,25 +259,25 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             placeholder="Additional details..."
                         />
                     </div>
+
+                    {/* Submit and Cancel Buttons */}
+                    <div className="md:col-span-2 flex justify-between mt-4">
+                        <button
+                            type="submit"
+                            className="bg-[#1D2D24] hover:bg-[#213C2D] text-white p-2 rounded-md transition"
+                        >
+                            Submit Request
+                        </button>
+
+                        <button
+                            type="button"
+                            className="bg-[#CB8A8B] hover:bg-[#BE6D6F] text-white p-2 rounded-md transition"
+                            onClick={handleCloseForm}
+                        >
+                            Cancel
+                        </button>
+                    </div>
                 </div>
-                <div className="mt-6 flex justify-between">
-                    <button
-                        type="submit"
-                        className="mt-2 bg-[#1D2D24] hover:bg-[#213C2D] text-white p-2 rounded-md transition"
-                    >
-                        Submit Request
-                    </button>
-
-                    <button
-                        type="button"
-                        className="mt-2 bg-[#CB8A8B] hover:bg-[#BE6D6F] text-white p-2 rounded-md transition"
-                        onClick={handleCloseForm}
-                    >
-                        Cancel
-                    </button>
-                </div>
-
-
             </form>
         </div>
     );

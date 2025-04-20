@@ -204,9 +204,8 @@ const RequestDashboard: React.FC = () => {
     }
 
     const handleSubmitForm = async (e: React.FormEvent) => {
-        console.log("hello????")
+        //console.log("hello????")
         e.preventDefault();
-
 
         const commonFields = {
             name: newRequest.name,
@@ -216,6 +215,8 @@ const RequestDashboard: React.FC = () => {
             date: newRequest.date,
             comments: newRequest.comments,
             employeeID: userID,
+            ...(newRequest.requestID && { requestID: newRequest.requestID }),
+
         };
 
         let endpoint = 'http://localhost:3001';
@@ -258,7 +259,9 @@ const RequestDashboard: React.FC = () => {
         console.log("full form: ", fullForm);
         const response = await fetch(endpoint, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json'
+            },
             body: JSON.stringify(fullForm),
         });
         console.log("response is: ", response);
@@ -329,7 +332,6 @@ const RequestDashboard: React.FC = () => {
             });
     };
 
-
     return (
         <div className="min-h-screen p-6 bg-[#D2DDD8] flex flex-col gap-6">
             <HomePageHeader />
@@ -363,7 +365,10 @@ const RequestDashboard: React.FC = () => {
                             {filteredRequests.map((request, index) => (
                                 <RequestCard
                                     key={`${request?.requestID ?? 'req'}-${request?.name ?? index}`}
-                                    request={request} deleteCard={deleteCard}
+                                    request={request}
+                                    deleteCard={deleteCard}
+                                    setOpen={setOpen}
+                                    setNewRequest={setNewRequest}
                                 />
                             ))}
                         </div>

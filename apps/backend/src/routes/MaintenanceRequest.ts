@@ -6,6 +6,7 @@ const router: Router = express.Router();
 router.post("/", async (req: Request, res: Response) => {
   try {
     const {
+      requestID,
       name,
       priority,
       location,
@@ -17,8 +18,26 @@ router.post("/", async (req: Request, res: Response) => {
       lastFixed,
     } = req.body;
 
-    const createdRequest = await PrismaClient.serviceRequest.create({
-      data: {
+    const result = await PrismaClient.serviceRequest.upsert({
+      where: {
+        requestID: requestID,
+      },
+      update: {
+        name,
+        priority,
+        location,
+        status,
+        date: new Date(date),
+        comments,
+        employeeID,
+        MaintenanceRequest: {
+          update: {
+            equipment,
+            lastFixed: new Date(lastFixed),
+          },
+        },
+      },
+      create: {
         name,
         priority,
         location,
@@ -39,10 +58,10 @@ router.post("/", async (req: Request, res: Response) => {
       },
     });
 
-    res.status(200).json(createdRequest);
+    res.status(200).json(result);
   } catch (error) {
-    console.error("Maintenance Request failed.", error);
-    res.status(400).send("Maintenance Request failed.");
+    console.error("Maintenance Request operation failed.", error);
+    res.status(400).send("Maintenance Request operation failed.");
   }
 });
 
