@@ -119,7 +119,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             type="datetime-local"
                             id={"Schedule For Date"}
                             name="date"
-                            value={newRequest.date}
+                            value={newRequest.date ? new Date(newRequest.date).toISOString().slice(0, 16) : ''}
                             min = {today}
                             onChange={handleInputChange}
                             className="w-full border-[2px] border-black p-2 mt-2 rounded-md"
@@ -284,7 +284,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                 <input
                                     type="datetime-local"
                                     name="lastFixed"
-                                    value={newRequest.MaintenanceRequest?.lastFixed ?? ''}
+                                    value={newRequest.MaintenanceRequest?.lastFixed ? new Date(newRequest.MaintenanceRequest?.lastFixed).toISOString().slice(0, 16) : ''}
                                     max={today}
                                     onChange={handleInputChange}
                                     className="w-full p-2 mt-1 border-[2px] border-black rounded-md"
@@ -316,7 +316,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     </div>
 
                     {/* Submit and Cancel Buttons */}
-                    <div className="md:col-span-2 flex justify-between mt-4">
+                    <div className="md:col-span-2 flex justify-between">
                         <button
                             type="submit"
                             className="bg-[#1D2D24] hover:bg-[#213C2D] text-white p-2 rounded-md transition"
