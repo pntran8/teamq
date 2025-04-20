@@ -26,7 +26,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
     const[today, setToday]= useState<string|undefined>();
     const isAdmin = useAdminState();
     const [employees, setEmployees] = useState<Employee[]>([]);
-    const [loadingEmployees, setLoadingEmployees] = useState<boolean>(true);
 
     useEffect(() => {
         setToday(new Date().toISOString().substring(0, 16))
@@ -143,17 +142,18 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         'status',
                         newRequest.status,
                         ['Unassigned', 'Assigned', 'Working', 'Done'],
-                        true
+                        true,
+                        !isAdmin
                     )}
 
                     {/* if they picked assigned, select employees to it */}
-                    {newRequest.status === 'Assigned' && isAdmin && !loadingEmployees && (
+                    {newRequest.status === 'Assigned' && isAdmin && (
                         <div>
                             <label className="block text-sm font-medium text-[#1D2D24]">
                                 Assign Employee
                             </label>
                             <select
-                                name="employeeID"
+                                name="assignedEmpID"
                                 value={newRequest.assignedEmpID}
                                 onChange={handleInputChange}
                                 className="w-full p-2 mt-1 border-[2px] border-black rounded-md"
@@ -164,7 +164,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                 </option>
                                 {employees.map((employee) => (
                                     <option key={employee.eid} value={employee.eid}>
-                                        {employee.eid} - {employee.dept} ({employee.email})
+                                        {employee.email} - {employee.dept} ({employee.eid.slice(0, 8).toUpperCase()})
                                     </option>
                                 ))}
                             </select>

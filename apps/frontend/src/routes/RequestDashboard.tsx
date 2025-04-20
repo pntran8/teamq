@@ -20,6 +20,8 @@ export type Request = {
     date: string;
     serviceRequestType: RequestType;
     comments: string;
+    requesterID: string;
+    assignedEmpID: string;
 
     EquipmentRequest?: {
         device: string;
@@ -114,12 +116,14 @@ const RequestDashboard: React.FC = () => {
 
     const [newRequest, setNewRequest] = useState<Request>({
         name: '',
-        status: '',
+        status: 'Unassigned',
         priority: '',
         location: '',
         date: '',
         serviceRequestType: '',
         comments: '',
+        requesterID: userID || '',
+        assignedEmpID: userID || '',
         EquipmentRequest: {
             device: '',
             quantity: 0,
@@ -146,6 +150,17 @@ const RequestDashboard: React.FC = () => {
 
         setNewRequest(prev => {
             const updatedRequest: Request = { ...prev };
+            console.log("name: ", name);
+            console.log("value: ", value);
+            console.log("updated req before update: ", updatedRequest);
+
+            if (name === 'assignedEmpID') {
+                console.log("Setting assignedEmpID to:", value);
+                return {
+                    ...prev,
+                    assignedEmpID: value
+                };
+            }
 
             switch (prev.serviceRequestType) {
                 case 'Equipment':
@@ -190,6 +205,11 @@ const RequestDashboard: React.FC = () => {
                     break;
             }
 
+            console.log("???? : ", {
+                ...prev,
+                [name]: value,
+            });
+
             return {
                 ...prev,
                 [name]: value,
@@ -197,16 +217,56 @@ const RequestDashboard: React.FC = () => {
         });
     };
 
-    const [open, setOpen] = useState<boolean>();
+    const [open, setOpen] = useState<boolean>(false);
 
-    const handleCloseForm = () =>{
-        setOpen(false);
+    function getDefaultRequest(): Request {
+        return {
+            name: '',
+            status: 'Unassigned',
+            priority: '',
+            location: '',
+            date: '',
+            serviceRequestType: 'Equipment',
+            comments: '',
+            requesterID: '',
+            assignedEmpID: '',
+            EquipmentRequest: {
+                device: '',
+                quantity: 0,
+            },
+            InterpreterRequest: {
+                language: '',
+                commMode: '',
+                customLanguage: '',
+            },
+            TransportationRequest: {
+                method: '',
+                numPatients: 0,
+            },
+            MaintenanceRequest: {
+                equipment: '',
+                lastFixed: '',
+            },
+        };
     }
+
+    const handleCloseForm = () => {
+        setOpen(false);
+    };
+
+    useEffect(() => {
+        if (!open) {
+            setNewRequest(getDefaultRequest());
+        }
+    }, [open]);
 
     const handleSubmitForm = async (e: React.FormEvent) => {
         //console.log("hello????")
         e.preventDefault();
+        console.log("--------- assigned employee id: ", newRequest.assignedEmpID);
 
+        const employeeID = newRequest.assignedEmpID ? newRequest.assignedEmpID : userID;
+        console.log("employee id is: ", employeeID);
         const commonFields = {
             name: newRequest.name,
             priority: newRequest.priority,
@@ -214,9 +274,8 @@ const RequestDashboard: React.FC = () => {
             status: newRequest.status,
             date: newRequest.date,
             comments: newRequest.comments,
-            employeeID: userID,
+            employeeID: employeeID,
             ...(newRequest.requestID && { requestID: newRequest.requestID }),
-
         };
 
         let endpoint = 'http://localhost:3001';
@@ -286,6 +345,8 @@ const RequestDashboard: React.FC = () => {
             date: '',
             serviceRequestType: 'Equipment',
             comments: '',
+            requesterID: '',
+            assignedEmpID: '',
             EquipmentRequest: {
                 device: '',
                 quantity: 0,
