@@ -93,11 +93,11 @@ const AdminPage: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen flex flex-col font-pt-serif bg-gradient-to-br from-[#b7d6dd] to-[#e0ecec]">
+        <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#b7d6dd] to-[#e0ecec] font-pt-serif">
             <HomePageHeader />
 
             <main className="flex-1 flex items-center justify-center px-6 py-12">
-                <div className="bg-[#1c3b32] text-white p-10 rounded-2xl shadow-xl w-full max-w-5xl">
+                <div className="bg-[#467073] text-white p-10 rounded-2xl shadow-xl w-full max-w-5xl">
                     <h1 className="text-4xl font-bold mb-3">Welcome Admin</h1>
                     <p className="mb-6 text-lg">Manage your CSV files in this page.</p>
 
@@ -113,7 +113,7 @@ const AdminPage: React.FC = () => {
                         className="hidden"
                     />
 
-                    <div className="flex flex-col lg:flex-row gap-10">
+                    <div className="flex flex-col lg:flex-row gap-10 h-full">
                         {/* Buttons Section */}
                         <div className="flex flex-col gap-4 w-full max-w-sm">
                             <button
@@ -142,31 +142,33 @@ const AdminPage: React.FC = () => {
                             )}
                         </div>
 
-                        {/* Dropzone Section */}
-                        <div
-                            {...getRootProps()}
-                            className={`bg-white text-gray-700 p-10 rounded-xl w-full border-4 border-dashed transition ${
-                                isDragActive ? 'border-green-400' : 'border-gray-400'
-                            }`}
-                        >
-                            <input {...getInputProps()} />
-                            <div className="flex flex-col items-center">
-                                <div className="p-6 border-2 border-dashed border-gray-300 rounded-xl">
-                                    <FiDownload size={72} />
+                        {/* Dropzone Section - Fully Centered */}
+                        <div className="flex w-full h-full justify-center items-center">
+                            <div
+                                {...getRootProps()}
+                                className={`bg-white text-gray-700 p-10 rounded-xl w-full max-w-md min-h-[320px] flex flex-col justify-center items-center border-4 border-dashed transition ${
+                                    isDragActive ? 'border-green-400' : 'border-gray-400'
+                                }`}
+                            >
+                                <input {...getInputProps()} />
+                                <div className="flex flex-col items-center">
+                                    <div className="p-6 border-2 border-dashed border-gray-300 rounded-xl">
+                                        <FiDownload size={72} />
+                                    </div>
+                                    <p className="mt-6 text-center text-base">
+                                        {isDragActive
+                                            ? "Drop the CSV file here..."
+                                            : "Drag & drop a CSV file here, or click Import CSV"}
+                                    </p>
+                                    {fileName && (
+                                        <p className="text-sm mt-2 text-gray-700">Selected: {fileName}</p>
+                                    )}
                                 </div>
-                                <p className="mt-6 text-center text-base">
-                                    {isDragActive
-                                        ? "Drop the CSV file here..."
-                                        : "Drag & drop a CSV file here, or click Import CSV"}
-                                </p>
-                                {fileName && (
-                                    <p className="text-sm mt-2 text-gray-700">Selected: {fileName}</p>
-                                )}
                             </div>
                         </div>
                     </div>
 
-                    {/* CSV Preview */}
+                    {/* CSV Preview Table */}
                     {csvData.length > 0 && (
                         <div className="mt-10 bg-white text-black p-6 rounded-lg overflow-auto max-h-96">
                             <h2 className="text-xl font-semibold mb-4">CSV Preview</h2>
