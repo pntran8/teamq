@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
-import HomePageHeader from '../components/home-page-header';
+import HomePageHeader from '../components/contact_us_heading.tsx';
 import HomePageFooter from '../components/home-page-footer';
 import '@fontsource/pt-serif';
 import '@fontsource/istok-web';

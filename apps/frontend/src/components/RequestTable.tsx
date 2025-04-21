@@ -27,7 +27,7 @@ const RequestTable: React.FC<RequestTableProps> = ({ requests, deleteCard, editC
                 </thead>
                 <tbody>
                 {requests.map(req => (
-                    <tr key={req.requestID} className="border-t border-gray-300 hover:bg-gray-50">
+                    <tr key={req.requestID} className="border-t border-gray-300 hover:bg-gray-100">
                         <td className="px-4 py-2">{req.name}</td>
                         <td className="px-4 py-2">{new Date(req.date).toLocaleString()}</td>
                         <td className="px-4 py-2">{req.location}</td>
