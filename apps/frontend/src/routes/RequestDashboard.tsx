@@ -21,7 +21,7 @@ export type Request = {
     comments: string;
     requesterID: string;
     assignedEmpID: string;
-    
+
     EquipmentRequest?: { device: string; quantity: number };
     InterpreterRequest?: { language: string; commMode: string; customLanguage?: string };
     TransportationRequest?: { method: string; numPatients: number };
@@ -47,7 +47,6 @@ const RequestDashboard: React.FC = () => {
                         if (Array.isArray(data)) {
                             setRequests(data);
                             setFilteredRequests(data);
-                            //setHasFetched(true);
                         } else {
                             console.warn('Unexpected response:', data);
                         }
@@ -72,7 +71,7 @@ const RequestDashboard: React.FC = () => {
         comments: '',
         requesterID: userID || '',
         assignedEmpID: userID || '',
-        
+
         EquipmentRequest: { device: '', quantity: 0 },
         InterpreterRequest: { language: '', commMode: '', customLanguage: '' },
         TransportationRequest: { method: '', numPatients: 0 },
@@ -86,12 +85,8 @@ const RequestDashboard: React.FC = () => {
 
         setNewRequest(prev => {
             const updatedRequest: Request = { ...prev };
-            console.log("name: ", name);
-            console.log("value: ", value);
-            console.log("updated req before update: ", updatedRequest);
 
             if (name === 'assignedEmpID') {
-                console.log("Setting assignedEmpID to:", value);
                 return {
                     ...prev,
                     assignedEmpID: value
@@ -141,18 +136,13 @@ const RequestDashboard: React.FC = () => {
                     break;
             }
 
-            console.log("???? : ", {
-                ...prev,
-                [name]: value,
-            });
-
             return {
                 ...prev,
                 [name]: value,
             };
         });
     };
-    
+
     function getDefaultRequest(): Request {
         return {
             name: '',
@@ -160,10 +150,10 @@ const RequestDashboard: React.FC = () => {
             priority: '',
             location: '',
             date: '',
-            serviceRequestType: 'Equipment',
+            serviceRequestType: '',
             comments: '',
-            requesterID: '',
-            assignedEmpID: '',
+            requesterID: userID || '',
+            assignedEmpID: userID || '',
             EquipmentRequest: {
                 device: '',
                 quantity: 0,
@@ -195,12 +185,9 @@ const RequestDashboard: React.FC = () => {
     }, [open]);
 
     const handleSubmitForm = async (e: React.FormEvent) => {
-        //console.log("hello????")
         e.preventDefault();
-        console.log("--------- assigned employee id: ", newRequest.assignedEmpID);
 
         const employeeID = newRequest.assignedEmpID ? newRequest.assignedEmpID : userID;
-        console.log("employee id is: ", employeeID);
         const commonFields = {
             name: newRequest.name,
             priority: newRequest.priority,
@@ -214,7 +201,6 @@ const RequestDashboard: React.FC = () => {
 
         let endpoint = 'http://localhost:3001';
         let fullForm: Record<string, unknown> = {};
-        let method = 'POST';
 
         switch (newRequest.serviceRequestType) {
             case 'Equipment':
@@ -254,13 +240,9 @@ const RequestDashboard: React.FC = () => {
                 break;
         }
 
-        if (newRequest.requestID) {
-            fullForm = { ...fullForm, requestID: newRequest.requestID };
-            method = 'PUT';
-        }
-
+        console.log("full form: ", fullForm);
         const response = await fetch(endpoint, {
-            method: method,
+            method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
@@ -269,52 +251,42 @@ const RequestDashboard: React.FC = () => {
         console.log("response is: ", response);
 
         if (response.ok) {
-            const res = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`);
-            if (res.ok) {
-                const updated = await res.json();
-                setRequests(updated);
-                setFilteredRequests(updated);
+            const serviceRes = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`, {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' },
+            });
+            if (serviceRes.ok) {
+                const updatedRequests= await serviceRes.json();
+                setRequests(updatedRequests);
+                setFilteredRequests(updatedRequests);
             }
         }
 
-        setNewRequest({
-            name: '',
-            status: 'Unassigned',
-            priority: '',
-            location: '',
-            date: '',
-            serviceRequestType: '',
-            comments: '',
-            requesterID: '',
-            assignedEmpID: '',
-            
-            EquipmentRequest: { device: '', quantity: 0 },
-            InterpreterRequest: { language: '', commMode: '', customLanguage: '' },
-            TransportationRequest: { method: '', numPatients: 0 },
-            MaintenanceRequest: { equipment: '', lastFixed: '' },
-        });
+        setNewRequest(getDefaultRequest());
         setOpen(false);
     };
 
-    
-    /*Card functions*/
-    const deleteCard = (requestID: number): void => {
+    const deleteCard = (requestID: number) => {
         fetch('/api/deleteRequest', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ requestID }),
-        }).then(response => {
-            if (response.ok) {
-                setRequests(prev => prev.filter(r => r.requestID !== requestID));
-                setFilteredRequests(prev => prev.filter(r => r.requestID !== requestID));
-            }
-                console.log('Request deleted successfully');
-                setRequests(prev => prev.filter(req => req.requestID !== requestID));
-                setFilteredRequests(prev => prev.filter(req => req.requestID !== requestID));
+        })
+            .then(response => {
+                if (response.ok) {
+                    setRequests(prev => prev.filter(r => r.requestID !== requestID));
+                    setFilteredRequests(prev => prev.filter(r => r.requestID !== requestID));
+                    console.log('Request deleted successfully');
+                }
             })
             .catch((error) => {
                 console.error('Error deleting card:', error);
-        });
+            });
+    };
+
+    const editCard = (request: Request) => {
+        setNewRequest(request);
+        setOpen(true);
     };
 
     return (
@@ -322,7 +294,7 @@ const RequestDashboard: React.FC = () => {
             <HomePageHeader />
 
             <div className="flex items-center justify-between px-2">
-                <div className="flex gap-4 items-start relative">
+                <div className="flex gap-4 items-center">
                     <div className="relative">
                         <button
                             onClick={() => setFilterOpen(prev => !prev)}
@@ -338,61 +310,24 @@ const RequestDashboard: React.FC = () => {
                                     setFilteredRequests={setFilteredRequests}
                                     closeFilter={() => setFilterOpen(false)}
                                 />
-                    <RequestFilter
-                        requests={requests}
-                        filteredRequests={filteredRequests}
-                        setFilteredRequests={setFilteredRequests}
-                        closeFilter={function (): void {
-                            throw new Error('Function not implemented.');
-                        }}
-                    />
-                </div>
-                {/* Main Content */}
-                <div className="w-full ">
-                    <div className="rounded-md p-2 m-5 flex justify-between items-center mb-6 bg-[#6A9091]">
-                        <h1 className="pl-5 text-3xl font-semibold text-black">
-                            Request Dashboard
-                        </h1>
-                        <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-                            <DialogPrimitive.Trigger className="px-4 py-2 bg-black text-white rounded-md hover:bg-[#35408f] transition">
-                                Create New Request
-                            </DialogPrimitive.Trigger>
-                            <DialogPrimitive.Overlay className="fixed inset-0 bg-black/50" />
-                            <DialogPrimitive.Content className="h-full fixed inset-0 flex items-center justify-center">
-                                <RequestForm
-                                    newRequest={newRequest}
-                                    handleInputChange={handleInputChange}
-                                    handleSubmitForm={handleSubmitForm}
-                                    handleCloseForm={handleCloseForm}
-                                />
-                                <DialogPrimitive.Close />
-                            </DialogPrimitive.Content>
-                        </DialogPrimitive.Root>
-                    </div>
-                    <div className="m-5 h-4/7 bg-[#FFFFFF] rounded-md overflow-y-scroll">
-                        <div className="grid grid-cols-3 gap-6 p-5">
-                            {filteredRequests.map((request, index) => (
-                                <RequestCard
-                                    key={`${request?.requestID ?? 'req'}-${request?.name ?? index}`}
-                                    request={request}
-                                    deleteCard={deleteCard}
                             </div>
                         )}
                     </div>
 
-                    <button
-                        onClick={() => setViewMode('card')}
-                        className={`px-4 py-2 rounded-md ${viewMode === 'card' ? 'bg-[#6d9396] text-white' : 'bg-[#1D2D24] border text-white'}`}
-                    >
-                        Card View
-                    </button>
-
-                    <button
-                        onClick={() => setViewMode('table')}
-                        className={`px-4 py-2 rounded-md ${viewMode === 'table' ? 'bg-[#6d9396] text-white' : 'bg-[#1D2D24] border text-white'}`}
-                    >
-                        Table View
-                    </button>
+                    <div className="flex gap-2">
+                        <button
+                            onClick={() => setViewMode('card')}
+                            className={`px-4 py-2 rounded-md ${viewMode === 'card' ? 'bg-[#6d9396] text-white' : 'bg-[#1D2D24] text-white'}`}
+                        >
+                            Card View
+                        </button>
+                        <button
+                            onClick={() => setViewMode('table')}
+                            className={`px-4 py-2 rounded-md ${viewMode === 'table' ? 'bg-[#6d9396] text-white' : 'bg-[#1D2D24] text-white'}`}
+                        >
+                            Table View
+                        </button>
+                    </div>
                 </div>
 
                 <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
@@ -422,13 +357,17 @@ const RequestDashboard: React.FC = () => {
                                 key={`${request?.requestID ?? 'req'}-${index}`}
                                 request={request}
                                 deleteCard={deleteCard}
-                                    setOpen={setOpen}
-                                    setNewRequest={setNewRequest}
+                                setOpen={setOpen}
+                                setNewRequest={setNewRequest}
                             />
                         ))}
                     </div>
                 ) : (
-                    <RequestTable requests={filteredRequests} deleteCard={deleteCard} editCard={editCard} />
+                    <RequestTable
+                        requests={filteredRequests}
+                        deleteCard={deleteCard}
+                        editCard={editCard}
+                    />
                 )}
             </div>
         </div>

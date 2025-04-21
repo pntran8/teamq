@@ -28,7 +28,11 @@ const RequestForm: React.FC<RequestFormProps> = ({
     const [employees, setEmployees] = useState<Employee[]>([]);
 
     useEffect(() => {
-        setToday(new Date().toISOString().substring(0, 16))
+        const now = new Date();
+        const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+            .toISOString()
+            .slice(0, 16);
+        setToday(local);
 
         if (isAdmin) {
             const fetchEmployees = async () => {
@@ -60,7 +64,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                 name={name}
                 value={value}
                 onChange={handleInputChange}
-                className="w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white"
+                className={`w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                 required={required}
                 disabled={disabled}
             >
@@ -116,7 +120,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             id={"Schedule For Date"}
                             name="date"
                             value={newRequest.date ? new Date(newRequest.date).toISOString().slice(0, 16) : ''}
-                            min = {today}
                             onChange={handleInputChange}
                             className="w-full border-[2px] border-black p-2 mt-1 rounded-md bg-white"
                             required
@@ -152,7 +155,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                 name="assignedEmpID"
                                 value={newRequest.assignedEmpID}
                                 onChange={handleInputChange}
-                                className="w-full p-2 mt-1 border-[2px] border-black rounded-md"
+                                className="w-full border-[2px] border-black p-2 mt-1 rounded-md bg-white"
                                 required
                             >
                                 <option value="" disabled>
@@ -271,8 +274,8 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                 <input
                                     type="datetime-local"
                                     name="lastFixed"
-                                    value={newRequest.MaintenanceRequest?.lastFixed ? new Date(newRequest.MaintenanceRequest?.lastFixed).toISOString().slice(0, 16) : ''}
-                                    max={today}
+                                    value={newRequest.MaintenanceRequest?.lastFixed.toLocaleString() ? new Date(newRequest.MaintenanceRequest?.lastFixed).toLocaleString().slice(0, 16) : ''}
+                                    max={newRequest.MaintenanceRequest?.lastFixed}
                                     onChange={handleInputChange}
                                     className="w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white"
                                     required
@@ -280,7 +283,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             </div>
                             <script>
                                 const datetimeLocalInput = document.getElementById('date') as HTMLInputElement;
-                                const maxDate = new Date().toISOString().slice(0, 16);
+                                const maxDate = new Date().toLocaleString().slice(0, 16);
                                 datetimeLocalInput.max = maxDate;
                             </script>
                             <div className="text-xs">Developers: Mike & Robbie</div>
@@ -304,7 +307,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
                 <div className="mt-6 flex justify-between">
 
                     {/* Submit and Cancel Buttons */}
-                    <div className="md:col-span-2 flex justify-between">
                         <button
                             type="submit"
                         className="mt-2 bg-[#1D2D24] hover:bg-[#213C2D] text-white p-2 rounded-md transition "
@@ -314,12 +316,11 @@ const RequestForm: React.FC<RequestFormProps> = ({
 
                         <button
                             type="button"
-                            className="bg-[#CB8A8B] hover:bg-[#BE6D6F] text-white p-2 rounded-md transition"
+                            className="mt-2 bg-[#e87b80] hover:bg-[#BE6D6F] text-white p-2 rounded-md transition"
                             onClick={handleCloseForm}
                         >
                             Cancel
                         </button>
-                    </div>
                 </div>
             </form>
         </div>

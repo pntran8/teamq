@@ -44,7 +44,7 @@ const RequestTable: React.FC<RequestTableProps> = ({ requests, deleteCard, editC
                                     case 'Transportation':
                                         return `${req.TransportationRequest?.method} (${req.TransportationRequest?.numPatients})`;
                                     case 'Maintenance':
-                                        return `${req.MaintenanceRequest?.equipment} (Fixed: ${req.MaintenanceRequest?.lastFixed})`;
+                                        return `${req.MaintenanceRequest?.equipment} (Fixed: ${new Date(req.MaintenanceRequest?.lastFixed).toLocaleString()})`;
                                     default:
                                         return '';
                                 }
@@ -59,7 +59,7 @@ const RequestTable: React.FC<RequestTableProps> = ({ requests, deleteCard, editC
                                 Edit
                             </Button>
                             <Button
-                                className="flex items-center gap-1 bg-[#CB8A8B] text-white hover:bg-[#BE6D6F]"
+                                className="flex items-center gap-1 bg-[#E97982] text-white hover:bg-[#BE6D6F]"
                                 onClick={() => deleteCard(req.requestID!)}
                             >
                                 <Trash2 size={14} />

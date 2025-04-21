@@ -6,10 +6,11 @@ import { Pencil, Trash2 } from 'lucide-react';
 interface RequestCardProps {
     request: Request;
     deleteCard: (id: number) => void;
-    editCard: (request: Request) => void;
+    setOpen: (open: boolean) => void;
+    setNewRequest: (request: Request) => void;
 }
 
-const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard, editCard }) => {
+const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard, setOpen, setNewRequest }) => {
     const CommonFields = (
         <>
             <h3 className="text-xl font-semibold text-black">{request.name}</h3>
@@ -22,10 +23,15 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard, editCard
         </>
     );
 
+    function editCard() {
+        setNewRequest(request);
+        setOpen(true);
+    }
+
     const ActionButtons = (
         <div className="flex gap-2 mt-4">
             <Button
-                className="flex items-center gap-1 bg-[#CB8A8B] text-white hover:bg-[#BE6D6F]"
+                className="flex items-center gap-1 bg-[#E97982] text-white hover:bg-[#BE6D6F]"
                 onClick={() => deleteCard(request.requestID!)}
             >
                 <Trash2 size={16} />
@@ -33,7 +39,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard, editCard
             </Button>
             <Button
                 className="flex items-center gap-1 bg-[#35408f] text-white hover:bg-[#2a326e]"
-                onClick={() => editCard(request)}
+                onClick={editCard}
             >
                 <Pencil size={16} />
                 Edit

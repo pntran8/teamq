@@ -141,7 +141,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
                     <button
                         type="button"
                         onClick={clearFilters}
-                        className="bg-[#CB8A8B] hover:bg-[#BE6D6F] text-white px-4 py-2 rounded-md transition text-sm"
+                        className="bg-[#e87b80] hover:bg-[#BE6D6F] text-white px-4 py-2 rounded-md transition text-sm"
                     >
                         Clear Filters
                     </button>
