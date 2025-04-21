@@ -280,14 +280,14 @@ const RequestDashboard: React.FC = () => {
 
                     <button
                         onClick={() => setViewMode('card')}
-                        className={`px-4 py-2 rounded-md ${viewMode === 'card' ? 'bg-[#1D2D24] text-white' : 'bg-white border'}`}
+                        className={`px-4 py-2 rounded-md ${viewMode === 'card' ? 'bg-[#6d9396] text-white' : 'bg-[#1D2D24] border text-white'}`}
                     >
                         Card View
                     </button>
 
                     <button
                         onClick={() => setViewMode('table')}
-                        className={`px-4 py-2 rounded-md ${viewMode === 'table' ? 'bg-[#1D2D24] text-white' : 'bg-white border'}`}
+                        className={`px-4 py-2 rounded-md ${viewMode === 'table' ? 'bg-[#6d9396] text-white' : 'bg-[#1D2D24] border text-white'}`}
                     >
                         Table View
                     </button>
@@ -297,8 +297,8 @@ const RequestDashboard: React.FC = () => {
                     <DialogPrimitive.Trigger className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition">
                         Create New Request
                     </DialogPrimitive.Trigger>
-                    <DialogPrimitive.Overlay className="fixed inset-0 bg-black/50" />
-                    <DialogPrimitive.Content className="fixed inset-0 flex items-center justify-center">
+                    <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
+                    <DialogPrimitive.Content className="fixed z-50 inset-0 flex items-center justify-center p-4">
                         <RequestForm
                             newRequest={newRequest}
                             handleInputChange={handleInputChange}

@@ -11,18 +11,18 @@ interface RequestTableProps {
 
 const RequestTable: React.FC<RequestTableProps> = ({ requests, deleteCard, editCard }) => {
     return (
-        <div className="overflow-x-auto px-4 pb-4">
-            <table className="min-w-full bg-white border border-gray-300 text-sm rounded-lg overflow-hidden">
-                <thead className="bg-[#1D2D24] text-white">
+        <div className="">
+            <table className="min-w-full bg-white border border-gray-300 text-sm border-separate border-spacing-0">
+                <thead className="sticky top-0 bg-[#1D2D24] text-white z-10 isolate">
                 <tr>
-                    <th className="px-4 py-2 text-left">Name</th>
-                    <th className="px-4 py-2 text-left">Date</th>
-                    <th className="px-4 py-2 text-left">Location</th>
-                    <th className="px-4 py-2 text-left">Type</th>
-                    <th className="px-4 py-2 text-left">Status</th>
-                    <th className="px-4 py-2 text-left">Priority</th>
-                    <th className="px-4 py-2 text-left">Details</th>
-                    <th className="px-4 py-2 text-left">Actions</th>
+                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Name</th>
+                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Date</th>
+                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Location</th>
+                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Type</th>
+                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Status</th>
+                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Priority</th>
+                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Details</th>
+                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Actions</th>
                 </tr>
                 </thead>
                 <tbody>
