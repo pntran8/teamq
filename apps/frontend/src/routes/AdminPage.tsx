@@ -97,7 +97,7 @@ const AdminPage: React.FC = () => {
             <HomePageHeader />
 
             <main className="flex-1 flex items-center justify-center px-6 py-12">
-                <div className="bg-[#1c3b32] text-white p-10 rounded-2xl shadow-xl w-full max-w-5xl">
+                <div className="bg-[#467073] text-white p-10 rounded-2xl shadow-xl w-full max-w-5xl">
                     <h1 className="text-4xl font-bold mb-3">Welcome Admin</h1>
                     <p className="mb-6 text-lg">Manage your CSV files in this page.</p>
 
