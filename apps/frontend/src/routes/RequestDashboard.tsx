@@ -6,7 +6,7 @@ import RequestTable from '../components/RequestTable';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { UserID } from '../components/UserID';
 import { useAdminState } from '../components/IsAdmin';
-import HomePageHeader from '../components/home-page-header';
+import HomePageHeader from '../components/contact_us_heading.tsx';
 
 export type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | '';
 
@@ -290,8 +290,7 @@ const RequestDashboard: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#D2DDD8] p-4 flex flex-col gap-4 relative">
-            <HomePageHeader />
+        <div className="min-h-screen p-0  bg-[#D2DDD8] flex flex-col gap-6">            <HomePageHeader />
 
             <div className="flex items-center justify-between px-2">
                 <div className="flex gap-4 items-center">
