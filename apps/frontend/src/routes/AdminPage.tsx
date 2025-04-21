@@ -97,23 +97,23 @@ const AdminPage: React.FC = () => {
             <HomePageHeader />
 
             <main className="flex-1 flex items-center justify-center px-6 py-12">
-                <div className="bg-[#467073] text-white p-10 rounded-2xl shadow-xl w-full max-w-5xl">
-                    <h1 className="text-4xl font-bold mb-3">Welcome Admin</h1>
-                    <p className="mb-6 text-lg">Manage your CSV files in this page.</p>
+                <div className="gap-30 flex flex-inline bg-[#467073] text-white p-10 rounded-2xl shadow-xl w-full max-w-5xl">
 
-                    <input
-                        id="csv-upload"
-                        type="file"
-                        accept=".csv"
-                        onChange={(e) => {
-                            if (e.target.files?.[0]) {
-                                handleFile(e.target.files[0]);
-                            }
-                        }}
-                        className="hidden"
-                    />
+                    <div className="flex p-10 flex-col w-1/2 items-center">
+                        <h1 className="text-4xl font-bold mb-3">Welcome Admin</h1>
+                        <p className="mb-15 text-lg">Manage your CSV files in this page.</p>
 
-                    <div className="flex flex-col lg:flex-row gap-10 h-full">
+                        <input
+                            id="csv-upload"
+                            type="file"
+                            accept=".csv"
+                            onChange={(e) => {
+                                if (e.target.files?.[0]) {
+                                    handleFile(e.target.files[0]);
+                                }
+                            }}
+                            className="hidden"
+                        />
                         {/* Buttons Section */}
                         <div className="flex flex-col gap-4 w-full max-w-sm">
                             <button
@@ -140,30 +140,31 @@ const AdminPage: React.FC = () => {
                             {successMessage && (
                                 <p className="mt-4 text-green-400 font-semibold">{successMessage}</p>
                             )}
-                        </div>
 
-                        {/* Dropzone Section - Fully Centered */}
-                        <div className="flex w-full h-full justify-center items-center">
-                            <div
-                                {...getRootProps()}
-                                className={`bg-white text-gray-700 p-10 rounded-xl w-full max-w-md min-h-[320px] flex flex-col justify-center items-center border-4 border-dashed transition ${
-                                    isDragActive ? 'border-green-400' : 'border-gray-400'
-                                }`}
-                            >
-                                <input {...getInputProps()} />
-                                <div className="flex flex-col items-center">
-                                    <div className="p-6 border-2 border-dashed border-gray-300 rounded-xl">
-                                        <FiDownload size={72} />
-                                    </div>
-                                    <p className="mt-6 text-center text-base">
-                                        {isDragActive
-                                            ? "Drop the CSV file here..."
-                                            : "Drag & drop a CSV file here, or click Import CSV"}
-                                    </p>
-                                    {fileName && (
-                                        <p className="text-sm mt-2 text-gray-700">Selected: {fileName}</p>
-                                    )}
+                        </div>
+                    </div>
+
+                    {/* Dropzone Section - Fully Centered */}
+                    <div className="flex w-1/2 min-h-full justify-center items-center ">
+                        <div
+                            {...getRootProps()}
+                            className={`bg-white text-gray-700 p-10 rounded-xl w-full max-w-md min-h-full flex flex-col justify-center items-center border-4 border-dashed transition ${
+                                isDragActive ? 'border-green-400' : 'border-gray-400'
+                            }`}
+                        >
+                            <input {...getInputProps()} />
+                            <div className="flex flex-col items-center ">
+                                <div className="p-6 border-2 border-dashed border-gray-300 rounded-xl">
+                                    <FiDownload size={72} />
                                 </div>
+                                <p className="mt-6 text-center text-base">
+                                    {isDragActive
+                                        ? "Drop the CSV file here..."
+                                        : "Drag & drop a CSV file here, or click Import CSV"}
+                                </p>
+                                {fileName && (
+                                    <p className="text-sm mt-2 text-gray-700">Selected: {fileName}</p>
+                                )}
                             </div>
                         </div>
                     </div>
