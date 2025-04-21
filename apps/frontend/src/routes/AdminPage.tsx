@@ -118,14 +118,14 @@ const AdminPage: React.FC = () => {
                         <div className="flex flex-col gap-4 w-full max-w-sm">
                             <button
                                 onClick={() => document.getElementById('csv-upload')?.click()}
-                                className="flex items-center justify-center gap-2 bg-[#8cc2c3] text-[#0b2e2e] font-semibold py-3 px-4 rounded-md hover:bg-[#71a7a8] transition"
+                                className="flex items-center justify-center gap-2 bg-[#8cc2c3] text-[#0b2e2e] font-semibold py-3 px-4 rounded-md hover:bg-[#E1C16E] transition"
                             >
                                 Import CSV <FiDownload size={18} />
                             </button>
 
                             <button
                                 onClick={handleExport}
-                                className="flex items-center justify-center gap-2 bg-[#888888] text-white font-semibold py-3 px-4 rounded-md hover:bg-[#666666] transition"
+                                className="flex items-center justify-center gap-2 bg-[#8cc2c3] text-[#0b2e2e] font-semibold py-3 px-4 rounded-md hover:bg-[#E1C16E] transition"
                             >
                                 Export CSV <FiUpload size={18} />
                             </button>
