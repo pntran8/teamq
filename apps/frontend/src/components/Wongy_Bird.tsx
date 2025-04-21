@@ -67,19 +67,22 @@ export default function WongyBird() {
         const pipePng = '/wongybird/pipe.png'
         const restartPng = '/wongybird/wongy_restart.png';
 
-        const loadImage = (url: string) => new Promise<HTMLImageElement>((resolve, reject) => {
-            const img = new Image();
-            img.onload = () => resolve(img);
-            img.onerror = reject;
-            img.src = url;
-        });
+        const loadImage = (src: string) => {
+            return new Promise<HTMLImageElement>((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = src;
+            });
+        };
 
-        const loadAudio = (url: string) => new Promise<HTMLAudioElement>((resolve, reject) => {
-            const audio = new Audio(url);
-            audio.oncanplaythrough = () => resolve(audio);
-            audio.onerror = reject;
-            audio.src = url;
-        });
+        const loadAudio = (src: string) => {
+            return new Promise<HTMLAudioElement>((resolve, reject) => {
+                const audio = new Audio(src);
+                audio.oncanplaythrough = () => resolve(audio);
+                audio.onerror = reject;
+            });
+        };
 
         // sound effects
         Promise.all([
@@ -132,7 +135,10 @@ export default function WongyBird() {
         setGameStarted(true);
     }, []);
 
-    const isColliding = (rect1: any, rect2: any) => {
+    const isColliding = (
+        rect1: { x: number; y: number; width: number; height: number },
+        rect2: { x: number; y: number; width: number; height: number }
+    ) => {
         return (
             rect1.x < rect2.x + rect2.width &&
             rect1.x + rect1.width > rect2.x &&
@@ -144,16 +150,18 @@ export default function WongyBird() {
     useEffect(() => {
         const handleKeyPress = (e: KeyboardEvent) => {
             if (e.code === 'Space') {
-                if (!gameStarted) {
-                    setGameStarted(true)
-                } else if (!gameOver) {
-                    jump()
+                if (gameOver) {
+                    restartGame();
+                } else if (!gameStarted) {
+                    setGameStarted(true);
+                } else {
+                    jump();
                 }
             }
         }
         window.addEventListener('keydown', handleKeyPress)
         return () => window.removeEventListener('keydown', handleKeyPress)
-    }, [jump, gameStarted, gameOver])
+    }, [jump, gameStarted, gameOver, restartGame])
 
     useEffect(() => {
         if (!assetsLoaded) return
