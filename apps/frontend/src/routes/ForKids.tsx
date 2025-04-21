@@ -32,7 +32,7 @@ const ForKids: React.FC = () => {
       </div>
 
       {showWongyBird && (
-        <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50">
+        <div className="fixed inset-0 bg-white bg-opacity-60 flex justify-center items-center z-50">
           <div className="bg-white rounded-xl shadow-md px-4 pt-0 pb-9 w-[90vw] h-[90vh] max-w-4xl flex flex-col items-center justify-center relative overflow-hidden">
               {/* exit button */}
               <button

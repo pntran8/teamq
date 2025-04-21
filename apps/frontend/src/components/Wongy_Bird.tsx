@@ -34,6 +34,7 @@ export default function WongyBird() {
     const gameOverImage = useRef<HTMLImageElement | null>(null)
     const starterImage = useRef<HTMLImageElement | null>(null)
     const pipeImage = useRef<HTMLImageElement | null>(null)
+    const restartImage = useRef<HTMLImageElement | null>(null);
     const [assetsLoaded, setAssetsLoaded] = useState(false)
 
     // audio refs
@@ -64,6 +65,7 @@ export default function WongyBird() {
         const gameOverPng = '/wongybird/gameover.png'
         const startPng = '/wongybird/wongy_start.png'
         const pipePng = '/wongybird/pipe.png'
+        const restartPng = '/wongybird/wongy_restart.png';
 
         const loadImage = (url: string) => new Promise<HTMLImageElement>((resolve, reject) => {
             const img = new Image();
@@ -87,6 +89,7 @@ export default function WongyBird() {
             loadImage(gameOverPng),
             loadImage(startPng),
             loadImage(pipePng),
+            loadImage(restartPng),
             loadAudio('/wongybird/wongy_point.wav'),
             loadAudio('/wongybird/wongy_hit.wav'),
             loadAudio('/wongybird/wongy_flap.wav')
@@ -97,9 +100,10 @@ export default function WongyBird() {
             gameOverImage.current = loadedAssets[14] as HTMLImageElement
             starterImage.current = loadedAssets[15] as HTMLImageElement
             pipeImage.current = loadedAssets[16] as HTMLImageElement
-            pointSound.current = loadedAssets[17] as HTMLAudioElement
-            hitSound.current = loadedAssets[18] as HTMLAudioElement
-            wingSound.current = loadedAssets[19] as HTMLAudioElement
+            restartImage.current = loadedAssets[17] as HTMLImageElement;
+            pointSound.current = loadedAssets[18] as HTMLAudioElement
+            hitSound.current = loadedAssets[19] as HTMLAudioElement
+            wingSound.current = loadedAssets[20] as HTMLAudioElement
             setAssetsLoaded(true)
         })
     }, [])
@@ -274,12 +278,13 @@ export default function WongyBird() {
                     ctx.drawImage(gameOverImage.current, gameOverX, gameOverY, gameOverWidth, gameOverHeight)
 
                     // restart button
-                    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)'
-                    const buttonY = canvas.height / 2 + 160;
-                    ctx.fillRect(canvas.width / 2 - 50, buttonY, 100, 40)
-                    ctx.fillStyle = 'white'
-                    ctx.font = '20px Georgia, sans-serif'
-                    ctx.fillText('RESTART', canvas.width / 2 - 45, buttonY + 25)
+                    if (restartImage.current) {
+                        const restartWidth = 250;
+                        const restartHeight = 250;
+                        const restartX = (canvas.width - restartWidth) / 2;
+                        const restartY = canvas.height / 2   + 100;
+                        ctx.drawImage(restartImage.current, restartX, restartY, restartWidth, restartHeight);
+                    }
                 }
             }
         }, 1000 / 60) // 60 fps
@@ -297,11 +302,13 @@ export default function WongyBird() {
 
         if (gameOver) {
             // check if click is within restart button area
+            const restartX = (canvas.width - 440) / 2;
+            const restartY = canvas.height / 2 + 100;
             if (
-                x >= canvas.width / 2 - 50 &&
-                x <= canvas.width / 2 + 50 &&
-                y >= canvas.height / 2 + 160 &&
-                y <= canvas.height / 2 + 200
+                x >= restartX &&
+                x <= restartX + 250 &&
+                y >= restartY &&
+                y <= restartY + 250
             ) {
                 restartGame()
             }
