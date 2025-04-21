@@ -25,7 +25,7 @@ const HomePageHeader = () => {
             </Link>
 
             {/* Nav buttons in the center */}
-            <div className="flex justify-center items-center gap-40 text-white text-l font-poppins">
+            <div className="flex justify-center items-center gap-25 text-white text-l font-poppins">
                 <ButtonBannerButton href="/directory" text={<><FiMapPin className="inline mr-2" />Directory</>} />
                 <ButtonBannerButton href="/ContactUs" text={<><FiPhone className="inline mr-2" />Contact Us</>} />
                 {isAuthenticated &&  <ButtonBannerButton href="/dashboard" text={<><FiCalendar className="inline mr-2" />Requests</>} /> }

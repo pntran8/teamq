@@ -58,7 +58,7 @@ const HomePage = () => {
                 <div className="absolute inset-0 z-0">
                     <div className="relative w-full h-full rounded-xl overflow-hidden">
                         <GoogleMap3D />
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#406464]/95 via-white/70 to-transparent z-10 pointer-events-none rounded-xl" />
+                        <div className="absolute inset-0 bg-linear-100 from-[#406464]/95 via-[#9BB8B9]/90 to-transparent z-10 pointer-events-none rounded-xl" />
                     </div>
                 </div>
 
@@ -70,7 +70,7 @@ const HomePage = () => {
                         Hospital Home Page
                     </h1>
                     <p className="text-white text-md font-istok-web px-30 w-full mt-10 animate-fade-in">
-                        Lost? Click here
+                        <strong>Lost? Click here</strong>
                     </p>
                     <button
                         className="mx-15 mt-1 flex items-center bg-[#121E14] text-white text-lg font-istok-web py-1 px-8 rounded-full shadow hover:bg-[#6A9091] transition animate-slide-in-left"
