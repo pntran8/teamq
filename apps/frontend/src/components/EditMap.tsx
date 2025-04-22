@@ -105,10 +105,14 @@ const EditMap: React.FC = () => {
     useEffect(() => {
         if (!RotatedOverlay || !boundsP20 || !boundsP22F3 || !boundsP22F4 || !boundsC1) return;
 
-        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
+        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95);
+        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5);
+        /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
-        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);*/
 
         floorPlanOverlaysRef.current = [
             overlayP20Ref.current,
@@ -347,8 +351,17 @@ const EditMap: React.FC = () => {
         mapRef.current = null;
     }, [clearFloorPlanOverlays]);
 
+    const pathPolylineRef = useRef<google.maps.Polyline[]>([]);
+    const clearPathPolyline = useCallback(() => {
+        pathPolylineRef.current.forEach(polyline => {
+            polyline.setMap(null);
+        });
+        pathPolylineRef.current = [];
+    }, []);
+
     const fetchNodes = useCallback(async (floor: number, building: string) => {
         setLoadingNodes(true);
+        clearPathPolyline();
         setNodes([]);
         console.log("nodes after clearing it in fetchnode: ", nodes);
         console.log("floor: ", floor);
@@ -374,6 +387,31 @@ const EditMap: React.FC = () => {
 
             //console.log("new map nodes are: ", newMapNodes);
             setNodes(newMapNodes);
+
+            // for each node in the new map nodes, draw the connections
+            // code taken from directing map...
+            newMapNodes.forEach(node => {
+                node.connections.forEach(connectionName => {
+                    const connectedNode = newMapNodes.find(n => n.name === connectionName);
+                    if (connectedNode) {
+                        const coords = [
+                            { lat: node.lat, lng: node.lng },
+                            { lat: connectedNode.lat, lng: connectedNode.lng }
+                        ];
+
+                        const connectionLine = new google.maps.Polyline({
+                            path: coords,
+                            geodesic: true,
+                            strokeColor: "#ff0000",
+                            strokeOpacity: 0.7,
+                            strokeWeight: 4
+                        });
+                        pathPolylineRef.current.push(connectionLine);
+                        connectionLine.setMap(mapRef.current);
+                    }
+                });
+            });
+
         } catch (e) {
             console.error('Failed to fetch nodes', e);
         } finally {
@@ -615,7 +653,7 @@ const EditMap: React.FC = () => {
                 <div className="absolute top-0 left-0 h-full z-20 flex items-start">
                     <div className="w-64 max-h-full overflow-y-auto bg-white/95 backdrop-blur-md shadow-lg flex flex-col items-center p-4 gap-4 pointer-events-auto">
                         <div className="w-full mt-2 space-y-1 border-t pt-2">
-                            <p className="text-sm font-medium text-gray-600 px-2">22 Patriot Pl Floors:</p>
+                            <p className="text-sm font-medium text-gray-600 px-2">Patriot Pl Floors:</p>
                             <div className="flex justify-around gap-1">
                                 <button
                                     onClick={() => handleFloorClick("F1")}

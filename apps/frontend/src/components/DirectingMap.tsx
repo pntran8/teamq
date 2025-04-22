@@ -83,10 +83,14 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const overlayC1Ref = useRef<RotatedOverlay | null>(null);
 
     useEffect(() => {
-        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
+        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95);
+        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5);
+        /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
-        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);*/
 
         return () => {
             overlayP20Ref.current?.setMap(null);
@@ -221,7 +225,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         });
 
         try {
-            const rawResponse = await fetch('/api/mapping', {
+            const rawResponse = await fetch('http://localhost:3001/api/mapping', {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
@@ -761,22 +765,37 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     function handleTtsToggle(directions: string[]) {
         if (!('speechSynthesis' in window)) return;
+
         if (ttsPlaying === null) {
-            const plainText = directions.map(instr => instr.replace(/<[^>]+>/g, '')).join('. ');
-            const utterance = new window.SpeechSynthesisUtterance(plainText);
-            utterance.onend = () => setTtsPlaying(null);
-            utterance.onpause = () => setTtsPlaying(false);
-            utterance.onresume = () => setTtsPlaying(true);
-            utterance.onerror = () => setTtsPlaying(null);
-            window.speechSynthesis.speak(utterance);
+            let index = 0;
+
+            const speakNext = () => {
+                if (index >= directions.length) {
+                    setTtsPlaying(null);
+                    return;
+                }
+
+                const plainText = directions[index].replace(/<[^>]+>/g, '');
+                const utterance = new window.SpeechSynthesisUtterance(plainText);
+                utterance.onend = () => {
+                    index++;
+                    setTimeout(speakNext, 200); // pause for 2 seconds (i think)
+                };
+                utterance.onerror = () => setTtsPlaying(null);
+
+                window.speechSynthesis.speak(utterance);
+            };
+
             setTtsPlaying(true);
+            speakNext();
         } else if (ttsPlaying === true) {
             pauseTTS();
         } else if (ttsPlaying === false) {
             resumeTTS();
         }
     }
-    
+
+
     // for testing for now. PLEASE CHANGE LATER. THis looks ass
     const PlayIcon = () => (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -872,7 +891,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 
                 {/*this is for the side bar */}
-                <div className="z-20 flex items-start p-4 sm:p-6">
+                <div className="z-20 flex items-start left-0">
                     {isSidebarOpen && (
                         <div className="w-80 max-h-[calc(100vh-100px)] overflow-y-auto rounded-2xl shadow-xl bg-[#FBF8F3] backdrop-blur-md p-4 sm:p-6 flex flex-col gap-4 pointer-events-auto">
                             {/* Mode toggle */}
@@ -902,38 +921,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                     onAddressChange={handleOriginAddressChange}
                                 />
                             </div>
-
-                            {/*
-                            <div className="w-full border-t border-gray-300 pt-4">
-                                <p className="text-sm font-semibold text-gray-700 mb-1">22 Patriot Pl Floors:</p>
-                                <div className="flex justify-between gap-2">
-                                    {["F1", "F3", "F4"].map(floor => (
-                                        <button
-                                            key={floor}
-                                            onClick={() => handleFloorClick(floor)}
-                                            className={`flex-1 px-3 py-1 rounded border text-sm font-medium  
-                                            ${selectedFloor === floor 
-                                                ? 'bg-[#9EC3C0] text-gray border-[#669295]'
-                                                : 'bg-[#D0E2E6] hover:bg-[#FFFFFF] text-green-800 border-[#6A9091]'}`}
-                                        >
-                                            Floor {floor.slice(1)}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="w-full border-t border-gray-300 pt-4">
-                                <p className="text-sm font-semibold text-gray-700 mb-1">Chestnut Hill Floors:</p>
-                                <button
-                                    onClick={() => handleFloorClick("C1")}
-                                    className={`w-full px-3 py-1 rounded border text-sm ${selectedFloor === 'C1' 
-                                        ? 'bg-[#9EC3C0] text-gray border-[#669295]'
-                                        : 'bg-[#D0E2E6] hover:bg-[#FFFFFF] text-green-800 border-[#6A9091]'}`}
-                                >
-                                    Floor 1
-                                </button>
-                            </div>
-                            */}
 
                             {/* Department / Locations */}
                             <div className="w-full pt-4 space-y-2">
