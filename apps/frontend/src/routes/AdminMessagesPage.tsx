@@ -1,22 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '../components/ui/Button';
 import HomePageHeader from '../components/contact_us_heading.tsx';
 import HomePageFooter from '../components/home-page-footer';
 
 type Message = {
     id: number;
-    sender: string;
-    body: string;
+    name: string;
+    comment: string;
 };
-
-const mockMessages: Message[] = [
-    { id: 1, sender: 'John Doe', body: 'Great job on the site!' },
-    { id: 2, sender: 'Jane Smith', body: 'I cannot log in to my profile.' },
-    { id: 3, sender: 'Carlos Mendez', body: 'Would love a dark mode feature!' },
-];
 
 const AdminMessagesPage: React.FC = () => {
     const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
+    const [messages, setMessages] = useState<Message[]>([]);
+
+    useEffect(() => {
+        const fetchMessages = async () => {
+            try {
+                const res = await fetch('/api/messages');
+                if (res.ok)
+                {
+                    const data = await res.json();
+                    setMessages(data);
+                }
+            } catch (error) {
+                console.error('Error getting messages:', error);
+            }
+        };
+
+        fetchMessages();
+    }, []);
 
     return (
         <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#b7d6dd] to-[#e0ecec]">
@@ -43,10 +55,10 @@ const AdminMessagesPage: React.FC = () => {
 
                 {viewMode === 'card' ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {mockMessages.map((msg) => (
+                        {messages.map((msg) => (
                             <div key={msg.id} className="bg-white p-4 rounded-lg shadow border">
-                                <p className="text-sm text-gray-700 mb-1">From: {msg.sender}</p>
-                                <p className="text-gray-800">{msg.body}</p>
+                                <p className="text-sm text-gray-700 mb-1">From: {msg.name}</p>
+                                <p className="text-gray-800">{msg.comment}</p>
                             </div>
                         ))}
                     </div>
@@ -55,15 +67,15 @@ const AdminMessagesPage: React.FC = () => {
                         <table className="min-w-full bg-white rounded-lg overflow-hidden shadow text-sm">
                             <thead className="bg-[#1D2D24] text-white">
                             <tr>
-                                <th className="px-4 py-2 text-left">Sender</th>
+                                <th className="px-4 py-2 text-left">Name</th>
                                 <th className="px-4 py-2 text-left">Message</th>
                             </tr>
                             </thead>
                             <tbody>
-                            {mockMessages.map((msg) => (
+                            {messages.map((msg) => (
                                 <tr key={msg.id} className="border-t hover:bg-gray-50">
-                                    <td className="px-4 py-2">{msg.sender}</td>
-                                    <td className="px-4 py-2">{msg.body}</td>
+                                    <td className="px-4 py-2">{msg.name}</td>
+                                    <td className="px-4 py-2">{msg.comment}</td>
                                 </tr>
                             ))}
                             </tbody>

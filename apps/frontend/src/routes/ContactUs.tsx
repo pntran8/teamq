@@ -46,7 +46,7 @@ const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
                                 Contact Us
                             </Typography>
                             <Typography variant="paragraph"
-                                        className="max-w-xl pt-4 font-poppins text-[F8F9FB]">
+                                        className="max-w-xl pt-4 font-poppins text-[#F8F9FB]">
                                 Need an expert? Find us through the below information.
                                 <br />
                                 We will be in touch shortly.
