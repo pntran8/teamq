@@ -404,7 +404,8 @@ const EditMap: React.FC = () => {
                             geodesic: true,
                             strokeColor: "#ff0000",
                             strokeOpacity: 0.7,
-                            strokeWeight: 4
+                            strokeWeight: 4,
+                            zIndex: 0
                         });
                         pathPolylineRef.current.push(connectionLine);
                         connectionLine.setMap(mapRef.current);
@@ -547,8 +548,9 @@ const EditMap: React.FC = () => {
                             strokeColor: selectedNode?.name === node.name ? '#FF0000' : '#0000FF',
                             strokeWeight: 2,
                             fillColor: selectedNode?.name === node.name ? '#FFAAAA' : '#AAAAFF',
-                            fillOpacity: 0.7,
+                            fillOpacity: 1,
                             clickable: true,
+                            zIndex: 1
                         }}
                         onClick={() => handleNodeClick(node)}
                         onLoad={(circle: google.maps.Circle) => {
