@@ -53,6 +53,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const isAdmin = useAdminState();
     const [indoorAlgorithm, setIndoorAlgorithm] = useState<'BFS' | 'DFS'>('BFS');
     const [showSettings, setShowSettings] = useState(false);
+    const [showDirectionsSidebar, setShowDirectionsSidebar] = useState(true);
+    const [ttsPlaying, setTtsPlaying] = useState<null | boolean>(null);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -714,6 +716,96 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         setShowSettings(false);
     };
 
+    function getTextDirections(directionsResponse: google.maps.DirectionsResult | null): string[] {
+        if (!directionsResponse || !directionsResponse.routes.length) return [];
+        const steps = directionsResponse.routes[0].legs[0]?.steps || [];
+        return steps.map(step => step.instructions);
+    }
+
+    function speakDirections(directions: string[]) {
+        if (!('speechSynthesis' in window)) return;
+        const plainText = directions.map(instr => instr.replace(/<[^>]+>/g, '')).join('. ');
+        const utterance = new window.SpeechSynthesisUtterance(plainText);
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // for testing for now. PLEASE CHANGE LATER. THis looks ass
+    const SpeakerIcon = () => (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="9" width="4" height="6" rx="1" fill="#669295"/>
+            <path d="M7 9L13 5V19L7 15V9Z" fill="#9EC3C0"/>
+            <path d="M16 8C17.6569 9.65685 17.6569 12.3431 16 14" stroke="#669295" strokeWidth="2" strokeLinecap="round"/>
+            <path d="M18.5 5.5C21.5376 8.53757 21.5376 13.4624 18.5 16.5" stroke="#669295" strokeWidth="2" strokeLinecap="round"/>
+        </svg>
+    );
+
+    function pauseTTS() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.pause();
+            setTtsPlaying(false);
+        }
+    }
+
+    function stopTTS() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            setTtsPlaying(null);
+        }
+    }
+
+    function resumeTTS() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.resume();
+            setTtsPlaying(true);
+        }
+    }
+
+    function handleTtsToggle(directions: string[]) {
+        if (!('speechSynthesis' in window)) return;
+        if (ttsPlaying === null) {
+            const plainText = directions.map(instr => instr.replace(/<[^>]+>/g, '')).join('. ');
+            const utterance = new window.SpeechSynthesisUtterance(plainText);
+            utterance.onend = () => setTtsPlaying(null);
+            utterance.onpause = () => setTtsPlaying(false);
+            utterance.onresume = () => setTtsPlaying(true);
+            utterance.onerror = () => setTtsPlaying(null);
+            window.speechSynthesis.speak(utterance);
+            setTtsPlaying(true);
+        } else if (ttsPlaying === true) {
+            pauseTTS();
+        } else if (ttsPlaying === false) {
+            resumeTTS();
+        }
+    }
+    
+    // for testing for now. PLEASE CHANGE LATER. THis looks ass
+    const PlayIcon = () => (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="6,4 20,12 6,20" fill="#669295" />
+        </svg>
+    );
+
+    // for testing for now. PLEASE CHANGE LATER. THis looks ass
+    const PauseIcon = () => (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="5" width="4" height="14" rx="1" fill="#669295"/>
+            <rect x="14" y="5" width="4" height="14" rx="1" fill="#669295"/>
+        </svg>
+    );
+
+    useEffect(() => {
+        if (directionsResponse && startPoint && destination) {
+            setShowDirectionsSidebar(true);
+            setTtsPlaying(null);
+        }
+    }, [directionsResponse, startPoint, destination]);
+
+    useEffect(() => {
+        if (!showDirectionsSidebar) {
+            stopTTS();
+        }
+    }, [showDirectionsSidebar]);
+
     // the actual html of this freaking long file
     return (
         <div className="w-screen h-screen overflow-hidden relative">
@@ -1000,6 +1092,52 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                         return null; 
                     })()}
                 </React.Fragment>
+
+                {(directionsResponse && startPoint && destination && showDirectionsSidebar) && (
+                    <div className="fixed top-0 right-0 h-full w-80 bg-white/95 border-l border-[#D0E2E6] shadow-2xl z-40 flex flex-col p-4 gap-4" style={{maxWidth:'100vw'}}>
+                        <div className="flex items-center justify-between mb-2">
+                            <h2 className="text-lg font-bold text-[#669295]">Directions</h2>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    title={ttsPlaying === true ? 'Pause directions audio' : 'Play directions audio'}
+                                    onClick={() => handleTtsToggle(getTextDirections(directionsResponse))}
+                                    className="p-2 rounded hover:bg-[#D0E2E6] focus:outline-none"
+                                >
+                                    {ttsPlaying === true ? <PauseIcon /> : <PlayIcon />}
+                                </button>
+                                <button
+                                    title="Close directions sidebar"
+                                    onClick={() => setShowDirectionsSidebar(false)}
+                                    className="ml-2 p-2 rounded hover:bg-[#F8D7DA] focus:outline-none text-[#B94A48]"
+                                    style={{ fontWeight: 'bold', fontSize: '1.2rem' }}
+                                >
+                                    ×
+                                </button>
+                            </div>
+                        </div>
+                        <ol className="list-decimal list-inside space-y-2 text-sm text-[#333] overflow-y-auto max-h-[80vh] pr-2">
+                            {getTextDirections(directionsResponse).map((instr, idx) => (
+                                <li key={idx} dangerouslySetInnerHTML={{ __html: instr }} />
+                            ))}
+                        </ol>
+                    </div>
+                )}
+
+                {(!showDirectionsSidebar && directionsResponse && startPoint && destination) && (
+                    <button
+                        className="fixed top-1/2 right-2 z-50 bg-[#669295] text-white rounded-full shadow-lg p-3 flex items-center justify-center hover:bg-[#507875] transition-all border border-[#D0E2E6]"
+                        style={{ transform: 'translateY(-50%)' }}
+                        title="Show directions sidebar"
+                        onClick={() => setShowDirectionsSidebar(true)}
+                    >
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="9" width="4" height="6" rx="1" fill="white"/>
+                            <path d="M7 9L13 5V19L7 15V9Z" fill="white"/>
+                            <path d="M16 8C17.6569 9.65685 17.6569 12.3431 16 14" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+                            <path d="M18.5 5.5C21.5376 8.53757 21.5376 13.4624 18.5 16.5" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+                        </svg>
+                    </button>
+                )}
             </GoogleMap>
         </div>
     );
