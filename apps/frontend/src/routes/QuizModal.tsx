@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import '../public/wwong2.png';
+import '../../public/wwong2.png';
 
 interface Question {
     prompt: string;
@@ -177,7 +177,7 @@ const QuizModal: React.FC<QuizModalProps> = ({onClose}) =>{
                     >
                         {/* new: wrong‑answer image */}
                         <img
-                            src="../public/wwong2.png"
+                            src="../../public/wwong2.png"
                             alt="Incorrect answer"
                             className="w-32 h-32 mb-4"
                         />

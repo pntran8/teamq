@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import HomePageHeader from "../components/contact_us_heading.tsx";
 import WongyBird from '../components/Wongy_Bird.tsx';
-import QuizModal from "../QuizModal.tsx";
+import QuizModal from "./QuizModal.tsx";
+import birdIcon from '../../public/dove_3464418.png';
+import quizIcon from '../../public/quiz_17255203.png';
 
 const ForKids: React.FC = () => {
   const [showWongyBird, setShowWongyBird] = useState(false);
@@ -20,20 +22,21 @@ const ForKids: React.FC = () => {
         {/* game 1: Quiz */}
       <div className="flex flex-wrap justify-center items-center gap-8 mt-15 bg-[#1D2D24] rounded-xl p-6 w-max mx-auto">
           <div
-              className="bg-white rounded-xl shadow-md p-8 hover:shadow-lg transition cursor-pointer w-72 h-72 flex flex-col justify-center"
+              className="bg-white rounded-xl shadow-md p-8 hover:shadow-lg transition cursor-pointer w-72 h-72 flex flex-col
+              items-center justify-center"
               onClick={() => setShowQuiz(true)}
           >
-            <a>
+                <img src={quizIcon} alt="Quiz" className="w-16 h-16 mb-4"/>
                 <h2 className="text-2xl font-semibold text-[#6A9091] mb-2">Quiz</h2>
                 <p className="text-gray-600">Don't Get it WONG!</p>
-            </a>
           </div>
 
           {/* game 2: WongyBird */}
         <div
-          className="bg-white rounded-xl shadow-md p-8 hover:shadow-lg transition cursor-pointer w-72 h-72 flex flex-col justify-center"
+          className="bg-white rounded-xl shadow-md p-8 hover:shadow-lg transition cursor-pointer w-72 h-72 flex flex-col
+          items-center justify-center"
           onClick={() => setShowWongyBird(true)}
-        >
+        ><img src={birdIcon} alt="Wongy Bird" className="w-16 h-16 mb-4"/>
           <h2 className="text-2xl font-semibold text-[#6A9091] mb-2">WongyBird</h2>
           <p className="text-gray-600">Click to play the game!</p>
         </div>
