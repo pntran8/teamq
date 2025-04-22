@@ -228,6 +228,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
+                    returnType: "graphNodes",
                     startName: departmentStartpoints[selectedDepartment.toLowerCase()],
                     destName: departmentEndpoints[selectedDepartment.toLowerCase()],
                     building: departmentLocations[selectedDepartment.toLowerCase()][0],
@@ -242,6 +243,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
             const content = await rawResponse.json();
             console.log(`API response for ${indoorAlgorithm} path:`, content);
+
+            //console.log(content.directions)
 
             const coords = [];
             if (content && content.graphArr && content.graphArr.length > 0) {
