@@ -1,29 +1,37 @@
 import React, { useState } from "react";
 import HomePageHeader from "../components/contact_us_heading.tsx";
 import WongyBird from '../components/Wongy_Bird.tsx';
+import QuizModal from "../QuizModal.tsx";
 
 const ForKids: React.FC = () => {
   const [showWongyBird, setShowWongyBird] = useState(false);
+  const [showQuiz, setShowQuiz] = useState(false);
+
 
   return (
     <div className="min-h-screen bg-[#f4f9f9] px-0 py-0 text-center">
       <HomePageHeader />
         {/* intro */}
-      <h1 className="text-4xl font-bold text-[#1c3d5a] mb-6 mt-4">Fun and Games for Kids</h1>
+      <h1 className="text-4xl font-bold text-[#1c3d5a] mb-6 mt-8">Fun and Games for Kids</h1>
       <p className="text-lg text-gray-700 mb-10 max-w-2xl mx-auto">
         Visiting the hospital can be scary—but it doesn’t have to be! Here are some fun games to help make your visit more enjoyable.
       </p>
 
         {/* game 1: Quiz */}
-      <div className="flex flex-wrap justify-center items-center gap-8 mt-8">
-        <a href="/games/maze" className="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition">
-          <h2 className="text-2xl font-semibold text-[#6A9091] mb-2">Quiz</h2>
-          <p className="text-gray-600">Don't Get it WONG!</p>
-        </a>
+      <div className="flex flex-wrap justify-center items-center gap-8 mt-15 bg-[#1D2D24] rounded-xl p-6 w-max mx-auto">
+          <div
+              className="bg-white rounded-xl shadow-md p-8 hover:shadow-lg transition cursor-pointer w-72 h-72 flex flex-col justify-center"
+              onClick={() => setShowQuiz(true)}
+          >
+            <a>
+                <h2 className="text-2xl font-semibold text-[#6A9091] mb-2">Quiz</h2>
+                <p className="text-gray-600">Don't Get it WONG!</p>
+            </a>
+          </div>
 
           {/* game 2: WongyBird */}
         <div
-          className="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition cursor-pointer"
+          className="bg-white rounded-xl shadow-md p-8 hover:shadow-lg transition cursor-pointer w-72 h-72 flex flex-col justify-center"
           onClick={() => setShowWongyBird(true)}
         >
           <h2 className="text-2xl font-semibold text-[#6A9091] mb-2">WongyBird</h2>
@@ -46,6 +54,9 @@ const ForKids: React.FC = () => {
           </div>
         </div>
       )}
+
+        {/*Quiz Model*/}
+        {showQuiz && <QuizModal onClose={() => setShowQuiz(false)} />}
     </div>
   );
 };
