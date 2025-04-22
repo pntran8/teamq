@@ -22,7 +22,8 @@ export abstract class PathfindingStrategy {
 
     let count = 1;
 
-    while (count < points.length - 1) {
+    while (count < points.length) {
+      console.log("Next point:", nextPoint);
       directions.push(this.findDirection(prevPoint, currentPoint, nextPoint));
 
       prevPoint = points[count - 1];
@@ -46,12 +47,15 @@ export abstract class PathfindingStrategy {
     //dot product of the two vectors
     const dotProd: number = firstX * secX + firstY * secY;
 
+    //determinant
+    const determinant = firstX * secY - firstY * secY;
+
     //magnitudes of the two vectors
     const firstLen: number = Math.sqrt(firstX * firstX + firstY * firstY);
     const secondLen: number = Math.sqrt(secX * secX + secY * secY);
 
     //angle in radians
-    const angleRad: number = Math.acos(dotProd / (firstLen * secondLen));
+    const angleRad: number = Math.atan2(determinant, dotProd);
 
     //angle in degrees
     const angle: number = (angleRad * 180) / Math.PI;
@@ -69,14 +73,6 @@ export abstract class PathfindingStrategy {
       angle,
     );
 
-    console.log("Begin Angle: ", beginAngle);
-
-    if (angle < 10) {
-      return Direction.STRAIGHT;
-    }
-
-    const crossProduct = firstX * secY - firstY * secX;
-
-    return beginAngle < 0 ? Direction.LEFT : Direction.RIGHT;
+    return angle > 0 ? Direction.LEFT : Direction.RIGHT;
   }
 }
