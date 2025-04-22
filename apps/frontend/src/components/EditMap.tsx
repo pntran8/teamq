@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { GoogleMap } from '@react-google-maps/api';
+import { GoogleMap, Circle } from '@react-google-maps/api';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -16,6 +16,16 @@ import {
 import { createRotatedOverlayClass } from "./RotatedOverlay";
 import { useAdminState } from "./IsAdmin.ts";
 
+
+type MapNode = {
+    name: string;
+    lat: number;
+    lng: number;
+    connections: string[];
+    building: string;
+    floor: number;
+};
+
 const EditMap: React.FC = () => {
     const [RotatedOverlay, setRotatedOverlay] = useState(null);
     const navigate = useNavigate();
@@ -30,6 +40,10 @@ const EditMap: React.FC = () => {
     const [isToggled, setIsToggled] = useState(false);
     const [readyToSubmit, setReadyToSubmit] = useState<boolean>(false);
     const isAdmin = useAdminState();
+    const [nodes, setNodes] = useState<MapNode[]>([]);
+    const [selectedNode, setSelectedNode] = useState<MapNode | null>(null);
+    const [nodeForm, setNodeForm] = useState<Partial<MapNode> | null>(null);
+    const [loadingNodes, setLoadingNodes] = useState(false);
 
     // Define bounds for the different floor plans
     const boundsP20 = useMemo(() => {
@@ -382,6 +396,86 @@ const EditMap: React.FC = () => {
         mapRef.current = null;
     }, [clearFloorPlanOverlays]);
 
+    const fetchNodes = useCallback(async () => {
+        setLoadingNodes(true);
+        try {
+            const res = await fetch('/api/nodes');
+            const data = await res.json();
+            setNodes(data);
+        } catch (e) {
+            console.error('Failed to fetch nodes', e);
+        } finally {
+            setLoadingNodes(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchNodes();
+    }, [fetchNodes]);
+
+    const handleMapClick = useCallback((e: google.maps.MapMouseEvent) => {
+        if (!isAdmin || !e.latLng) return;
+        setNodeForm({
+            name: '',
+            lat: e.latLng.lat(),
+            lng: e.latLng.lng(),
+            connections: [],
+            building: '',
+            floor: 1,
+        });
+        setSelectedNode(null);
+    }, [isAdmin]);
+
+    const handleNodeClick = useCallback((node: MapNode) => {
+        if (!nodes.find(n => n.name === node.name)) return;
+        setSelectedNode(node);
+        setNodeForm(null);
+    }, [nodes]);
+
+    const handleNodeFormSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!nodeForm) return;
+        try {
+            if (selectedNode) {
+                await fetch(`/api/nodes/${selectedNode.name}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(nodeForm),
+                });
+            } else {
+                await fetch('/api/nodes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(nodeForm),
+                });
+            }
+            setNodeForm(null);
+            setSelectedNode(null);
+            fetchNodes();
+        } catch (e) {
+            console.error('Failed to submit node', e);
+        }
+    };
+
+    const handleNodeDelete = async () => {
+        if (!selectedNode) return;
+        if (!window.confirm(`Delete node ${selectedNode.name}?`)) return;
+        try {
+            await fetch(`/api/nodes/${selectedNode.name}`, { method: 'DELETE' });
+            setSelectedNode(null);
+            setNodes(prevNodes => prevNodes.filter(n => n.name !== selectedNode.name));
+            fetchNodes();
+        } catch (e) {
+            console.error('Failed to delete node', e);
+        }
+    };
+
+    useEffect(() => {
+        if (selectedNode && !nodes.find(n => n.name === selectedNode.name)) {
+            setSelectedNode(null);
+        }
+    }, [nodes, selectedNode]);
+
     return (
         <div className="w-full h-full absolute inset-0">
             <GoogleMap
@@ -404,7 +498,77 @@ const EditMap: React.FC = () => {
                         }
                     ]
                 }}
+                onClick={handleMapClick}
             >
+                {nodes.map((node) => (
+                    <Circle
+                        key={node.name}
+                        center={{ lat: node.lat, lng: node.lng }}
+                        radius={2.5}
+                        options={{
+                            strokeColor: selectedNode?.name === node.name ? '#FF0000' : '#0000FF',
+                            strokeWeight: 2,
+                            fillColor: selectedNode?.name === node.name ? '#FFAAAA' : '#AAAAFF',
+                            fillOpacity: 0.7,
+                            clickable: true,
+                        }}
+                        onClick={() => handleNodeClick(node)}
+                    />
+                ))}
+
+                {selectedNode && (
+                    <div className="absolute left-1/2 top-8 z-30 bg-white border rounded shadow p-4" style={{ transform: 'translateX(-50%)' }}>
+                        <h3 className="font-bold">Node: {selectedNode.name}</h3>
+                        <div>Lat: {selectedNode.lat}</div>
+                        <div>Lng: {selectedNode.lng}</div>
+                        <div>Building: {selectedNode.building}</div>
+                        <div>Floor: {selectedNode.floor}</div>
+                        <div>Connections: {selectedNode.connections.join(', ')}</div>
+                        {isAdmin && (
+                            <div className="mt-2 flex gap-2">
+                                <button className="bg-blue-500 text-white px-2 py-1 rounded" onClick={() => setNodeForm(selectedNode)}>Edit</button>
+                                <button className="bg-red-500 text-white px-2 py-1 rounded" onClick={handleNodeDelete}>Delete</button>
+                                <button className="bg-gray-300 px-2 py-1 rounded" onClick={() => setSelectedNode(null)}>Close</button>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {nodeForm && (
+                    <div className="absolute left-1/2 top-8 z-30 bg-white border rounded shadow p-4" style={{ transform: 'translateX(-50%)' }}>
+                        <form onSubmit={handleNodeFormSubmit} className="flex flex-col gap-2">
+                            <label>
+                                Name:
+                                <input type="text" value={nodeForm.name || ''} onChange={e => setNodeForm(f => ({ ...f, name: e.target.value }))} required disabled={!!selectedNode} className="border px-2 py-1 rounded" />
+                            </label>
+                            <label>
+                                Lat:
+                                <input type="number" value={nodeForm.lat || 0} onChange={e => setNodeForm(f => ({ ...f, lat: parseFloat(e.target.value) }))} required className="border px-2 py-1 rounded" />
+                            </label>
+                            <label>
+                                Lng:
+                                <input type="number" value={nodeForm.lng || 0} onChange={e => setNodeForm(f => ({ ...f, lng: parseFloat(e.target.value) }))} required className="border px-2 py-1 rounded" />
+                            </label>
+                            <label>
+                                Building:
+                                <input type="text" value={nodeForm.building || ''} onChange={e => setNodeForm(f => ({ ...f, building: e.target.value }))} required className="border px-2 py-1 rounded" />
+                            </label>
+                            <label>
+                                Floor:
+                                <input type="number" value={nodeForm.floor || 1} onChange={e => setNodeForm(f => ({ ...f, floor: parseInt(e.target.value) }))} required className="border px-2 py-1 rounded" />
+                            </label>
+                            <label>
+                                Connections (comma separated names):
+                                <input type="text" value={nodeForm.connections?.join(',') || ''} onChange={e => setNodeForm(f => ({ ...f, connections: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))} className="border px-2 py-1 rounded" />
+                            </label>
+                            <div className="flex gap-2 mt-2">
+                                <button type="submit" className="bg-green-500 text-white px-2 py-1 rounded">{selectedNode ? 'Update' : 'Add'}</button>
+                                <button type="button" className="bg-gray-300 px-2 py-1 rounded" onClick={() => { setNodeForm(null); setSelectedNode(null); }}>Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                )}
+
                 <div className="absolute top-0 left-0 h-full z-20 flex items-start">
                     <div className="w-64 max-h-full overflow-y-auto bg-white/95 backdrop-blur-md shadow-lg flex flex-col items-center p-4 gap-4 pointer-events-auto">
                         <div className="w-full mt-2 space-y-1 border-t pt-2">
