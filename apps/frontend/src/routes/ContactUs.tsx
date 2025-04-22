@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useState } from 'react';
 import HomePageHeader from "../components/contact_us_heading.tsx";
+import { useNavigate } from 'react-router-dom';
 import "@fontsource/poppins";
-
 import { FaMapMarkerAlt, FaPhoneAlt } from "react-icons/fa";
 import {
     Card,
@@ -10,15 +10,38 @@ import {
     Button,
 } from "@material-tailwind/react";
 
+interface messageData {
+    name: string;
+    comment: string;
+}
+
+const messageRequestForm: React.FC<{ onSubmit: (data: messageData) => void }> = ({ onSubmit }) => {
+    const [formData, setFormData] = useState<messageData>({
+        name: '',
+        comment: ''
+    });
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const handleMessageSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        onSubmit(formData);
+        setFormData({
+            name: '',
+            comment: ''
+        });
+    };
+
+    return null; // This component seems unused. Add a form if needed.
+};
+
 const ContactUs = () => {
     return (
         <div className="min-h-screen w-full text-gray-900 flex flex-col font-poppins">
-            {/* green background container that takes up the entire top div */}
             <div className="bg-[#6D9396] text-white">
-                {/* header placed inside the green background */}
                 <HomePageHeader isAdmin={false} className="h-[40px] z-10" />
-
-                {/* header div-green container */}
                 <div className="">
                     <div className="flex flex-col flex-row items-center gap-8 max-w-7xl">
                         <div className="md:w-1/2 flex flex-col items-center text-center">
@@ -44,11 +67,8 @@ const ContactUs = () => {
                 </div>
             </div>
 
-            {/* !!!!!!!!!!The rest of the content with the light background!!!!!!!!!!!! */}
             <div className="bg-[#F8F9FB] flex-grow">
                 <div className="flex flex-col md:flex-row justify-center items-start gap-8 px-6 py-10">
-
-                    {/* Left side of the flex- message card */}
                     <Card className="ml-12 w-full md:w-[60%] bg-[#D0E2E6] text-center">
                         <CardBody>
                             <Typography variant="h5" className="mb-2 mt-4 font-poppins text-[#101E15] text-2xl">
@@ -86,12 +106,8 @@ const ContactUs = () => {
                         </CardBody>
                     </Card>
 
-                    {/* Right side */}
                     <div className="flex flex-col gap-5.5 ml-12">
-                        {/* top row div of location and phone box / flex-col*/}
                         <div className="flex flex-col gap-6">
-
-                            {/* location box */}
                             <Card className="w-[25vw] bg-[#D0E2E6] text-center p-4 rounded-3xl">
                                 <CardBody>
                                     <Typography variant="h6" className="flex items-center justify-center gap-2 mb-4 font-bold font-poppins text-lg">
@@ -103,7 +119,6 @@ const ContactUs = () => {
                                 </CardBody>
                             </Card>
                         </div>
-                        {/* bottom centered the more info box */}
                         <div className="flex-col justify-center mt-4">
                             <Card className=" bg-[#9BB8B9] text-center p-4 rounded-3xl">
                                 <CardBody>
@@ -119,13 +134,11 @@ const ContactUs = () => {
                                     <Typography className="font-poppins text-sm text-[#5A5B5B] font-semibold">
                                         <>Urgent Care Line:</> (508) 718-4400
                                     </Typography>
-
                                 </CardBody>
                             </Card>
                         </div>
                     </div>
 
-                    {/* phone box */}
                     <div className="w-[50vw] flex flex-row items-start">
                         <Card className=" ml-12 w-full md:w-[70%] bg-[#D2DDD8] text-[#121E14] text-center rounded-3xl">
                             <CardBody>
@@ -143,12 +156,10 @@ const ContactUs = () => {
                                 </div>
                             </CardBody>
                         </Card>
-
                     </div>
                 </div>
             </div>
 
-            {/* footer */}
             <footer className="flex bg-[#669295] text-white text-left pt-2 mt-0 font-Istok-Web">
                 © 2025 Brigham and Women's Hospital
             </footer>
