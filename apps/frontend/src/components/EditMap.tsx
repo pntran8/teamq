@@ -171,17 +171,34 @@ const EditMap: React.FC = () => {
     // Handle floor button click
     const handleFloorClick = useCallback((floor: string) => {
         setIsToggled(!isToggled);
+        setNodes([]);
 
+        let floorNum;
         console.log("Floor clicked:", floor);
+        if(floor === "F1"){
+            floorNum = 1;
+        } else if(floor === "F3"){
+            floorNum = 3;
+        } else if(floor === "F4"){
+            floorNum = 4;
+        } else if(floor === "C1"){
+            floorNum = 1;
+        }
         clearFloorPlanOverlays();
         setSelectedFloor(floor);
 
         if (floor === "C1" && mapRef.current) {
             mapRef.current.setCenter(chestnutHillParkingLotCoords);
             mapRef.current.setZoom(19);
+            fetchNodes(floorNum, "CH");
         } else if (mapRef.current) {
             mapRef.current.setCenter(patriotPlaceParkingLotCoords);
             mapRef.current.setZoom(19);
+            if(floorNum == 1){
+                fetchNodes(floorNum, "20P");
+            } else {
+                fetchNodes(floorNum, "22P");
+            }
         }
 
         // Apply the overlay when the floor is selected
@@ -300,7 +317,7 @@ const EditMap: React.FC = () => {
             maxWidth: 320
         });
 
-        map.addListener("click", (mapsMouseEvent) => {
+        /*map.addListener("click", (mapsMouseEvent) => {
             const position = mapsMouseEvent.latLng;
             const lat = position.lat();
             const lng = position.lng();
@@ -308,7 +325,7 @@ const EditMap: React.FC = () => {
             // Create form content for the info window
             const formContent = `
     <div class="p-2">
-        <h3 class="font-bold mb-2">Add Location</h3>
+        <h3 class="font-bold mb-2">Add Location THIS IS LINE 328</h3>
         <form id="location-form" class="space-y-2">
             <div>
                 <label class="block text-sm mb-1">Department Name:</label>
@@ -367,7 +384,7 @@ const EditMap: React.FC = () => {
                     });
                 }
             }, 300);
-        });
+        });*/
 
         if (destination) {
             map.setCenter(destination);
@@ -396,10 +413,12 @@ const EditMap: React.FC = () => {
         mapRef.current = null;
     }, [clearFloorPlanOverlays]);
 
-    const fetchNodes = useCallback(async () => {
+    const fetchNodes = useCallback(async (floor: number, building: string) => {
         setLoadingNodes(true);
+        console.log("floor: ", floor);
+        console.log("building: ", building);
         try {
-            const res = await fetch('/api/nodes');
+            const res = await fetch(`http://localhost:3001/api/nodes?floor=${floor}&building=${building}`);
             const data = await res.json();
             setNodes(data);
         } catch (e) {
@@ -409,9 +428,10 @@ const EditMap: React.FC = () => {
         }
     }, []);
 
-    useEffect(() => {
+
+    /*useEffect(() => {
         fetchNodes();
-    }, [fetchNodes]);
+    }, [fetchNodes]);*/
 
     const handleMapClick = useCallback((e: google.maps.MapMouseEvent) => {
         if (!isAdmin || !e.latLng) return;
@@ -451,7 +471,7 @@ const EditMap: React.FC = () => {
             }
             setNodeForm(null);
             setSelectedNode(null);
-            fetchNodes();
+            //fetchNodes();
         } catch (e) {
             console.error('Failed to submit node', e);
         }
@@ -464,7 +484,7 @@ const EditMap: React.FC = () => {
             await fetch(`/api/nodes/${selectedNode.name}`, { method: 'DELETE' });
             setSelectedNode(null);
             setNodes(prevNodes => prevNodes.filter(n => n.name !== selectedNode.name));
-            fetchNodes();
+            //fetchNodes();
         } catch (e) {
             console.error('Failed to delete node', e);
         }

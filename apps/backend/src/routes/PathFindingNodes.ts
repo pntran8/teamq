@@ -8,7 +8,14 @@ const router: Router = express.Router();
 //Gets info from database with the correct employee ID
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
   try {
+    const floor = parseInt(req.query.floor as string);
+    const building = req.query.building as string;
+
     const nodes = await PrismaClient.nodes.findMany({
+      where: {
+        floor: isNaN(floor) ? undefined : floor,
+        building,
+      },
       orderBy: { name: "asc" },
     });
     console.log("Fetched all nodes:", nodes.length);
