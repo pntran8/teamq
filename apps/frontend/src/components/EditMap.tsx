@@ -130,6 +130,7 @@ const EditMap: React.FC = () => {
         floorPlanOverlaysRef.current.forEach(overlay => {
             if (overlay) overlay.setMap(null);
         });
+        setNodes([]);
     }, []);
 
     // Load floor plans
@@ -185,6 +186,8 @@ const EditMap: React.FC = () => {
             floorNum = 1;
         }
         clearFloorPlanOverlays();
+        console.log("nodes before trying to clear nodes is: ", nodes);
+        setNodes([]);
         setSelectedFloor(floor);
 
         if (floor === "C1" && mapRef.current) {
@@ -317,75 +320,6 @@ const EditMap: React.FC = () => {
             maxWidth: 320
         });
 
-        /*map.addListener("click", (mapsMouseEvent) => {
-            const position = mapsMouseEvent.latLng;
-            const lat = position.lat();
-            const lng = position.lng();
-
-            // Create form content for the info window
-            const formContent = `
-    <div class="p-2">
-        <h3 class="font-bold mb-2">Add Location THIS IS LINE 328</h3>
-        <form id="location-form" class="space-y-2">
-            <div>
-                <label class="block text-sm mb-1">Department Name:</label>
-                <input type="text" id="dept-name" class="w-full border px-2 py-1 rounded bg-blue-100" required>
-            </div>
-            <div>
-                <label class="block text-sm mb-1">Building:</label>
-                <select id="building" class="w-full border px-2 py-1 rounded bg-blue-100" required>
-                    <option value="">Select a building</option>
-                    <option value="patriot20">Patriot Place 20</option>
-                    <option value="patriot22">Patriot Place 22</option>
-                    <option value="chestnut">Chestnut Hill</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-sm mb-1">Floor:</label>
-                <input type="number" id="floor" min="1" max="10" class="w-full border px-2 py-1 rounded bg-blue-100" required>
-            </div>
-            <div class="flex justify-between items-center mt-3">
-                <div class="text-xs text-gray-500">
-                    Position: ${lat.toFixed(6)}, ${lng.toFixed(6)}
-                </div>
-                <button type="submit" class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600">
-                    Save
-                </button>
-            </div>
-        </form>
-    </div>
-`;
-
-
-            infoWindow.setContent(formContent);
-            infoWindow.setPosition(position);
-            infoWindow.open(map);
-
-            // Add event listener for form submission
-            // We need to use setTimeout because the DOM elements aren't immediately available
-            setTimeout(() => {
-                const form = document.getElementById('location-form');
-                if (form) {
-                    form.addEventListener('submit', (e) => {
-                        e.preventDefault();
-                        const deptName = (document.getElementById('dept-name') as HTMLInputElement).value;
-                        const building = (document.getElementById('building') as HTMLSelectElement).value;
-                        const floor = (document.getElementById('floor') as HTMLInputElement).value;
-
-                        const formData = {
-                            department: deptName,
-                            building: building,
-                            floor: parseInt(floor),
-                            position: { lat, lng }
-                        };
-
-                        handleLocationFormSubmit(formData);
-                        infoWindow.close();
-                    });
-                }
-            }, 300);
-        });*/
-
         if (destination) {
             map.setCenter(destination);
             map.setZoom(17);
@@ -415,12 +349,31 @@ const EditMap: React.FC = () => {
 
     const fetchNodes = useCallback(async (floor: number, building: string) => {
         setLoadingNodes(true);
+        setNodes([]);
+        console.log("nodes after clearing it in fetchnode: ", nodes);
         console.log("floor: ", floor);
         console.log("building: ", building);
         try {
-            const res = await fetch(`http://localhost:3001/api/nodes?floor=${floor}&building=${building}`);
+            const res = await fetch(`http://localhost:3001/api/nodes?floor=${floor}&building=${building}`, {
+                method: 'GET',
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json",
+                },
+            });
             const data = await res.json();
-            setNodes(data);
+            //console.log("data is: ", data);
+            const newMapNodes: MapNode[] = data.map(p => ({
+                name: p.name,
+                lat: p.lat,
+                lng: p.lng,
+                connections: p.connections,
+                building: p.building,
+                floor: p.floor,
+            }));
+
+            //console.log("new map nodes are: ", newMapNodes);
+            setNodes(newMapNodes);
         } catch (e) {
             console.error('Failed to fetch nodes', e);
         } finally {
@@ -428,10 +381,14 @@ const EditMap: React.FC = () => {
         }
     }, []);
 
+    useEffect(() => {
+        console.log("Nodes changed:", nodes);
+    }, [nodes]);
 
     /*useEffect(() => {
         fetchNodes();
     }, [fetchNodes]);*/
+
 
     const handleMapClick = useCallback((e: google.maps.MapMouseEvent) => {
         if (!isAdmin || !e.latLng) return;
@@ -456,19 +413,25 @@ const EditMap: React.FC = () => {
         e.preventDefault();
         if (!nodeForm) return;
         try {
+            let res;
             if (selectedNode) {
-                await fetch(`/api/nodes/${selectedNode.name}`, {
+                res = await fetch(`/api/nodes/${selectedNode.name}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(nodeForm),
                 });
             } else {
-                await fetch('/api/nodes', {
+                res = await fetch('/api/nodes', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(nodeForm),
                 });
             }
+            const updatedNode = await res.json();
+            console.log("updated node is: ", updatedNode);
+
+            await fetchNodes(updatedNode.floor, updatedNode.building);
+            //setNodes((prev) => [...prev, updatedNode]);
             setNodeForm(null);
             setSelectedNode(null);
             //fetchNodes();
@@ -480,11 +443,18 @@ const EditMap: React.FC = () => {
     const handleNodeDelete = async () => {
         if (!selectedNode) return;
         if (!window.confirm(`Delete node ${selectedNode.name}?`)) return;
+
+        const nodeNameToDelete = selectedNode.name;
+
         try {
-            await fetch(`/api/nodes/${selectedNode.name}`, { method: 'DELETE' });
+            const res = await fetch(`/api/nodes/${nodeNameToDelete}`, { method: 'DELETE' });
+            const updatedNode = await res.json();
+            console.log("deleted node info: ", updatedNode);
+
+            setNodes(prevNodes => prevNodes.filter(n => n.name !== nodeNameToDelete));
+
+            await fetchNodes(selectedNode.floor, selectedNode.building);
             setSelectedNode(null);
-            setNodes(prevNodes => prevNodes.filter(n => n.name !== selectedNode.name));
-            //fetchNodes();
         } catch (e) {
             console.error('Failed to delete node', e);
         }
@@ -495,6 +465,16 @@ const EditMap: React.FC = () => {
             setSelectedNode(null);
         }
     }, [nodes, selectedNode]);
+
+    const circleRefs = useRef<google.maps.Circle[]>([]);
+
+    // Clean up old circles whenever nodes change
+    useEffect(() => {
+        circleRefs.current.forEach(circle => {
+            circle.setMap(null); // Remove from map
+        });
+        circleRefs.current = []; // Clear the refs
+    }, [nodes]);
 
     return (
         <div className="w-full h-full absolute inset-0">
@@ -524,7 +504,7 @@ const EditMap: React.FC = () => {
                     <Circle
                         key={node.name}
                         center={{ lat: node.lat, lng: node.lng }}
-                        radius={2.5}
+                        radius={0.5}
                         options={{
                             strokeColor: selectedNode?.name === node.name ? '#FF0000' : '#0000FF',
                             strokeWeight: 2,
@@ -533,6 +513,9 @@ const EditMap: React.FC = () => {
                             clickable: true,
                         }}
                         onClick={() => handleNodeClick(node)}
+                        onLoad={(circle: google.maps.Circle) => {
+                            circleRefs.current.push(circle);
+                        }}
                     />
                 ))}
 

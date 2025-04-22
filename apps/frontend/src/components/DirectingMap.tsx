@@ -10,7 +10,6 @@ import RotatedOverlay from './RotatedOverlay.ts';
 type TravelMode = "DRIVING" | "TRANSIT";
 import { useNavigate } from 'react-router-dom';
 
-
 import {
     patriotPlaceParkingLotCoords,
     chestnutHillParkingLotCoords,

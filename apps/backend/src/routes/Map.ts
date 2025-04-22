@@ -43,11 +43,13 @@ router.post("/", async function (req: Request, res: Response) {
     const data = await response.json();
     console.log("data is: ", data);
 
+    // create the nodes
     for (const p1 of data) {
       const newPoint = new Point(p1.name, p1.lat, p1.lng);
       newGraph.addPoint(newPoint);
     }
 
+    // set up the connections
     for (const p of data) {
       const newPoint = new Point(p.name, p.lat, p.lng);
       console.log("new point: ", newPoint);
