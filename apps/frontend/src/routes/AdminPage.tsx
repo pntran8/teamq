@@ -5,6 +5,7 @@ import HomePageHeader from '../components/contact_us_heading.tsx';
 import HomePageFooter from '../components/home-page-footer';
 import { FiUpload, FiDownload, FiMessageCircle, FiEye, FiEyeOff } from 'react-icons/fi';
 import { useDropzone } from 'react-dropzone';
+import Confetti from 'react-confetti';
 
 interface CSVRow {
     [key: string]: string;
@@ -15,6 +16,7 @@ const AdminPage: React.FC = () => {
     const [fileName, setFileName] = useState('');
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [showPreview, setShowPreview] = useState(true);
+    const [showConfetti, setShowConfetti] = useState(false);
     const navigate = useNavigate();
     const { isAuthenticated } = useAuth0();
 
@@ -43,6 +45,9 @@ const AdminPage: React.FC = () => {
 
             setCsvData(parsedCSV);
             setShowPreview(true);
+            setShowConfetti(true);
+            setTimeout(() => setShowConfetti(false), 3000);
+
             fetch('http://localhost:3001/api/directory', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -87,6 +92,8 @@ const AdminPage: React.FC = () => {
     return (
         <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#b7d6dd] to-[#e0ecec] font-pt-serif">
             <HomePageHeader />
+
+            {showConfetti && <Confetti recycle={false} numberOfPieces={400} />}
 
             <main className="flex-1 flex items-center justify-center px-4 py-8">
                 <div className={`gap-6 flex flex-col bg-[#467073] text-white p-6 rounded-2xl shadow-xl w-full max-w-6xl ${shouldExpand ? 'min-h-[90vh] overflow-y-auto' : ''}`}>
