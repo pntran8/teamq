@@ -554,11 +554,51 @@ const EditMap: React.FC = () => {
                             </label>
                             <label>
                                 Building:
-                                <input type="text" value={nodeForm.building || ''} onChange={e => setNodeForm(f => ({ ...f, building: e.target.value }))} required className="border px-2 py-1 rounded" />
+                                <select
+                                    value={nodeForm.building || ''}
+                                    onChange={(e) => {
+                                        const building = e.target.value;
+                                        let floorOptions: number[] = [];
+
+                                        if (building === '20P') floorOptions = [1];
+                                        else if (building === '22P') floorOptions = [3, 4];
+                                        else if (building === 'CH') floorOptions = [1];
+
+                                        // Default to first floor in options when building changes
+                                        setNodeForm((f) => ({
+                                            ...f,
+                                            building,
+                                            floor: floorOptions[0] || 1,
+                                        }));
+                                    }}
+                                    required
+                                    className="border px-2 py-1 rounded"
+                                >
+                                    <option value="">Select a building</option>
+                                    <option value="20P">20P</option>
+                                    <option value="22P">22P</option>
+                                    <option value="CH">CH</option>
+                                </select>
                             </label>
                             <label>
                                 Floor:
-                                <input type="number" value={nodeForm.floor || 1} onChange={e => setNodeForm(f => ({ ...f, floor: parseInt(e.target.value) }))} required className="border px-2 py-1 rounded" />
+                                <select
+                                    value={nodeForm.floor || ''}
+                                    onChange={(e) =>
+                                        setNodeForm((f) => ({ ...f, floor: parseInt(e.target.value) }))
+                                    }
+                                    required
+                                    className="border px-2 py-1 rounded"
+                                >
+                                    {nodeForm.building === '20P' && <option value={1}>1</option>}
+                                    {nodeForm.building === '22P' && (
+                                        <>
+                                            <option value={3}>3</option>
+                                            <option value={4}>4</option>
+                                        </>
+                                    )}
+                                    {nodeForm.building === 'CH' && <option value={1}>1</option>}
+                                </select>
                             </label>
                             <label>
                                 Connections (comma separated names):
