@@ -82,16 +82,18 @@ const AdminPage: React.FC = () => {
             .catch(console.error);
     };
 
+    const shouldExpand = csvData.length > 0 && showPreview;
+
     return (
         <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#b7d6dd] to-[#e0ecec] font-pt-serif">
             <HomePageHeader />
 
-            <main className="flex-1 flex items-center justify-center px-6 py-12">
-                <div className="gap-10 flex flex-col bg-[#467073] text-white p-10 rounded-2xl shadow-xl w-full max-w-6xl">
-                    <div className="flex flex-row w-full gap-10">
-                        <div className="flex p-10 flex-col w-2/3 items-center">
-                            <h1 className="text-4xl font-bold mb-3">Welcome Admin</h1>
-                            <p className="mb-4 text-lg">Manage your CSV files in this page.</p>
+            <main className="flex-1 flex items-center justify-center px-4 py-8">
+                <div className={`gap-6 flex flex-col bg-[#467073] text-white p-6 rounded-2xl shadow-xl w-full max-w-6xl ${shouldExpand ? 'min-h-[90vh] overflow-y-auto' : ''}`}>
+                    <div className="grid grid-cols-2 gap-6 w-full">
+                        <div className="flex p-6 flex-col items-center justify-center w-full max-w-[520px] mx-auto">
+                            <h1 className="text-3xl font-bold mb-2">Welcome Admin</h1>
+                            <p className="mb-3 text-base">Manage your CSV files in this page.</p>
 
                             <input
                                 id="csv-upload"
@@ -101,32 +103,32 @@ const AdminPage: React.FC = () => {
                                 className="hidden"
                             />
 
-                            <div className="flex flex-col gap-4 w-full max-w-sm">
+                            <div className="flex flex-col gap-3 w-full">
                                 <button
                                     onClick={() => document.getElementById('csv-upload')?.click()}
-                                    className="flex items-center justify-center gap-2 bg-[#8cc2c3] text-[#0b2e2e] font-semibold py-3 px-4 rounded-md hover:bg-[#E1C16E] transition"
+                                    className="flex items-center justify-center gap-2 bg-[#8cc2c3] text-[#0b2e2e] font-semibold py-2 px-3 rounded-md hover:bg-[#E1C16E] transition"
                                 >
-                                    Import CSV <FiDownload size={18} />
+                                    Import CSV <FiDownload size={16} />
                                 </button>
                                 <button
                                     onClick={handleExport}
-                                    className="flex items-center justify-center gap-2 bg-[#8cc2c3] text-[#0b2e2e] font-semibold py-3 px-4 rounded-md hover:bg-[#E1C16E] transition"
+                                    className="flex items-center justify-center gap-2 bg-[#8cc2c3] text-[#0b2e2e] font-semibold py-2 px-3 rounded-md hover:bg-[#E1C16E] transition"
                                 >
-                                    Export CSV <FiUpload size={18} />
+                                    Export CSV <FiUpload size={16} />
                                 </button>
                                 <button
                                     onClick={() => navigate('/admin/messages')}
-                                    className="flex items-center justify-center gap-2 bg-[#8cc2c3] text-[#0b2e2e] font-semibold py-3 px-4 rounded-md hover:bg-[#E1C16E] transition"
+                                    className="flex items-center justify-center gap-2 bg-[#8cc2c3] text-[#0b2e2e] font-semibold py-2 px-3 rounded-md hover:bg-[#E1C16E] transition"
                                 >
-                                    View Messages <FiMessageCircle size={18} />
+                                    View Messages <FiMessageCircle size={16} />
                                 </button>
                                 <button
                                     onClick={() => navigate('/')}
-                                    className="bg-black text-white py-2 px-4 rounded-full mt-6 hover:bg-gray-800"
+                                    className="bg-black text-white py-2 px-4 rounded-full mt-4 hover:bg-gray-800"
                                 >
                                     Back
                                 </button>
-                                {successMessage && <p className="mt-4 text-green-400 font-semibold">{successMessage}</p>}
+                                {successMessage && <p className="mt-3 text-green-400 font-semibold text-sm">{successMessage}</p>}
 
                                 {csvData.length > 0 && (
                                     <button
@@ -139,39 +141,39 @@ const AdminPage: React.FC = () => {
                             </div>
                         </div>
 
-                        <div className="flex w-1/3 justify-center items-center">
+                        <div className="flex justify-center items-center">
                             <div
                                 {...getRootProps()}
-                                className={`bg-white text-gray-700 p-10 rounded-xl w-full max-w-md min-h-full flex flex-col justify-center items-center border-4 border-dashed transition ${
+                                className={`bg-white text-gray-700 p-6 rounded-xl w-[520px] h-[320px] flex flex-col justify-center items-center border-4 border-dashed transition ${
                                     isDragActive ? 'border-green-400' : 'border-gray-400'
                                 }`}
                             >
                                 <input {...getInputProps()} />
                                 <div className="flex flex-col items-center">
-                                    <div className="p-6 border-2 border-dashed border-gray-300 rounded-xl">
-                                        <FiDownload size={72} />
+                                    <div className="p-4 border-2 border-dashed border-gray-300 rounded-xl">
+                                        <FiDownload size={48} />
                                     </div>
-                                    <p className="mt-6 text-center text-base">
+                                    <p className="mt-4 text-center text-sm">
                                         {isDragActive
                                             ? 'Drop the CSV file here...'
                                             : 'Drag & drop a CSV file here, or click Import CSV'}
                                     </p>
                                     {fileName && (
-                                        <p className="text-sm mt-2 text-gray-700">Selected: {fileName}</p>
+                                        <p className="text-xs mt-2 text-gray-700">Selected: {fileName}</p>
                                     )}
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    {csvData.length > 0 && showPreview && (
-                        <div className="w-full overflow-auto max-h-[500px] bg-white rounded-xl shadow-inner p-6 text-black">
-                            <h2 className="text-xl font-bold mb-4">CSV Preview</h2>
-                            <table className="w-full border-collapse">
+                    {shouldExpand && (
+                        <div className="w-full overflow-auto max-h-[500px] bg-white rounded-xl shadow-inner p-4 text-black">
+                            <h2 className="text-lg font-bold mb-3">CSV Preview</h2>
+                            <table className="w-full border-collapse text-sm">
                                 <thead>
                                 <tr>
                                     {Object.keys(csvData[0]).map((key) => (
-                                        <th key={key} className="border px-3 py-2 bg-gray-100 text-left text-sm font-semibold">
+                                        <th key={key} className="border px-2 py-1 bg-gray-100 text-left font-semibold">
                                             {key}
                                         </th>
                                     ))}
@@ -181,7 +183,7 @@ const AdminPage: React.FC = () => {
                                 {csvData.map((row, i) => (
                                     <tr key={i} className="hover:bg-gray-50">
                                         {Object.values(row).map((val, j) => (
-                                            <td key={j} className="border px-3 py-2 text-sm">
+                                            <td key={j} className="border px-2 py-1">
                                                 {val}
                                             </td>
                                         ))}
