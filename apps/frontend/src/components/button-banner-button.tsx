@@ -7,6 +7,7 @@ const ButtonBannerButton = ({text, href}) => {
         <>
             <Link to={href} >
                 <Button className="text-home-light bg-transparent hover:bg-[#E1C16E] hover:text-white px-4 py-2 rounded-full transition duration-200" variant="default"><b>{text}</b>
+
                 </Button>
             </Link>
         </>
