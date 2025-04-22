@@ -13,7 +13,7 @@ function euclidean(a: Point, b: Point): number {
  * adding my previous attempt for astar here as a placeholder. Mainly serves for me to test switching and the strategy design pattern thing.
  * ITS NOT SUPPOSED TO WORK SO DONT USE IT
  */
-export class AStarStrategy implements PathfindingStrategy {
+export class AStarStrategy extends PathfindingStrategy {
   findPath(graph: Graph, start: Point, end: Point): Point[] {
     const openSet: { point: Point; f: number; g: number }[] = [];
     const cameFrom: Map<string, Point | null> = new Map();

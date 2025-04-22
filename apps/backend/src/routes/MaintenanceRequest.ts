@@ -4,45 +4,68 @@ import PrismaClient from "../bin/prisma-client";
 const router: Router = express.Router();
 
 router.post("/", async (req: Request, res: Response) => {
-  try {
-    const {
-      name,
-      priority,
-      location,
-      status,
-      date,
-      comments,
-      employeeID,
-      equipment,
-      lastFixed,
-    } = req.body;
+  const {
+    requestID,
+    name,
+    priority,
+    location,
+    status,
+    date,
+    comments,
+    employeeID,
+    equipment,
+    lastFixed,
+  } = req.body;
 
-    const createdRequest = await PrismaClient.serviceRequest.create({
-      data: {
-        name,
-        priority,
-        location,
-        status,
-        date: new Date(date),
-        comments,
-        employeeID,
-        serviceRequestType: "Maintenance",
-        MaintenanceRequest: {
-          create: {
-            equipment,
-            lastFixed: new Date(lastFixed),
+  try {
+    let result;
+
+    if (requestID) {
+      result = await PrismaClient.serviceRequest.update({
+        where: { requestID },
+        data: {
+          name,
+          priority,
+          location,
+          status,
+          date: new Date(date),
+          comments,
+          employeeID,
+          MaintenanceRequest: {
+            update: {
+              equipment,
+              lastFixed: new Date(lastFixed),
+            },
           },
         },
-      },
-      include: {
-        MaintenanceRequest: true,
-      },
-    });
+        include: { MaintenanceRequest: true },
+      });
+    } else {
+      result = await PrismaClient.serviceRequest.create({
+        data: {
+          name,
+          priority,
+          location,
+          status,
+          date: new Date(date),
+          comments,
+          employeeID,
+          serviceRequestType: "Maintenance",
+          MaintenanceRequest: {
+            create: {
+              equipment,
+              lastFixed: new Date(lastFixed),
+            },
+          },
+        },
+        include: { MaintenanceRequest: true },
+      });
+    }
 
-    res.status(200).json(createdRequest);
+    res.status(200).json(result);
   } catch (error) {
-    console.error("Maintenance Request failed.", error);
-    res.status(400).send("Maintenance Request failed.");
+    console.error("Maintenance Request operation failed.", error);
+    res.status(400).send("Maintenance Request operation failed.");
   }
 });
 

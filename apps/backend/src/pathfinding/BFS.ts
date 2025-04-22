@@ -2,10 +2,10 @@ import { Point } from "./Point.ts";
 import { Graph } from "./Graph.ts";
 import { PathfindingStrategy } from "./PathfindingStrategy.ts";
 
-// class for breadth first search functionalities
-export class BFS {
-  public constructor() {}
-  // backtraces the path that the breadth first search took
+/**
+ * BFSStrategy implements the PathfindingStrategy interface for the strategy pattern.
+ */
+export class BFSStrategy extends PathfindingStrategy {
   public bfsBacktrace(
     parent: { [key: string]: Point },
     start: Point,
@@ -19,9 +19,7 @@ export class BFS {
     path.reverse();
     return path;
   }
-
-  // breadth-first search on points from start to end
-  public bfs(pointMap: Graph, start: Point, end: Point): Point[] {
+  findPath(graph: Graph, start: Point, end: Point): Point[] {
     //console.log('in bfs: ', pointMap);
     //console.log('start: ', start);
     //console.log('end: ', end);
@@ -57,7 +55,7 @@ export class BFS {
         visited.add(currentPoint!);
         //console.log('visited: ', visited);
 
-        const neighbors = pointMap.getConnections(currentPoint) || [];
+        const neighbors = graph.getConnections(currentPoint) || [];
         //console.log('neighbors: ', neighbors);
 
         for (const neighbor of neighbors) {
@@ -70,15 +68,5 @@ export class BFS {
       }
     }
     return [];
-  }
-}
-
-/**
- * BFSStrategy implements the PathfindingStrategy interface for the strategy pattern.
- */
-export class BFSStrategy implements PathfindingStrategy {
-  findPath(graph: Graph, start: Point, end: Point): Point[] {
-    const bfs = new BFS();
-    return bfs.bfs(graph, start, end);
   }
 }

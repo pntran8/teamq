@@ -7,7 +7,7 @@ import { PathfindingStrategy } from "./PathfindingStrategy.ts";
  * adding my previous attempt for dijkstra here as a placeholder. Mainly serves for me to test switching and the strategy design pattern thing.
  * ITS NOT SUPPOSED TO WORK SO DONT USE IT
  */
-export class DijkstraStrategy implements PathfindingStrategy {
+export class DijkstraStrategy extends PathfindingStrategy {
   findPath(graph: Graph, start: Point, end: Point): Point[] {
     const distances: Map<string, number> = new Map();
     const previous: Map<string, Point | null> = new Map();

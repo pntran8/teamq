@@ -3,9 +3,9 @@ import { Graph } from "./Graph.ts";
 import { PathfindingStrategy } from "./PathfindingStrategy.ts";
 
 /**
- * dfs class
+ * DFSStrategy implements the PathfindingStrategy interface for the strategy pattern.
  */
-export class DFS {
+export class DFSStrategy extends PathfindingStrategy {
   /**
    * Backtraces the path found by dfs
    * @param parent A map where keys are node names and values are their parent nodes in the path.
@@ -38,14 +38,14 @@ export class DFS {
   }
 
   /**
-   * dfs on ggraph to find a path between two points.
+   * dfs on graph to find a path between two points.
    * iterative with stack
    * @param graph The graph structure containing points and connections.
    * @param start The starting point for the search.
    * @param end The target end point for the search.
    * @returns An array of Points representing the path, or an empty array if no path is found.
    */
-  public dfs(graph: Graph, start: Point, end: Point): Point[] {
+  findPath(graph: Graph, start: Point, end: Point): Point[] {
     const stack: Point[] = []; // Stack for DFS exploration lifo
     const visited: Set<Point> = new Set<Point>(); // set track visited nodes
     const parent: { [key: string]: Point } = {}; // Map store parent pointers forbacktracking
@@ -84,15 +84,5 @@ export class DFS {
       `DFS: No path found from ${start.getName()} to ${end.getName()}`,
     );
     return [];
-  }
-}
-
-/**
- * DFSStrategy implements the PathfindingStrategy interface for the strategy pattern.
- */
-export class DFSStrategy implements PathfindingStrategy {
-  findPath(graph: Graph, start: Point, end: Point): Point[] {
-    const dfs = new DFS();
-    return dfs.dfs(graph, start, end);
   }
 }
