@@ -61,10 +61,6 @@ const App: () => void = () => {
         setSubmittedData(prevData => [...prevData, data]);
     };
 
-    const handleMessagesSubmit = (data: messageData) => {
-        setMessageData(prevData => [...prevData, data]);
-    };
-
     const handleInterpreterSubmit = async (data: InterpreterFormData) => {
         const response = await fetch('/api/serviceRequest', {
             method: 'GET',
@@ -81,11 +77,15 @@ const App: () => void = () => {
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify(messageData),
+            body: JSON.stringify(data),
         });
+
         if (response.ok) {
-            const requests = await response.json();
+            const savedMessage = await response.json();
+            setMessageData(prev => [...prev, savedMessage]);
         }
+    };
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     };
 
     return (

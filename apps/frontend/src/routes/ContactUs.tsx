@@ -10,34 +10,30 @@ import {
     Button,
 } from "@material-tailwind/react";
 
+
 interface messageData {
     name: string;
     comment: string;
 }
 
-const messageRequestForm: React.FC<{ onSubmit: (data: messageData) => void }> = ({ onSubmit }) => {
-    const [formData, setFormData] = useState<messageData>({
-        name: '',
-        comment: ''
-    });
+interface ContactUsProps {
+    onSubmit: (data: messageData) => void;
+}
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
+    const [formData, setFormData] = useState<messageData>({ name: '', comment: '' });
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleMessageSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         onSubmit(formData);
-        setFormData({
-            name: '',
-            comment: ''
-        });
+        setFormData({ name: '', comment: '' });
     };
 
-    return null; // This component seems unused. Add a form if needed.
-};
-
-const ContactUs = () => {
     return (
         <div className="min-h-screen w-full text-gray-900 flex flex-col font-poppins">
             <div className="bg-[#6D9396] text-white">
@@ -74,7 +70,7 @@ const ContactUs = () => {
                             <Typography variant="h5" className="mb-2 mt-4 font-poppins text-[#101E15] text-2xl">
                                 Message Us
                             </Typography>
-                            <form className="space-y-4 text-left">
+                            <form className="space-y-4 text-left" onSubmit={handleSubmit}>
                                 <div>
                                     <label htmlFor="name" className="block mb-1 text-sm font-semibold font-istok-web text-[#101E15]">
                                         Your Name
@@ -82,23 +78,29 @@ const ContactUs = () => {
                                     <input
                                         type="text"
                                         id="name"
+                                        name="name"
+                                        value={formData.name}
+                                        onChange={handleChange}
                                         className="w-full p-2 border rounded-xl bg-[#EBF4F9] text-sm font-poppins"
                                         placeholder="Enter your name"
                                     />
                                 </div>
                                 <div>
-                                    <label htmlFor="message" className="block mb-1 text-sm font-semibold font-poppins text-[#101E15]">
+                                    <label htmlFor="comment" className="block mb-1 text-sm font-semibold font-poppins text-[#101E15]">
                                         Your Message
                                     </label>
                                     <textarea
-                                        id="message"
+                                        id="comment"
+                                        name="comment"
+                                        value={formData.comment}
+                                        onChange={handleChange}
                                         rows={4}
                                         className="w-full p-2 border rounded-xl border-transparent bg-[#EBF4F9] text-sm font-poppins"
                                         placeholder="Write your message"
                                     ></textarea>
                                 </div>
                                 <div className="flex justify-end">
-                                    <Button className="bg-[#121E14] hover:bg-[#669295] text-sm text-[#EBF4F9] px-4 py-2 font-poppins">
+                                    <Button type="submit" className="bg-[#121E14] hover:bg-[#669295] text-sm text-[#EBF4F9] px-4 py-2 font-poppins">
                                         Submit
                                     </Button>
                                 </div>
