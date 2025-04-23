@@ -73,6 +73,6 @@ export abstract class PathfindingStrategy {
       angle,
     );
 
-    return angle > 0 ? Direction.LEFT : Direction.RIGHT;
+    return angle < 0 ? Direction.LEFT : Direction.RIGHT;
   }
 }
