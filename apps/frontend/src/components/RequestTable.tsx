@@ -1,7 +1,8 @@
 import React from 'react';
 import type { Request } from '../routes/RequestDashboard';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { Button } from './ui/Button';
+import DeleteAlert from "./ui/DeleteAlert.tsx";
 
 interface RequestTableProps {
     requests: Request[];
@@ -58,13 +59,7 @@ const RequestTable: React.FC<RequestTableProps> = ({ requests, deleteCard, editC
                                 <Pencil size={14} />
                                 Edit
                             </Button>
-                            <Button
-                                className="flex items-center gap-1 bg-[#E97982] text-white hover:bg-[#BE6D6F]"
-                                onClick={() => deleteCard(req.requestID!)}
-                            >
-                                <Trash2 size={14} />
-                                Delete
-                            </Button>
+                            <DeleteAlert request={req} deleteCard={deleteCard}  />
                         </td>
                     </tr>
                 ))}

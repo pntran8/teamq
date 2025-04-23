@@ -11,8 +11,12 @@ export enum Direction {
  * PathfindingStrategy interface for strategy design pattern (saw this in Jira not sure if this is what you mean)
  */
 export abstract class PathfindingStrategy {
-  abstract backtrace(parent: { [key: string]: Point }, start: Point, end: Point,): Point[];
-  
+  abstract backtrace(
+    parent: { [key: string]: Point },
+    start: Point,
+    end: Point,
+  ): Point[];
+
   abstract findPath(graph: Graph, start: Point, end: Point): Point[];
 
   getDirections(points: Point[]): string[] {
@@ -63,7 +67,7 @@ export abstract class PathfindingStrategy {
       angle,
     );
 
-    if (Math.abs(angle) < 30) return Direction.STRAIGHT;
+    if (angle > 170 || angle < -170) return Direction.STRAIGHT;
     return angle > 0 ? Direction.LEFT : Direction.RIGHT;
   }
 }

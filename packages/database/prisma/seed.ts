@@ -241,6 +241,78 @@ async function main() {
             floor: 1
         }
     });
+
+    //faulkner
+    const FK101 = await prisma.nodes.create({
+        data: {
+            name: 'FK101',
+            lat: 42.30125346053975,
+            lng: -71.12776942875735,
+            connections: ["FK102"],
+            building: "FK",
+            floor: 1
+        }
+    });
+    const FK102 = await prisma.nodes.create({
+        data: {
+            name: 'FK102',
+            lat: 42.32604119228281,
+            lng: -71.12785660055033,
+            connections: ["FK101", "FK103"],
+            building: "FK",
+            floor: 1
+        }
+    });
+    const FK103 = await prisma.nodes.create({
+        data: {
+            name: 'FK103',
+            lat: 42.30144963881766,
+            lng: -71.12814002973101,
+            connections: ["FK102", "FK104"],
+            building: "FK",
+            floor: 1
+        }
+    });
+    const FK104 = await prisma.nodes.create({
+        data: {
+            name: 'FK104',
+            lat: 42.30159326797324,
+            lng: -71.12800323707125,
+            connections: ["FK103", "FK105", "FK106"],
+            building: "FK",
+            floor: 1
+        }
+    });
+    const FK105 = await prisma.nodes.create({
+        data: {
+            name: 'FK105',
+            lat: 42.3015833489975,
+            lng: -71.127981779399140221433445,
+            connections: ["FK104"],
+            building: "FK",
+            floor: 1
+        }
+    });
+    const FK106 = await prisma.nodes.create({
+        data: {
+            name: 'FK106',
+            lat: 42.30166468455247, 
+            lng: -71.1279402051594,
+            connections: ["FK104", "FK107"],
+            building: "FK",
+            floor: 1
+        }
+    });
+    const FK107 = await prisma.nodes.create({
+        data: {
+            name: 'FK107',
+            lat: 42.30167857110013,
+            lng: -71.12797105056308,
+            connections: ["FK106"],
+            building: "FK",
+            floor: 1
+        }
+    });
 }
 
 main()

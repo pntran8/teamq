@@ -8,6 +8,7 @@ import { Link, useLocation } from 'react-router-dom';
 import {useAdminState} from "./IsAdmin.ts";
 import {useAuth0} from "@auth0/auth0-react";
 import {UserID} from "./UserID.tsx";
+import ForKids from "../routes/ForKids.tsx";
 
 
 const HomePageHeader = () => {
@@ -28,6 +29,7 @@ const HomePageHeader = () => {
             <div className="flex justify-center items-center gap-25 text-white text-l font-poppins">
                 <ButtonBannerButton href="/directory" text={<><FiMapPin className="inline mr-2" />Directory</>} />
                 <ButtonBannerButton href="/ContactUs" text={<><FiPhone className="inline mr-2" />Contact Us</>} />
+                <ButtonBannerButton href="/ForKids" text={<><FiBook className="inline mr-2" />For Kids</>} />
                 {isAuthenticated &&  <ButtonBannerButton href="/dashboard" text={<><FiCalendar className="inline mr-2" />Requests</>} /> }
                 {isAdmin && <ButtonBannerButton href="/AdminPage" text={<><FiSettings className="inline mr-2" />Admin Page</>} />}
             </div>

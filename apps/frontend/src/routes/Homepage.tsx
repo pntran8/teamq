@@ -7,6 +7,7 @@ import '@fontsource/pt-serif';
 import '@fontsource/istok-web';
 import GoogleMap3D from '../components/GoogleMap3D';
 import { UserID } from '../components/UserID';
+import { LuTriangleAlert } from "react-icons/lu";
 
 const HomePage = () => {
     const {isAuthenticated, user, isLoading} = useAuth0();
@@ -53,7 +54,10 @@ const HomePage = () => {
         <div className="min-h-screen font-pt-serif animated-bg flex flex-col">
             <HomePageHeader />
 
+
             <div className="relative flex-grow overflow-hidden rounded-2xl shadow-lg mt-0 mx-10 mb-10 z-10">
+
+
                 {/* background image with gradient overlay */}
                 <div className="absolute inset-0 z-0">
                     <div className="relative w-full h-full rounded-xl overflow-hidden">
@@ -63,7 +67,13 @@ const HomePage = () => {
                 </div>
 
                 {/* content */}
-                <div className="mt-20 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
+                <div className="mt-8 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
+
+                    <div className="flex items-center flex-row justify-start z-20 mb-12 gap-1">
+                        <LuTriangleAlert className="text-amber-600 animate-ping"></LuTriangleAlert>
+                        <div className="text-sm text-bold text-red-950 font-istok-web ">Disclaimer: This is not the Official Page of Brigham and Woman's Hospital </div>
+                    </div>
+
                     <h1 className="text-white text-6xl md:text-4xl text-center font-istok-web mb-5 leading-snug drop-shadow-lg animate-fade-in">
                         Welcome to the <br />
                         Brigham and Women’s <br />

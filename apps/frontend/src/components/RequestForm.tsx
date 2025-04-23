@@ -120,6 +120,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             id={"Schedule For Date"}
                             name="date"
                             value={newRequest.date ? new Date(newRequest.date).toISOString().slice(0, 16) : ''}
+                            min={today}
                             onChange={handleInputChange}
                             className="w-full border-[2px] border-black p-2 mt-1 rounded-md bg-white"
                             required
@@ -275,7 +276,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                     type="datetime-local"
                                     name="lastFixed"
                                     value={newRequest.MaintenanceRequest?.lastFixed.toLocaleString() ? new Date(newRequest.MaintenanceRequest?.lastFixed).toLocaleString().slice(0, 16) : ''}
-                                    max={newRequest.MaintenanceRequest?.lastFixed}
+                                    max={today}
                                     onChange={handleInputChange}
                                     className="w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white"
                                     required

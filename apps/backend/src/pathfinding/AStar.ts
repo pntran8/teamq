@@ -1,6 +1,9 @@
 import { Point } from "./Point.ts";
 import { Graph } from "./Graph.ts";
 import { PathfindingStrategy } from "./PathfindingStrategy.ts";
+import Map from "../routes/Map.ts";
+import { a, b } from "vitest/dist/chunks/suite.d.FvehnV49";
+import * as path from "node:path";
 
 function euclidean(a: Point, b: Point): number {
   const dx = a.getX() - b.getX();
@@ -15,7 +18,7 @@ function euclidean(a: Point, b: Point): number {
  */
 export class AStarStrategy extends PathfindingStrategy {
   findPath(graph: Graph, start: Point, end: Point): Point[] {
-    const openSet: { point: Point; f: number; g: number }[] = [];
+    /*const openSet: { point: Point; f: number; g: number }[] = [];
     const cameFrom: Map<string, Point | null> = new Map();
     const gScore: Map<string, number> = new Map();
     const fScore: Map<string, number> = new Map();
@@ -69,7 +72,11 @@ export class AStarStrategy extends PathfindingStrategy {
           }
         }
       }
-    }
+    }*/
+    return [];
+  }
+
+  backtrace(parent: { [p: string]: Point }, start: Point, end: Point): Point[] {
     return [];
   }
 }

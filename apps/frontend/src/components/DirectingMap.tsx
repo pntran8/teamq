@@ -414,6 +414,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         // onMouseClick(map);
 
+        const bounds = new google.maps.LatLngBounds();
+        bounds.extend()
+
+
         if (destination) {
             map.setCenter(destination);
             map.setZoom(17);
@@ -425,26 +429,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     }, [destination]);
 
     const infoWindow = new google.maps.InfoWindow();
-
-    //show coordinates on mouse click
-    const onMouseClick = useCallback((mapHere: google.maps.Map) => {
-        console.log("mouse click");
-
-        if(mapHere != null){
-            console.log(mapHere instanceof google.maps.Map);
-        }
-
-        infoWindow.setContent("Click the map to get Lat/Lang!");
-        infoWindow.setPosition(patriotPlaceParkingLotCoords);
-        infoWindow.open(mapHere);
-
-        mapHere.addListener("click", (mapsMouseEvent) => {
-            infoWindow.close(mapHere);
-            infoWindow.setPosition(mapsMouseEvent.latLng);
-            infoWindow.setContent(JSON.stringify(mapsMouseEvent.latLng.toJSON(), null, 2));
-            infoWindow.open(mapHere);
-        });
-    }, []);
 
     // on unmount, un mount the map and clear the lines
     const onUnmount = useCallback(() => {
@@ -1043,7 +1027,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     <div className="absolute top-0 right-0 z-20 flex items-start p-2">
                         <button
                             onClick={() => navigate('/editmap')}
-                            className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+                            className="bg-[#E1C16E] text-white px-4 py-2 rounded hover:bg-[#E1C787] transition"
                         >
                             Go to Editable Map
                         </button>
