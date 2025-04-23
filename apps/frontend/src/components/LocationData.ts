@@ -30,6 +30,11 @@ const chestnutHillEntranceCoords: google.maps.LatLngLiteral = {
     lng: -71.1490826027019
 };
 
+const faulknerEntranceCoords: google.maps.LatLngLiteral = {
+    lat: 42.30152722513101,
+    lng: -71.12837829020373,
+};
+
 export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
     // Patriot Place departments
     wards: patriotPlace22Entrance,
@@ -41,7 +46,11 @@ export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral 
 
     // Chestnut Hill departments
     cardiology: chestnutHillEntranceCoords,
-    pediatrics: chestnutHillEntranceCoords
+    pediatrics: chestnutHillEntranceCoords,
+
+    // fualkner???
+    orthopedics: faulknerEntranceCoords,
+    belkin: faulknerEntranceCoords,
 };
 
 export const departmentStartpoints = {
@@ -54,7 +63,12 @@ export const departmentStartpoints = {
     'wards': "LP301",
 
     // Chestnut Hill startpoints
-    'pediatrics': "CH101"
+    'pediatrics': "CH101",
+
+    // faulkner start point
+    'orthopedics': "FK101"
+
+    // @TODO add belkin startpoint
 };
 
 //todo: MAKE SURE THESE ARE THE RIGHT NAMES
@@ -68,10 +82,14 @@ export const departmentEndpoints = {
     'wards': "LP304",
 
     // Chestnut Hill endpoints
-    'pediatrics': "CH104"
+    'pediatrics': "CH104",
+
+    // faulkner endpoint @TODO
+    'orthopedics': "FK106",
+
+    // @TODO add belkin endpoint
 };
 
-//
 export const departmentLocations = {
     // Patriot Place department locations (building, floor)
     'imaging': ["20P", 1],
@@ -82,7 +100,13 @@ export const departmentLocations = {
     "wards": ["22P", 3],
 
     // Chestnut Hill department locations (building, floor)
-    'pediatrics': ["CH", 1]
+    'pediatrics': ["CH", 1],
+
+    // Faulkner departments (building, floor)
+    'orthopedics': ["FK", 1],
+
+    // belkin
+    'belkin': ["BL", 1]
 };
 
 export const locationParkingLots: { [key: string]: google.maps.LatLngLiteral } = {
@@ -102,5 +126,10 @@ export const locations = [
         name: 'Patriot Place',
         coords: { lat: 42.0905, lng: -71.2643 },
         departments: ['Urgent', 'Imaging', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Wards']
+    },
+    {
+        name: 'Faulkner',
+        coords: { lat: 42.301499543210454, lng: -71.12841562374025 },
+        departments: ['Orthopedics', 'Belkin']
     }
 ];

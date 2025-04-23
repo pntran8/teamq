@@ -75,18 +75,34 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         { lat: 42.32627613443433, lng: -71.14905509794758 } //north, east => east inc = more left
     );
 
+    const boundsF1 = new window.google.maps.LatLngBounds(
+        { lat: 42.30147167878953, lng: -71.12865723992705 }, //south, west => west inc = more left
+        { lat: 42.302154101873306, lng: -71.12822808650654 } //north, east => east inc = more left
+    );
+
+    const boundsB1 = new window.google.maps.LatLngBounds(
+        { lat: 42.30147167878953, lng: -71.12865723992705 }, //south, west => west inc = more left
+        { lat: 42.302154101873306, lng: -71.12822808650654 } //north, east => east inc = more left
+    );
+
     //to add floors pt 1:
     const [selectedFloor, setSelectedFloor] = useState<string | null>(null);
     const overlayP20Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F3Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F4Ref = useRef<RotatedOverlay | null>(null);
     const overlayC1Ref = useRef<RotatedOverlay | null>(null);
+    const overlayF1Ref = useRef<RotatedOverlay | null>(null);
+    const overlayB1Ref = useRef<RotatedOverlay | null>(null);
+
 
     useEffect(() => {
         overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53);
         overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5);
+        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -184.5);
+        overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -184.5);
+
         /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
@@ -97,6 +113,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             overlayP22F3Ref.current?.setMap(null);
             overlayP22F4Ref.current?.setMap(null);
             overlayC1Ref.current?.setMap(null);
+            overlayF1Ref.current?.setMap(null);
+            overlayB1Ref.current?.setMap(null);
         };
     }, []);
 
@@ -111,6 +129,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         overlayP22F3Ref.current,
         overlayP22F4Ref.current,
         overlayC1Ref.current,
+        overlayF1Ref.current,
+        overlayB1Ref.current,
     ];
 
     const directionsRendererOptions = useMemo((): google.maps.DirectionsRendererOptions => {
@@ -135,6 +155,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             overlayP22F3Ref.current,
             overlayP22F4Ref.current,
             overlayC1Ref.current,
+            overlayF1Ref.current,
+            overlayB1Ref.current
         ];
 
         console.log("attempting to clear overlays:", overlays);
@@ -204,6 +226,13 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             case "CH":
                 overlayC1Ref.current?.setMap(map);
                 break;
+            case "FK":
+                overlayF1Ref.current?.setMap(map);
+                break;
+            case "BL":
+                console.log("BL");
+                overlayB1Ref.current?.setMap(map);
+                break;
             default:
                 console.log("Can't find associated building/floor :(");
                 break;
@@ -263,7 +292,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     path: coords,
                     geodesic: true,
                     icons: [],
-                    strokeColor: "#FF0000",
+                    strokeColor: "#0000FF",
                     strokeOpacity: 1.0,
                     strokeWeight: 6
                 });
