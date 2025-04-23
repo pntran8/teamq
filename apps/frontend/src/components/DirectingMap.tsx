@@ -1108,7 +1108,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                     {ttsPlaying === true ? <PauseIcon /> : <PlayIcon />}
                                 </button>
                                 <button
-                                    title="Close directions sidebar"
+                                    ti
+                                    tle="Close directions sidebar"
                                     onClick={() => setShowDirectionsSidebar(false)}
                                     className="ml-2 p-2 rounded hover:bg-[#F8D7DA] focus:outline-none text-[#B94A48]"
                                     style={{ fontWeight: 'bold', fontSize: '1.2rem' }}

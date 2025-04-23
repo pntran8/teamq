@@ -2,9 +2,9 @@ import { Point } from "./Point.ts";
 import { Graph } from "./Graph.ts";
 
 export enum Direction {
-  LEFT = "Left",
-  RIGHT = "Right",
-  STRAIGHT = "Straight",
+  LEFT = "Turn Left",
+  RIGHT = "Turn Right",
+  STRAIGHT = "Continue Straight",
 }
 
 /**
@@ -13,22 +13,26 @@ export enum Direction {
 export abstract class PathfindingStrategy {
   abstract findPath(graph: Graph, start: Point, end: Point): Point[];
 
-  getDirections(points: Point[]): Direction[] {
-    const directions: Direction[] = [Direction.STRAIGHT];
+  getDirections(points: Point[]): string[] {
+    const directions: string[] = [Direction.STRAIGHT];
+    console.log("Path of Points: ", points);
 
-    let prevPoint: Point = points[0];
-    let currentPoint: Point = points[1];
-    let nextPoint: Point = points[2];
+    let prevPoint;
+    let currentPoint;
+    let nextPoint;
 
     let count = 1;
 
-    while (count < points.length) {
-      console.log("Next point:", nextPoint);
-      directions.push(this.findDirection(prevPoint, currentPoint, nextPoint));
-
+    while (count < points.length - 1) {
       prevPoint = points[count - 1];
       currentPoint = points[count];
       nextPoint = points[count + 1];
+
+      directions.push(
+        this.findDirection(prevPoint, currentPoint, nextPoint) +
+          " at " +
+          currentPoint.getName(),
+      );
 
       count++;
     }
@@ -38,8 +42,8 @@ export abstract class PathfindingStrategy {
 
   findDirection(prev: Point, curr: Point, next: Point): Direction {
     // x and y of edge vectors
-    const firstX: number = curr.getX() - prev.getX();
-    const firstY: number = curr.getY() - prev.getY();
+    const firstX: number = prev.getX() - curr.getX();
+    const firstY: number = prev.getY() - curr.getY();
 
     const secX: number = next.getX() - curr.getX();
     const secY: number = next.getY() - curr.getY();
@@ -59,10 +63,6 @@ export abstract class PathfindingStrategy {
 
     //angle in degrees
     const angle: number = (angleRad * 180) / Math.PI;
-
-    const beginAngleRad: number = Math.atan(firstLen / secondLen);
-
-    const beginAngle: number = (beginAngleRad * 180) / Math.PI;
 
     console.log(
       "Angle between ",
