@@ -69,7 +69,7 @@ const HomePage = () => {
                 {/* content */}
                 <div className="mt-8 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
 
-                    <div className="flex items-center flex-row justify-start z-20 mb-12 gap-1">
+                    <div className="flex items-center flex-row justify-start z-20 mb-5 gap-1">
                         <LuTriangleAlert className="text-amber-600 animate-ping"></LuTriangleAlert>
                         <div className="text-sm text-bold text-red-950 font-istok-web ">Disclaimer: This is not the Official Page of Brigham and Woman's Hospital </div>
                     </div>
