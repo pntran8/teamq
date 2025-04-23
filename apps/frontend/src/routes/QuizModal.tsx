@@ -114,28 +114,22 @@ interface QuizModalProps {
     onClose: () => void;
 }
 
-const QuizModal: React.FC<QuizModalProps> = ({onClose}) =>{
+const QuizModal: React.FC<QuizModalProps> = ({onClose}) => {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [showWrong, setShowWrong] = useState(false);
+    const [showCorrect, setShowCorrect] = useState(false);
 
     const current = questions[currentIndex];
 
-    const handleAnswer = (letter: string) =>{
-        if(letter === current.answer){
-            if(currentIndex + 1 < questions.length){
-                setCurrentIndex(currentIndex + 1);
-                setShowWrong(false);
-            }else{
-                alert("YOU FINISHED!!!!");
-                onClose();
-            }
-        }else{
+    const handleAnswer = (letter: string) => {
+        if (letter === current.answer) {
+            setShowCorrect(true);
+        } else {
             setShowWrong(true);
         }
-
     };
 
-    return(
+    return (
         <>
             {/* Quiz overlay */}
             <div className="fixed inset-0 bg-[#f4f9f9]/60 flex justify-center items-start pt-24 z-50">
@@ -185,6 +179,31 @@ const QuizModal: React.FC<QuizModalProps> = ({onClose}) =>{
                         <p className="mb-4 text-red-600 font-bold">Oops, try again!</p>
                         <button
                             onClick={() => setShowWrong(false)}
+                            className="px-4 py-2 bg-green-100 rounded hover:bg-green-200 transition"
+                        >
+                            Close
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* right answer popup */}
+            {showCorrect && (
+                <div className="fixed inset-0 bg-black/30 flex justify-center items-start pt-24 z-[60]">
+                    <div className="bg-white rounded-lg shadow-lg p-8 w-[80vw] max-w-md flex flex-col justify-center items-center text-center">
+                        <video src="/happy_wong.mp4" autoPlay muted loop className="w-32 h-32 mb-4" />
+                        <p className="mb-4 text-green-700 font-bold">Nice job!</p>
+                        <button
+                            onClick={() => {
+                                setShowCorrect(false);
+                                if (currentIndex + 1 < questions.length) {
+                                    setCurrentIndex(currentIndex + 1);
+                                    setShowWrong(false);
+                                } else {
+                                    alert("YOU FINISHED!!!!");
+                                    onClose();
+                                }
+                            }}
                             className="px-4 py-2 bg-green-100 rounded hover:bg-green-200 transition"
                         >
                             Close
