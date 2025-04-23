@@ -5,7 +5,6 @@ import { DijkstraStrategy } from "../pathfinding/Dijkstra.ts";
 import { AStarStrategy } from "../pathfinding/AStar.ts";
 import { PathfindingStrategy } from "../pathfinding/PathfindingStrategy.ts";
 import { Point } from "../pathfinding/Point.ts";
-import { parsePointsFromFile } from "../pathfinding/parsePointsFromFile.ts";
 import { Graph } from "../pathfinding/Graph.ts";
 const router: Router = express.Router();
 
@@ -71,9 +70,10 @@ router.post("/", async function (req: Request, res: Response) {
     const startPoint = newGraph.findPoint(req.body.startName);
     const endPoint = newGraph.findPoint(req.body.destName);
     const graphArr = strategy.findPath(newGraph, startPoint, endPoint);
+    const directions = strategy.getDirections(graphArr);
 
     //console.log("graph arr is: ", graphArr);
-    res.status(200).json({ graphArr });
+    res.status(200).json({ graphArr, directions });
   } catch (error) {
     console.error("Error fetching requests:", error);
   }
