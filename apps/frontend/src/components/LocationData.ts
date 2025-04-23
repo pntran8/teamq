@@ -4,6 +4,16 @@ export const patriotPlaceParkingLotCoords: google.maps.LatLngLiteral = {
     lng: -71.26653115057346
 };
 
+export const faulknerParkingLotCoords: google.maps.LatLngLiteral = {
+    lat: 42.30172779586684,
+    lng: -71.12778431419649
+};
+
+export const belkinParkingLotCoords: google.maps.LatLngLiteral = {
+    lat: 42.30109878107612,
+    lng: -71.1275465915831
+};
+
 const patriotPlaceF1LeftEntrance: google.maps.LatLngLiteral = {
     lat: 42.092474372300536,
     lng: -71.26643009047065
@@ -30,6 +40,16 @@ const chestnutHillEntranceCoords: google.maps.LatLngLiteral = {
     lng: -71.1490826027019
 };
 
+export const faulknerEntranceCoords: google.maps.LatLngLiteral = {
+    lat: 42.30125346053975,
+    lng: -71.12776942875735
+};
+
+export const belkinEntranceCoords: google.maps.LatLngLiteral = {
+    lat: 42.301591667119865,
+    lng: -71.12727454922997
+};
+
 export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
     // Patriot Place departments
     wards: patriotPlace22Entrance,
@@ -41,7 +61,14 @@ export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral 
 
     // Chestnut Hill departments
     cardiology: chestnutHillEntranceCoords,
-    pediatrics: chestnutHillEntranceCoords
+    pediatrics: chestnutHillEntranceCoords,
+
+    // fualkner???
+    orthopedics: faulknerEntranceCoords,
+    radiology: faulknerEntranceCoords,
+
+    //belkin
+    belkin: belkinEntranceCoords,
 };
 
 export const departmentStartpoints = {
@@ -54,7 +81,14 @@ export const departmentStartpoints = {
     'wards': "LP301",
 
     // Chestnut Hill startpoints
-    'pediatrics': "CH101"
+    'pediatrics': "CH101",
+
+    // faulkner start point
+    'orthopedics': "FK101",
+    'radiology': "FK101",
+
+    // belkin
+    'belkin': "BL101"
 };
 
 //todo: MAKE SURE THESE ARE THE RIGHT NAMES
@@ -68,10 +102,16 @@ export const departmentEndpoints = {
     'wards': "LP304",
 
     // Chestnut Hill endpoints
-    'pediatrics': "CH104"
+    'pediatrics': "CH104",
+
+    // faulkner endpoint
+    'orthopedics': "FK107",
+    'radiology': "FK105",
+
+    // belkin
+    'belkin': "BL104"
 };
 
-//
 export const departmentLocations = {
     // Patriot Place department locations (building, floor)
     'imaging': ["20P", 1],
@@ -82,13 +122,22 @@ export const departmentLocations = {
     "wards": ["22P", 3],
 
     // Chestnut Hill department locations (building, floor)
-    'pediatrics': ["CH", 1]
+    'pediatrics': ["CH", 1],
+
+    // Faulkner departments (building, floor)
+    'orthopedics': ["FK", 1],
+    'radiology': ["FK", 1],
+
+    // belkin
+    'belkin': ["BL", 1]
 };
 
 export const locationParkingLots: { [key: string]: google.maps.LatLngLiteral } = {
     "20 Patriot Place": patriotPlaceParkingLotCoords,
     "22 Patriot Place": patriotPlaceParkingLotCoords,
-    "Chestnut Hill": chestnutHillParkingLotCoords
+    "Chestnut Hill": chestnutHillParkingLotCoords,
+    "Faulkner": faulknerParkingLotCoords,
+    "Belkin": belkinParkingLotCoords,
 };
 
 //TODO make the coordindates right
@@ -102,5 +151,10 @@ export const locations = [
         name: 'Patriot Place',
         coords: { lat: 42.0905, lng: -71.2643 },
         departments: ['Urgent', 'Imaging', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Wards']
+    },
+    {
+        name: 'Faulkner',
+        coords: { lat: 42.30125346053975, lng: -71.12776942875735 },
+        departments: ['Orthopedics', 'Radiology', 'Belkin']
     }
 ];

@@ -10,7 +10,8 @@ import {
     departmentStartpoints,
     locationParkingLots,
     locations,
-    departmentLocations
+    departmentLocations,
+    faulknerEntranceCoords
 } from './LocationData.ts';
 
 import { createRotatedOverlayClass } from "./RotatedOverlay";
@@ -86,11 +87,33 @@ const EditMap: React.FC = () => {
         return null;
     }, []);
 
+    const boundsF1 = useMemo(() => {
+        if (window.google) {
+            return new window.google.maps.LatLngBounds(
+                { lat: 42.30100054541764, lng: -71.1293784033095 }, //south, west => west inc = more left
+                { lat: 42.30202831277502, lng: -71.12717088873736 } //north, east => east inc = more left
+            );
+        }
+        return null;
+    }, []);
+
+    const boundsB1 = useMemo(() => {
+        if (window.google) {
+            return new window.google.maps.LatLngBounds(
+                { lat: 42.30151760769517, lng: -71.12735996210506 }, //south, west => west inc = more left
+                { lat: 42.30195917126756,lng: -71.12663934239223 } //north, east => east inc = more left
+            );
+        }
+        return null;
+    }, []);
+
     // Refs for overlays
     const overlayP20Ref = useRef<any>(null);
     const overlayP22F3Ref = useRef<any>(null);
     const overlayP22F4Ref = useRef<any>(null);
     const overlayC1Ref = useRef<any>(null);
+    const overlayFK1Ref = useRef<any>(null);
+    const overlayBL1Ref = useRef<any>(null);
 
     // References for all overlays
     const floorPlanOverlaysRef = useRef<any[]>([]);
@@ -109,6 +132,8 @@ const EditMap: React.FC = () => {
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53);
         overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5);
+        overlayFK1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5);
+        overlayBL1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5);
         /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
@@ -119,6 +144,8 @@ const EditMap: React.FC = () => {
             overlayP22F3Ref.current,
             overlayP22F4Ref.current,
             overlayC1Ref.current,
+            overlayFK1Ref.current,
+            overlayBL1Ref.current,
         ];
 
         // If map is already loaded and a floor is selected, show the overlay
@@ -155,6 +182,12 @@ const EditMap: React.FC = () => {
         } else if (selectedFloor === "C1" && overlayC1Ref.current) {
             overlayC1Ref.current.setMap(map);
             console.log("Set C1 overlay on map");
+        } else if (selectedFloor === "FK1" && overlayFK1Ref.current) {
+            overlayFK1Ref.current.setMap(map);
+            console.log("Set FK1 overlay on map");
+        } else if (selectedFloor === "BL1" && overlayBL1Ref.current) {
+            overlayBL1Ref.current.setMap(map);
+            console.log("Set BL1 overlay on map");
         }
     }, [selectedLocation, selectedDepartment, selectedFloor, clearFloorPlanOverlays]);
 
@@ -188,7 +221,12 @@ const EditMap: React.FC = () => {
             floorNum = 4;
         } else if(floor === "C1"){
             floorNum = 1;
+        } else if(floor === "FK1") {
+            floorNum = 1;
+        } else if(floor === "BL1") {
+            floorNum = 1;
         }
+
         clearFloorPlanOverlays();
         console.log("nodes before trying to clear nodes is: ", nodes);
         setNodes([]);
@@ -198,6 +236,14 @@ const EditMap: React.FC = () => {
             mapRef.current.setCenter(chestnutHillParkingLotCoords);
             mapRef.current.setZoom(19);
             fetchNodes(floorNum, "CH");
+        } else if (floor === "FK1" && mapRef.current) {
+            mapRef.current.setCenter(faulknerEntranceCoords);
+            mapRef.current.setZoom(19);
+            fetchNodes(floorNum, "FK");
+        } else if (floor === "BL1" && mapRef.current) {
+            mapRef.current.setCenter(faulknerEntranceCoords);
+            mapRef.current.setZoom(19);
+            fetchNodes(floorNum, "BL");
         } else if (mapRef.current) {
             mapRef.current.setCenter(patriotPlaceParkingLotCoords);
             mapRef.current.setZoom(19);
@@ -626,10 +672,13 @@ const EditMap: React.FC = () => {
                                         value={nodeForm.building || ''}
                                         onChange={(e) => {
                                             const building = e.target.value;
+                                            console.log("building select is: ", building);
                                             let floorOptions: number[] = [];
                                             if (building === '20P') floorOptions = [1];
                                             else if (building === '22P') floorOptions = [3, 4];
                                             else if (building === 'CH') floorOptions = [1];
+                                            else if (building === 'FK') floorOptions = [1];
+                                            else if (building === 'BL') floorOptions = [1];
                                             setNodeForm((f) => ({
                                                 ...f,
                                                 building,
@@ -643,6 +692,8 @@ const EditMap: React.FC = () => {
                                         <option value="20P">20P</option>
                                         <option value="22P">22P</option>
                                         <option value="CH">CH</option>
+                                        <option value="FK">FK</option>
+                                        <option value="BL">BL</option>
                                     </select>
                                 </label>
                                 <label className="flex flex-col gap-1 w-1/2">
@@ -663,6 +714,8 @@ const EditMap: React.FC = () => {
                                             </>
                                         )}
                                         {nodeForm.building === 'CH' && <option value={1}>1</option>}
+                                        {nodeForm.building === 'FK' && <option value={1}>1</option>}
+                                        {nodeForm.building === 'BL' && <option value={1}>1</option>}
                                     </select>
                                 </label>
                             </div>
@@ -694,7 +747,7 @@ const EditMap: React.FC = () => {
                     </div>
                 )}
 
-                <div className="absolute top-0 left-0 h-full z-20 flex items-start">
+                <div className="absolute top-0 left-0 z-20 flex items-start">
                     <div className="w-64 max-h-full overflow-y-auto bg-white/95 backdrop-blur-md shadow-lg flex flex-col items-center p-4 gap-4 pointer-events-auto">
                         <div className="w-full mt-2 space-y-1 border-t pt-2">
                             <p className="text-sm font-medium text-gray-600 px-2">Patriot Pl Floors:</p>
@@ -730,50 +783,27 @@ const EditMap: React.FC = () => {
                                 </button>
                             </div>
                         </div>
-
-                        {/*<div className="w-full mt-4 space-y-2">
-                            {locations.map(location => (
-                                <div key={location.name}>
-                                    <button
-                                        onClick={() => {
-                                            setExpandedLocations(prev =>
-                                                prev.includes(location.name)
-                                                    ? prev.filter(l => l !== location.name)
-                                                    : [...prev, location.name]
-                                            );
-                                        }}
-                                        className={`w-full text-left flex justify-between items-center px-2 py-1 hover:bg-gray-200 rounded-md font-medium ${
-                                            selectedLocation === location.name ? 'bg-gray-200' : ''
-                                        }`}
-                                    >
-                                        {location.name}
-                                        <span>{expandedLocations.includes(location.name) ? '▼' : '›'}</span>
-                                    </button>
-
-                                    {expandedLocations.includes(location.name) && (
-                                        <div className="pl-4 mt-1 space-y-1">
-                                            {location.departments.map(dept => (
-                                                <button
-                                                    key={dept}
-                                                    onClick={() => handleDepartmentSelect(dept, location.name)}
-                                                    className={`w-full text-left text-sm px-2 py-1 rounded ${
-                                                        selectedDepartment === dept.toLowerCase() && selectedLocation === location.name
-                                                            ? 'bg-red-100'
-                                                            : 'hover:bg-blue-50'
-                                                    }`}
-                                                >
-                                                    {dept}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
-                        </div>*/}
+                        <div className="w-full mt-2 space-y-1 border-t pt-2">
+                            <p className="text-sm font-medium text-gray-600 px-2">Faulkner:</p>
+                            <div className="flex justify-around gap-1">
+                                <button
+                                    onClick={() => handleFloorClick("FK1")}
+                                    className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'FK1' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                >
+                                    Faulkner Main
+                                </button>
+                                <button
+                                    onClick={() => handleFloorClick("BL1")}
+                                    className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'BL1' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                >
+                                    Belkin Labs
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div className="absolute top-0 right-0 h-full z-20 flex items-start p-2">
+                <div className="absolute top-0 right-0 z-20 flex items-start p-2">
                     <button
                         onClick={() => navigate('/directory')}
                         className="bg-[#E1C16E] text-white px-4 py-2 rounded hover:bg-[#E1C787] transition"

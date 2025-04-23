@@ -2,6 +2,8 @@ import { PrismaClient } from '../.prisma/client'
 const prisma = new PrismaClient()
 
 async function main() {
+    await prisma.nodes.deleteMany({})
+
     // 20 (right) patriot place floor 1 nodes
     const RP101 = await prisma.nodes.create({
         data: {
@@ -236,6 +238,120 @@ async function main() {
             lng: -71.14930221433445,
             connections: ["CH103"],
             building: "CH",
+            floor: 1
+        }
+    });
+
+    //faulkner
+    const FK101 = await prisma.nodes.create({
+        data: {
+            name: 'FK101',
+            lat: 42.30125346053975,
+            lng: -71.12776942875735,
+            connections: ["FK102"],
+            building: "FK",
+            floor: 1
+        }
+    });
+    const FK102 = await prisma.nodes.create({
+        data: {
+            name: 'FK102',
+            lat: 42.30130404756474,
+            lng: -71.12785660055033,
+            connections: ["FK101", "FK103"],
+            building: "FK",
+            floor: 1
+        }
+    });
+    const FK103 = await prisma.nodes.create({
+        data: {
+            name: 'FK103',
+            lat: 42.30144963881766,
+            lng: -71.12814002973101,
+            connections: ["FK102", "FK104"],
+            building: "FK",
+            floor: 1
+        }
+    });
+    const FK104 = await prisma.nodes.create({
+        data: {
+            name: 'FK104',
+            lat: 42.30159326797324,
+            lng: -71.12800323707125,
+            connections: ["FK103", "FK105", "FK106"],
+            building: "FK",
+            floor: 1
+        }
+    });
+    const FK105 = await prisma.nodes.create({
+        data: {
+            name: 'FK105',
+            lat: 42.3015833489975,
+            lng: -71.12798177939914,
+            connections: ["FK104"],
+            building: "FK",
+            floor: 1
+        }
+    });
+    const FK106 = await prisma.nodes.create({
+        data: {
+            name: 'FK106',
+            lat: 42.30166468455247, 
+            lng: -71.1279402051594,
+            connections: ["FK104", "FK107"],
+            building: "FK",
+            floor: 1
+        }
+    });
+    const FK107 = await prisma.nodes.create({
+        data: {
+            name: 'FK107',
+            lat: 42.30167857110013,
+            lng: -71.12797105056308,
+            connections: ["FK106"],
+            building: "FK",
+            floor: 1
+        }
+    });
+
+    //belkin
+    const BL101 = await prisma.nodes.create({
+        data: {
+            name: 'BL101',
+            lat: 42.30159166711987,
+            lng: -71.12727454922997,
+            connections: ["BL102"],
+            building: "BL",
+            floor: 1
+        }
+    });
+    const BL102 = await prisma.nodes.create({
+        data: {
+            name: 'BL102',
+            lat: 42.3016863330766,
+            lng: -71.12717617525398,
+            connections: ["BL101", "BL103"],
+            building: "BL",
+            floor: 1
+        }
+    });
+    const BL103 = await prisma.nodes.create({
+        data: {
+            name: 'BL103',
+            lat: 42.30170964262899,
+            lng: -71.12715337647735,
+            connections: ["BL102", "BL104"],
+            building: "BL",
+            floor: 1
+        }
+    });
+    const BL104 = await prisma.nodes.create({
+        data: {
+            name: 'BL104',
+            lat: 42.30172253727128,
+            lng: -71.12718288077652,
+            connections: ["BL103"],
+            building: "BL",
             floor: 1
         }
     });

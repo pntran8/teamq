@@ -1,6 +1,9 @@
 import { Point } from "./Point.ts";
 import { Graph } from "./Graph.ts";
 import { PathfindingStrategy } from "./PathfindingStrategy.ts";
+import Map from "../routes/Map.ts";
+import { a, b } from "vitest/dist/chunks/suite.d.FvehnV49";
+import * as path from "node:path";
 
 /**
  * DijkstraStrategy implements the PathfindingStrategy interface for the strategy pattern.
@@ -9,7 +12,7 @@ import { PathfindingStrategy } from "./PathfindingStrategy.ts";
  */
 export class DijkstraStrategy extends PathfindingStrategy {
   findPath(graph: Graph, start: Point, end: Point): Point[] {
-    const distances: Map<string, number> = new Map();
+    /*const distances: Map<string, number> = new Map();
     const previous: Map<string, Point | null> = new Map();
     const visited: Set<string> = new Set();
     const queue: { point: Point; dist: number }[] = [];
@@ -53,6 +56,11 @@ export class DijkstraStrategy extends PathfindingStrategy {
       return [];
     }
     path.reverse();
-    return path;
+    return path;*/
+    return [];
+  }
+
+  backtrace(parent: { [p: string]: Point }, start: Point, end: Point): Point[] {
+    return [];
   }
 }
