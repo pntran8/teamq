@@ -33,7 +33,7 @@ const ForKids: React.FC = () => {
       </p>
 
         {/* game 1: Quiz */}
-      <div className="flex flex-wrap justify-center items-center gap-8 mt-15 bg-[#1D2D24] rounded-xl p-6 w-max mx-auto">
+      <div className="flex flex-wrap justify-center items-center gap-8 mt-10 bg-[#1D2D24] rounded-xl p-6 w-max mx-auto">
           <div
               className="bg-white rounded-xl shadow-md p-8 hover:shadow-lg transition cursor-pointer w-72 h-72 flex flex-col
               items-center justify-center"
@@ -75,7 +75,7 @@ const ForKids: React.FC = () => {
         {showQuiz && <QuizModal onClose={() => setShowQuiz(false)} />}
 
         {/*Bottom Right Icon*/}
-        <div className=" bottom-4 left-4 z-50">
+        <div className="absolute bottom-4 left-4 w-40 z-0 pointer-events-none">
 `           <img src={kidIcon} alt="Kids"  className="w-50 h-50"/>
         </div>
     </div>

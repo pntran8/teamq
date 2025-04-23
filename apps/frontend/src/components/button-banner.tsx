@@ -16,7 +16,7 @@ const ButtonBanner = () => {
 
     return (
         // Container for the entire button banner
-        <div className="bg-[#6D9396] text-white flex items-center justify-between px-30 py-2.5 w-fit shadow-sm font-poppins rounded-full mx-auto">
+        <div className="bg-[#6D9396] text-white flex items-center justify-between px-30 py-2.5 shadow-sm font-poppins rounded-full mx-auto">
 
             {/* Center navigation buttons */}
             <div className="flex justify-center items-center gap-30 flex-1">
