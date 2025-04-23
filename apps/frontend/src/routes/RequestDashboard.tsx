@@ -294,8 +294,8 @@ const RequestDashboard: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen p-0  bg-[#D2DDD8] flex flex-col gap-6">            <HomePageHeader />
-
+        <div className="min-h-screen p-0 bg-[#D2DDD8] flex flex-col gap-6 overflow-hidden">
+            <HomePageHeader />
             <div className="flex items-center justify-between px-2">
                 <div className="flex gap-4 items-center">
                     <div className="relative">
@@ -352,7 +352,7 @@ const RequestDashboard: React.FC = () => {
 
             <div className="px-2 text-2xl font-semibold text-black">Request Dashboard</div>
 
-            <div className="m-2 bg-white rounded-md overflow-y-scroll h-[75vh]">
+            <div className="m-2 bg-white rounded-md overflow-y-scroll">
                 {viewMode === 'card' ? (
                     <div className="grid grid-cols-3 gap-4 p-4">
                         {filteredRequests.map((request, index) => (
