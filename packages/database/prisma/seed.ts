@@ -2,6 +2,8 @@ import { PrismaClient } from '../.prisma/client'
 const prisma = new PrismaClient()
 
 async function main() {
+    await prisma.nodes.deleteMany({})
+
     // 20 (right) patriot place floor 1 nodes
     const RP101 = await prisma.nodes.create({
         data: {
