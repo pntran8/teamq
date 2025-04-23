@@ -54,6 +54,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [showSettings, setShowSettings] = useState(false);
     const [showDirectionsSidebar, setShowDirectionsSidebar] = useState(true);
     const [ttsPlaying, setTtsPlaying] = useState<null | boolean>(null);
+    const [indoorDirections, setIndoorDirections] = useState<string[]>([]);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -183,6 +184,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         clearPathPolyline();
         clearFloorPlanOverlays();
         setDirectionsResponse(null);
+        setIndoorDirections([]);
         setStartPoint(null);
         setDestination(null);
         setSelectedDepartment('');
@@ -277,8 +279,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
             const content = await rawResponse.json();
             console.log(`API response for ${indoorAlgorithm} path:`, content);
-
-            //console.log(content.directions)
+            setIndoorDirections(content.directions || []);
 
             const coords = [];
             if (content && content.graphArr && content.graphArr.length > 0) {
@@ -355,6 +356,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             }
         } catch (error) {
             console.error(`Error fetching or rendering ${indoorAlgorithm} path:`, error);
+            setIndoorDirections([]);
         }
     }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline, indoorAlgorithm, selectedDepartment]);
 
@@ -1113,51 +1115,82 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 </React.Fragment>
 
                 {(directionsResponse && startPoint && destination && showDirectionsSidebar) && (
-                    <div className="fixed top-0 right-0 h-full w-80 bg-white/95 border-l border-[#D0E2E6] shadow-2xl z-40 flex flex-col p-4 gap-4" style={{maxWidth:'100vw'}}>
-                        <div className="flex items-center justify-between mb-2">
+                    <div className="fixed top-0 right-0 h-full w-80 bg-white/95 border-l border-[#D0E2E6] shadow-2xl z-40 flex flex-col p-4 gap-4 overflow-hidden" style={{maxWidth:'100vw'}}>
+                        <div className="flex items-center justify-between mb-2 flex-shrink-0">
                             <h2 className="text-lg font-bold text-[#669295]">Directions</h2>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1">
+                                {directionsResponse && (
+                                    <>
+                                        <button
+                                            title={ttsPlaying === true ? 'Pause outdoor directions audio' : 'Play outdoor directions audio'}
+                                            onClick={() => handleTtsToggle(getTextDirections(directionsResponse))}
+                                            className="p-1.5 rounded hover:bg-[#D0E2E6] focus:outline-none"
+                                        >
+                                            {ttsPlaying === true ? <PauseIcon /> : <PlayIcon />}
+                                        </button>
+                                    </>
+                                )}
                                 <button
-                                    title={ttsPlaying === true ? 'Pause directions audio' : 'Play directions audio'}
-                                    onClick={() => handleTtsToggle(getTextDirections(directionsResponse))}
-                                    className="p-2 rounded hover:bg-[#D0E2E6] focus:outline-none"
-                                >
-                                    {ttsPlaying === true ? <PauseIcon /> : <PlayIcon />}
-                                </button>
-                                <button
-                                    ti
-                                    tle="Close directions sidebar"
+                                    title="Close directions sidebar"
                                     onClick={() => setShowDirectionsSidebar(false)}
-                                    className="ml-2 p-2 rounded hover:bg-[#F8D7DA] focus:outline-none text-[#B94A48]"
+                                    className="ml-1 p-1.5 rounded hover:bg-[#F8D7DA] focus:outline-none text-[#B94A48]"
                                     style={{ fontWeight: 'bold', fontSize: '1.2rem' }}
                                 >
                                     ×
                                 </button>
                             </div>
                         </div>
-                        <ol className="list-decimal list-inside space-y-2 text-sm text-[#333] overflow-y-auto max-h-[80vh] pr-2">
-                            {getTextDirections(directionsResponse).map((instr, idx) => (
-                                <li key={idx} dangerouslySetInnerHTML={{ __html: instr }} />
-                            ))}
-                        </ol>
+
+                        <div className="flex-grow overflow-y-auto space-y-4 pr-2 pb-4">
+                            {directionsResponse && (
+                                <div>
+                                    <h3 className="text-md font-semibold text-[#333] mb-2 border-b pb-1">Outdoor Directions</h3>
+                                    <ol className="list-decimal list-inside space-y-2 text-sm text-[#333]">
+                                        {getTextDirections(directionsResponse).map((instr, idx) => (
+                                            <li key={`outdoor-${idx}`} dangerouslySetInnerHTML={{ __html: instr }} />
+                                        ))}
+                                    </ol>
+                                </div>
+                            )}
+
+                            {directionsResponse && indoorDirections.length > 0 && (
+                                <hr className="my-3 border-gray-300"/>
+                            )}
+
+                            {indoorDirections.length > 0 && (
+                                <div>
+                                    <h3 className="text-md font-semibold text-[#333] mb-2 border-b pb-1">Indoor Directions ({indoorAlgorithm})</h3>
+                                    <ol className="list-decimal list-inside space-y-2 text-sm text-[#333]">
+                                        {destinationName && departmentStartpoints[selectedDepartment.toLowerCase()] && (
+                                          <li className="font-medium italic">Start at entrance: {departmentStartpoints[selectedDepartment.toLowerCase()]}</li>
+                                        )}
+                                        {indoorDirections.map((instr, idx) => (
+                                            <li key={`indoor-${idx}`}>{instr}</li>
+                                        ))}
+                                         {destinationName && departmentEndpoints[selectedDepartment.toLowerCase()] && (
+                                          <li className="font-medium italic">Arrive at destination: {departmentEndpoints[selectedDepartment.toLowerCase()]}</li>
+                                        )}
+                                    </ol>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 )}
 
-                {(!showDirectionsSidebar && directionsResponse && startPoint && destination) && (
-                    <button
-                        className="fixed top-1/2 right-2 z-50 bg-[#669295] text-white rounded-full shadow-lg p-3 flex items-center justify-center hover:bg-[#507875] transition-all border border-[#D0E2E6]"
-                        style={{ transform: 'translateY(-50%)' }}
-                        title="Show directions sidebar"
-                        onClick={() => setShowDirectionsSidebar(true)}
-                    >
+                {(!showDirectionsSidebar && (directionsResponse || indoorDirections.length > 0) && startPoint && destination) && (
+                     <button
+                         className="fixed top-1/2 right-2 z-50 bg-[#669295] text-white rounded-full shadow-lg p-3 flex items-center justify-center hover:bg-[#507875] transition-all border border-[#D0E2E6]"
+                         style={{ transform: 'translateY(-50%)' }}
+                         title="Show directions sidebar"
+                         onClick={() => setShowDirectionsSidebar(true)}
+                     >
                         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="3" y="9" width="4" height="6" rx="1" fill="white"/>
-                            <path d="M7 9L13 5V19L7 15V9Z" fill="white"/>
-                            <path d="M16 8C17.6569 9.65685 17.6569 12.3431 16 14" stroke="white" strokeWidth="2" strokeLinecap="round"/>
-                            <path d="M18.5 5.5C21.5376 8.53757 21.5376 13.4624 18.5 16.5" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+                            <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4ZM4 6V18H20V6H4Z" fill="white"/>
+                            <path d="M6 10H18V12H6V10Z" fill="white"/>
+                            <path d="M6 14H14V16H6V14Z" fill="white"/>
                         </svg>
-                    </button>
-                )}
+                     </button>
+                 )}
             </GoogleMap>
         </div>
     );
