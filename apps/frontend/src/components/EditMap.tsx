@@ -90,8 +90,8 @@ const EditMap: React.FC = () => {
     const boundsF1 = useMemo(() => {
         if (window.google) {
             return new window.google.maps.LatLngBounds(
-                { lat: 42.30147167878953, lng: -71.12865723992705 }, //south, west => west inc = more left
-                { lat: 42.302154101873306, lng: -71.12822808650654 } //north, east => east inc = more left
+                { lat: 42.30100054541764, lng: -71.1293784033095 }, //south, west => west inc = more left
+                { lat: 42.30202831277502, lng: -71.12717088873736 } //north, east => east inc = more left
             );
         }
         return null;
@@ -100,8 +100,8 @@ const EditMap: React.FC = () => {
     const boundsB1 = useMemo(() => {
         if (window.google) {
             return new window.google.maps.LatLngBounds(
-                { lat: 42.30137167878953, lng: -71.12864623992705 }, //south, west => west inc = more left
-                { lat: 42.302154101873306, lng: -71.12702508650654 } //north, east => east inc = more left
+                { lat: 42.30151760769517, lng: -71.12735996210506 }, //south, west => west inc = more left
+                { lat: 42.30195917126756,lng: -71.12663934239223 } //north, east => east inc = more left
             );
         }
         return null;
@@ -132,7 +132,7 @@ const EditMap: React.FC = () => {
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53);
         overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5);
-        overlayFK1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -184.5);
+        overlayFK1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5);
         overlayBL1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5);
         /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
@@ -698,7 +698,7 @@ const EditMap: React.FC = () => {
                     </div>
                 )}
 
-                <div className="absolute top-0 left-0 h-full z-20 flex items-start">
+                <div className="absolute top-0 left-0 z-20 flex items-start">
                     <div className="w-64 max-h-full overflow-y-auto bg-white/95 backdrop-blur-md shadow-lg flex flex-col items-center p-4 gap-4 pointer-events-auto">
                         <div className="w-full mt-2 space-y-1 border-t pt-2">
                             <p className="text-sm font-medium text-gray-600 px-2">Patriot Pl Floors:</p>

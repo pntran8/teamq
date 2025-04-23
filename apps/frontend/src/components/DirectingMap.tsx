@@ -78,13 +78,13 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     );
 
     const boundsF1 = new window.google.maps.LatLngBounds(
-        { lat: 42.30147167878953, lng: -71.12865723992705 }, //south, west => west inc = more left
-        { lat: 42.302154101873306, lng: -71.12822808650654 } //north, east => east inc = more left
+        { lat: 42.30100054541764, lng: -71.1293784033095 }, //south, west => west inc = more left
+        { lat: 42.30202831277502, lng: -71.12717088873736 } //north, east => east inc = more left
     );
 
     const boundsB1 = new window.google.maps.LatLngBounds(
-        { lat: 42.30137167878953, lng: -71.12864623992705 }, //south, west => west inc = more left
-        { lat: 42.302154101873306, lng: -71.12702508650654 } //north, east => east inc = more left
+        { lat: 42.30151760769517, lng: -71.12735996210506 }, //south, west => west inc = more left
+        { lat: 42.30195917126756,lng: -71.12663934239223 } //north, east => east inc = more left
     );
 
     //to add floors pt 1:
@@ -102,7 +102,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53);
         overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5);
-        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -184.5);
+        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5);
         overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5);
 
         /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
