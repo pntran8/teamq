@@ -275,7 +275,10 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                 <input
                                     type="datetime-local"
                                     name="lastFixed"
-                                    value={newRequest.MaintenanceRequest?.lastFixed.toLocaleString() ? new Date(newRequest.MaintenanceRequest?.lastFixed).toLocaleString().slice(0, 16) : ''}
+                                    value={newRequest.MaintenanceRequest?.lastFixed
+                                        ? new Date(newRequest.MaintenanceRequest.lastFixed).toISOString().slice(0, 16)
+                                        : ''
+                                    }
                                     max={today}
                                     onChange={handleInputChange}
                                     className="w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white"

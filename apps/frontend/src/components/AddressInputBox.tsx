@@ -165,7 +165,7 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
                     required
                     value={addressValue}
                     onChange={handleInputChange}
-                    className="w-auto h-9 border border-gray-300 rounded-md text-sm p-2 bg-white text-black shadow-sm focus:ring-[#669295] focus:border-[#669295]"
+                    className="w-auto h-9 border border-gray-300 rounded-md text-sm px-3 py-1 mb-0 bg-white text-black shadow-sm focus:ring-[#669295] focus:border-[#669295]"
                     disabled={!isLoaded}
                 />
                 <button
