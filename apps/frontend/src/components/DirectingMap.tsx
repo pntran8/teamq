@@ -1035,7 +1035,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 </div>
 
                 {isAdmin &&
-                    <div className="absolute top-0 right-0 h-full z-20 flex items-start p-2">
+                    <div className="absolute top-0 right-0 z-20 flex items-start p-2">
                         <button
                             onClick={() => navigate('/editmap')}
                             className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"

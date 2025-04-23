@@ -30,7 +30,7 @@ const chestnutHillEntranceCoords: google.maps.LatLngLiteral = {
     lng: -71.1490826027019
 };
 
-const faulknerEntranceCoords: google.maps.LatLngLiteral = {
+export const faulknerEntranceCoords: google.maps.LatLngLiteral = {
     lat: 42.30152722513101,
     lng: -71.12837829020373,
 };
