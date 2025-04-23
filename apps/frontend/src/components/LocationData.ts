@@ -44,7 +44,6 @@ export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral 
     pediatrics: chestnutHillEntranceCoords
 };
 
-//todo: MAKE SURE THESE ARE THE RIGHT NAMES
 export const departmentStartpoints = {
     // Patriot Place startpoints
     'imaging': "RP101",
@@ -72,7 +71,7 @@ export const departmentEndpoints = {
     'pediatrics': "CH104"
 };
 
-//todo: MAKE SURE THESE ARE THE RIGHT NAMES
+//
 export const departmentLocations = {
     // Patriot Place department locations (building, floor)
     'imaging': ["20P", 1],

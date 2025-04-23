@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { GoogleMap } from '@react-google-maps/api';
+import { GoogleMap, Circle } from '@react-google-maps/api';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -16,6 +16,16 @@ import {
 import { createRotatedOverlayClass } from "./RotatedOverlay";
 import { useAdminState } from "./IsAdmin.ts";
 
+
+type MapNode = {
+    name: string;
+    lat: number;
+    lng: number;
+    connections: string[];
+    building: string;
+    floor: number;
+};
+
 const EditMap: React.FC = () => {
     const [RotatedOverlay, setRotatedOverlay] = useState(null);
     const navigate = useNavigate();
@@ -30,6 +40,10 @@ const EditMap: React.FC = () => {
     const [isToggled, setIsToggled] = useState(false);
     const [readyToSubmit, setReadyToSubmit] = useState<boolean>(false);
     const isAdmin = useAdminState();
+    const [nodes, setNodes] = useState<MapNode[]>([]);
+    const [selectedNode, setSelectedNode] = useState<MapNode | null>(null);
+    const [nodeForm, setNodeForm] = useState<Partial<MapNode> | null>(null);
+    const [loadingNodes, setLoadingNodes] = useState(false);
 
     // Define bounds for the different floor plans
     const boundsP20 = useMemo(() => {
@@ -91,10 +105,14 @@ const EditMap: React.FC = () => {
     useEffect(() => {
         if (!RotatedOverlay || !boundsP20 || !boundsP22F3 || !boundsP22F4 || !boundsC1) return;
 
-        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
+        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95);
+        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5);
+        /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
-        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);*/
 
         floorPlanOverlaysRef.current = [
             overlayP20Ref.current,
@@ -116,6 +134,7 @@ const EditMap: React.FC = () => {
         floorPlanOverlaysRef.current.forEach(overlay => {
             if (overlay) overlay.setMap(null);
         });
+        setNodes([]);
     }, []);
 
     // Load floor plans
@@ -157,17 +176,36 @@ const EditMap: React.FC = () => {
     // Handle floor button click
     const handleFloorClick = useCallback((floor: string) => {
         setIsToggled(!isToggled);
+        setNodes([]);
 
+        let floorNum;
         console.log("Floor clicked:", floor);
+        if(floor === "F1"){
+            floorNum = 1;
+        } else if(floor === "F3"){
+            floorNum = 3;
+        } else if(floor === "F4"){
+            floorNum = 4;
+        } else if(floor === "C1"){
+            floorNum = 1;
+        }
         clearFloorPlanOverlays();
+        console.log("nodes before trying to clear nodes is: ", nodes);
+        setNodes([]);
         setSelectedFloor(floor);
 
         if (floor === "C1" && mapRef.current) {
             mapRef.current.setCenter(chestnutHillParkingLotCoords);
             mapRef.current.setZoom(19);
+            fetchNodes(floorNum, "CH");
         } else if (mapRef.current) {
             mapRef.current.setCenter(patriotPlaceParkingLotCoords);
             mapRef.current.setZoom(19);
+            if(floorNum == 1){
+                fetchNodes(floorNum, "20P");
+            } else {
+                fetchNodes(floorNum, "22P");
+            }
         }
 
         // Apply the overlay when the floor is selected
@@ -286,75 +324,6 @@ const EditMap: React.FC = () => {
             maxWidth: 320
         });
 
-        map.addListener("click", (mapsMouseEvent) => {
-            const position = mapsMouseEvent.latLng;
-            const lat = position.lat();
-            const lng = position.lng();
-
-            // Create form content for the info window
-            const formContent = `
-    <div class="p-2">
-        <h3 class="font-bold mb-2">Add Location</h3>
-        <form id="location-form" class="space-y-2">
-            <div>
-                <label class="block text-sm mb-1">Department Name:</label>
-                <input type="text" id="dept-name" class="w-full border px-2 py-1 rounded bg-blue-100" required>
-            </div>
-            <div>
-                <label class="block text-sm mb-1">Building:</label>
-                <select id="building" class="w-full border px-2 py-1 rounded bg-blue-100" required>
-                    <option value="">Select a building</option>
-                    <option value="patriot20">Patriot Place 20</option>
-                    <option value="patriot22">Patriot Place 22</option>
-                    <option value="chestnut">Chestnut Hill</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-sm mb-1">Floor:</label>
-                <input type="number" id="floor" min="1" max="10" class="w-full border px-2 py-1 rounded bg-blue-100" required>
-            </div>
-            <div class="flex justify-between items-center mt-3">
-                <div class="text-xs text-gray-500">
-                    Position: ${lat.toFixed(6)}, ${lng.toFixed(6)}
-                </div>
-                <button type="submit" class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600">
-                    Save
-                </button>
-            </div>
-        </form>
-    </div>
-`;
-
-
-            infoWindow.setContent(formContent);
-            infoWindow.setPosition(position);
-            infoWindow.open(map);
-
-            // Add event listener for form submission
-            // We need to use setTimeout because the DOM elements aren't immediately available
-            setTimeout(() => {
-                const form = document.getElementById('location-form');
-                if (form) {
-                    form.addEventListener('submit', (e) => {
-                        e.preventDefault();
-                        const deptName = (document.getElementById('dept-name') as HTMLInputElement).value;
-                        const building = (document.getElementById('building') as HTMLSelectElement).value;
-                        const floor = (document.getElementById('floor') as HTMLInputElement).value;
-
-                        const formData = {
-                            department: deptName,
-                            building: building,
-                            floor: parseInt(floor),
-                            position: { lat, lng }
-                        };
-
-                        handleLocationFormSubmit(formData);
-                        infoWindow.close();
-                    });
-                }
-            }, 300);
-        });
-
         if (destination) {
             map.setCenter(destination);
             map.setZoom(17);
@@ -382,6 +351,170 @@ const EditMap: React.FC = () => {
         mapRef.current = null;
     }, [clearFloorPlanOverlays]);
 
+    const pathPolylineRef = useRef<google.maps.Polyline[]>([]);
+    const clearPathPolyline = useCallback(() => {
+        pathPolylineRef.current.forEach(polyline => {
+            polyline.setMap(null);
+        });
+        pathPolylineRef.current = [];
+    }, []);
+
+    const fetchNodes = useCallback(async (floor: number, building: string) => {
+        setLoadingNodes(true);
+        clearPathPolyline();
+        setNodes([]);
+        console.log("nodes after clearing it in fetchnode: ", nodes);
+        console.log("floor: ", floor);
+        console.log("building: ", building);
+        try {
+            const res = await fetch(`http://localhost:3001/api/nodes?floor=${floor}&building=${building}`, {
+                method: 'GET',
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json",
+                },
+            });
+            const data = await res.json();
+            //console.log("data is: ", data);
+            const newMapNodes: MapNode[] = data.map(p => ({
+                name: p.name,
+                lat: p.lat,
+                lng: p.lng,
+                connections: p.connections,
+                building: p.building,
+                floor: p.floor,
+            }));
+
+            //console.log("new map nodes are: ", newMapNodes);
+            setNodes(newMapNodes);
+
+            // for each node in the new map nodes, draw the connections
+            // code taken from directing map...
+            newMapNodes.forEach(node => {
+                node.connections.forEach(connectionName => {
+                    const connectedNode = newMapNodes.find(n => n.name === connectionName);
+                    if (connectedNode) {
+                        const coords = [
+                            { lat: node.lat, lng: node.lng },
+                            { lat: connectedNode.lat, lng: connectedNode.lng }
+                        ];
+
+                        const connectionLine = new google.maps.Polyline({
+                            path: coords,
+                            geodesic: true,
+                            strokeColor: "#ff0000",
+                            strokeOpacity: 0.7,
+                            strokeWeight: 4,
+                            zIndex: 0
+                        });
+                        pathPolylineRef.current.push(connectionLine);
+                        connectionLine.setMap(mapRef.current);
+                    }
+                });
+            });
+
+        } catch (e) {
+            console.error('Failed to fetch nodes', e);
+        } finally {
+            setLoadingNodes(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        console.log("Nodes changed:", nodes);
+    }, [nodes]);
+
+    /*useEffect(() => {
+        fetchNodes();
+    }, [fetchNodes]);*/
+
+
+    const handleMapClick = useCallback((e: google.maps.MapMouseEvent) => {
+        if (!isAdmin || !e.latLng) return;
+        setNodeForm({
+            name: '',
+            lat: e.latLng.lat(),
+            lng: e.latLng.lng(),
+            connections: [],
+            building: '',
+            floor: 1,
+        });
+        setSelectedNode(null);
+    }, [isAdmin]);
+
+    const handleNodeClick = useCallback((node: MapNode) => {
+        if (!nodes.find(n => n.name === node.name)) return;
+        setSelectedNode(node);
+        setNodeForm(null);
+    }, [nodes]);
+
+    const handleNodeFormSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!nodeForm) return;
+        try {
+            let res;
+            if (selectedNode) {
+                res = await fetch(`/api/nodes/${selectedNode.name}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(nodeForm),
+                });
+            } else {
+                res = await fetch('/api/nodes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(nodeForm),
+                });
+            }
+            const updatedNode = await res.json();
+            console.log("updated node is: ", updatedNode);
+
+            await fetchNodes(updatedNode.floor, updatedNode.building);
+            //setNodes((prev) => [...prev, updatedNode]);
+            setNodeForm(null);
+            setSelectedNode(null);
+            //fetchNodes();
+        } catch (e) {
+            console.error('Failed to submit node', e);
+        }
+    };
+
+    const handleNodeDelete = async () => {
+        if (!selectedNode) return;
+        if (!window.confirm(`Delete node ${selectedNode.name}?`)) return;
+
+        const nodeNameToDelete = selectedNode.name;
+
+        try {
+            const res = await fetch(`/api/nodes/${nodeNameToDelete}`, { method: 'DELETE' });
+            const updatedNode = await res.json();
+            console.log("deleted node info: ", updatedNode);
+
+            setNodes(prevNodes => prevNodes.filter(n => n.name !== nodeNameToDelete));
+
+            await fetchNodes(selectedNode.floor, selectedNode.building);
+            setSelectedNode(null);
+        } catch (e) {
+            console.error('Failed to delete node', e);
+        }
+    };
+
+    useEffect(() => {
+        if (selectedNode && !nodes.find(n => n.name === selectedNode.name)) {
+            setSelectedNode(null);
+        }
+    }, [nodes, selectedNode]);
+
+    const circleRefs = useRef<google.maps.Circle[]>([]);
+
+    // Clean up old circles whenever nodes change
+    useEffect(() => {
+        circleRefs.current.forEach(circle => {
+            circle.setMap(null); // Remove from map
+        });
+        circleRefs.current = []; // Clear the refs
+    }, [nodes]);
+
     return (
         <div className="w-full h-full absolute inset-0">
             <GoogleMap
@@ -404,11 +537,167 @@ const EditMap: React.FC = () => {
                         }
                     ]
                 }}
+                onClick={handleMapClick}
             >
+                {/* backdrop blur overlay for nodeForm */}
+                {nodeForm && (
+                    <div className="absolute inset-0 z-10 backdrop-blur-sm bg-white/30 pointer-events-none" />
+                )}
+                {nodes.map((node) => (
+                    <Circle
+                        key={node.name}
+                        center={{ lat: node.lat, lng: node.lng }}
+                        radius={0.5}
+                        options={{
+                            strokeColor: selectedNode?.name === node.name ? '#FF0000' : '#0000FF',
+                            strokeWeight: 2,
+                            fillColor: selectedNode?.name === node.name ? '#FFAAAA' : '#AAAAFF',
+                            fillOpacity: 1,
+                            clickable: true,
+                            zIndex: 1
+                        }}
+                        onClick={() => handleNodeClick(node)}
+                        onLoad={(circle: google.maps.Circle) => {
+                            circleRefs.current.push(circle);
+                        }}
+                    />
+                ))}
+
+                {selectedNode && (
+                    <div className="absolute left-1/2 top-8 z-30 bg-white border rounded shadow p-4" style={{ transform: 'translateX(-50%)' }}>
+                        <h3 className="font-bold">Node: {selectedNode.name}</h3>
+                        <div>Lat: {selectedNode.lat}</div>
+                        <div>Lng: {selectedNode.lng}</div>
+                        <div>Building: {selectedNode.building}</div>
+                        <div>Floor: {selectedNode.floor}</div>
+                        <div>Connections: {selectedNode.connections.join(', ')}</div>
+                        {isAdmin && (
+                            <div className="mt-2 flex gap-2">
+                                <button className="bg-blue-500 text-white px-2 py-1 rounded" onClick={() => setNodeForm(selectedNode)}>Edit</button>
+                                <button className="bg-red-500 text-white px-2 py-1 rounded" onClick={handleNodeDelete}>Delete</button>
+                                <button className="bg-gray-300 px-2 py-1 rounded" onClick={() => setSelectedNode(null)}>Close</button>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {nodeForm && (
+                    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-30 bg-[#d0e0e4] rounded-lg shadow-lg p-6 w-[45%] max-w-xl max-h-[90vh] overflow-y-auto">
+                        <form onSubmit={handleNodeFormSubmit} className="flex flex-col gap-4">
+                            <label className="flex flex-col gap-1">
+                                Name:
+                                <input
+                                    type="text"
+                                    value={nodeForm.name || ''}
+                                    onChange={e => setNodeForm(f => ({ ...f, name: e.target.value }))}
+                                    required
+                                    disabled={!!selectedNode}
+                                    className="border border-black rounded-md px-3 py-2 bg-white"
+                                />
+                            </label>
+                            {/* lat & lng grouped next to each other */}
+                            <div className="flex gap-4">
+                                <label className="flex flex-col gap-1 w-1/2">
+                                    Lat:
+                                    <input
+                                        type="number"
+                                        value={nodeForm.lat || 0}
+                                        onChange={e => setNodeForm(f => ({ ...f, lat: parseFloat(e.target.value) }))}
+                                        required
+                                        className="border border-black rounded-md px-3 py-2 bg-white"
+                                    />
+                                </label>
+                                <label className="flex flex-col gap-1 w-1/2">
+                                    Lng:
+                                    <input
+                                        type="number"
+                                        value={nodeForm.lng || 0}
+                                        onChange={e => setNodeForm(f => ({ ...f, lng: parseFloat(e.target.value) }))}
+                                        required
+                                        className="border border-black rounded-md px-3 py-2 bg-white"
+                                    />
+                                </label>
+                            </div>
+                            {/* building & floor grouped side-by-side */}
+                            <div className="flex gap-4">
+                                <label className="flex flex-col gap-1 w-1/2">
+                                    Building:
+                                    <select
+                                        value={nodeForm.building || ''}
+                                        onChange={(e) => {
+                                            const building = e.target.value;
+                                            let floorOptions: number[] = [];
+                                            if (building === '20P') floorOptions = [1];
+                                            else if (building === '22P') floorOptions = [3, 4];
+                                            else if (building === 'CH') floorOptions = [1];
+                                            setNodeForm((f) => ({
+                                                ...f,
+                                                building,
+                                                floor: floorOptions[0] || 1,
+                                            }));
+                                        }}
+                                        required
+                                        className="border border-black rounded-md px-3 py-2 bg-white"
+                                    >
+                                        <option value="">Select a building</option>
+                                        <option value="20P">20P</option>
+                                        <option value="22P">22P</option>
+                                        <option value="CH">CH</option>
+                                    </select>
+                                </label>
+                                <label className="flex flex-col gap-1 w-1/2">
+                                    Floor:
+                                    <select
+                                        value={nodeForm.floor || ''}
+                                        onChange={(e) =>
+                                            setNodeForm((f) => ({ ...f, floor: parseInt(e.target.value) }))
+                                        }
+                                        required
+                                        className="border border-black rounded-md px-3 py-2 bg-white"
+                                    >
+                                        {nodeForm.building === '20P' && <option value={1}>1</option>}
+                                        {nodeForm.building === '22P' && (
+                                            <>
+                                                <option value={3}>3</option>
+                                                <option value={4}>4</option>
+                                            </>
+                                        )}
+                                        {nodeForm.building === 'CH' && <option value={1}>1</option>}
+                                    </select>
+                                </label>
+                            </div>
+                            <label className="flex flex-col gap-1">
+                                Connections (comma separated names):
+                                <input
+                                    type="text"
+                                    value={nodeForm.connections?.join(',') || ''}
+                                    onChange={e => setNodeForm(f => ({ ...f, connections: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))}
+                                    className="border border-black rounded-md px-3 py-2 bg-white"
+                                />
+                            </label>
+                            <div className="flex gap-2 mt-2">
+                                <button
+                                    type="submit"
+                                    className="bg-[#1e2d24] text-white px-4 py-2 rounded-md hover:bg-[#2f3e35]"
+                                >
+                                    {selectedNode ? 'Update' : 'Add'}
+                                </button>
+                                <button
+                                    type="button"
+                                    className="bg-[#de8787] text-white px-4 py-2 rounded-md hover:bg-[#cc7a7a]"
+                                    onClick={() => { setNodeForm(null); setSelectedNode(null); }}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                )}
+
                 <div className="absolute top-0 left-0 h-full z-20 flex items-start">
                     <div className="w-64 max-h-full overflow-y-auto bg-white/95 backdrop-blur-md shadow-lg flex flex-col items-center p-4 gap-4 pointer-events-auto">
                         <div className="w-full mt-2 space-y-1 border-t pt-2">
-                            <p className="text-sm font-medium text-gray-600 px-2">22 Patriot Pl Floors:</p>
+                            <p className="text-sm font-medium text-gray-600 px-2">Patriot Pl Floors:</p>
                             <div className="flex justify-around gap-1">
                                 <button
                                     onClick={() => handleFloorClick("F1")}
@@ -487,7 +776,7 @@ const EditMap: React.FC = () => {
                 <div className="absolute top-0 right-0 h-full z-20 flex items-start p-2">
                     <button
                         onClick={() => navigate('/directory')}
-                        className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+                        className="bg-[#E1C16E] text-white px-4 py-2 rounded hover:bg-[#E1C787] transition"
                     >
                         Go to Main Map
                     </button>
