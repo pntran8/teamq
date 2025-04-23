@@ -90,12 +90,12 @@ const AdminPage: React.FC = () => {
     const shouldExpand = csvData.length > 0 && showPreview;
 
     return (
-        <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#b7d6dd] to-[#e0ecec] font-pt-serif">
+        <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#b7d6dd] to-[#e0ecec] font-pt-serif pt-0">
             <HomePageHeader />
 
             {showConfetti && <Confetti recycle={false} numberOfPieces={400} />}
 
-            <main className="flex-1 flex items-center justify-center px-4 py-8">
+            <main className="flex-1 flex items-center justify-center px-4 py-21">
                 <div className={`gap-6 flex flex-col bg-[#467073] text-white p-6 rounded-2xl shadow-xl w-full max-w-6xl ${shouldExpand ? 'min-h-[90vh] overflow-y-auto' : ''}`}>
                     <div className="grid grid-cols-2 gap-6 w-full">
                         <div className="flex p-6 flex-col items-center justify-center w-full max-w-[520px] mx-auto">

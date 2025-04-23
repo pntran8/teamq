@@ -355,7 +355,7 @@ const RequestDashboard: React.FC = () => {
 
             <div className="px-2 text-2xl font-semibold text-black">Request Dashboard</div>
 
-            <div className="m-2 bg-white rounded-md overflow-y-scroll">
+            <div className="m-2 bg-white rounded-md overflow-y-scroll overflow-x-auto">
                 {viewMode === 'card' ? (
                     <div className="grid grid-cols-3 gap-4 p-4">
                         {filteredRequests.map((request, index) => (
@@ -369,11 +369,13 @@ const RequestDashboard: React.FC = () => {
                         ))}
                     </div>
                 ) : (
-                    <RequestTable
-                        requests={filteredRequests}
-                        deleteCard={deleteCard}
-                        editCard={editCard}
-                    />
+                    <div className="min-w-full overflow-x-auto">
+                        <RequestTable
+                            requests={filteredRequests}
+                            deleteCard={deleteCard}
+                            editCard={editCard}
+                        />
+                    </div>
                 )}
             </div>
         </div>
