@@ -13,7 +13,7 @@ export class DFSStrategy extends PathfindingStrategy {
    * @param end The ending point of the path.
    * @returns An array of Points representing the path from start to end, or empty if issue.
    */
-  private dfsBacktrace(
+  backtrace(
     parent: { [key: string]: Point },
     start: Point,
     end: Point,
@@ -59,7 +59,7 @@ export class DFSStrategy extends PathfindingStrategy {
         // we reach the desination?
         if (currentPoint === end || currentPoint.getName() === end.getName()) {
           // Found end point, reconstruct path using parents
-          return this.dfsBacktrace(parent, start, end);
+          return this.backtrace(parent, start, end);
         }
 
         // Process node only if not visited yet

@@ -6,7 +6,7 @@ import { PathfindingStrategy } from "./PathfindingStrategy.ts";
  * BFSStrategy implements the PathfindingStrategy interface for the strategy pattern.
  */
 export class BFSStrategy extends PathfindingStrategy {
-  public bfsBacktrace(
+  backtrace(
     parent: { [key: string]: Point },
     start: Point,
     end: Point,
@@ -49,7 +49,7 @@ export class BFSStrategy extends PathfindingStrategy {
         //console.log('end info: ', end.getY());
 
         if (currentPoint.getName() === end.getName()) {
-          return this.bfsBacktrace(parent, start, end);
+          return this.backtrace(parent, start, end);
         }
 
         visited.add(currentPoint!);

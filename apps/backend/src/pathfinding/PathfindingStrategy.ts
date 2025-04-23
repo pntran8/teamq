@@ -11,6 +11,8 @@ export enum Direction {
  * PathfindingStrategy interface for strategy design pattern (saw this in Jira not sure if this is what you mean)
  */
 export abstract class PathfindingStrategy {
+  abstract backtrace(parent: { [key: string]: Point }, start: Point, end: Point,): Point[];
+  
   abstract findPath(graph: Graph, start: Point, end: Point): Point[];
 
   getDirections(points: Point[]): string[] {
@@ -40,7 +42,7 @@ export abstract class PathfindingStrategy {
     return directions;
   }
 
-  findDirection(prev: Point, curr: Point, next: Point): Direction {
+  private findDirection(prev: Point, curr: Point, next: Point): Direction {
     const v1x = prev.getX() - curr.getX();
     const v1y = prev.getY() - curr.getY();
     const v2x = next.getX() - curr.getX();
