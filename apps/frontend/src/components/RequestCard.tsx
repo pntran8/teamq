@@ -1,7 +1,8 @@
 import React from 'react';
 import type { Request } from '../routes/RequestDashboard.tsx';
 import { Button } from './ui/Button.tsx';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil } from 'lucide-react';
+import DeleteAlert from './ui/DeleteAlert.tsx'
 
 interface RequestCardProps {
     request: Request;
@@ -30,13 +31,7 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard, setOpen,
 
     const ActionButtons = (
         <div className="flex gap-2 mt-4">
-            <Button
-                className="flex items-center gap-1 bg-[#E97982] text-white hover:bg-[#BE6D6F]"
-                onClick={() => deleteCard(request.requestID!)}
-            >
-                <Trash2 size={16} />
-                Delete
-            </Button>
+            <DeleteAlert request={request} deleteCard={deleteCard}  />
             <Button
                 className="flex items-center gap-1 bg-[#35408f] text-white hover:bg-[#2a326e]"
                 onClick={editCard}

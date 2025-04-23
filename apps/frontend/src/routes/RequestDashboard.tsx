@@ -136,6 +136,10 @@ const RequestDashboard: React.FC = () => {
                     break;
             }
 
+            console.log("lkjdlkajsdflj: ", {
+                ...prev,
+                [name]: value,
+            })
             return {
                 ...prev,
                 [name]: value,
