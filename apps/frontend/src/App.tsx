@@ -10,8 +10,10 @@ import AdminPage from './routes/AdminPage.tsx';
 import AdminMessagesPage from './routes/AdminMessagesPage.tsx';
 import ContactUs from './routes/ContactUs.tsx';
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
-import RequestDashboard from './routes/RequestDashboard.tsx';
-import { Auth0Provider } from '@auth0/auth0-react';
+
+import RequestDashboard from "./routes/RequestDashboard.tsx";
+import ForKids from "./routes/ForKids.tsx";
+import {Auth0Provider} from '@auth0/auth0-react';
 import { useAuth0 } from '@auth0/auth0-react';
 import Logout from './routes/Logout.tsx';
 import EditMap from './components/EditMap.tsx';
@@ -119,7 +121,10 @@ const App: () => void = () => {
                         path="/ContactUs"
                         element={<ContactUs onSubmit={handleMessageSubmit} />}
                     />
-                    <Route path="/dashboard" element={<RequestDashboard />} />
+                    <Route path="/service-requests" element={<ServiceRequestsPage />} />
+                    <Route path="/ContactUs" element={<ContactUs />} />
+                    <Route path="/ForKids" element={<ForKids />} />
+                    <Route path="/dashboard" element={<RequestDashboard/>} />
                 </Routes>
             </Router>
         </Auth0Provider>
