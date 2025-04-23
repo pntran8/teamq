@@ -41,28 +41,16 @@ export abstract class PathfindingStrategy {
   }
 
   findDirection(prev: Point, curr: Point, next: Point): Direction {
-    // x and y of edge vectors
-    const firstX: number = prev.getX() - curr.getX();
-    const firstY: number = prev.getY() - curr.getY();
+    const v1x = prev.getX() - curr.getX();
+    const v1y = prev.getY() - curr.getY();
+    const v2x = next.getX() - curr.getX();
+    const v2y = next.getY() - curr.getY();
 
-    const secX: number = next.getX() - curr.getX();
-    const secY: number = next.getY() - curr.getY();
+    const dotProd = v1x * v2x + v1y * v2y;
+    const determinant = v1x * v2y - v1y * v2x;
 
-    //dot product of the two vectors
-    const dotProd: number = firstX * secX + firstY * secY;
-
-    //determinant
-    const determinant = firstX * secY - firstY * secY;
-
-    //magnitudes of the two vectors
-    const firstLen: number = Math.sqrt(firstX * firstX + firstY * firstY);
-    const secondLen: number = Math.sqrt(secX * secX + secY * secY);
-
-    //angle in radians
-    const angleRad: number = Math.atan2(determinant, dotProd);
-
-    //angle in degrees
-    const angle: number = (angleRad * 180) / Math.PI;
+    const angleRad = Math.atan2(determinant, dotProd);
+    const angle = (angleRad * 180) / Math.PI;
 
     console.log(
       "Angle between ",
@@ -73,6 +61,7 @@ export abstract class PathfindingStrategy {
       angle,
     );
 
-    return angle < 0 ? Direction.LEFT : Direction.RIGHT;
+    if (Math.abs(angle) < 30) return Direction.STRAIGHT;
+    return angle > 0 ? Direction.LEFT : Direction.RIGHT;
   }
 }
