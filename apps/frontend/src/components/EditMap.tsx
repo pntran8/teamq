@@ -539,6 +539,10 @@ const EditMap: React.FC = () => {
                 }}
                 onClick={handleMapClick}
             >
+                {/* backdrop blur overlay for nodeForm */}
+                {nodeForm && (
+                    <div className="absolute inset-0 z-10 backdrop-blur-sm bg-white/30 pointer-events-none" />
+                )}
                 {nodes.map((node) => (
                     <Circle
                         key={node.name}
@@ -578,75 +582,113 @@ const EditMap: React.FC = () => {
                 )}
 
                 {nodeForm && (
-                    <div className="absolute left-1/2 top-8 z-30 bg-white border rounded shadow p-4" style={{ transform: 'translateX(-50%)' }}>
-                        <form onSubmit={handleNodeFormSubmit} className="flex flex-col gap-2">
-                            <label>
+                    <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-30 bg-[#d0e0e4] rounded-lg shadow-lg p-6 w-[45%] max-w-xl max-h-[90vh] overflow-y-auto">
+                        <form onSubmit={handleNodeFormSubmit} className="flex flex-col gap-4">
+                            <label className="flex flex-col gap-1">
                                 Name:
-                                <input type="text" value={nodeForm.name || ''} onChange={e => setNodeForm(f => ({ ...f, name: e.target.value }))} required disabled={!!selectedNode} className="border px-2 py-1 rounded" />
-                            </label>
-                            <label>
-                                Lat:
-                                <input type="number" value={nodeForm.lat || 0} onChange={e => setNodeForm(f => ({ ...f, lat: parseFloat(e.target.value) }))} required className="border px-2 py-1 rounded" />
-                            </label>
-                            <label>
-                                Lng:
-                                <input type="number" value={nodeForm.lng || 0} onChange={e => setNodeForm(f => ({ ...f, lng: parseFloat(e.target.value) }))} required className="border px-2 py-1 rounded" />
-                            </label>
-                            <label>
-                                Building:
-                                <select
-                                    value={nodeForm.building || ''}
-                                    onChange={(e) => {
-                                        const building = e.target.value;
-                                        let floorOptions: number[] = [];
-
-                                        if (building === '20P') floorOptions = [1];
-                                        else if (building === '22P') floorOptions = [3, 4];
-                                        else if (building === 'CH') floorOptions = [1];
-
-                                        // Default to first floor in options when building changes
-                                        setNodeForm((f) => ({
-                                            ...f,
-                                            building,
-                                            floor: floorOptions[0] || 1,
-                                        }));
-                                    }}
+                                <input
+                                    type="text"
+                                    value={nodeForm.name || ''}
+                                    onChange={e => setNodeForm(f => ({ ...f, name: e.target.value }))}
                                     required
-                                    className="border px-2 py-1 rounded"
-                                >
-                                    <option value="">Select a building</option>
-                                    <option value="20P">20P</option>
-                                    <option value="22P">22P</option>
-                                    <option value="CH">CH</option>
-                                </select>
+                                    disabled={!!selectedNode}
+                                    className="border border-black rounded-md px-3 py-2 bg-white"
+                                />
                             </label>
-                            <label>
-                                Floor:
-                                <select
-                                    value={nodeForm.floor || ''}
-                                    onChange={(e) =>
-                                        setNodeForm((f) => ({ ...f, floor: parseInt(e.target.value) }))
-                                    }
-                                    required
-                                    className="border px-2 py-1 rounded"
-                                >
-                                    {nodeForm.building === '20P' && <option value={1}>1</option>}
-                                    {nodeForm.building === '22P' && (
-                                        <>
-                                            <option value={3}>3</option>
-                                            <option value={4}>4</option>
-                                        </>
-                                    )}
-                                    {nodeForm.building === 'CH' && <option value={1}>1</option>}
-                                </select>
-                            </label>
-                            <label>
+                            {/* lat & lng grouped next to each other */}
+                            <div className="flex gap-4">
+                                <label className="flex flex-col gap-1 w-1/2">
+                                    Lat:
+                                    <input
+                                        type="number"
+                                        value={nodeForm.lat || 0}
+                                        onChange={e => setNodeForm(f => ({ ...f, lat: parseFloat(e.target.value) }))}
+                                        required
+                                        className="border border-black rounded-md px-3 py-2 bg-white"
+                                    />
+                                </label>
+                                <label className="flex flex-col gap-1 w-1/2">
+                                    Lng:
+                                    <input
+                                        type="number"
+                                        value={nodeForm.lng || 0}
+                                        onChange={e => setNodeForm(f => ({ ...f, lng: parseFloat(e.target.value) }))}
+                                        required
+                                        className="border border-black rounded-md px-3 py-2 bg-white"
+                                    />
+                                </label>
+                            </div>
+                            {/* building & floor grouped side-by-side */}
+                            <div className="flex gap-4">
+                                <label className="flex flex-col gap-1 w-1/2">
+                                    Building:
+                                    <select
+                                        value={nodeForm.building || ''}
+                                        onChange={(e) => {
+                                            const building = e.target.value;
+                                            let floorOptions: number[] = [];
+                                            if (building === '20P') floorOptions = [1];
+                                            else if (building === '22P') floorOptions = [3, 4];
+                                            else if (building === 'CH') floorOptions = [1];
+                                            setNodeForm((f) => ({
+                                                ...f,
+                                                building,
+                                                floor: floorOptions[0] || 1,
+                                            }));
+                                        }}
+                                        required
+                                        className="border border-black rounded-md px-3 py-2 bg-white"
+                                    >
+                                        <option value="">Select a building</option>
+                                        <option value="20P">20P</option>
+                                        <option value="22P">22P</option>
+                                        <option value="CH">CH</option>
+                                    </select>
+                                </label>
+                                <label className="flex flex-col gap-1 w-1/2">
+                                    Floor:
+                                    <select
+                                        value={nodeForm.floor || ''}
+                                        onChange={(e) =>
+                                            setNodeForm((f) => ({ ...f, floor: parseInt(e.target.value) }))
+                                        }
+                                        required
+                                        className="border border-black rounded-md px-3 py-2 bg-white"
+                                    >
+                                        {nodeForm.building === '20P' && <option value={1}>1</option>}
+                                        {nodeForm.building === '22P' && (
+                                            <>
+                                                <option value={3}>3</option>
+                                                <option value={4}>4</option>
+                                            </>
+                                        )}
+                                        {nodeForm.building === 'CH' && <option value={1}>1</option>}
+                                    </select>
+                                </label>
+                            </div>
+                            <label className="flex flex-col gap-1">
                                 Connections (comma separated names):
-                                <input type="text" value={nodeForm.connections?.join(',') || ''} onChange={e => setNodeForm(f => ({ ...f, connections: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))} className="border px-2 py-1 rounded" />
+                                <input
+                                    type="text"
+                                    value={nodeForm.connections?.join(',') || ''}
+                                    onChange={e => setNodeForm(f => ({ ...f, connections: e.target.value.split(',').map(s => s.trim()).filter(Boolean) }))}
+                                    className="border border-black rounded-md px-3 py-2 bg-white"
+                                />
                             </label>
                             <div className="flex gap-2 mt-2">
-                                <button type="submit" className="bg-green-500 text-white px-2 py-1 rounded">{selectedNode ? 'Update' : 'Add'}</button>
-                                <button type="button" className="bg-gray-300 px-2 py-1 rounded" onClick={() => { setNodeForm(null); setSelectedNode(null); }}>Cancel</button>
+                                <button
+                                    type="submit"
+                                    className="bg-[#1e2d24] text-white px-4 py-2 rounded-md hover:bg-[#2f3e35]"
+                                >
+                                    {selectedNode ? 'Update' : 'Add'}
+                                </button>
+                                <button
+                                    type="button"
+                                    className="bg-[#de8787] text-white px-4 py-2 rounded-md hover:bg-[#cc7a7a]"
+                                    onClick={() => { setNodeForm(null); setSelectedNode(null); }}
+                                >
+                                    Cancel
+                                </button>
                             </div>
                         </form>
                     </div>
@@ -734,7 +776,7 @@ const EditMap: React.FC = () => {
                 <div className="absolute top-0 right-0 h-full z-20 flex items-start p-2">
                     <button
                         onClick={() => navigate('/directory')}
-                        className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+                        className="bg-[#E1C16E] text-white px-4 py-2 rounded hover:bg-[#E1C787] transition"
                     >
                         Go to Main Map
                     </button>

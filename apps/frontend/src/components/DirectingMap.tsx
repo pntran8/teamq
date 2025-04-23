@@ -1008,7 +1008,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     <div className="absolute top-0 right-0 h-full z-20 flex items-start p-2">
                         <button
                             onClick={() => navigate('/editmap')}
-                            className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+                            className="bg-[#E1C16E] text-white px-4 py-2 rounded hover:bg-[#E1C787] transition"
                         >
                             Go to Editable Map
                         </button>
