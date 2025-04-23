@@ -50,6 +50,7 @@ export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral 
 
     // fualkner???
     orthopedics: faulknerEntranceCoords,
+    radiology: faulknerEntranceCoords,
     belkin: faulknerEntranceCoords,
 };
 
@@ -66,7 +67,8 @@ export const departmentStartpoints = {
     'pediatrics': "CH101",
 
     // faulkner start point
-    'orthopedics': "FK101"
+    'orthopedics': "FK101",
+    'radiology': "FK101",
 
     // @TODO add belkin startpoint
 };
@@ -86,6 +88,7 @@ export const departmentEndpoints = {
 
     // faulkner endpoint @TODO
     'orthopedics': "FK106",
+    'radiology': "FK107",
 
     // @TODO add belkin endpoint
 };
@@ -104,6 +107,7 @@ export const departmentLocations = {
 
     // Faulkner departments (building, floor)
     'orthopedics': ["FK", 1],
+    'radiology': ["FK", 1],
 
     // belkin
     'belkin': ["BL", 1]
@@ -130,6 +134,6 @@ export const locations = [
     {
         name: 'Faulkner',
         coords: { lat: 42.301499543210454, lng: -71.12841562374025 },
-        departments: ['Orthopedics', 'Belkin']
+        departments: ['Orthopedics', 'Radiology', 'Belkin']
     }
 ];
