@@ -295,7 +295,10 @@ const RequestDashboard: React.FC = () => {
 
     return (
         <div className="min-h-screen p-0 bg-[#D2DDD8] flex flex-col gap-6 overflow-hidden">
-            <HomePageHeader />
+            {/* header */}
+            <div className="py-2 mt-0 pt-0">
+                <HomePageHeader />
+            </div>
             <div className="flex items-center justify-between px-2">
                 <div className="flex gap-4 items-center">
                     <div className="relative">
