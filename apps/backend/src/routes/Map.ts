@@ -5,7 +5,6 @@ import { DijkstraStrategy } from "../pathfinding/Dijkstra.ts";
 import { AStarStrategy } from "../pathfinding/AStar.ts";
 import { PathfindingStrategy } from "../pathfinding/PathfindingStrategy.ts";
 import { Point } from "../pathfinding/Point.ts";
-import { parsePointsFromFile } from "../pathfinding/parsePointsFromFile.ts";
 import { Graph } from "../pathfinding/Graph.ts";
 const router: Router = express.Router();
 
