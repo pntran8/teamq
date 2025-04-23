@@ -10,7 +10,8 @@ import {
     departmentStartpoints,
     locationParkingLots,
     locations,
-    departmentLocations
+    departmentLocations,
+    faulknerEntranceCoords
 } from './LocationData.ts';
 
 import { createRotatedOverlayClass } from "./RotatedOverlay";
@@ -86,11 +87,33 @@ const EditMap: React.FC = () => {
         return null;
     }, []);
 
+    const boundsF1 = useMemo(() => {
+        if (window.google) {
+            return new window.google.maps.LatLngBounds(
+                { lat: 42.30147167878953, lng: -71.12865723992705 }, //south, west => west inc = more left
+                { lat: 42.302154101873306, lng: -71.12822808650654 } //north, east => east inc = more left
+            );
+        }
+        return null;
+    }, []);
+
+    const boundsB1 = useMemo(() => {
+        if (window.google) {
+            return new window.google.maps.LatLngBounds(
+                { lat: 42.30137167878953, lng: -71.12864623992705 }, //south, west => west inc = more left
+                { lat: 42.302154101873306, lng: -71.12702508650654 } //north, east => east inc = more left
+            );
+        }
+        return null;
+    }, []);
+
     // Refs for overlays
     const overlayP20Ref = useRef<any>(null);
     const overlayP22F3Ref = useRef<any>(null);
     const overlayP22F4Ref = useRef<any>(null);
     const overlayC1Ref = useRef<any>(null);
+    const overlayFK1Ref = useRef<any>(null);
+    const overlayBL1Ref = useRef<any>(null);
 
     // References for all overlays
     const floorPlanOverlaysRef = useRef<any[]>([]);
@@ -105,16 +128,24 @@ const EditMap: React.FC = () => {
     useEffect(() => {
         if (!RotatedOverlay || !boundsP20 || !boundsP22F3 || !boundsP22F4 || !boundsC1) return;
 
-        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
+        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95);
+        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5);
+        overlayFK1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -184.5);
+        overlayBL1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5);
+        /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
-        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);*/
 
         floorPlanOverlaysRef.current = [
             overlayP20Ref.current,
             overlayP22F3Ref.current,
             overlayP22F4Ref.current,
             overlayC1Ref.current,
+            overlayFK1Ref.current,
+            overlayBL1Ref.current,
         ];
 
         // If map is already loaded and a floor is selected, show the overlay
@@ -151,6 +182,12 @@ const EditMap: React.FC = () => {
         } else if (selectedFloor === "C1" && overlayC1Ref.current) {
             overlayC1Ref.current.setMap(map);
             console.log("Set C1 overlay on map");
+        } else if (selectedFloor === "FK1" && overlayFK1Ref.current) {
+            overlayFK1Ref.current.setMap(map);
+            console.log("Set FK1 overlay on map");
+        } else if (selectedFloor === "BL1" && overlayBL1Ref.current) {
+            overlayBL1Ref.current.setMap(map);
+            console.log("Set BL1 overlay on map");
         }
     }, [selectedLocation, selectedDepartment, selectedFloor, clearFloorPlanOverlays]);
 
@@ -184,7 +221,12 @@ const EditMap: React.FC = () => {
             floorNum = 4;
         } else if(floor === "C1"){
             floorNum = 1;
+        } else if(floor === "FK1") {
+            floorNum = 1;
+        } else if(floor === "BL1") {
+            floorNum = 1;
         }
+
         clearFloorPlanOverlays();
         console.log("nodes before trying to clear nodes is: ", nodes);
         setNodes([]);
@@ -194,6 +236,14 @@ const EditMap: React.FC = () => {
             mapRef.current.setCenter(chestnutHillParkingLotCoords);
             mapRef.current.setZoom(19);
             fetchNodes(floorNum, "CH");
+        } else if (floor === "FK1" && mapRef.current) {
+            mapRef.current.setCenter(faulknerEntranceCoords);
+            mapRef.current.setZoom(19);
+            fetchNodes(floorNum, "FK");
+        } else if (floor === "BL1" && mapRef.current) {
+            mapRef.current.setCenter(faulknerEntranceCoords);
+            mapRef.current.setZoom(19);
+            fetchNodes(floorNum, "BL");
         } else if (mapRef.current) {
             mapRef.current.setCenter(patriotPlaceParkingLotCoords);
             mapRef.current.setZoom(19);
@@ -347,8 +397,17 @@ const EditMap: React.FC = () => {
         mapRef.current = null;
     }, [clearFloorPlanOverlays]);
 
+    const pathPolylineRef = useRef<google.maps.Polyline[]>([]);
+    const clearPathPolyline = useCallback(() => {
+        pathPolylineRef.current.forEach(polyline => {
+            polyline.setMap(null);
+        });
+        pathPolylineRef.current = [];
+    }, []);
+
     const fetchNodes = useCallback(async (floor: number, building: string) => {
         setLoadingNodes(true);
+        clearPathPolyline();
         setNodes([]);
         console.log("nodes after clearing it in fetchnode: ", nodes);
         console.log("floor: ", floor);
@@ -374,6 +433,32 @@ const EditMap: React.FC = () => {
 
             //console.log("new map nodes are: ", newMapNodes);
             setNodes(newMapNodes);
+
+            // for each node in the new map nodes, draw the connections
+            // code taken from directing map...
+            newMapNodes.forEach(node => {
+                node.connections.forEach(connectionName => {
+                    const connectedNode = newMapNodes.find(n => n.name === connectionName);
+                    if (connectedNode) {
+                        const coords = [
+                            { lat: node.lat, lng: node.lng },
+                            { lat: connectedNode.lat, lng: connectedNode.lng }
+                        ];
+
+                        const connectionLine = new google.maps.Polyline({
+                            path: coords,
+                            geodesic: true,
+                            strokeColor: "#ff0000",
+                            strokeOpacity: 0.7,
+                            strokeWeight: 4,
+                            zIndex: 0
+                        });
+                        pathPolylineRef.current.push(connectionLine);
+                        connectionLine.setMap(mapRef.current);
+                    }
+                });
+            });
+
         } catch (e) {
             console.error('Failed to fetch nodes', e);
         } finally {
@@ -509,8 +594,9 @@ const EditMap: React.FC = () => {
                             strokeColor: selectedNode?.name === node.name ? '#FF0000' : '#0000FF',
                             strokeWeight: 2,
                             fillColor: selectedNode?.name === node.name ? '#FFAAAA' : '#AAAAFF',
-                            fillOpacity: 0.7,
+                            fillOpacity: 1,
                             clickable: true,
+                            zIndex: 1
                         }}
                         onClick={() => handleNodeClick(node)}
                         onLoad={(circle: google.maps.Circle) => {
@@ -538,7 +624,7 @@ const EditMap: React.FC = () => {
                 )}
 
                 {nodeForm && (
-                    <div className="absolute left-1/2 top-8 z-30 bg-white border rounded shadow p-4" style={{ transform: 'translateX(-50%)' }}>
+                    <div className="absolute left-1/2 top-8 z-30 bg-white border rounded shadow p-4 max-w-md w-full max-h-96 overflow-y-auto" style={{ transform: 'translateX(-50%)' }}>
                         <form onSubmit={handleNodeFormSubmit} className="flex flex-col gap-2">
                             <label>
                                 Name:
@@ -615,7 +701,7 @@ const EditMap: React.FC = () => {
                 <div className="absolute top-0 left-0 h-full z-20 flex items-start">
                     <div className="w-64 max-h-full overflow-y-auto bg-white/95 backdrop-blur-md shadow-lg flex flex-col items-center p-4 gap-4 pointer-events-auto">
                         <div className="w-full mt-2 space-y-1 border-t pt-2">
-                            <p className="text-sm font-medium text-gray-600 px-2">22 Patriot Pl Floors:</p>
+                            <p className="text-sm font-medium text-gray-600 px-2">Patriot Pl Floors:</p>
                             <div className="flex justify-around gap-1">
                                 <button
                                     onClick={() => handleFloorClick("F1")}
@@ -648,50 +734,27 @@ const EditMap: React.FC = () => {
                                 </button>
                             </div>
                         </div>
-
-                        {/*<div className="w-full mt-4 space-y-2">
-                            {locations.map(location => (
-                                <div key={location.name}>
-                                    <button
-                                        onClick={() => {
-                                            setExpandedLocations(prev =>
-                                                prev.includes(location.name)
-                                                    ? prev.filter(l => l !== location.name)
-                                                    : [...prev, location.name]
-                                            );
-                                        }}
-                                        className={`w-full text-left flex justify-between items-center px-2 py-1 hover:bg-gray-200 rounded-md font-medium ${
-                                            selectedLocation === location.name ? 'bg-gray-200' : ''
-                                        }`}
-                                    >
-                                        {location.name}
-                                        <span>{expandedLocations.includes(location.name) ? '▼' : '›'}</span>
-                                    </button>
-
-                                    {expandedLocations.includes(location.name) && (
-                                        <div className="pl-4 mt-1 space-y-1">
-                                            {location.departments.map(dept => (
-                                                <button
-                                                    key={dept}
-                                                    onClick={() => handleDepartmentSelect(dept, location.name)}
-                                                    className={`w-full text-left text-sm px-2 py-1 rounded ${
-                                                        selectedDepartment === dept.toLowerCase() && selectedLocation === location.name
-                                                            ? 'bg-red-100'
-                                                            : 'hover:bg-blue-50'
-                                                    }`}
-                                                >
-                                                    {dept}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
-                        </div>*/}
+                        <div className="w-full mt-2 space-y-1 border-t pt-2">
+                            <p className="text-sm font-medium text-gray-600 px-2">Faulkner:</p>
+                            <div className="flex justify-around gap-1">
+                                <button
+                                    onClick={() => handleFloorClick("FK1")}
+                                    className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'FK1' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                >
+                                    Faulkner Main
+                                </button>
+                                <button
+                                    onClick={() => handleFloorClick("BL1")}
+                                    className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'BL1' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                >
+                                    Belkin Labs
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div className="absolute top-0 right-0 h-full z-20 flex items-start p-2">
+                <div className="absolute top-0 right-0 z-20 flex items-start p-2">
                     <button
                         onClick={() => navigate('/directory')}
                         className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
