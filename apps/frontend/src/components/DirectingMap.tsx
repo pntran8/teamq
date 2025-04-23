@@ -249,12 +249,16 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             return;
         }
 
+        map.setCenter(destination);
+        map.setZoom(19);
+
         clearPathPolyline();
         console.log(`Rendering ${indoorAlgorithm} path with data:`, {
             parkingLotWaypoint,
             destination,
             destinationName
         });
+
 
         try {
             const rawResponse = await fetch('http://localhost:3001/api/mapping', {
@@ -297,7 +301,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     path: coords,
                     geodesic: true,
                     icons: [],
-                    strokeColor: "#0000FF",
+                    strokeColor: "#6d9396",
                     strokeOpacity: 1.0,
                     strokeWeight: 6
                 });
@@ -309,47 +313,48 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 // start playing the animation for the arrows
                 animateArrow(linePath);
 
-                // function for animating the arrows along the line
+                // stores current arrows
+                let latestIcons: google.maps.IconSequence[] = [];
+
                 function animateArrow(line: google.maps.Polyline) {
                     let count = 0;
 
                     // calculate how many arrows are needed based on length of the line
                     const lineLength = google.maps.geometry.spherical.computeLength(line.getPath());
-                    const spacing = 3;
+                    const spacing = 2.5;
                     const arrowCount = Math.floor(lineLength / spacing);
 
                     // calculate animation speed based on length of the line
-                    const metersPerSecond = 30;
-                    const tickInterval = 7.5; // in milliseconds
-                    const ticksPerSecond = 1000 / 7.5;
+                    const metersPerSecond = 15;
+                    const tickInterval = 9; // in milliseconds
+                    const ticksPerSecond = 1000 / tickInterval;
                     const metersPerTick = metersPerSecond / ticksPerSecond;
                     const animationSpeed = (metersPerTick / lineLength) * 100;
 
                     window.setInterval(() => {
                         count = (count + animationSpeed) % 200;
-                        const newIcons = [];
+                        latestIcons = [];
 
                         // add arrowCount number of arrows to the line
                         for (let i = 0; i < arrowCount; i++) {
-                            newIcons.push({
+                            latestIcons.push({
                                 icon: {
                                     path: google.maps.SymbolPath.FORWARD_OPEN_ARROW,
                                     scale: 1.5,
                                     strokeColor: "#FFFFFF"
                                 },
-                                offset: (((100 / arrowCount) * i) % 100) + "%"
-                            })
+                                offset: ((count / 2 + ((100 / arrowCount) * i)) % 100) + "%"
+                            });
                         }
-                        line.set("icons", newIcons);
 
-                        const icons = line.get("icons");
-
-                        // animate the arrows (with proper spacing between)
-                        for (let i = 0; i < icons.length; i++) {
-                            icons[i].offset = ((count / 2 + ((100 / arrowCount) * i)) % 100) + "%";
-                            line.set("icons", icons);
+                        // only show arrows if zoom is high enough
+                        const zoomLevel = map.getZoom();
+                        if (zoomLevel >= 19) {
+                            line.set("icons", latestIcons);
+                        } else {
+                            line.set("icons", []);
                         }
-                    }, 20);
+                    }, tickInterval);
                 }
             } else {
                 console.warn("No path data returned from API");
@@ -411,12 +416,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const onLoad = useCallback((map: google.maps.Map) => {
         console.log("Map loaded");
         mapRef.current = map;
-
-        // onMouseClick(map);
-
-        const bounds = new google.maps.LatLngBounds();
-        bounds.extend()
-
 
         if (destination) {
             map.setCenter(destination);
@@ -583,10 +582,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     }, []);
 
     const handleAddressSubmit = useCallback((currentAddressValue: string) => {
-        /*console.log("--- handleAddressSubmit Start ---");
+        console.log("--- handleAddressSubmit Start ---");
         console.log("Current address value:", currentAddressValue);
         console.log("Current startPoint state:", startPoint);
-        console.log("Current destination state:", destination);*/
+        console.log("Current destination state:", destination);
         const trimmedAddress = currentAddressValue?.trim();
 
         if (!trimmedAddress) {
@@ -603,6 +602,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         console.log("Confirming NEW startPoint as:", trimmedAddress);
         //console.log("Confirming NEW startPoint as:", trimmedAddress);
+        /*const [lat, lng] = startPoint.split(',').map(Number);
+        const startLatLng = { lat, lng };
+        const directionBounds = new google.maps.LatLngBounds();
+        directionBounds.extend(startLatLng);
+        directionBounds.extend(destination);
+        mapRef.current.fitBounds(directionBounds);*/
         
         if (directionsRendererRef.current) {
              console.log("Clearing previous DirectionsRenderer instance from map.");
@@ -623,6 +628,26 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         if (destination) {
             console.log("Destination exists. routesCleared = false. Allow fetch.");
+            const geocoder = new google.maps.Geocoder();
+            geocoder.geocode({ address: trimmedAddress }, (results, status) => {
+                if (status === "OK" && results[0]) {
+                    const startLatLng = results[0].geometry.location;
+
+                    const directionBounds = new google.maps.LatLngBounds();
+                    directionBounds.extend(startLatLng);
+                    directionBounds.extend(destination);
+                    mapRef.current?.fitBounds(directionBounds);
+                    mapRef.current.setZoom();
+
+                    setRoutesCleared(false);
+                } else {
+                    console.error("Geocoding failed for startPoint:", status);
+                }
+            });
+            /*const directionBounds = new google.maps.LatLngBounds();
+            directionBounds.extend(startPoint);
+            directionBounds.extend(destination);
+            mapRef.current.fitBounds(directionBounds);*/
             setRoutesCleared(false);
         } else {
             console.log("No destination selected yet. routesCleared=true. Fetching disabled.");
@@ -691,8 +716,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
            console.log("Destination set:", newDestination, "Endpoint:", newEndpointCode);
            if (mapRef.current) {
-                mapRef.current.setCenter(newDestination);
-                mapRef.current.setZoom(19);
+                //mapRef.current.setCenter(newDestination);
+                //mapRef.current.setZoom(19);
             }
            setReadyToSubmit(true);
 

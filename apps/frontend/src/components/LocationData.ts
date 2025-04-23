@@ -4,6 +4,16 @@ export const patriotPlaceParkingLotCoords: google.maps.LatLngLiteral = {
     lng: -71.26653115057346
 };
 
+export const faulknerParkingLotCoords: google.maps.LatLngLiteral = {
+    lat: 42.30172779586684,
+    lng: -71.12778431419649
+};
+
+export const belkinParkingLotCoords: google.maps.LatLngLiteral = {
+    lat: 42.30109878107612,
+    lng: -71.1275465915831
+};
+
 const patriotPlaceF1LeftEntrance: google.maps.LatLngLiteral = {
     lat: 42.092474372300536,
     lng: -71.26643009047065
@@ -31,8 +41,13 @@ const chestnutHillEntranceCoords: google.maps.LatLngLiteral = {
 };
 
 export const faulknerEntranceCoords: google.maps.LatLngLiteral = {
-    lat: 42.30152722513101,
-    lng: -71.12837829020373,
+    lat: 42.30125346053975,
+    lng: -71.12776942875735
+};
+
+export const belkinEntranceCoords: google.maps.LatLngLiteral = {
+    lat: 42.301591667119865,
+    lng: -71.12727454922997
 };
 
 export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
@@ -51,7 +66,9 @@ export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral 
     // fualkner???
     orthopedics: faulknerEntranceCoords,
     radiology: faulknerEntranceCoords,
-    belkin: faulknerEntranceCoords,
+
+    //belkin
+    belkin: belkinEntranceCoords,
 };
 
 export const departmentStartpoints = {
@@ -70,7 +87,8 @@ export const departmentStartpoints = {
     'orthopedics': "FK101",
     'radiology': "FK101",
 
-    // @TODO add belkin startpoint
+    // belkin
+    'belkin': "BL101"
 };
 
 //todo: MAKE SURE THESE ARE THE RIGHT NAMES
@@ -86,11 +104,12 @@ export const departmentEndpoints = {
     // Chestnut Hill endpoints
     'pediatrics': "CH104",
 
-    // faulkner endpoint @TODO
-    'orthopedics': "FK106",
-    'radiology': "FK107",
+    // faulkner endpoint
+    'orthopedics': "FK107",
+    'radiology': "FK105",
 
-    // @TODO add belkin endpoint
+    // belkin
+    'belkin': "BL104"
 };
 
 export const departmentLocations = {
@@ -116,7 +135,9 @@ export const departmentLocations = {
 export const locationParkingLots: { [key: string]: google.maps.LatLngLiteral } = {
     "20 Patriot Place": patriotPlaceParkingLotCoords,
     "22 Patriot Place": patriotPlaceParkingLotCoords,
-    "Chestnut Hill": chestnutHillParkingLotCoords
+    "Chestnut Hill": chestnutHillParkingLotCoords,
+    "Faulkner": faulknerParkingLotCoords,
+    "Belkin": belkinParkingLotCoords,
 };
 
 //TODO make the coordindates right
@@ -133,7 +154,7 @@ export const locations = [
     },
     {
         name: 'Faulkner',
-        coords: { lat: 42.301499543210454, lng: -71.12841562374025 },
+        coords: { lat: 42.30125346053975, lng: -71.12776942875735 },
         departments: ['Orthopedics', 'Radiology', 'Belkin']
     }
 ];
