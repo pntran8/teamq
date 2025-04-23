@@ -81,3 +81,9 @@ model Directory {
   floor    Int
   room     Int
 }
+
+model Messages {
+  messageID Int    @id @default(autoincrement())
+  name      String
+  comment   String //The message itself
+}
