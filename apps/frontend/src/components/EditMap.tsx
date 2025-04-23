@@ -10,7 +10,8 @@ import {
     departmentStartpoints,
     locationParkingLots,
     locations,
-    departmentLocations
+    departmentLocations,
+    faulknerEntranceCoords
 } from './LocationData.ts';
 
 import { createRotatedOverlayClass } from "./RotatedOverlay";
@@ -188,6 +189,10 @@ const EditMap: React.FC = () => {
             floorNum = 4;
         } else if(floor === "C1"){
             floorNum = 1;
+        } else if(floor === "FK1") {
+            floorNum = 1;
+        } else if(floor === "BL1") {
+            floorNum = 1;
         }
         clearFloorPlanOverlays();
         console.log("nodes before trying to clear nodes is: ", nodes);
@@ -198,6 +203,14 @@ const EditMap: React.FC = () => {
             mapRef.current.setCenter(chestnutHillParkingLotCoords);
             mapRef.current.setZoom(19);
             fetchNodes(floorNum, "CH");
+        } else if (floor === "FK1" && mapRef.current) {
+            mapRef.current.setCenter(faulknerEntranceCoords);
+            mapRef.current.setZoom(19);
+            fetchNodes(floorNum, "FK");
+        } else if (floor === "BL1" && mapRef.current) {
+            mapRef.current.setCenter(faulknerEntranceCoords);
+            mapRef.current.setZoom(19);
+            fetchNodes(floorNum, "BL");
         } else if (mapRef.current) {
             mapRef.current.setCenter(patriotPlaceParkingLotCoords);
             mapRef.current.setZoom(19);
@@ -578,7 +591,7 @@ const EditMap: React.FC = () => {
                 )}
 
                 {nodeForm && (
-                    <div className="absolute left-1/2 top-8 z-30 bg-white border rounded shadow p-4" style={{ transform: 'translateX(-50%)' }}>
+                    <div className="absolute left-1/2 top-8 z-30 bg-white border rounded shadow p-4 max-w-md w-full max-h-96 overflow-y-auto" style={{ transform: 'translateX(-50%)' }}>
                         <form onSubmit={handleNodeFormSubmit} className="flex flex-col gap-2">
                             <label>
                                 Name:
@@ -685,6 +698,23 @@ const EditMap: React.FC = () => {
                                     className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'C1' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
                                 >
                                     Floor 1
+                                </button>
+                            </div>
+                        </div>
+                        <div className="w-full mt-2 space-y-1 border-t pt-2">
+                            <p className="text-sm font-medium text-gray-600 px-2">Faulkner:</p>
+                            <div className="flex justify-around gap-1">
+                                <button
+                                    onClick={() => handleFloorClick("FK1")}
+                                    className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'FK1' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                >
+                                    Faulkner Main
+                                </button>
+                                <button
+                                    onClick={() => handleFloorClick("BL1")}
+                                    className={`flex-1 text-xs px-2 py-1 rounded border ${selectedFloor === 'BL1' ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+                                >
+                                    Belkin Labs
                                 </button>
                             </div>
                         </div>
