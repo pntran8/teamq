@@ -617,13 +617,11 @@ const EditMap: React.FC = () => {
                         <div>Building: {selectedNode.building}</div>
                         <div>Floor: {selectedNode.floor}</div>
                         <div>Connections: {selectedNode.connections.join(', ')}</div>
-                        {isAdmin && (
                             <div className="mt-2 flex gap-2">
                                 <button className="bg-blue-500 text-white px-2 py-1 rounded" onClick={() => setNodeForm(selectedNode)}>Edit</button>
                                 <button className="bg-red-500 text-white px-2 py-1 rounded" onClick={handleNodeDelete}>Delete</button>
                                 <button className="bg-gray-300 px-2 py-1 rounded" onClick={() => setSelectedNode(null)}>Close</button>
                             </div>
-                        )}
                     </div>
                 )}
 

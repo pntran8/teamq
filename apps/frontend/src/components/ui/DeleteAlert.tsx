@@ -12,7 +12,8 @@ interface DeleteAlertProps {
 const DeleteAlert: React.FC<DeleteAlertProps> = ({request, deleteCard}) => (
     <DialogPrimitive.Root>
         <DialogPrimitive.Trigger className="flex items-center gap-1 bg-[#E97982] text-white hover:bg-[#BE6D6F] rounded-md p-2">
-            Delete Request
+            <Trash2 size={16} />
+            Delete
         </DialogPrimitive.Trigger>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/80" />
         <DialogPrimitive.Content className="fixed z-50 inset-0 flex items-center justify-center p-4">
