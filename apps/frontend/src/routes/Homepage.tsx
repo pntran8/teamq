@@ -8,6 +8,7 @@ import '@fontsource/istok-web';
 import GoogleMap3D from '../components/GoogleMap3D';
 import { UserID } from '../components/UserID';
 import { LuTriangleAlert } from "react-icons/lu";
+import HandMotion from "../components/HandMotion.tsx";
 
 const HomePage = () => {
     const {isAuthenticated, user, isLoading} = useAuth0();
@@ -53,6 +54,7 @@ const HomePage = () => {
     return (
         <div className="min-h-screen font-pt-serif animated-bg flex flex-col">
             <HomePageHeader />
+            <HandMotion />
 
 
             <div className="relative flex-grow overflow-hidden rounded-2xl shadow-lg mt-0 mx-10 mb-10 z-10">
