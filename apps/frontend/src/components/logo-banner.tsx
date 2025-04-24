@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import ProfileIcon from './ProfileIcon.tsx';
+import VoiceInput from "./VoiceInput.tsx";
 
 const LogoBanner = () => {
     return (
@@ -10,6 +11,7 @@ const LogoBanner = () => {
             <Link to="/">
                 <img src="/Group_3.svg" alt="logo" className="h-6.5 cursor-pointer" />
             </Link>
+                <VoiceInput />
 
             {/* Profile icon section (right-aligned) */}
             <div className="flex justify-end">

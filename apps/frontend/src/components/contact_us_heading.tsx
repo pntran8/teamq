@@ -9,6 +9,7 @@ import {useAdminState} from "./IsAdmin.ts";
 import {useAuth0} from "@auth0/auth0-react";
 import {UserID} from "./UserID.tsx";
 import ForKids from "../routes/ForKids.tsx";
+import VoiceInput from "./VoiceInput.tsx";
 
 
 const HomePageHeader = () => {
@@ -27,6 +28,7 @@ const HomePageHeader = () => {
 
             {/* Nav buttons in the center */}
             <div className="flex justify-center items-center gap-3 text-white text-sm font-poppins w-full px-6 py-4 bg-[#6D9396] z-10">
+                <VoiceInput />
             <ButtonBannerButton href="/directory" text={<><FiMapPin className="inline mr-2" />Directory</>} />
                 <ButtonBannerButton href="/ContactUs" text={<><FiPhone className="inline mr-2" />Contact Us</>} />
                 <ButtonBannerButton href="/ForKids" text={<><FiBook className="inline mr-2" />For Kids</>} />
