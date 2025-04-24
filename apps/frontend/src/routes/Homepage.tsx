@@ -7,6 +7,7 @@ import '@fontsource/pt-serif';
 import '@fontsource/istok-web';
 import GoogleMap3D from '../components/GoogleMap3D';
 import { UserID } from '../components/UserID';
+import { LuTriangleAlert } from "react-icons/lu";
 
 const HomePage = () => {
     const {isAuthenticated, user, isLoading} = useAuth0();
@@ -53,24 +54,33 @@ const HomePage = () => {
         <div className="min-h-screen font-pt-serif animated-bg flex flex-col">
             <HomePageHeader />
 
+
             <div className="relative flex-grow overflow-hidden rounded-2xl shadow-lg mt-0 mx-10 mb-10 z-10">
+
+
                 {/* background image with gradient overlay */}
                 <div className="absolute inset-0 z-0">
                     <div className="relative w-full h-full rounded-xl overflow-hidden">
                         <GoogleMap3D />
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#406464]/95 via-white/70 to-transparent z-10 pointer-events-none rounded-xl" />
+                        <div className="absolute inset-0 bg-linear-100 from-[#406464]/95 via-[#9BB8B9]/90 to-transparent z-10 pointer-events-none rounded-xl" />
                     </div>
                 </div>
 
                 {/* content */}
-                <div className="mt-20 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
+                <div className="mt-8 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
+
+                    <div className="flex items-center flex-row justify-start z-20 mb-5 gap-1">
+                        <LuTriangleAlert className="text-amber-600 animate-ping"></LuTriangleAlert>
+                        <div className="text-sm text-bold text-red-950 font-istok-web ">Disclaimer: This is not the Official Page of Brigham and Woman's Hospital </div>
+                    </div>
+
                     <h1 className="text-white text-6xl md:text-4xl text-center font-istok-web mb-5 leading-snug drop-shadow-lg animate-fade-in">
                         Welcome to the <br />
                         Brigham and Women’s <br />
                         Hospital Home Page
                     </h1>
                     <p className="text-white text-md font-istok-web px-30 w-full mt-10 animate-fade-in">
-                        Lost? Click here
+                        <strong>Lost? Click here</strong>
                     </p>
                     <button
                         className="mx-15 mt-1 flex items-center bg-[#121E14] text-white text-lg font-istok-web py-1 px-8 rounded-full shadow hover:bg-[#6A9091] transition animate-slide-in-left"

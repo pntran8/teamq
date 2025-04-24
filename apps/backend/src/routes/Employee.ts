@@ -19,4 +19,21 @@ router.post("/", async (req: Request, res: Response) => {
   }
 });
 
+router.get("/", async (req: Request, res: Response) => {
+  try {
+    const getEmps = await PrismaClient.employee.findMany({
+      select: {
+        eid: true,
+        dept: true,
+        email: true,
+      },
+    });
+
+    res.status(200).json(getEmps);
+  } catch (error) {
+    console.error("Error fetching employees:", error);
+    res.status(500).json({ error: "Failed to fetch employees" });
+  }
+});
+
 export default router;

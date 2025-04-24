@@ -1,9 +1,20 @@
 import express, { Router, Request, Response } from "express";
-import { bfs } from "../pathfinding/BFS.ts";
+import { BFSStrategy } from "../pathfinding/BFS.ts";
+import { DFSStrategy } from "../pathfinding/DFS.ts";
+import { DijkstraStrategy } from "../pathfinding/Dijkstra.ts";
+import { AStarStrategy } from "../pathfinding/AStar.ts";
+import { PathfindingStrategy } from "../pathfinding/PathfindingStrategy.ts";
 import { Point } from "../pathfinding/Point.ts";
-import { parsePointsFromFile } from "../pathfinding/parsePointsFromFile.ts";
 import { Graph } from "../pathfinding/Graph.ts";
 const router: Router = express.Router();
+
+// Map of available strategies
+const strategies: Record<string, PathfindingStrategy> = {
+  BFS: new BFSStrategy(),
+  DFS: new DFSStrategy(),
+  DIJKSTRA: new DijkstraStrategy(),
+  ASTAR: new AStarStrategy(),
+};
 
 //Gets all employees and their requests from database
 // request.body has 8 params: startname, startlat, startlong, destname, destlat, dest long, building, floor
@@ -11,6 +22,7 @@ const router: Router = express.Router();
 // when calling, use [var name].data to get the json response as an array
 router.post("/", async function (req: Request, res: Response) {
   try {
+    const { algorithm = "BFS" } = req.body;
     const newGraph = new Graph();
     const response = await fetch(
       `http://localhost:3001/api/nodes?building=${req.body.building}&floor=${req.body.floor}`,
@@ -30,13 +42,13 @@ router.post("/", async function (req: Request, res: Response) {
     const data = await response.json();
     console.log("data is: ", data);
 
-    // removed a for-loop that loops through the data, makes a new point, and use addPoint to newGraph
-
+    // create the nodes
     for (const p1 of data) {
       const newPoint = new Point(p1.name, p1.lat, p1.lng);
       newGraph.addPoint(newPoint);
     }
 
+    // set up the connections
     for (const p of data) {
       const newPoint = new Point(p.name, p.lat, p.lng);
       console.log("new point: ", newPoint);
@@ -51,13 +63,17 @@ router.post("/", async function (req: Request, res: Response) {
     }
     console.log("new graph is: ", newGraph);
 
-    const graphArr = bfs(
-      newGraph,
-      newGraph.findPoint(req.body.startName),
-      newGraph.findPoint(req.body.destName),
-    );
+    const strategyKey = (algorithm || "BFS").toUpperCase();
+    const strategy = strategies[strategyKey] || strategies["BFS"];
+    console.log(`Using pathfinding strategy: ${strategyKey}`);
 
-    res.status(200).json({ graphArr }); // This must be done in one line. Doing setStatus, then Json will give an error
+    const startPoint = newGraph.findPoint(req.body.startName);
+    const endPoint = newGraph.findPoint(req.body.destName);
+    const graphArr = strategy.findPath(newGraph, startPoint, endPoint);
+    const directions = strategy.getDirections(graphArr);
+
+    //console.log("graph arr is: ", graphArr);
+    res.status(200).json({ graphArr, directions });
   } catch (error) {
     console.error("Error fetching requests:", error);
   }

@@ -4,15 +4,17 @@ import ProfileIcon from './ProfileIcon.tsx';
 
 const LogoBanner = () => {
     return (
-        <div className="flex items-center bg-home-header h-15 w-full px-4">
+        <div className="bg-home-header w-full">
+            <div className="flex items-center justify-between h-15 max-w-screen-xl mx-auto w-full px-6 min-w-0">
             {/* Logo links to homepage */}
             <Link to="/">
                 <img src="/Group_3.svg" alt="logo" className="h-6.5 cursor-pointer" />
             </Link>
 
             {/* Profile icon section (right-aligned) */}
-            <div className="flex justify-end ml-250">
+            <div className="flex justify-end">
                 <ProfileIcon />
+            </div>
             </div>
         </div>
     );

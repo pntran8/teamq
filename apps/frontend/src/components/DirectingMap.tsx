@@ -10,7 +10,6 @@ import RotatedOverlay from './RotatedOverlay.ts';
 type TravelMode = "DRIVING" | "TRANSIT";
 import { useNavigate } from 'react-router-dom';
 
-
 import {
     patriotPlaceParkingLotCoords,
     chestnutHillParkingLotCoords,
@@ -51,11 +50,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [parkingLotWaypoint, setParkingLotWaypoint] = useState<google.maps.LatLngLiteral | null>(null);
     const [destinationName, setDestinationName] = useState<string>('');
     const isAdmin = useAdminState();
+    const [indoorAlgorithm, setIndoorAlgorithm] = useState<'BFS' | 'DFS'>('BFS');
+    const [showSettings, setShowSettings] = useState(false);
+    const [showDirectionsSidebar, setShowDirectionsSidebar] = useState(true);
+    const [ttsPlaying, setTtsPlaying] = useState<null | boolean>(null);
+    const [indoorDirections, setIndoorDirections] = useState<string[]>([]);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
         { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
     );
+
     const boundsP22F3 = new window.google.maps.LatLngBounds(
         { lat: 42.092309, lng: -71.267419 }, //south, west => west inc = more left
         { lat: 42.092912, lng: -71.266224 } //north, east => east inc = more left
@@ -72,19 +77,48 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         { lat: 42.32627613443433, lng: -71.14905509794758 } //north, east => east inc = more left
     );
 
+    const boundsF1 = new window.google.maps.LatLngBounds(
+        { lat: 42.30100054541764, lng: -71.1293784033095 }, //south, west => west inc = more left
+        { lat: 42.30202831277502, lng: -71.12717088873736 } //north, east => east inc = more left
+    );
+
+    const boundsB1 = new window.google.maps.LatLngBounds(
+        { lat: 42.30151760769517, lng: -71.12735996210506 }, //south, west => west inc = more left
+        { lat: 42.30195917126756,lng: -71.12663934239223 } //north, east => east inc = more left
+    );
+
     //to add floors pt 1:
     const [selectedFloor, setSelectedFloor] = useState<string | null>(null);
-    const overlayP20Ref = useRef<google.maps.Map | null>(null);
-    const overlayP22F3Ref = useRef<google.maps.Map | null>(null);
-    const overlayP22F4Ref = useRef<google.maps.Map | null>(null);
-    const overlayC1Ref = useRef<google.maps.Map | null>(null);
+    const overlayP20Ref = useRef<RotatedOverlay | null>(null);
+    const overlayP22F3Ref = useRef<RotatedOverlay | null>(null);
+    const overlayP22F4Ref = useRef<RotatedOverlay | null>(null);
+    const overlayC1Ref = useRef<RotatedOverlay | null>(null);
+    const overlayF1Ref = useRef<RotatedOverlay | null>(null);
+    const overlayB1Ref = useRef<RotatedOverlay | null>(null);
 
-    overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
-    overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
-    overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
-    overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);
 
-    const [isToggled, setIsToggled] = useState(false);
+    useEffect(() => {
+        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95);
+        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5);
+        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5);
+        overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5);
+
+        /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
+        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);*/
+
+        return () => {
+            overlayP20Ref.current?.setMap(null);
+            overlayP22F3Ref.current?.setMap(null);
+            overlayP22F4Ref.current?.setMap(null);
+            overlayC1Ref.current?.setMap(null);
+            overlayF1Ref.current?.setMap(null);
+            overlayB1Ref.current?.setMap(null);
+        };
+    }, []);
 
     // new state to track if we're ready to submit path finding
     const [readyToSubmit, setReadyToSubmit] = useState<boolean>(false);
@@ -97,6 +131,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         overlayP22F3Ref.current,
         overlayP22F4Ref.current,
         overlayC1Ref.current,
+        overlayF1Ref.current,
+        overlayB1Ref.current,
     ];
 
     const directionsRendererOptions = useMemo((): google.maps.DirectionsRendererOptions => {
@@ -114,13 +150,27 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         }
     }, []);
 
-    // TRIES to clear any existing floor plan overlays
+    // clear existing floor plan overlays
     const clearFloorPlanOverlays = useCallback(() => {
-        console.log("attempting to clear: ", floorPlanOverlaysRef.current);
-        floorPlanOverlaysRef.current.forEach(overlay => {
-            overlay.setMap(null);
+        const overlays = [
+            overlayP20Ref.current,
+            overlayP22F3Ref.current,
+            overlayP22F4Ref.current,
+            overlayC1Ref.current,
+            overlayF1Ref.current,
+            overlayB1Ref.current
+        ];
+
+        console.log("attempting to clear overlays:", overlays);
+
+        overlays.forEach((overlay, i) => {
+            if (overlay) {
+                console.log(`Clearing overlay ${i}`);
+                overlay.setMap(null);
+            } else {
+                console.warn(`Overlay ${i} is undefined`);
+            }
         });
-        //floorPlanOverlaysRef.current = [];
     }, []);
 
     const clearAllRoutes = useCallback(() => {
@@ -134,6 +184,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         clearPathPolyline();
         clearFloorPlanOverlays();
         setDirectionsResponse(null);
+        setIndoorDirections([]);
         setStartPoint(null);
         setDestination(null);
         setSelectedDepartment('');
@@ -158,59 +209,71 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         console.log("Loading floor plans for:", selectedLocation, selectedDepartment);
 
         console.log("== inside of load floor plan, selected floor: ", selectedFloor);
-        if(selectedFloor === "F1"){
-            console.log("inside load floor plans, selected floor F1 ");
-            clearFloorPlanOverlays();
 
-            overlayP20Ref.current?.setMap(map);
-        } else if (selectedFloor === "F3"){
-            clearFloorPlanOverlays();
-            overlayP22F3Ref.current?.setMap(map);
-        } else if (selectedFloor === "F4"){
-            clearFloorPlanOverlays();
-            overlayP22F4Ref.current?.setMap(map);
-        } else if (selectedFloor === "C1") {
-            clearFloorPlanOverlays();
-            overlayC1Ref.current?.setMap(map);
+        // switch floors based on what department is selected using departmentLocations to figure out
+        // the building and the floor to show
+        switch (departmentLocations[selectedDepartment.toLowerCase()][0]) {
+            case "20P":
+                overlayP20Ref.current?.setMap(map);
+                break;
+            case "22P":
+                switch(departmentLocations[selectedDepartment.toLowerCase()][1]) {
+                    case 3:
+                        overlayP22F3Ref.current?.setMap(map);
+                        break;
+                    case 4:
+                        overlayP22F4Ref.current?.setMap(map);
+                        break;
+                }
+                break;
+            case "CH":
+                overlayC1Ref.current?.setMap(map);
+                break;
+            case "FK":
+                overlayF1Ref.current?.setMap(map);
+                break;
+            case "BL":
+                console.log("BL");
+                overlayB1Ref.current?.setMap(map);
+                break;
+            default:
+                console.log("Can't find associated building/floor :(");
+                break;
         }
-
-        //overlayP20Ref.current?.setMap(map);
-        //console.log("Overlay P20 added", overlayP20Ref.current);
-
     }, [selectedLocation, selectedDepartment, clearFloorPlanOverlays]);
 
-    // function: render BFS path
-    const renderBFSPath = useCallback(async (map: google.maps.Map) => {
+    // function: render indoor path (BFS or DFS)
+    const renderIndoorPath = useCallback(async (map: google.maps.Map) => {
         if (!destination || !destinationName) {
-            console.log("Missing data for BFS path rendering");
+            console.log(`Missing data for ${indoorAlgorithm} path rendering`);
             return;
         }
 
-        clearPathPolyline(); // call to clear any existing path
+        map.setCenter(destination);
+        map.setZoom(19);
 
-        // set filePath based on location
-
-
-        console.log("Rendering BFS path with data:", {
+        clearPathPolyline();
+        console.log(`Rendering ${indoorAlgorithm} path with data:`, {
             parkingLotWaypoint,
             destination,
             destinationName
         });
 
-        // fetches graph from backend
+
         try {
-            const rawResponse = await fetch('/api/mapping', {
+            const rawResponse = await fetch('http://localhost:3001/api/mapping', {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    //@TODO: need to change based on the db
+                    returnType: "graphNodes",
                     startName: departmentStartpoints[selectedDepartment.toLowerCase()],
                     destName: departmentEndpoints[selectedDepartment.toLowerCase()],
                     building: departmentLocations[selectedDepartment.toLowerCase()][0],
-                    floor: departmentLocations[selectedDepartment.toLowerCase()][1]
+                    floor: departmentLocations[selectedDepartment.toLowerCase()][1],
+                    algorithm: indoorAlgorithm
                 })
             });
 
@@ -219,7 +282,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             }
 
             const content = await rawResponse.json();
-            console.log("API response for BFS path:", content);
+            console.log(`API response for ${indoorAlgorithm} path:`, content);
+            setIndoorDirections(content.directions || []);
 
             const coords = [];
             if (content && content.graphArr && content.graphArr.length > 0) {
@@ -232,36 +296,80 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
                 console.log("Set of coordinates" + coords);
 
-                // creates and set the polyline
+                // create the indoor pathfinding line
                 const linePath = new google.maps.Polyline({
                     path: coords,
                     geodesic: true,
-                    strokeColor: "#FF0000",
+                    icons: [],
+                    strokeColor: "#6d9396",
                     strokeOpacity: 1.0,
-                    strokeWeight: 2
+                    strokeWeight: 6
                 });
 
-                console.log("BFS path polyline created with points:", coords.length);
+                console.log(`${indoorAlgorithm} path polyline created with points:`, coords.length);
                 linePath.setMap(map);
                 pathPolylineRef.current = linePath;
+
+                // start playing the animation for the arrows
+                animateArrow(linePath);
+
+                // stores current arrows
+                let latestIcons: google.maps.IconSequence[] = [];
+
+                function animateArrow(line: google.maps.Polyline) {
+                    let count = 0;
+
+                    // calculate how many arrows are needed based on length of the line
+                    const lineLength = google.maps.geometry.spherical.computeLength(line.getPath());
+                    const spacing = 2.5;
+                    const arrowCount = Math.floor(lineLength / spacing);
+
+                    // calculate animation speed based on length of the line
+                    const metersPerSecond = 15;
+                    const tickInterval = 9; // in milliseconds
+                    const ticksPerSecond = 1000 / tickInterval;
+                    const metersPerTick = metersPerSecond / ticksPerSecond;
+                    const animationSpeed = (metersPerTick / lineLength) * 100;
+
+                    window.setInterval(() => {
+                        count = (count + animationSpeed) % 200;
+                        latestIcons = [];
+
+                        // add arrowCount number of arrows to the line
+                        for (let i = 0; i < arrowCount; i++) {
+                            latestIcons.push({
+                                icon: {
+                                    path: google.maps.SymbolPath.FORWARD_OPEN_ARROW,
+                                    scale: 1.5,
+                                    strokeColor: "#FFFFFF"
+                                },
+                                offset: ((count / 2 + ((100 / arrowCount) * i)) % 100) + "%"
+                            });
+                        }
+
+                        // only show arrows if zoom is high enough
+                        const zoomLevel = map.getZoom();
+                        if (zoomLevel >= 19) {
+                            line.set("icons", latestIcons);
+                        } else {
+                            line.set("icons", []);
+                        }
+                    }, tickInterval);
+                }
             } else {
                 console.warn("No path data returned from API");
             }
         } catch (error) {
-            console.error("Error fetching or rendering BFS path:", error);
+            console.error(`Error fetching or rendering ${indoorAlgorithm} path:`, error);
+            setIndoorDirections([]);
         }
-    }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline]);
+    }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline, indoorAlgorithm, selectedDepartment]);
 
     // useEffect to render overlay
     useEffect(() => {
         clearFloorPlanOverlays();
         const map = mapRef.current;
         if (!map) return;
-
-        const f3Overlay = overlayP22F3Ref.current;
-        const f4Overlay = overlayP22F4Ref.current;
-        const f1Overlay = overlayP20Ref.current;
-        const c1Overlay = overlayC1Ref.current;
 
         if(selectedFloor === "F1"){
             console.log("inside load floor plans, selected floor F1 ");
@@ -282,48 +390,32 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     }, [selectedFloor]);
 
-    // handles floor button click
-    const handleFloorClick = useCallback((floor: string) => {
-        setIsToggled(!isToggled);
-
-        console.log("=========floor clicking");
-        clearFloorPlanOverlays();
-        setSelectedFloor(floor);
-        console.log("selected floor: ", selectedFloor);
-
-        if(floor === "C1"){
-            mapRef.current?.setCenter(chestnutHillParkingLotCoords)
-        } else {
-            mapRef.current?.setCenter(patriotPlaceParkingLotCoords)
-        }
-
-    }, [clearFloorPlanOverlays, selectedFloor, setSelectedFloor]);
-
     // conbined function to update BOTH floor plans and paths... i hope
     const updateMapVisualization = useCallback(() => {
-        if (!mapRef.current) return;
-
+        if (!mapRef.current) {
+            console.log("there's no current map");
+            return
+        };
         console.log("Updating map visualization");
         loadFloorPlans(mapRef.current);
-        renderBFSPath(mapRef.current);
-    }, [loadFloorPlans, renderBFSPath]);
+        renderIndoorPath(mapRef.current);
+    }, [loadFloorPlans, renderIndoorPath]);
 
     const handleSubmitPathfinding = useCallback(() => {
         if (mapRef.current && selectedDepartment && selectedLocation) {
             // call to clear any existing paths first
             clearPathPolyline();
+            clearFloorPlanOverlays();
 
             // THEN update the visualizations
             updateMapVisualization();
         }
-    }, [clearPathPolyline, updateMapVisualization, selectedDepartment, selectedLocation]);
+    }, [clearPathPolyline, updateMapVisualization, selectedDepartment, selectedLocation, clearFloorPlanOverlays]);
 
     // on load, load the map lol
     const onLoad = useCallback((map: google.maps.Map) => {
         console.log("Map loaded");
         mapRef.current = map;
-
-        // onMouseClick(map);
 
         if (destination) {
             map.setCenter(destination);
@@ -336,26 +428,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     }, [destination]);
 
     const infoWindow = new google.maps.InfoWindow();
-
-    //show coordinates on mouse click
-    const onMouseClick = useCallback((mapHere: google.maps.Map) => {
-        console.log("mouse click");
-
-        if(mapHere != null){
-            console.log(mapHere instanceof google.maps.Map);
-        }
-
-        infoWindow.setContent("Click the map to get Lat/Lang!");
-        infoWindow.setPosition(patriotPlaceParkingLotCoords);
-        infoWindow.open(mapHere);
-
-        mapHere.addListener("click", (mapsMouseEvent) => {
-            infoWindow.close(mapHere);
-            infoWindow.setPosition(mapsMouseEvent.latLng);
-            infoWindow.setContent(JSON.stringify(mapsMouseEvent.latLng.toJSON(), null, 2));
-            infoWindow.open(mapHere);
-        });
-    }, []);
 
     // on unmount, un mount the map and clear the lines
     const onUnmount = useCallback(() => {
@@ -392,26 +464,25 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (requestInProgressRef.current) return false;
         if (routesCleared) {
             console.log("shouldFetchDirections: Aborting fetch because routesCleared=true");
+            return false;
+        }
 
-                return false;
-            }
-
-
-
-
+/*
         console.log("+++++ lastrequestref: ", lastRequestRef.current);
+*/
 
         const lastRequest = lastRequestRef.current;
         const currentWaypointsString = JSON.stringify(waypoints);
         const lastWaypointsString = JSON.stringify(lastRequest?.waypoints || []);
 
+/*
         console.log("+++++ !lastRequest :", !lastRequest);
         console.log("+++++ lastRequest.startPoint !== startPoint :", lastRequest?.startPoint !== startPoint);
         console.log("+++++ lastRequest.travelMode !== travelMode :", lastRequest?.travelMode !== travelMode);
         console.log("+++++ lastRequest.destination.lat !== destination.lat :", lastRequest?.destination?.lat !== destination.lat);
         console.log("+++++ lastRequest.destination.lng !== destination.lng :", lastRequest?.destination?.lng !== destination.lng);
         console.log("+++++ currentWaypointsString !== lastWaypointsString :", currentWaypointsString !== lastWaypointsString);
-
+*/
 
         const sameDestination =
             lastRequestRef.current &&
@@ -486,6 +557,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             }
 
             setDirectionsResponse(null);
+            clearFloorPlanOverlays();
             switch (status) {
                 case google.maps.DirectionsStatus.ZERO_RESULTS:
                     setDirectionsError("Could not find directions for the selected route.");
@@ -510,7 +582,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     }, []);
 
     const handleAddressSubmit = useCallback((currentAddressValue: string) => {
-
         console.log("--- handleAddressSubmit Start ---");
         console.log("Current address value:", currentAddressValue);
         console.log("Current startPoint state:", startPoint);
@@ -531,6 +602,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         console.log("Confirming NEW startPoint as:", trimmedAddress);
         //console.log("Confirming NEW startPoint as:", trimmedAddress);
+        /*const [lat, lng] = startPoint.split(',').map(Number);
+        const startLatLng = { lat, lng };
+        const directionBounds = new google.maps.LatLngBounds();
+        directionBounds.extend(startLatLng);
+        directionBounds.extend(destination);
+        mapRef.current.fitBounds(directionBounds);*/
         
         if (directionsRendererRef.current) {
              console.log("Clearing previous DirectionsRenderer instance from map.");
@@ -551,6 +628,26 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         if (destination) {
             console.log("Destination exists. routesCleared = false. Allow fetch.");
+            const geocoder = new google.maps.Geocoder();
+            geocoder.geocode({ address: trimmedAddress }, (results, status) => {
+                if (status === "OK" && results[0]) {
+                    const startLatLng = results[0].geometry.location;
+
+                    const directionBounds = new google.maps.LatLngBounds();
+                    directionBounds.extend(startLatLng);
+                    directionBounds.extend(destination);
+                    mapRef.current?.fitBounds(directionBounds);
+                    mapRef.current.setZoom();
+
+                    setRoutesCleared(false);
+                } else {
+                    console.error("Geocoding failed for startPoint:", status);
+                }
+            });
+            /*const directionBounds = new google.maps.LatLngBounds();
+            directionBounds.extend(startPoint);
+            directionBounds.extend(destination);
+            mapRef.current.fitBounds(directionBounds);*/
             setRoutesCleared(false);
         } else {
             console.log("No destination selected yet. routesCleared=true. Fetching disabled.");
@@ -588,7 +685,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             setSelectedLocation(null);
             setRoutesCleared(true);
             setReadyToSubmit(false);
-
         }
 
         if (deptLower === selectedDepartment && locationName === selectedLocation) {
@@ -620,8 +716,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
            console.log("Destination set:", newDestination, "Endpoint:", newEndpointCode);
            if (mapRef.current) {
-                mapRef.current.setCenter(newDestination);
-                mapRef.current.setZoom(19);
+                //mapRef.current.setCenter(newDestination);
+                //mapRef.current.setZoom(19);
             }
            setReadyToSubmit(true);
 
@@ -631,7 +727,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
            } else {
                console.log("Start point not set yet, route fetching disabled.");
            }
-
         } else {
             const location = locations.find(loc => loc.name === locationName);
             if (location) {
@@ -654,9 +749,159 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     //console.log(`Rendering DirectingMap. State: startPoint=${startPoint}, destination=${destination?.lat}, routesCleared=${routesCleared}, directionsResponse exists? ${!!directionsResponse}`);
 
+    // On mount, loaddefault from localStorage
+    useEffect(() => {
+        const saved = localStorage.getItem('defaultIndoorAlgorithm');
+        if (saved && ['BFS','DFS','DIJKSTRA','ASTAR'].includes(saved)) {
+            setIndoorAlgorithm(saved as any);
+        }
+    }, []);
+
+    // user save settings
+    const handleSaveSettings = () => {
+        localStorage.setItem('defaultIndoorAlgorithm', indoorAlgorithm);
+        setShowSettings(false);
+    };
+
+    function getTextDirections(directionsResponse: google.maps.DirectionsResult | null): string[] {
+        if (!directionsResponse || !directionsResponse.routes.length) return [];
+        const steps = directionsResponse.routes[0].legs[0]?.steps || [];
+        return steps.map(step => step.instructions);
+    }
+
+    function speakDirections(directions: string[]) {
+        if (!('speechSynthesis' in window)) return;
+        const plainText = directions.map(instr => instr.replace(/<[^>]+>/g, '')).join('. ');
+        const utterance = new window.SpeechSynthesisUtterance(plainText);
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // for testing for now. PLEASE CHANGE LATER. THis looks ass
+    const SpeakerIcon = () => (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="9" width="4" height="6" rx="1" fill="#669295"/>
+            <path d="M7 9L13 5V19L7 15V9Z" fill="#9EC3C0"/>
+            <path d="M16 8C17.6569 9.65685 17.6569 12.3431 16 14" stroke="#669295" strokeWidth="2" strokeLinecap="round"/>
+            <path d="M18.5 5.5C21.5376 8.53757 21.5376 13.4624 18.5 16.5" stroke="#669295" strokeWidth="2" strokeLinecap="round"/>
+        </svg>
+    );
+
+    function pauseTTS() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.pause();
+            setTtsPlaying(false);
+        }
+    }
+
+    function stopTTS() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            setTtsPlaying(null);
+        }
+    }
+
+    function resumeTTS() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.resume();
+            setTtsPlaying(true);
+        }
+    }
+
+    function handleTtsToggle(directions: string[]) {
+        if (!('speechSynthesis' in window)) return;
+
+        if (ttsPlaying === null) {
+            let index = 0;
+
+            const speakNext = () => {
+                if (index >= directions.length) {
+                    setTtsPlaying(null);
+                    return;
+                }
+
+                const plainText = directions[index].replace(/<[^>]+>/g, '');
+                const utterance = new window.SpeechSynthesisUtterance(plainText);
+                utterance.onend = () => {
+                    index++;
+                    setTimeout(speakNext, 200); // pause for 2 seconds (i think)
+                };
+                utterance.onerror = () => setTtsPlaying(null);
+
+                window.speechSynthesis.speak(utterance);
+            };
+
+            setTtsPlaying(true);
+            speakNext();
+        } else if (ttsPlaying === true) {
+            pauseTTS();
+        } else if (ttsPlaying === false) {
+            resumeTTS();
+        }
+    }
+
+
+    // for testing for now. PLEASE CHANGE LATER. THis looks ass
+    const PlayIcon = () => (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="6,4 20,12 6,20" fill="#669295" />
+        </svg>
+    );
+
+    // for testing for now. PLEASE CHANGE LATER. THis looks ass
+    const PauseIcon = () => (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="5" width="4" height="14" rx="1" fill="#669295"/>
+            <rect x="14" y="5" width="4" height="14" rx="1" fill="#669295"/>
+        </svg>
+    );
+
+    useEffect(() => {
+        if (directionsResponse && startPoint && destination) {
+            setShowDirectionsSidebar(true);
+            setTtsPlaying(null);
+        }
+    }, [directionsResponse, startPoint, destination]);
+
+    useEffect(() => {
+        if (!showDirectionsSidebar) {
+            stopTTS();
+        }
+    }, [showDirectionsSidebar]);
+
     // the actual html of this freaking long file
     return (
         <div className="w-screen h-screen overflow-hidden relative">
+            {/* Settings Modal/Drawer */}
+            {showSettings && (
+                <div className="fixed top-0 left-0 w-80 h-full bg-[#FBF8F3] z-50 shadow-2xl flex flex-col p-6 rounded-2xl animate-slide-in border border-[#D0E2E6]" style={{maxWidth:'100vw'}}>
+                    <div className="flex justify-between items-center mb-4">
+                        <h2 className="text-lg font-bold text-[#669295]">Settings</h2>
+                        <button onClick={() => setShowSettings(false)} className="text-[#669295] font-semibold hover:underline px-2 py-1 rounded transition" title="Close settings">Close</button>
+                    </div>
+                    <div className="mb-6">
+                        <label className="block text-sm font-semibold mb-2 text-[#669295]">Indoor Pathfinding Algorithm:</label>
+                        <div className="flex flex-col gap-2">
+                            <label className="flex items-center gap-2 cursor-pointer" title="Breadth-First Search: Finds the shortest path in terms of number of steps.">
+                                <input type="radio" name="algo" value="BFS" checked={indoorAlgorithm==='BFS'} onChange={()=>setIndoorAlgorithm('BFS')} />
+                                <span>BFS</span>
+                            </label>
+                            <label className="flex items-center gap-2 cursor-pointer" title="Depth-First Search: Explores as far as possible along each branch before backtracking.">
+                                <input type="radio" name="algo" value="DFS" checked={indoorAlgorithm==='DFS'} onChange={()=>setIndoorAlgorithm('DFS')} />
+                                <span>DFS</span>
+                            </label>
+                            {/*<label className="flex items-center gap-2 cursor-pointer" title="Dijkstra's Algorithm: Finds the shortest path using a priority queue. (All edges = 1)">
+                                <input type="radio" name="algo" value="DIJKSTRA" checked={indoorAlgorithm==='DIJKSTRA'} onChange={()=>setIndoorAlgorithm('DIJKSTRA')} />
+                                <span>Dijkstra</span>
+                            </label>
+                            <label className="flex items-center gap-2 cursor-pointer" title="A*: Uses a heuristic (Euclidean distance) to find the shortest path more efficiently.">
+                                <input type="radio" name="algo" value="ASTAR" checked={indoorAlgorithm==='ASTAR'} onChange={()=>setIndoorAlgorithm('ASTAR')} />
+                                <span>A*</span>
+                            </label>*/}
+                        </div>
+                    </div>
+                    <button onClick={handleSaveSettings} className="w-full bg-[#669295] hover:bg-[#507875] text-white font-medium py-2 px-4 rounded-md transition-colors">Save</button>
+                </div>
+            )}
             {/*givesf the error screen thingy */}
             {directionsError && (
                 <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded z-10 shadow-md">
@@ -685,14 +930,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             stylers: [{ visibility: "off" }]
                         }
                     ]
-
                 }}
-
             >
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 
                 {/*this is for the side bar */}
-                <div className="z-20 flex items-start p-4 sm:p-6">
+                <div className="z-20 flex items-start left-0">
                     {isSidebarOpen && (
                         <div className="w-80 max-h-[calc(100vh-100px)] overflow-y-auto rounded-2xl shadow-xl bg-[#FBF8F3] backdrop-blur-md p-4 sm:p-6 flex flex-col gap-4 pointer-events-auto">
                             {/* Mode toggle */}
@@ -723,37 +966,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 />
                             </div>
 
-                            {/* Floors */}
-                            <div className="w-full border-t border-gray-300 pt-4">
-                                <p className="text-sm font-semibold text-gray-700 mb-1">22 Patriot Pl Floors:</p>
-                                <div className="flex justify-between gap-2">
-                                    {["F1", "F3", "F4"].map(floor => (
-                                        <button
-                                            key={floor}
-                                            onClick={() => handleFloorClick(floor)}
-                                            className={`flex-1 px-3 py-1 rounded border text-sm font-medium  
-                                            ${selectedFloor === floor 
-                                                ? 'bg-[#9EC3C0] text-gray border-[#669295]'
-                                                : 'bg-[#D0E2E6] hover:bg-[#FFFFFF] text-green-800 border-[#6A9091]'}`}
-                                        >
-                                            Floor {floor.slice(1)}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="w-full border-t border-gray-300 pt-4">
-                                <p className="text-sm font-semibold text-gray-700 mb-1">Chestnut Hill Floors:</p>
-                                <button
-                                    onClick={() => handleFloorClick("C1")}
-                                    className={`w-full px-3 py-1 rounded border text-sm ${selectedFloor === 'C1' 
-                                        ? 'bg-[#9EC3C0] text-gray border-[#669295]'
-                                        : 'bg-[#D0E2E6] hover:bg-[#FFFFFF] text-green-800 border-[#6A9091]'}`}
-                                >
-                                    Floor 1
-                                </button>
-                            </div>
-
                             {/* Department / Locations */}
                             <div className="w-full pt-4 space-y-2">
                                 {locations.map(location => (
@@ -782,7 +994,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                                         onClick={() => handleDepartmentSelect(dept, location.name)}
                                                         className={`w-full text-left text-sm px-2 py-1 rounded ${
                                                             selectedDepartment === dept.toLowerCase() && selectedLocation === location.name
-                                                                ? 'bg-red-100'
+                                                                ? 'bg-gray-200'
                                                                 : 'hover:bg-blue-50'
                                                         }`}
                                                     >
@@ -814,6 +1026,16 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                     Clear All Routes
                                 </button>
                             )}
+
+                            {isSidebarOpen && (
+                                <button
+                                    onClick={() => setShowSettings(true)}
+                                    className="self-center mb-2 px-4 py-1 rounded-full border text-sm font-medium transition-colors bg-gray-100 hover:bg-[#D0E2E6] text-[#669295] border-[#D0E2E6] shadow"
+                                    style={{ marginTop: 0 }}
+                                >
+                                    Settings
+                                </button>
+                            )}
                         </div>
                     )}
 
@@ -827,10 +1049,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 </div>
 
                 {isAdmin &&
-                    <div className="absolute top-0 right-0 h-full z-20 flex items-start p-2">
+                    <div className="absolute top-0 right-0 z-20 flex items-start p-2">
                         <button
                             onClick={() => navigate('/editmap')}
-                            className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+                            className="bg-[#E1C16E] text-white px-4 py-2 rounded hover:bg-[#E1C787] transition"
                         >
                             Go to Editable Map
                         </button>
@@ -900,6 +1122,84 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                         return null; 
                     })()}
                 </React.Fragment>
+
+                {(directionsResponse && startPoint && destination && showDirectionsSidebar) && (
+                    <div className="fixed top-0 right-0 h-full w-80 bg-white/95 border-l border-[#D0E2E6] shadow-2xl z-40 flex flex-col p-4 gap-4 overflow-hidden" style={{maxWidth:'100vw'}}>
+                        <div className="flex items-center justify-between mb-2 flex-shrink-0">
+                            <h2 className="text-lg font-bold text-[#669295]">Directions</h2>
+                            <div className="flex items-center gap-1">
+                                {directionsResponse && (
+                                    <>
+                                        <button
+                                            title={ttsPlaying === true ? 'Pause outdoor directions audio' : 'Play outdoor directions audio'}
+                                            onClick={() => handleTtsToggle(getTextDirections(directionsResponse))}
+                                            className="p-1.5 rounded hover:bg-[#D0E2E6] focus:outline-none"
+                                        >
+                                            {ttsPlaying === true ? <PauseIcon /> : <PlayIcon />}
+                                        </button>
+                                    </>
+                                )}
+                                <button
+                                    title="Close directions sidebar"
+                                    onClick={() => setShowDirectionsSidebar(false)}
+                                    className="ml-1 p-1.5 rounded hover:bg-[#F8D7DA] focus:outline-none text-[#B94A48]"
+                                    style={{ fontWeight: 'bold', fontSize: '1.2rem' }}
+                                >
+                                    ×
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="flex-grow overflow-y-auto space-y-4 pr-2 pb-4">
+                            {directionsResponse && (
+                                <div>
+                                    <h3 className="text-md font-semibold text-[#333] mb-2 border-b pb-1">Outdoor Directions</h3>
+                                    <ol className="list-decimal list-inside space-y-2 text-sm text-[#333]">
+                                        {getTextDirections(directionsResponse).map((instr, idx) => (
+                                            <li key={`outdoor-${idx}`} dangerouslySetInnerHTML={{ __html: instr }} />
+                                        ))}
+                                    </ol>
+                                </div>
+                            )}
+
+                            {directionsResponse && indoorDirections.length > 0 && (
+                                <hr className="my-3 border-gray-300"/>
+                            )}
+
+                            {indoorDirections.length > 0 && (
+                                <div>
+                                    <h3 className="text-md font-semibold text-[#333] mb-2 border-b pb-1">Indoor Directions ({indoorAlgorithm})</h3>
+                                    <ol className="list-decimal list-inside space-y-2 text-sm text-[#333]">
+                                        {destinationName && departmentStartpoints[selectedDepartment.toLowerCase()] && (
+                                          <li className="font-medium italic">Start at entrance: {departmentStartpoints[selectedDepartment.toLowerCase()]}</li>
+                                        )}
+                                        {indoorDirections.map((instr, idx) => (
+                                            <li key={`indoor-${idx}`}>{instr}</li>
+                                        ))}
+                                         {destinationName && departmentEndpoints[selectedDepartment.toLowerCase()] && (
+                                          <li className="font-medium italic">Arrive at destination: {departmentEndpoints[selectedDepartment.toLowerCase()]}</li>
+                                        )}
+                                    </ol>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                {(!showDirectionsSidebar && (directionsResponse || indoorDirections.length > 0) && startPoint && destination) && (
+                     <button
+                         className="fixed top-1/2 right-2 z-50 bg-[#669295] text-white rounded-full shadow-lg p-3 flex items-center justify-center hover:bg-[#507875] transition-all border border-[#D0E2E6]"
+                         style={{ transform: 'translateY(-50%)' }}
+                         title="Show directions sidebar"
+                         onClick={() => setShowDirectionsSidebar(true)}
+                     >
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M4 4H20C21.1 4 22 4.9 22 6V18C22 19.1 21.1 20 20 20H4C2.9 20 2 19.1 2 18V6C2 4.9 2.9 4 4 4ZM4 6V18H20V6H4Z" fill="white"/>
+                            <path d="M6 10H18V12H6V10Z" fill="white"/>
+                            <path d="M6 14H14V16H6V14Z" fill="white"/>
+                        </svg>
+                     </button>
+                 )}
             </GoogleMap>
         </div>
     );

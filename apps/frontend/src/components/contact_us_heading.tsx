@@ -8,6 +8,7 @@ import { Link, useLocation } from 'react-router-dom';
 import {useAdminState} from "./IsAdmin.ts";
 import {useAuth0} from "@auth0/auth0-react";
 import {UserID} from "./UserID.tsx";
+import ForKids from "../routes/ForKids.tsx";
 
 
 const HomePageHeader = () => {
@@ -17,7 +18,7 @@ const HomePageHeader = () => {
     console.log("this is to test userid: ", UserID());
 
     return (
-        <div className="flex items-center justify-between w-full px-6 py-4 bg-[#6D9396] z-10">
+        <div className="flex items-center justify-between w-full px-6 py-2 bg-[#6D9396] text-white font-poppins z-10">
             {/* Logo on the left */}
             <Link to="/">
                 <img src="/Group_2.svg" alt="logo"
@@ -25,9 +26,10 @@ const HomePageHeader = () => {
             </Link>
 
             {/* Nav buttons in the center */}
-            <div className="flex justify-center items-center gap-40 text-white text-l font-poppins">
-                <ButtonBannerButton href="/directory" text={<><FiMapPin className="inline mr-2" />Directory</>} />
+            <div className="flex justify-center items-center gap-3 text-white text-sm font-poppins w-full px-6 py-4 bg-[#6D9396] z-10">
+            <ButtonBannerButton href="/directory" text={<><FiMapPin className="inline mr-2" />Directory</>} />
                 <ButtonBannerButton href="/ContactUs" text={<><FiPhone className="inline mr-2" />Contact Us</>} />
+                <ButtonBannerButton href="/ForKids" text={<><FiBook className="inline mr-2" />For Kids</>} />
                 {isAuthenticated &&  <ButtonBannerButton href="/dashboard" text={<><FiCalendar className="inline mr-2" />Requests</>} /> }
                 {isAdmin && <ButtonBannerButton href="/AdminPage" text={<><FiSettings className="inline mr-2" />Admin Page</>} />}
             </div>
