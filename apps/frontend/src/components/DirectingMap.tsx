@@ -420,6 +420,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             clearFloorPlanOverlays();
 
             // THEN update the visualizations
+            mapRef.current.setMapTypeId("539d00dd1c855e49");
             updateMapVisualization();
         }
     }, [clearPathPolyline, updateMapVisualization, selectedDepartment, selectedLocation, clearFloorPlanOverlays]);

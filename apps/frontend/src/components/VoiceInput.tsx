@@ -30,6 +30,10 @@ const VoiceInput = () => {
             console.log("SHOULD STOP?????");
             stopListening();
         }
+
+        if (normalized.includes("restart") || normalized.includes("reload") || normalized.includes("destruct")) {
+            window.location.reload();
+        }
     }, [transcript, isListening, stopListening, navigate]);
 
     const startStopListening = () => {

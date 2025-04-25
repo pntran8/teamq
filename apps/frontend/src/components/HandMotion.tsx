@@ -43,7 +43,7 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
     const lastPositionRef = useRef({ x: 0.5, y: 0.5 });
     const isZoomingRef = useRef(false);
     const lastZoomDistanceRef = useRef(0);
-    const zoomSensitivityRef = useRef(0.3); // adjust this value to change zoom sensitivity
+    const zoomSensitivityRef = useRef(0.5); // adjust this value to change zoom sensitivity
 
     // Move the stream start to useEffect to ensure DOM is ready
     useEffect(() => {
@@ -77,6 +77,7 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                         zoomDistance: isFinite(data.zoomDistance) ? data.zoomDistance : 0,
                         zoomDirection: isFinite(data.zoomDirection) ? data.zoomDirection : 0
                     };
+                    console.log("data.zoomDirection is: ", data.zoomDirection);
                     setHandState(validData);
                 }
             } catch (error) {
@@ -104,14 +105,19 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                 console.log("Start zoom gesture");
             } else {
                 // Apply zoom based on hand movement
-                if (zoomDirection && Math.abs(zoomDistance - lastZoomDistanceRef.current) > 0.01) {
+                console.log("zoom directio: ", zoomDirection);
+                console.log("zoom distance: ", zoomDistance);
+                console.log("zoom dist - last zoom dist ref curr: ", (zoomDistance - lastZoomDistanceRef.current));
+                if (zoomDirection && Math.abs(zoomDistance - lastZoomDistanceRef.current) > 0) {
                     try {
                         // Get current zoom level
                         const currentZoom = map.getZoom();
 
                         // Calculate new zoom based on direction and sensitivity
+                        /*const zoomChange = zoomDirection * zoomSensitivityRef.current;
+                        const newZoom = currentZoom + zoomChange;*/
                         const zoomChange = zoomDirection * zoomSensitivityRef.current;
-                        const newZoom = currentZoom + zoomChange;
+                        const newZoom = Math.round(currentZoom + zoomChange); // round to integer
 
                         // Apply the zoom if it's within reasonable bounds
                         if (newZoom >= 1 && newZoom <= 22) {
