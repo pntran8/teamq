@@ -1056,7 +1056,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     {isVideoOpen && (
                         <div className="fixed bottom-20 right-6 w-[360px] max-h-[500px] bg-white rounded-xl shadow-2xl overflow-hidden z-50">
                             <div className="relative">
-                                <HandMotion />
+                                <HandMotion mapRef={mapRef} />
                             </div>
                         </div>
                     )}

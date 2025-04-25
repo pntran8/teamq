@@ -1,7 +1,20 @@
-const express = require("express");
+import express, { Request, Response } from "express";
+
 const router = express.Router();
 
-// Keep your original route handler
+interface MotionResponse {
+  result: string;
+}
+
+interface HandStateResponse {
+  state: "no_hand" | "open" | "closed";
+  position: {
+    x: number;
+    y: number;
+  };
+}
+
+// endpoint to proxy the request to flask
 router.post("/", async (req, res) => {
   const motion = req.body.motion || "none";
   console.log("motion is: ", motion);
@@ -25,10 +38,30 @@ router.post("/", async (req, res) => {
   }
 });
 
-// Keep your original video proxy endpoint
+// Add an endpoint to get the current hand state
+router.get("/state", async (req, res) => {
+  try {
+    const response = await fetch("http://localhost:5000/api/handstate", {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Flask server responded with status: ${response.status}`);
+    }
+
+    const data = (await response.json()) as HandStateResponse;
+    res.json(data);
+  } catch (error) {
+    console.error("Error getting hand state from Flask:", error);
+    res.status(500).json({ error: "Failed to fetch hand state" });
+  }
+});
+
+// Add a new endpoint to proxy the video stream
 router.get("/video", (req, res) => {
   // Forward the request to Flask's video feed
   res.redirect("http://localhost:5000/video_feed");
 });
 
-module.exports = router;
+export default router;
