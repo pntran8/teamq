@@ -1,15 +1,39 @@
 import React, { useState } from "react";
 import HomePageHeader from "../components/contact_us_heading.tsx";
 import WongyBird from '../components/Wongy_Bird.tsx';
-import QuizModal from "./QuizModal.tsx";
+import QuizModal from "../components/QuizModal.tsx";
 import birdIcon from '../../public/dove_3464418.png';
 import quizIcon from '../../public/quiz_17255203.png';
 import kidIcon from '../../public/dance_2726292.png';
 import elephantIcon from '../../public/elephant-face-icon.png';
+import {useSpeech} from "../components/SpeechContext";
+import {useEffect} from "react";
 
 const ForKids: React.FC = () => {
   const [showWongyBird, setShowWongyBird] = useState(false);
   const [showQuiz, setShowQuiz] = useState(false);
+  const { transcript } = useSpeech();
+
+    useEffect(() => {
+        const normalized = transcript.toLowerCase();
+
+        if (normalized.includes("open") && normalized.includes("bird")) {
+            setShowWongyBird(true);
+        }
+        if (normalized.includes("open") && normalized.includes("quiz")) {
+            setShowQuiz(true);
+        }
+        if (normalized.includes("close") && normalized.includes("bird")) {
+            setShowWongyBird(false);
+        }
+        if (normalized.includes("close") && normalized.includes("quiz")) {
+            setShowQuiz(false);
+        }
+        if (normalized.includes("quit game")) {
+            setShowQuiz(false);
+            setShowWongyBird(false);
+        }
+    }, [transcript]);
 
 
   return (

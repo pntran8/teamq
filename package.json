@@ -76,6 +76,7 @@
     "react-places-autocomplete": "^7.3.0",
     "react-refresh": "^0.17.0",
     "react-router-dom": "^7.5.0",
+    "react-speech-recognition": "^4.0.0",
     "react-tabs": "^6.1.0",
     "ts-node": "^10.9.2",
     "tsx": "^4.19.3"

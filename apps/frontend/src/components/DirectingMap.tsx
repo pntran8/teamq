@@ -27,6 +27,7 @@ import ContactUsHeading from './contact_us_heading.tsx';
 
 import {useAdminState} from "./IsAdmin.ts";
 import EditMap from "./EditMap.tsx";
+import {useSpeech} from "./SpeechContext";
 
 const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const RotatedOverlay = createRotatedOverlayClass();
@@ -55,6 +56,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [showDirectionsSidebar, setShowDirectionsSidebar] = useState(true);
     const [ttsPlaying, setTtsPlaying] = useState<null | boolean>(null);
     const [indoorDirections, setIndoorDirections] = useState<string[]>([]);
+    const { transcript } = useSpeech();
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -868,6 +870,109 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         }
     }, [showDirectionsSidebar]);
 
+    const [activeLocation, setActiveLocation] = useState<string | null>(null);
+
+    const handleVoiceCommand = (transcript: string) => {
+        const normalized = transcript.toLowerCase().trim();
+
+        // Check for "open <location>" and set it as active
+        locations.forEach(location => {
+            const locationName = location.name.toLowerCase();
+
+            if (normalized.includes(`open ${locationName}`)) {
+                setExpandedLocations([location.name]);
+                setActiveLocation(location.name);
+            }
+        });
+
+        // If "select <department>" is said, apply it to the active location
+        if (activeLocation) {
+            const active = locations.find(loc => loc.name === activeLocation);
+            if (active) {
+                active.departments.forEach(dept => {
+                    const deptLower = dept.toLowerCase();
+                    if (normalized.includes(`select ${deptLower}`)) {
+                        handleDepartmentSelect(dept, activeLocation);
+                    }
+                });
+            }
+        }
+    };
+
+    const [pathfindingTriggered, setPathfindingTriggered] = useState(false);
+    const [ttsTriggered, setTtsTriggered] = useState(false);
+
+    useEffect(() => {
+        if (!transcript) return;
+
+        const normalized = transcript.toLowerCase().trim();
+        console.log("Processing voice command:", normalized);
+
+        //get department and location
+        if (normalized.includes("chestnut") || normalized.includes("patriot") || normalized.includes("faulkner") || normalized.includes("select") || normalized.includes("department")) {
+            handleVoiceCommand(transcript);
+        }
+
+        if ((normalized.includes("find route") || normalized.includes("get directions") || normalized.includes("indoor")) && !pathfindingTriggered) {
+            setPathfindingTriggered(true);
+            handleSubmitPathfinding();
+        }
+
+        // Reset flag when user says something else
+        if (!normalized.includes("find route") && !normalized.includes("get directions") && !normalized.includes("indoor")) {
+            setPathfindingTriggered(false);
+        }
+
+        //submit location route
+        if (normalized.includes("submit")) {
+            handleAddressSubmit(originAddress);
+        }
+
+        //close the menu on the left
+        if (normalized.includes("close menu")) {
+            setIsSidebarOpen(false);
+        } else if (normalized.includes("open menu")) {
+            setIsSidebarOpen(true);
+        }
+
+        //clear all routes
+        if (normalized.includes("clear route") || normalized.includes("wipe map") || normalized.includes("clean")) {
+            clearAllRoutes();
+        }
+
+        //close the directions menu
+        if (normalized.includes("close direction")) {
+            setShowDirectionsSidebar(false);
+        } else if (normalized.includes("open direction")) {
+            setShowDirectionsSidebar(true);
+        }
+
+        //do text to speech stuff??
+        /*if (normalized.includes("play")) {
+            setTtsPlaying(true); //TODO idk??
+        } else if (normalized.includes("stop playing")) {
+            setTtsPlaying(false);
+        }*/
+
+        if (normalized.includes("car")) {
+            setTravelMode('DRIVING');
+        } else if (normalized.includes("bus")) {
+            setTravelMode('TRANSIT');
+        }
+
+        if (
+            (normalized.includes("pause") || normalized.includes("stop playing") || normalized.includes("play")) &&
+            !ttsTriggered
+        ) {
+            handleTtsToggle(getTextDirections(directionsResponse));
+            setTtsTriggered(true);
+        }
+        if (!normalized.includes("pause") && !normalized.includes("play")) {
+            setTtsTriggered(false);
+        }
+
+    }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes]);
+
     // the actual html of this freaking long file
     return (
         <div className="w-screen h-screen overflow-hidden relative">
@@ -889,14 +994,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 <input type="radio" name="algo" value="DFS" checked={indoorAlgorithm==='DFS'} onChange={()=>setIndoorAlgorithm('DFS')} />
                                 <span>DFS</span>
                             </label>
-                            {/*<label className="flex items-center gap-2 cursor-pointer" title="Dijkstra's Algorithm: Finds the shortest path using a priority queue. (All edges = 1)">
-                                <input type="radio" name="algo" value="DIJKSTRA" checked={indoorAlgorithm==='DIJKSTRA'} onChange={()=>setIndoorAlgorithm('DIJKSTRA')} />
-                                <span>Dijkstra</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer" title="A*: Uses a heuristic (Euclidean distance) to find the shortest path more efficiently.">
-                                <input type="radio" name="algo" value="ASTAR" checked={indoorAlgorithm==='ASTAR'} onChange={()=>setIndoorAlgorithm('ASTAR')} />
-                                <span>A*</span>
-                            </label>*/}
                         </div>
                     </div>
                     <button onClick={handleSaveSettings} className="w-full bg-[#669295] hover:bg-[#507875] text-white font-medium py-2 px-4 rounded-md transition-colors">Save</button>
