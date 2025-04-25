@@ -95,9 +95,9 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
     );
 
     return (
-        <div className="h-[75vh] flex flex-col justify-between">
-            <div className="text-lg font-bold">Filters</div>
-            <div className="flex flex-col justify-start relative text-sm text-black space-y-4 px-2 h-75 overflow-y-scroll">
+        <div className="max-h-[70vh] flex flex-col">
+            <div className="text-lg font-bold mb-2">Filters</div>
+            <div className="flex-1 overflow-y-auto text-sm text-black space-y-4 px-2 pb-4">
                 {renderCheckboxGroup('Status', 'status', ['Unassigned', 'Assigned', 'Working', 'Done'], '#d3e4e4')}
                 {renderCheckboxGroup('Request Type', 'serviceRequestType', ['Equipment', 'Interpreter', 'Transportation', 'Maintenance'], '#f0e2cc')}
                 {renderCheckboxGroup('Location', 'location', ['Imaging', 'Urgent Care', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Hospital Wards'], '#e0f1e0')}
@@ -130,22 +130,22 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
                     </div>
                 </details>
             </div>
-                <div className="flex flex-col items-center gap-2 pt-2">
-                    <button
-                        type="button"
-                        onClick={applyFilters}
-                        className="bg-[#1D2D24] hover:bg-[#213C2D] text-white px-4 py-2 rounded-md transition text-sm"
-                    >
-                        Apply Filters
-                    </button>
-                    <button
-                        type="button"
-                        onClick={clearFilters}
-                        className="bg-[#e87b80] hover:bg-[#BE6D6F] text-white px-4 py-2 rounded-md transition text-sm"
-                    >
-                        Clear Filters
-                    </button>
-                </div>
+            <div className="flex flex-col items-center gap-2 pt-2">
+                <button
+                    type="button"
+                    onClick={applyFilters}
+                    className="bg-[#1D2D24] hover:bg-[#213C2D] text-white px-4 py-2 rounded-md transition text-sm"
+                >
+                    Apply Filters
+                </button>
+                <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="bg-[#e87b80] hover:bg-[#BE6D6F] text-white px-4 py-2 rounded-md transition text-sm"
+                >
+                    Clear Filters
+                </button>
+            </div>
         </div>
     );
 };
