@@ -870,30 +870,37 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         }
     }, [showDirectionsSidebar]);
 
-    const handleVoiceCommand = (transcript: string) => {
-        const normalized = transcript.toLowerCase();
+    const [activeLocation, setActiveLocation] = useState<string | null>(null);
 
+    const handleVoiceCommand = (transcript: string) => {
+        const normalized = transcript.toLowerCase().trim();
+
+        // Check for "open <location>" and set it as active
         locations.forEach(location => {
             const locationName = location.name.toLowerCase();
 
-            if (normalized.includes(locationName)) {
-                setExpandedLocations(prev =>
-                    prev.includes(location.name)
-                        ? []
-                        : [location.name]
-                );
+            if (normalized.includes(`open ${locationName}`)) {
+                setExpandedLocations([location.name]);
+                setActiveLocation(location.name);
             }
+        });
 
-            if (normalized.includes(`in ${locationName}`)) {
-                location.departments.forEach(dept => {
+        // If "select <department>" is said, apply it to the active location
+        if (activeLocation) {
+            const active = locations.find(loc => loc.name === activeLocation);
+            if (active) {
+                active.departments.forEach(dept => {
                     const deptLower = dept.toLowerCase();
                     if (normalized.includes(`select ${deptLower}`)) {
-                        handleDepartmentSelect(dept, location.name);
+                        handleDepartmentSelect(dept, activeLocation);
                     }
                 });
             }
-        });
+        }
     };
+
+    const [pathfindingTriggered, setPathfindingTriggered] = useState(false);
+    const [ttsTriggered, setTtsTriggered] = useState(false);
 
     useEffect(() => {
         if (!transcript) return;
@@ -901,15 +908,70 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         const normalized = transcript.toLowerCase().trim();
         console.log("Processing voice command:", normalized);
 
-        if (normalized.includes("chestnut hill") || normalized.includes("patriot") || normalized.includes("faulkner")) {
+        //get department and location
+        if (normalized.includes("chestnut") || normalized.includes("patriot") || normalized.includes("faulkner") || normalized.includes("select") || normalized.includes("department")) {
             handleVoiceCommand(transcript);
-        } else if (normalized.includes("find route") || normalized.includes("get directions") || normalized.includes("navigate")) {
-            //TODO
-        } else if (normalized.includes("submit")) {
-            //TODO how to call handleaddresssubmit?????
+        }
+
+        if ((normalized.includes("find route") || normalized.includes("get directions") || normalized.includes("indoor")) && !pathfindingTriggered) {
+            setPathfindingTriggered(true);
+            handleSubmitPathfinding();
+        }
+
+        // Reset flag when user says something else
+        if (!normalized.includes("find route") && !normalized.includes("get directions") && !normalized.includes("indoor")) {
+            setPathfindingTriggered(false);
+        }
+
+        //submit location route
+        if (normalized.includes("submit")) {
             handleAddressSubmit(originAddress);
         }
-    }, [transcript, handleAddressSubmit, handleDepartmentSelect, handleSubmitPathfinding, readyToSubmit]);
+
+        //close the menu on the left
+        if (normalized.includes("close menu")) {
+            setIsSidebarOpen(false);
+        } else if (normalized.includes("open menu")) {
+            setIsSidebarOpen(true);
+        }
+
+        //clear all routes
+        if (normalized.includes("clear route") || normalized.includes("wipe map") || normalized.includes("clean")) {
+            clearAllRoutes();
+        }
+
+        //close the directions menu
+        if (normalized.includes("close direction")) {
+            setShowDirectionsSidebar(false);
+        } else if (normalized.includes("open direction")) {
+            setShowDirectionsSidebar(true);
+        }
+
+        //do text to speech stuff??
+        /*if (normalized.includes("play")) {
+            setTtsPlaying(true); //TODO idk??
+        } else if (normalized.includes("stop playing")) {
+            setTtsPlaying(false);
+        }*/
+
+        if (normalized.includes("car")) {
+            setTravelMode('DRIVING');
+        } else if (normalized.includes("bus")) {
+            setTravelMode('TRANSIT');
+        }
+
+        if (
+            (normalized.includes("pause") || normalized.includes("stop playing") || normalized.includes("play")) &&
+            !ttsTriggered
+        ) {
+            handleTtsToggle(getTextDirections(directionsResponse));
+            setTtsTriggered(true);
+        }
+        if (!normalized.includes("pause") && !normalized.includes("play")) {
+            setTtsTriggered(false);
+        }
+
+    }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes]);
 
     // the actual html of this freaking long file
     return (
@@ -932,14 +994,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 <input type="radio" name="algo" value="DFS" checked={indoorAlgorithm==='DFS'} onChange={()=>setIndoorAlgorithm('DFS')} />
                                 <span>DFS</span>
                             </label>
-                            {/*<label className="flex items-center gap-2 cursor-pointer" title="Dijkstra's Algorithm: Finds the shortest path using a priority queue. (All edges = 1)">
-                                <input type="radio" name="algo" value="DIJKSTRA" checked={indoorAlgorithm==='DIJKSTRA'} onChange={()=>setIndoorAlgorithm('DIJKSTRA')} />
-                                <span>Dijkstra</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer" title="A*: Uses a heuristic (Euclidean distance) to find the shortest path more efficiently.">
-                                <input type="radio" name="algo" value="ASTAR" checked={indoorAlgorithm==='ASTAR'} onChange={()=>setIndoorAlgorithm('ASTAR')} />
-                                <span>A*</span>
-                            </label>*/}
                         </div>
                     </div>
                     <button onClick={handleSaveSettings} className="w-full bg-[#669295] hover:bg-[#507875] text-white font-medium py-2 px-4 rounded-md transition-colors">Save</button>
