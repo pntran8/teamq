@@ -5,6 +5,8 @@ import { Button } from "./ui/Button.tsx";
 import { User } from "lucide-react";
 import { X } from "lucide-react";
 import {useNavigate} from "react-router-dom";
+//import { Button } from "./components/ui/button";
+
 
 const ProfileSidebar: React.FC = () => {
     const {isAuthenticated, user, loginWithRedirect, logout} = useAuth0();
