@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import RequestCard from '../components/RequestCard';
-import RequestForm from '../components/RequestForm';
-import RequestFilter from '../components/RequestFilter';
-import RequestTable from '../components/RequestTable';
+import RequestCard from '../components/RequestCard.tsx';
+import RequestForm from '../components/RequestForm.tsx';
+import RequestFilter from '../components/RequestFilter.tsx';
+import RequestTable from '../components/RequestTable.tsx';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { UserID } from '../components/UserID';
 import { useAdminState } from '../components/IsAdmin';
