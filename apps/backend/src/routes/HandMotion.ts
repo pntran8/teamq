@@ -1,12 +1,7 @@
-import express, { Request, Response } from "express";
-
+const express = require("express");
 const router = express.Router();
 
-interface MotionResponse {
-  result: string;
-}
-
-// Endpoint to proxy the request to Flask
+// Keep your original route handler
 router.post("/", async (req, res) => {
   const motion = req.body.motion || "none";
   console.log("motion is: ", motion);
@@ -30,10 +25,10 @@ router.post("/", async (req, res) => {
   }
 });
 
-// Add a new endpoint to proxy the video stream
+// Keep your original video proxy endpoint
 router.get("/video", (req, res) => {
   // Forward the request to Flask's video feed
   res.redirect("http://localhost:5000/video_feed");
 });
 
-export default router;
+module.exports = router;

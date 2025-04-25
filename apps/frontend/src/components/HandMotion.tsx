@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
+import {useSpeech} from "./SpeechContext";
 
 const HandMotion: React.FC = () => {
     // Initialize the ref correctly
     const videoRef = useRef<HTMLImageElement>(null);
     const [isStreaming, setIsStreaming] = useState(false);
+    const { transcript } = useSpeech();
 
     // Move the stream start to useEffect to ensure DOM is ready
     useEffect(() => {
@@ -27,46 +29,56 @@ const HandMotion: React.FC = () => {
         }
     };
 
+    useEffect(() => {
+        if (!transcript) return;
+
+        const normalized = transcript.toLowerCase().trim();
+        //console.log("Processing voice command:", normalized);
+
+        if (normalized.includes("start") && normalized.includes("stream")) {
+            startStream();
+        } else if (normalized.includes("stop") && normalized.includes("stream")) {
+            stopStream();
+        }
+    }, [transcript, stopStream, startStream]);
+
     return (
-        <div className="p-4 max-w-md mx-auto">
-            <h1 className="text-2xl font-bold mb-4">Hand Motion Detection</h1>
+        <div className="p-2 w-80">
+            <div className="flex justify-between items-center mb-2">
+                <h2 className="text-lg font-semibold">Hand Motion</h2>
+                {!isStreaming ? (
+                    <button
+                        className="px-2 py-1 text-sm bg-green-500 text-white rounded hover:bg-green-600"
+                        onClick={startStream}
+                    >
+                        Start Stream
+                    </button>
+                ) : (
+                    <button
+                        className="px-2 py-1 text-sm bg-red-500 text-white rounded hover:bg-red-600"
+                        onClick={stopStream}
+                    >
+                        Stop Stream
+                    </button>
+                )}
+            </div>
 
-            <div className="mb-6">
-                <div className="flex space-x-2 mb-4">
-                    {!isStreaming ? (
-                        <button
-                            className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
-                            onClick={startStream}
-                        >
-                            Start Camera
-                        </button>
-                    ) : (
-                        <button
-                            className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
-                            onClick={stopStream}
-                        >
-                            Stop Camera
-                        </button>
-                    )}
-                </div>
+            <div className="border rounded bg-gray-100">
+                <img
+                    ref={videoRef}
+                    className="w-full h-40 object-cover"
+                    alt="Video stream"
+                    style={{ display: isStreaming ? 'block' : 'none' }}
+                />
 
-                <div className="border rounded p-2 bg-gray-100">
-                    {/* Always render the img element but control its visibility */}
-                    <img
-                        ref={videoRef}
-                        className="w-full h-auto"
-                        alt="Video stream"
-                        style={{ display: isStreaming ? 'block' : 'none' }}
-                    />
-
-                    {!isStreaming && (
-                        <div className="h-64 flex items-center justify-center bg-gray-200 text-gray-500">
-                            Camera off
-                        </div>
-                    )}
-                </div>
+                {!isStreaming && (
+                    <div className="h-40 flex items-center justify-center bg-gray-200 text-sm text-gray-500">
+                        Camera off
+                    </div>
+                )}
             </div>
         </div>
+
     );
 };
 

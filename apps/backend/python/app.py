@@ -30,7 +30,63 @@ def hand_motion_api():
     # here it process a single frame sent from the frontend
     return jsonify({"result": "Hand motion API endpoint ready"})
 
-# for video streaming :DDDDDDDD
+
+def is_finger_raised(landmarks, finger_idx, img_w, img_h):
+    """
+    Determine if a finger is raised based on its landmarks.
+
+    Args:
+        landmarks: The hand landmarks from MediaPipe
+        finger_idx: The index of the finger (0=thumb, 1=index, 2=middle, 3=ring, 4=pinky)
+        img_w, img_h: Image dimensions
+
+    Returns:
+        Boolean indicating if the finger is raised
+    """
+    # Each finger has base (MCP), middle (PIP), and tip (TIP) joints
+    # For the thumb, we'll use CMC, MCP, and TIP
+
+    # Get the corresponding landmark indices for each finger
+    if finger_idx == 0:  # Thumb
+        tip_id = 4
+        mid_id = 3
+        base_id = 2
+    else:
+        # For other fingers: Index, Middle, Ring, Pinky
+        tip_id = 8 + (finger_idx - 1) * 4
+        mid_id = 7 + (finger_idx - 1) * 4
+        base_id = 6 + (finger_idx - 1) * 4
+
+    # Get the coordinates of the landmarks
+    tip_y = landmarks[tip_id].y * img_h
+    mid_y = landmarks[mid_id].y * img_h
+    base_y = landmarks[base_id].y * img_h
+
+    # For the thumb (which moves differently)
+
+        # For other fingers, they're raised if the tip is higher than the base
+        # with some margin to account for perspective
+    return tip_y < (base_y - 0.1 * img_h)
+
+
+def is_fist_closed(landmarks, img_w, img_h):
+    """
+    Determine if the hand is in a closed fist position.
+
+    Args:
+        landmarks: The hand landmarks from MediaPipe
+        img_w, img_h: Image dimensions
+
+    Returns:
+        Boolean indicating if the hand is a closed fist
+    """
+    # A fist is closed when all fingers are not raised
+    for finger_idx in range(5):  # 0=thumb, 1=index, 2=middle, 3=ring, 4=pinky
+        if is_finger_raised(landmarks, finger_idx, img_w, img_h):
+            return False
+    return True
+
+
 def generate_frames():
     cap = cv2.VideoCapture(0)
 
@@ -42,71 +98,90 @@ def generate_frames():
         if not success:
             break
 
-        # mirror the image so it looks normal
+        # Mirror the image for a selfie view
         img = cv2.flip(img, 1)
+        h, w, _ = img.shape
 
-        # converts to rgb for MediaPipe
+        # Convert to RGB for MediaPipe processing
         imgRGB = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-
-        # processes the image
         results = hands.process(imgRGB)
 
-        # draw landmarks on the image
         hand_status = "No hands detected"
 
         if results.multi_hand_landmarks:
             for handLms, handedness in zip(results.multi_hand_landmarks, results.multi_handedness):
-                # print hand landmarks and finger tip coords
-                # draws landmarks
-                # mpDraw.draw_landmarks(img, handLms, mpHands.HAND_CONNECTIONS)
-                # draws landmarks
                 mp_drawing.draw_landmarks(
                     img,
                     handLms,
                     mp_hands.HAND_CONNECTIONS,
                     mp_drawing_styles.get_default_hand_landmarks_style(),
-                    mp_drawing_styles.get_default_hand_connections_style())
+                    mp_drawing_styles.get_default_hand_connections_style()
+                )
 
-                # Get hand type
                 hand_type = MessageToDict(handedness)['classification'][0]['label']
 
-                # Mark hand type on image
-                # if hand_type == 'Left':
-                #     cv2.putText(img, f'{hand_type} Hand', (50, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
-                # else:
-                #     cv2.putText(img, f'{hand_type} Hand', (img.shape[1] - 200, 50), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+                # Detect if the hand is a closed fist
+                if is_fist_closed(handLms.landmark, w, h):
+                    label = f"{hand_type} Closed Fist"
+                else:
+                    # If not a closed fist, check which fingers are raised
+                    raised_fingers = []
+                    finger_names = ["Thumb", "Index", "Middle", "Ring", "Pinky"]
 
-                # fingertip coordinates????? (landmarks: 4 thumb, 8 index, 12 middle, 16 ring, 20 pinky)
-                h, w, _ = img.shape
+                    for idx, name in enumerate(finger_names):
+                        if is_finger_raised(handLms.landmark, idx, w, h):
+                            raised_fingers.append(name)
+
+                    if raised_fingers:
+                        label = f"{hand_type}: {', '.join(raised_fingers)} Raised"
+                    else:
+                        # This should rarely happen as it would be caught by is_fist_closed
+                        label = f"{hand_type} Hand (Uncategorized)"
+
+                # Display the status in the top-left corner
+                cv2.putText(img, label, (10, 30),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 255), 2)
+
+                # Draw fingertip coordinates
                 fingertip_ids = [4, 8, 12, 16, 20]
                 fingertip_type = ["Thumb", "Index", "Middle", "Ring", "Pinky"]
-
                 for tip_id, tip_name in zip(fingertip_ids, fingertip_type):
                     lm = handLms.landmark[tip_id]
                     cx, cy = int(lm.x * w), int(lm.y * h)
-                    cv2.circle(img, (cx, cy), 10, (255, 0, 0), cv2.FILLED)
-                    cv2.putText(img, f"{tip_name}, ({cx}, {cy})", (cx + 10, cy - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 255), 1)
 
-                # Update status
+                    # Color the fingertip differently based on raised status
+                    finger_idx = fingertip_ids.index(tip_id)
+                    if is_finger_raised(handLms.landmark, finger_idx, w, h):
+                        color = (0, 255, 0)  # Green for raised
+                    else:
+                        color = (0, 0, 255)  # Red for not raised
+
+                    cv2.circle(img, (cx, cy), 10, color, cv2.FILLED)
+                    '''
+                    cv2.putText(img, f"{tip_name}", (cx + 10, cy - 10),
+                                cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1)
+                    '''
+
+                # Update hand status for both hands if detected
                 if hand_status == "No hands detected":
                     hand_status = hand_type + " Hand"
                 else:
                     hand_status = "Both Hands"
 
-        # Write status on the image
-        cv2.putText(img, hand_status, (10, img.shape[0] - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
+        # Write status on the bottom of the screen
+        cv2.putText(img, hand_status, (10, img.shape[0] - 20),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
 
-        # Convert the image to bytes
+        # Encode the image and yield as a frame for streaming
         ret, buffer = cv2.imencode('.jpg', img)
         frame = buffer.tobytes()
-
-        # Yield the frame for streaming
         yield (b'--frame\r\n'
                b'Content-Type: image/jpeg\r\n\r\n' + frame + b'\r\n')
 
+
 @app.route('/video_feed')
 def video_feed():
-    # Return a streaming response
+    # returns a streaming response
     return Response(generate_frames(),
                     mimetype='multipart/x-mixed-replace; boundary=frame')
 

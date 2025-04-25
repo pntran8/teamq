@@ -20,6 +20,13 @@ import {
     locations, departmentLocations
 } from './LocationData.ts'
 
+interface HandMotionData {
+    gesture: 'none' | 'open' | 'closed' | 'transition';
+    position: [number, number];
+    movement: [number, number];
+    stableFrames: number;
+}
+
 import { CarIcon } from './CarIcon.tsx';
 import { TransitIcon } from './TransitIcon.tsx';
 import { createRotatedOverlayClass } from "./RotatedOverlay";
@@ -28,6 +35,8 @@ import ContactUsHeading from './contact_us_heading.tsx';
 import {useAdminState} from "./IsAdmin.ts";
 import EditMap from "./EditMap.tsx";
 import {useSpeech} from "./SpeechContext";
+import HandMotion from "./HandMotion.tsx";
+import {Video} from "lucide-react";
 
 const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const RotatedOverlay = createRotatedOverlayClass();
@@ -57,6 +66,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [ttsPlaying, setTtsPlaying] = useState<null | boolean>(null);
     const [indoorDirections, setIndoorDirections] = useState<string[]>([]);
     const { transcript } = useSpeech();
+    const [isVideoOpen, setIsVideoOpen] = useState(false);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -960,15 +970,18 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             setTravelMode('TRANSIT');
         }
 
-        if (
-            (normalized.includes("pause") || normalized.includes("stop playing") || normalized.includes("play")) &&
-            !ttsTriggered
-        ) {
+        if ((normalized.includes("pause") || normalized.includes("stop playing") || normalized.includes("play")) && !ttsTriggered) {
             handleTtsToggle(getTextDirections(directionsResponse));
             setTtsTriggered(true);
         }
         if (!normalized.includes("pause") && !normalized.includes("play")) {
             setTtsTriggered(false);
+        }
+
+        if (normalized.includes("open") && normalized.includes("video")) {
+            setIsVideoOpen(true);
+        } else if (normalized.includes("close") && normalized.includes("video")) {
+            setIsVideoOpen(false);
         }
 
     }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes]);
@@ -1030,6 +1043,24 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 }}
             >
                 {travelMode === 'TRANSIT' && <TransitLayer />}
+
+                {/* make into an icon of a video that opens to a video popup at the bottom right corner*/}
+                <div className="z-20 fixed bottom-6 right-6">
+                    <button
+                        className="bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition"
+                        onClick={() => setIsVideoOpen(!isVideoOpen)}
+                    >
+                        <Video className="w-6 h-6 text-gray-700" />
+                    </button>
+
+                    {isVideoOpen && (
+                        <div className="fixed bottom-20 right-6 w-[360px] max-h-[500px] bg-white rounded-xl shadow-2xl overflow-hidden z-50">
+                            <div className="relative">
+                                <HandMotion />
+                            </div>
+                        </div>
+                    )}
+                </div>
 
                 {/*this is for the side bar */}
                 <div className="z-20 flex items-start left-0">
@@ -1180,6 +1211,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     return null;
                 })()}
 
+
                 <React.Fragment>
                     {(() => { 
                         const shouldRenderRenderer: boolean = (directionsResponse != null) && (startPoint != null) && (destination != null);
@@ -1250,6 +1282,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                         <div className="flex-grow overflow-y-auto space-y-4 pr-2 pb-4">
                             {directionsResponse && (
                                 <div>
+
                                     <h3 className="text-md font-semibold text-[#333] mb-2 border-b pb-1">Outdoor Directions</h3>
                                     <ol className="list-decimal list-inside space-y-2 text-sm text-[#333]">
                                         {getTextDirections(directionsResponse).map((instr, idx) => (
