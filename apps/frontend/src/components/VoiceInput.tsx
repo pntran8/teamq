@@ -43,7 +43,12 @@ const VoiceInput = () => {
     };
 
     return (
-        <div>
+        <div className="flex items-center space-x-2">
+            <div className="flex flex-col w-24 leading-tight">
+                <span className="text-sm text-gray-600 break-words">
+                    {transcript}
+                </span>
+            </div>
             <Button
                 onClick={startStopListening}
                 variant="ghost" size="icon"

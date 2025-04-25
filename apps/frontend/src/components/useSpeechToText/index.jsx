@@ -67,7 +67,7 @@ const useSpeechToText = (options = {}) => {
         try {
             recognition.start();
             setIsListening(true);
-            console.log('✅ Started listening');
+            console.log('Started listening');
         } catch (err) {
             console.error('Speech recognition error (start):', err);
         }
