@@ -180,8 +180,9 @@ const RequestDashboard: React.FC = () => {
                 <HomePageHeader />
             </div>
 
+            {/* Controls */}
             <div className="flex items-center justify-between px-2 relative">
-                <div className="flex gap-4 items-center">
+                <div className="flex gap-2 items-center">
                     <div className="relative">
                         <button
                             onClick={() => setFilterOpen(prev => !prev)}
@@ -192,7 +193,7 @@ const RequestDashboard: React.FC = () => {
 
                         {filterOpen && (
                             <div className="absolute mt-2 z-50 w-64 max-h-[80vh] overflow-y-auto bg-white rounded-lg shadow-lg p-4">
-                            <RequestFilter
+                                <RequestFilter
                                     requests={requests}
                                     filteredRequests={filteredRequests}
                                     setFilteredRequests={setFilteredRequests}
@@ -202,20 +203,18 @@ const RequestDashboard: React.FC = () => {
                         )}
                     </div>
 
-                    <div className="flex gap-2">
-                        <button
-                            onClick={() => setViewMode('card')}
-                            className={`px-4 py-2 rounded-md ${viewMode === 'card' ? 'bg-[#6d9396]' : 'bg-[#1D2D24]'} text-white`}
-                        >
-                            Card View
-                        </button>
-                        <button
-                            onClick={() => setViewMode('table')}
-                            className={`px-4 py-2 rounded-md ${viewMode === 'table' ? 'bg-[#6d9396]' : 'bg-[#1D2D24]'} text-white`}
-                        >
-                            Table View
-                        </button>
-                    </div>
+                    <button
+                        onClick={() => setViewMode('card')}
+                        className={`px-4 py-2 rounded-md ${viewMode === 'card' ? 'bg-[#6d9396]' : 'bg-[#1D2D24]'} text-white`}
+                    >
+                        Card View
+                    </button>
+                    <button
+                        onClick={() => setViewMode('table')}
+                        className={`px-4 py-2 rounded-md ${viewMode === 'table' ? 'bg-[#6d9396]' : 'bg-[#1D2D24]'} text-white`}
+                    >
+                        Table View
+                    </button>
                 </div>
 
                 <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
