@@ -27,6 +27,7 @@ import ContactUsHeading from './contact_us_heading.tsx';
 
 import {useAdminState} from "./IsAdmin.ts";
 import EditMap from "./EditMap.tsx";
+import {useSpeech} from "./SpeechContext";
 
 const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const RotatedOverlay = createRotatedOverlayClass();
@@ -55,6 +56,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [showDirectionsSidebar, setShowDirectionsSidebar] = useState(true);
     const [ttsPlaying, setTtsPlaying] = useState<null | boolean>(null);
     const [indoorDirections, setIndoorDirections] = useState<string[]>([]);
+    const { transcript } = useSpeech();
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -867,6 +869,47 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             stopTTS();
         }
     }, [showDirectionsSidebar]);
+
+    const handleVoiceCommand = (transcript: string) => {
+        const normalized = transcript.toLowerCase();
+
+        locations.forEach(location => {
+            const locationName = location.name.toLowerCase();
+
+            if (normalized.includes(locationName)) {
+                setExpandedLocations(prev =>
+                    prev.includes(location.name)
+                        ? []
+                        : [location.name]
+                );
+            }
+
+            if (normalized.includes(`in ${locationName}`)) {
+                location.departments.forEach(dept => {
+                    const deptLower = dept.toLowerCase();
+                    if (normalized.includes(`select ${deptLower}`)) {
+                        handleDepartmentSelect(dept, location.name);
+                    }
+                });
+            }
+        });
+    };
+
+    useEffect(() => {
+        if (!transcript) return;
+
+        const normalized = transcript.toLowerCase().trim();
+        console.log("Processing voice command:", normalized);
+
+        if (normalized.includes("chestnut hill") || normalized.includes("patriot") || normalized.includes("faulkner")) {
+            handleVoiceCommand(transcript);
+        } else if (normalized.includes("find route") || normalized.includes("get directions") || normalized.includes("navigate")) {
+            //TODO
+        } else if (normalized.includes("submit")) {
+            //TODO how to call handleaddresssubmit?????
+            handleAddressSubmit(originAddress);
+        }
+    }, [transcript, handleAddressSubmit, handleDepartmentSelect, handleSubmitPathfinding, readyToSubmit]);
 
     // the actual html of this freaking long file
     return (

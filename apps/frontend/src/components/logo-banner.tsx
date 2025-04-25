@@ -11,10 +11,11 @@ const LogoBanner = () => {
             <Link to="/">
                 <img src="/Group_3.svg" alt="logo" className="h-6.5 cursor-pointer" />
             </Link>
-                <VoiceInput />
+
 
             {/* Profile icon section (right-aligned) */}
-            <div className="flex justify-end">
+            <div className="flex justify-end justify-center items-center">
+                <VoiceInput />
                 <ProfileIcon />
             </div>
             </div>

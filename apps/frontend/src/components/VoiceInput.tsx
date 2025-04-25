@@ -1,57 +1,68 @@
-import useSpeechToText from "./useSpeechToText/index.jsx";
-import {useState, useEffect} from "react";
-
+import {useEffect, useState} from "react";
 import { useNavigate } from "react-router-dom";
+import { useSpeech } from "./SpeechContext";
+import useSpeechToText from "./useSpeechToText";
+import {Mic, MicOff} from "lucide-react";
+import { Button } from "./ui/Button.tsx";
+
 
 const VoiceInput = () => {
     const navigate = useNavigate();
-    const { isListening, transcript, startListening, stopListening } = useSpeechToText({ continuous: true });
+    const {
+        isListening,
+        transcript,
+        startListening,
+        stopListening,
+    } = useSpeech();
 
     useEffect(() => {
         const normalized = transcript.toLowerCase();
 
+        if (normalized.includes("map")) navigate("/directory");
+        else if (normalized.includes("contact")) navigate("/ContactUs");
+        else if (normalized.includes("games")) navigate("/ForKids");
+        else if (normalized.includes("home")) navigate("/");
+        else if (normalized.includes("dashboard")) navigate("/dashboard");
+        else if (normalized.includes("admin")) navigate("/AdminPage");
+
+        // Stop listening if "stop listening" is said
         if (normalized.includes("stop listening")) {
+            console.log("SHOULD STOP?????");
             stopListening();
-        } else {
-            startListening();
         }
-
-        if (normalized.includes("map")) {
-            navigate("/directory");
-        } else if (normalized.includes("contact")) {
-            navigate("/ContactUs");
-        } else if (normalized.includes("kids")) {
-            navigate("/ForKids");
-        } else if (normalized.includes("go home")) {
-            navigate("/");
-        }
-
-    }, [transcript, navigate, stopListening]);
+    }, [transcript, isListening, stopListening, navigate]);
 
     const startStopListening = () => {
-        //isListening ? stopListening() : startListening();
-        const normalized = transcript.toLowerCase();
-
-        if (normalized.includes("stop listening")) {
+        if (isListening) {
+            console.log("toggle SHOULD BE TRUE BUT IT'S : ", isListening);
             stopListening();
         } else {
+            console.log("toggle SHOULD BE FALSE BUT IT'S : ", isListening);
             startListening();
         }
     };
 
     return (
         <div>
-            <button onClick={startStopListening}
-                    style={{
-                        backgroundColor: isListening ? "green" : "gray",
-                        color: "white",
-                        padding: "10px 20px",
-                        border: "none",
-                        borderRadius: "8px",
-                        cursor: "pointer"
-                    }}>
-                {isListening ? "Listening..." : "NOT listening"}
-            </button>
+            <Button
+                onClick={startStopListening}
+                variant="ghost" size="icon"
+                /*style={{
+                    backgroundColor: isListening ? "green" : "gray",
+                    color: "white",
+                    padding: "10px 20px",
+                    border: "none",
+                    borderRadius: "8px",
+                    cursor: "pointer"
+                }}*/
+                className="rounded-full bg-black transition hover:bg-neutral-800 duration-150 mr-2"
+            >
+                {isListening ? (
+                    <Mic className="w-5 h-5 text-green-500" />
+                ) : (
+                    <MicOff className="w-5 h-5 text-gray-400" />
+                )}
+            </Button>
         </div>
     );
 };
