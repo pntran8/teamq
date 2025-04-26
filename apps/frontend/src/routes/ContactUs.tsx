@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import HomePageHeader from "../components/contact_us_heading.tsx";
 import { useNavigate } from 'react-router-dom';
 import "@fontsource/poppins";
@@ -9,7 +9,7 @@ import {
     Typography,
     Button,
 } from "@material-tailwind/react";
-
+import { useSpeech } from "../components/SpeechContext";
 
 interface messageData {
     name: string;
@@ -22,6 +22,21 @@ interface ContactUsProps {
 
 const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
     const [formData, setFormData] = useState<messageData>({ name: '', comment: '' });
+    const { transcript } = useSpeech();
+
+    // handle voice commands
+    useEffect(() => {
+        if (!transcript) return;
+
+        const normalized = transcript.toLowerCase();
+        if (normalized.startsWith('set name')) {
+            const name = transcript.slice('set name'.length + 1).trim();
+            setFormData(prev => ({ ...prev, name }));
+        } else if (normalized.startsWith('set message')) {
+            const comment = transcript.slice('set message'.length + 1).trim();
+            setFormData(prev => ({ ...prev, comment }));
+        }
+    }, [transcript]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;

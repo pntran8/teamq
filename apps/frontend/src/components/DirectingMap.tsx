@@ -960,6 +960,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             setTravelMode('TRANSIT');
         }
 
+        // TODO: fix the fact that you can say pause and make it play
         if (
             (normalized.includes("pause") || normalized.includes("stop playing") || normalized.includes("play")) &&
             !ttsTriggered
