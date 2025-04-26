@@ -31,7 +31,7 @@ const VoiceInput = () => {
             stopListening();
         }
 
-        if (normalized.includes("restart") || normalized.includes("reload") || normalized.includes("destruct")) {
+        if (normalized.includes("refresh") || normalized.includes("reload") || normalized.includes("destruct")) {
             window.location.reload();
         }
     }, [transcript, isListening, stopListening, navigate]);

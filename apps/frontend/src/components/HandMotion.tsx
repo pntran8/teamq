@@ -43,7 +43,7 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
     const lastPositionRef = useRef({ x: 0.5, y: 0.5 });
     const isZoomingRef = useRef(false);
     const lastZoomDistanceRef = useRef(0);
-    const zoomSensitivityRef = useRef(0.5); // adjust this value to change zoom sensitivity
+    const zoomSensitivityRef = useRef(0.8); // adjust this value to change zoom sensitivity
 
     // Move the stream start to useEffect to ensure DOM is ready
     useEffect(() => {
@@ -75,7 +75,10 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                         hands: Array.isArray(data.hands) ? data.hands : [],
                         zoomGesture: !!data.zoomGesture,
                         zoomDistance: isFinite(data.zoomDistance) ? data.zoomDistance : 0,
-                        zoomDirection: isFinite(data.zoomDirection) ? data.zoomDirection : 0
+                        zoomDirection: typeof data.zoomDirection === 'number' && isFinite(data.zoomDirection)
+                            ? data.zoomDirection
+                            : 0
+                        //zoomDirection: isFinite(data.zoomDirection) ? data.zoomDirection : 0
                     };
                     console.log("data.zoomDirection is: ", data.zoomDirection);
                     setHandState(validData);
@@ -116,7 +119,8 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                         // Calculate new zoom based on direction and sensitivity
                         /*const zoomChange = zoomDirection * zoomSensitivityRef.current;
                         const newZoom = currentZoom + zoomChange;*/
-                        const zoomChange = zoomDirection * zoomSensitivityRef.current;
+
+                        /*const zoomChange = zoomDirection * zoomSensitivityRef.current;
                         const newZoom = Math.round(currentZoom + zoomChange); // round to integer
 
                         // Apply the zoom if it's within reasonable bounds
@@ -126,7 +130,18 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                         }
 
                         // Update last zoom distance
-                        lastZoomDistanceRef.current = zoomDistance;
+                        lastZoomDistanceRef.current = zoomDistance;*/
+
+                        const zoomChange = zoomDirection * zoomSensitivityRef.current;
+                        const newZoom = Math.round(currentZoom + zoomChange);
+                        if (newZoom !== currentZoom) {
+                            map.setZoom(newZoom);
+                            lastZoomDistanceRef.current = zoomDistance;
+                            console.log(`Zooming from ${currentZoom} to ${newZoom}`);
+                        } else {
+                            console.log("Zoom skipped due to same zoom level");
+                        }
+
                     } catch (error) {
                         console.error("Error during map zoom:", error);
                     }
