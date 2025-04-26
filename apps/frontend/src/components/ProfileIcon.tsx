@@ -42,6 +42,10 @@ const ProfileSidebar: React.FC = () => {
             console.log("vc: logout");
             handleAuthClick();
         }
+
+        if ((normalized.includes("profile"))) {
+            setOpen(!open);
+        }
     }, [transcript]);
 
 

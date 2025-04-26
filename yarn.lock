@@ -14437,6 +14437,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"python3@npm:^0.0.1":
+  version: 0.0.1
+  resolution: "python3@npm:0.0.1"
+  checksum: 10c0/8fd7666f25a23dbc526ae0ccdc546b45ac6a17ba6c29041bc605c689ff43af730cbb7b922805ca77fc6b268a62e3d548e112536ebf001b6a7b037ee42574736a
+  languageName: node
+  linkType: hard
+
 "qs@npm:6.13.0":
   version: 6.13.0
   resolution: "qs@npm:6.13.0"
@@ -16337,6 +16344,7 @@ __metadata:
     prettier: "npm:^3.5.3"
     prettier-config-custom: "workspace:*"
     prisma: "npm:^6.5.0"
+    python3: "npm:^0.0.1"
     radix-ui: "npm:^1.2.0"
     react: "npm:^19.1.0"
     react-color: "npm:^2.19.3"

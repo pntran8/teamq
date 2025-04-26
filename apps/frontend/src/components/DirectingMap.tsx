@@ -852,7 +852,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         }
     }
 
-
     // for testing for now. PLEASE CHANGE LATER. THis looks ass
     const PlayIcon = () => (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -978,9 +977,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             setIsVideoOpen(false);
         }
 
-        if (normalized.includes("setting") && (normalized.includes("open") || normalized.includes("settings"))) {
+        if (normalized.includes("open") && (normalized.includes("setting") || normalized.includes("settings"))) {
             setShowSettings(true);
-        } else if (normalized.includes("close") && normalized.includes("setting") || normalized.includes("settings")) {
+        }
+        if (normalized.includes("close") && (normalized.includes("setting") || normalized.includes("settings"))) {
             setShowSettings(false);
         }
 
@@ -994,11 +994,11 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             handleSaveSettings();
         }
 
-        if (normalized.includes("edit") && normalized.includes("map")) {
+        if (normalized.includes("edit map")) {
             navigate('/editmap');
         }
 
-    }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes, setShowSettings, setIndoorAlgorithm]);
+    }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes, setShowSettings, setIndoorAlgorithm, navigate]);
 
     // the actual html of this freaking long file
     return (
@@ -1026,6 +1026,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     <button onClick={handleSaveSettings} className="w-full bg-[#669295] hover:bg-[#507875] text-white font-medium py-2 px-4 rounded-md transition-colors">Save</button>
                 </div>
             )}
+
             {/*givesf the error screen thingy */}
             {directionsError && (
                 <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded z-10 shadow-md">
@@ -1033,7 +1034,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     <span className="block sm:inline">{directionsError}</span>
                 </div>
             )}
+
             <ContactUsHeading />
+
             {/*actually loads the map */}
             <GoogleMap
                 onLoad={onLoad}
@@ -1163,7 +1166,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             {(directionsResponse || pathPolylineRef.current || floorPlanOverlaysRef.current.length > 0) && (
                                 <button
                                     onClick={clearAllRoutes}
-                                    className="w-full bg-[#ADA771] hover:bg-[#D9D4AB] text-white font-medium py-2 px-4 rounded-md transition-colors"
+                                    className="w-full bg-[#E1C16E] hover:bg-[#bd9f51] text-white font-medium py-2 px-4 rounded-md transition-colors"
                                 >
                                     Clear All Routes
                                 </button>
@@ -1194,7 +1197,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     <div className="absolute top-0 right-0 z-20 flex items-start p-2">
                         <button
                             onClick={() => navigate('/editmap')}
-                            className="bg-[#E1C16E] text-white px-4 py-2 rounded hover:bg-[#E1C787] transition"
+                            className="bg-[#E1C16E] text-white px-4 py-2 rounded hover:bg-[#bd9f51] transition"
                         >
                             Go to Edit Map
                         </button>

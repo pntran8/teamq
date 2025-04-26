@@ -18,14 +18,14 @@ const VoiceInput = () => {
     useEffect(() => {
         const normalized = transcript.toLowerCase();
 
-        if (normalized.includes("map")) navigate("/directory");
+        if (normalized.includes("main map") || normalized.includes("directory") || normalized.includes("directories")) navigate("/directory");
         else if (normalized.includes("contact")) navigate("/ContactUs");
-        else if (normalized.includes("games")) navigate("/ForKids");
+        else if (normalized.includes("games") || normalized.includes("kids")) navigate("/ForKids");
         else if (normalized.includes("home")) navigate("/");
-        else if (normalized.includes("dashboard")) navigate("/dashboard");
+        else if (normalized.includes("dashboard") || normalized.includes("request") || normalized.includes("requests")) navigate("/dashboard");
         else if (normalized.includes("admin")) navigate("/AdminPage");
 
-        // Stop listening if "stop listening" is said
+            // Stop listening if "stop listening" is said
         if (normalized.includes("stop listening")) {
             console.log("SHOULD STOP?????");
             stopListening();
