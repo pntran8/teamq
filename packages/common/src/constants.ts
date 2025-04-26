@@ -10,5 +10,6 @@ export const API_ROUTES = {
     DELETE: '/api/deleteRequest',
     MAPPING: '/api/mapping',
     NODES: '/api/nodes',
-    MESSAGES: '/api/messages'
+    MESSAGES: '/api/messages',
+    HANDMOTION: '/api/handmotion'
 };

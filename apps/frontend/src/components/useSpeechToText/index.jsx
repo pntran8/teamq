@@ -125,6 +125,7 @@ const useSpeechToText = (options = {}) => {
             setIsListening(false);
         }
     };*/
+
     const stopListening = () => {
         if (recognitionRef.current) {
             //recognitionRef.current.onend = null;

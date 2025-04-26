@@ -8,6 +8,7 @@ import '@fontsource/istok-web';
 import GoogleMap3D from '../components/GoogleMap3D';
 import { UserID } from '../components/UserID';
 import { LuTriangleAlert } from "react-icons/lu";
+import HandMotion from "../components/HandMotion.tsx";
 
 const HomePage = () => {
     const {isAuthenticated, user, isLoading} = useAuth0();
