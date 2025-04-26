@@ -619,16 +619,22 @@ const EditMap: React.FC = () => {
             if (normalized.includes("chestnut") || normalized.includes("belkin") || normalized.includes("faulkner") || normalized.includes("patriot") || normalized.includes("falconer") || (normalized.includes("just") && normalized.includes("not"))) {
                 handleVoiceCommand(transcript);
             }
+
+            if (normalized.includes("open") && normalized.includes("video")) {
+                setIsVideoOpen(true);
+            } else if (normalized.includes("close") && normalized.includes("video")) {
+                setIsVideoOpen(false);
+            }
         }, 500);
     }, [transcript, handleVoiceCommand]);
 
     return (
-        <div className="w-full h-full absolute inset-0">
+        <div className="w-full h-screen absolute inset-0 overflow-hidden">
             <HomePageHeader />
             <GoogleMap
                 onLoad={onLoad}
                 onUnmount={onUnmount}
-                mapContainerStyle={{ width: '100%', height: '100%' }}
+                mapContainerStyle={{ width: '100%', height: '90%' }}
                 options={{
                     mapTypeId: 'roadmap',
                     streetViewControl: false,
@@ -647,6 +653,23 @@ const EditMap: React.FC = () => {
                 }}
                 onClick={handleMapClick}
             >
+                <div className="z-20 fixed bottom-6 right-6">
+                    <button
+                        className="bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition"
+                        onClick={() => setIsVideoOpen(!isVideoOpen)}
+                    >
+                        <Video className="w-6 h-6 text-gray-700" />
+                    </button>
+
+                    {isVideoOpen && (
+                        <div className="fixed bottom-20 right-6 w-[360px] max-h-[500px] bg-white rounded-xl shadow-2xl overflow-hidden z-50">
+                            <div className="relative">
+                                <HandMotion mapRef={mapRef} />
+                            </div>
+                        </div>
+                    )}
+                </div>
+
                 {/* backdrop blur overlay for nodeForm */}
                 {nodeForm && (
                     <div className="absolute inset-0 z-10 backdrop-blur-sm bg-white/30 pointer-events-none" />
