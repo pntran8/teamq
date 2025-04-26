@@ -650,7 +650,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     directionBounds.extend(startLatLng);
                     directionBounds.extend(destination);
                     mapRef.current?.fitBounds(directionBounds);
-                    mapRef.current.setZoom();
+                    mapRef.current.setZoom(); //THIS IS ON PURPOSE, KEEP IT
 
                     setRoutesCleared(false);
                 } else {
@@ -958,13 +958,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             setShowDirectionsSidebar(true);
         }
 
-        //do text to speech stuff??
-        /*if (normalized.includes("play")) {
-            setTtsPlaying(true); //TODO idk??
-        } else if (normalized.includes("stop playing")) {
-            setTtsPlaying(false);
-        }*/
-
         if (normalized.includes("car")) {
             setTravelMode('DRIVING');
         } else if (normalized.includes("bus")) {
@@ -985,7 +978,27 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             setIsVideoOpen(false);
         }
 
-    }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes]);
+        if (normalized.includes("setting") && (normalized.includes("open") || normalized.includes("settings"))) {
+            setShowSettings(true);
+        } else if (normalized.includes("close") && normalized.includes("setting") || normalized.includes("settings")) {
+            setShowSettings(false);
+        }
+
+        if (normalized.includes("b") || normalized.includes("breath")) {
+            setIndoorAlgorithm('BFS');
+        }
+        if (normalized.includes("depth") || normalized.includes("d")) {
+            setIndoorAlgorithm('DFS');
+        }
+        if (normalized.includes("save")) {
+            handleSaveSettings();
+        }
+
+        if (normalized.includes("edit") && normalized.includes("map")) {
+            navigate('/editmap');
+        }
+
+    }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes, setShowSettings, setIndoorAlgorithm]);
 
     // the actual html of this freaking long file
     return (
@@ -995,7 +1008,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 <div className="fixed top-0 left-0 w-80 h-full bg-[#FBF8F3] z-50 shadow-2xl flex flex-col p-6 rounded-2xl animate-slide-in border border-[#D0E2E6]" style={{maxWidth:'100vw'}}>
                     <div className="flex justify-between items-center mb-4">
                         <h2 className="text-lg font-bold text-[#669295]">Settings</h2>
-                        <button onClick={() => setShowSettings(false)} className="text-[#669295] font-semibold hover:underline px-2 py-1 rounded transition" title="Close settings">Close</button>
+                        <button onClick={() => setShowSettings(false)} className="text-[#669295] font-semibold hover:underline px-2 py-1 rounded transition" title="Close settings">Close Setting</button>
                     </div>
                     <div className="mb-6">
                         <label className="block text-sm font-semibold mb-2 text-[#669295]">Indoor Pathfinding Algorithm:</label>
@@ -1162,7 +1175,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                     className="self-center mb-2 px-4 py-1 rounded-full border text-sm font-medium transition-colors bg-gray-100 hover:bg-[#D0E2E6] text-[#669295] border-[#D0E2E6] shadow"
                                     style={{ marginTop: 0 }}
                                 >
-                                    Settings
+                                    Open Settings
                                 </button>
                             )}
                         </div>
@@ -1183,7 +1196,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             onClick={() => navigate('/editmap')}
                             className="bg-[#E1C16E] text-white px-4 py-2 rounded hover:bg-[#E1C787] transition"
                         >
-                            Go to Editable Map
+                            Go to Edit Map
                         </button>
                     </div>
                 }

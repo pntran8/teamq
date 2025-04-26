@@ -16,6 +16,7 @@ import {
 
 import { createRotatedOverlayClass } from "./RotatedOverlay";
 import { useAdminState } from "./IsAdmin.ts";
+import HomePageHeader from "./contact_us_heading.tsx";
 
 
 type MapNode = {
@@ -470,11 +471,6 @@ const EditMap: React.FC = () => {
         console.log("Nodes changed:", nodes);
     }, [nodes]);
 
-    /*useEffect(() => {
-        fetchNodes();
-    }, [fetchNodes]);*/
-
-
     const handleMapClick = useCallback((e: google.maps.MapMouseEvent) => {
         if (!isAdmin || !e.latLng) return;
         setNodeForm({
@@ -563,6 +559,7 @@ const EditMap: React.FC = () => {
 
     return (
         <div className="w-full h-full absolute inset-0">
+            <HomePageHeader />
             <GoogleMap
                 onLoad={onLoad}
                 onUnmount={onUnmount}
