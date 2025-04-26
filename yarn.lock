@@ -4074,7 +4074,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react@npm:*, @types/react@npm:^19.1.0":
+"@types/react@npm:*, @types/react@npm:^19.1.2":
   version: 19.1.2
   resolution: "@types/react@npm:19.1.2"
   dependencies:
@@ -16313,7 +16313,7 @@ __metadata:
     "@types/express": "npm:^5"
     "@types/multer": "npm:^1"
     "@types/node": "npm:^22.14.0"
-    "@types/react": "npm:^19.1.0"
+    "@types/react": "npm:^19.1.2"
     "@types/react-color": "npm:^2"
     "@types/react-dom": "npm:^19.1.1"
     "@types/react-places-autocomplete": "npm:^7"

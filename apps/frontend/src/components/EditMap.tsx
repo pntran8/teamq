@@ -17,6 +17,9 @@ import {
 import { createRotatedOverlayClass } from "./RotatedOverlay";
 import { useAdminState } from "./IsAdmin.ts";
 import HomePageHeader from "./contact_us_heading.tsx";
+import HandMotion from "./HandMotion.tsx";
+import {Video} from "lucide-react";
+import {useSpeech} from "./SpeechContext";
 
 
 type MapNode = {
@@ -46,6 +49,8 @@ const EditMap: React.FC = () => {
     const [selectedNode, setSelectedNode] = useState<MapNode | null>(null);
     const [nodeForm, setNodeForm] = useState<Partial<MapNode> | null>(null);
     const [loadingNodes, setLoadingNodes] = useState(false);
+    const { transcript } = useSpeech();
+    const [isVideoOpen, setIsVideoOpen] = useState(false);
 
     // Define bounds for the different floor plans
     const boundsP20 = useMemo(() => {
@@ -259,7 +264,7 @@ const EditMap: React.FC = () => {
         if (mapRef.current) {
             loadFloorPlans(mapRef.current);
         }
-    }, [isToggled, clearFloorPlanOverlays, loadFloorPlans]);
+    }, [isToggled, clearFloorPlanOverlays, loadFloorPlans, setNodes]);
 
     // Effect to update floor plan when selectedFloor changes
     useEffect(() => {
@@ -557,6 +562,44 @@ const EditMap: React.FC = () => {
         circleRefs.current = []; // Clear the refs
     }, [nodes]);
 
+    useEffect(() => {
+        if (!transcript) return;
+
+        const normalized = transcript.toLowerCase().trim();
+
+        if(normalized.includes("chestnut")) {
+            if (normalized.includes("one")) {
+                setSelectedFloor("C1");
+                handleFloorClick("C1");
+            }
+
+        }
+        if(normalized.includes("patriot")) {
+            if (normalized.includes("one")) {
+                setSelectedFloor("F1");
+                handleFloorClick("F1");
+            }
+            if (normalized.includes("three")) {
+                setSelectedFloor("F3");
+                handleFloorClick("F3");
+            }
+            if (normalized.includes("four")) {
+                setSelectedFloor("F4");
+                handleFloorClick("F4");
+            }
+        }
+        if(normalized.includes("faulkner")) {
+            if (normalized.includes("main")) {
+                setSelectedFloor("FK1");
+                handleFloorClick("FK1")
+            }
+            if (normalized.includes("belkin")) {
+                setSelectedFloor("BL1");
+                handleFloorClick("BL1")
+            }
+        }
+    }, [transcript, handleFloorClick, setNodes, setSelectedFloor]);
+
     return (
         <div className="w-full h-full absolute inset-0">
             <HomePageHeader />
@@ -614,11 +657,11 @@ const EditMap: React.FC = () => {
                         <div>Building: {selectedNode.building}</div>
                         <div>Floor: {selectedNode.floor}</div>
                         <div>Connections: {selectedNode.connections.join(', ')}</div>
-                            <div className="mt-2 flex gap-2">
-                                <button className="bg-blue-500 text-white px-2 py-1 rounded" onClick={() => setNodeForm(selectedNode)}>Edit</button>
-                                <button className="bg-red-500 text-white px-2 py-1 rounded" onClick={handleNodeDelete}>Delete</button>
-                                <button className="bg-gray-300 px-2 py-1 rounded" onClick={() => setSelectedNode(null)}>Close</button>
-                            </div>
+                        <div className="mt-2 flex gap-2">
+                            <button className="bg-blue-500 text-white px-2 py-1 rounded" onClick={() => setNodeForm(selectedNode)}>Edit</button>
+                            <button className="bg-red-500 text-white px-2 py-1 rounded" onClick={handleNodeDelete}>Delete</button>
+                            <button className="bg-gray-300 px-2 py-1 rounded" onClick={() => setSelectedNode(null)}>Close</button>
+                        </div>
                     </div>
                 )}
 
