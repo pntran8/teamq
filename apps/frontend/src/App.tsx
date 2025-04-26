@@ -10,13 +10,13 @@ import AdminPage from './routes/AdminPage.tsx';
 import AdminMessagesPage from './routes/AdminMessagesPage.tsx';
 import ContactUs from './routes/ContactUs.tsx';
 import ServiceRequestsPage from './routes/ServiceRequestsPage.tsx';
-
 import RequestDashboard from "./routes/RequestDashboard.tsx";
 import ForKids from "./routes/ForKids.tsx";
 import {Auth0Provider} from '@auth0/auth0-react';
 import { useAuth0 } from '@auth0/auth0-react';
 import Logout from './routes/Logout.tsx';
 import EditMap from './components/EditMap.tsx';
+import { SpeechProvider } from "./components/SpeechContext";
 
 interface FormData {
     name: string;
@@ -91,43 +91,45 @@ const App: () => void = () => {
     };
 
     return (
-        <Auth0Provider
-            domain={domain}
-            clientId={clientID}
-            authorizationParams={{
-                redirect_uri: window.location.origin + '/',
-            }}
-        >
-            <Router>
-                <Routes>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/directory" element={<DirectoryPage />} />
-                    <Route path="/AdminPage" element={<AdminPage />} />
-                    <Route path="/admin/messages" element={<AdminMessagesPage />} />
-                    <Route path="/editmap" element={<EditMap />} />
-                    <Route
-                        path="/request-device"
-                        element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />}
-                    />
-                    <Route path="/submissions" element={<SubmittedRequests data={submittedData} />} />
-                    <Route path="/logout" element={<Logout />} />
-                    <Route
-                        path="/interpreter-request"
-                        element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />}
-                    />
-                    <Route path="/interpreter-submissions" element={<SubmittedInterpreterRequests />} />
-                    <Route path="/service-requests" element={<ServiceRequestsPage />} />
-                    <Route
-                        path="/ContactUs"
-                        element={<ContactUs onSubmit={handleMessageSubmit} />}
-                    />
-                    <Route path="/service-requests" element={<ServiceRequestsPage />} />
-                    <Route path="/ContactUs" element={<ContactUs />} />
-                    <Route path="/ForKids" element={<ForKids />} />
-                    <Route path="/dashboard" element={<RequestDashboard/>} />
-                </Routes>
-            </Router>
-        </Auth0Provider>
+        <SpeechProvider>
+            <Auth0Provider
+                domain={domain}
+                clientId={clientID}
+                authorizationParams={{
+                    redirect_uri: window.location.origin + '/',
+                }}
+            >
+                <Router>
+                    <Routes>
+                        <Route path="/" element={<HomePage />} />
+                        <Route path="/directory" element={<DirectoryPage />} />
+                        <Route path="/AdminPage" element={<AdminPage />} />
+                        <Route path="/admin/messages" element={<AdminMessagesPage />} />
+                        <Route path="/editmap" element={<EditMap />} />
+                        <Route
+                            path="/request-device"
+                            element={<MedicalDeviceRequestForm onSubmit={handleFormSubmit} />}
+                        />
+                        <Route path="/submissions" element={<SubmittedRequests data={submittedData} />} />
+                        <Route path="/logout" element={<Logout />} />
+                        <Route
+                            path="/interpreter-request"
+                            element={<InterpreterRequestForm onSubmit={handleInterpreterSubmit} />}
+                        />
+                        <Route path="/interpreter-submissions" element={<SubmittedInterpreterRequests />} />
+                        <Route path="/service-requests" element={<ServiceRequestsPage />} />
+                        <Route
+                            path="/ContactUs"
+                            element={<ContactUs onSubmit={handleMessageSubmit} />}
+                        />
+                        <Route path="/service-requests" element={<ServiceRequestsPage />} />
+                        <Route path="/ContactUs" element={<ContactUs />} />
+                        <Route path="/ForKids" element={<ForKids />} />
+                        <Route path="/dashboard" element={<RequestDashboard/>} />
+                    </Routes>
+                </Router>
+            </Auth0Provider>
+        </SpeechProvider>
     );
 };
 

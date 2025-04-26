@@ -5,13 +5,15 @@ import { Button } from "./ui/Button.tsx";
 import { User } from "lucide-react";
 import { X } from "lucide-react";
 import {useNavigate} from "react-router-dom";
-//import { Button } from "./components/ui/button";
-
+import {useSpeech} from "./SpeechContext";
+import {useEffect} from "react";
 
 const ProfileSidebar: React.FC = () => {
     const {isAuthenticated, user, loginWithRedirect, logout} = useAuth0();
     const [open, setOpen] = React.useState(false);
     const navigate = useNavigate();
+
+    const { transcript } = useSpeech();
 
     const handleAuthClick = async () => {
         if (isAuthenticated) {
@@ -26,6 +28,21 @@ const ProfileSidebar: React.FC = () => {
             navigate('/');
         }
     };
+
+    // Listen for login/logout voice commands
+    useEffect(() => {
+        if (!transcript) return;
+
+        const normalized = transcript.toLowerCase();
+
+        if ((normalized.includes("login") || normalized.includes("log in")) && !isAuthenticated) {
+            console.log("vc: login");
+            handleAuthClick();
+        } else if ((normalized.includes("logout") || normalized.includes("log out")) && isAuthenticated) {
+            console.log("vc: logout");
+            handleAuthClick();
+        }
+    }, [transcript]);
 
 
     return (
