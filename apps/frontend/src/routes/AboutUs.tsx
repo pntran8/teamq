@@ -1,16 +1,16 @@
 import React, { useState } from "react";
 
 const teamMembers = [
-  { name: "Phuong Tran", position: "Lead Software Engineer", photo: "/path-to-photo/alice.jpg" },
-  { name: "Sidharth Atluri (Sid)", position: "Frontend Assistant Lead", photo: "/path-to-photo/bob.jpg" },
-  { name: "Abhi Chillara", position: "Co-backend Assistant Lead", photo: "/path-to-photo/charlie.jpg" },
-  { name: "Robert Galpern-Levin (Robbie)", position: "Co-backend Assistant Lead", photo: "/path-to-photo/charlie.jpg" },
-  { name: "Nicholas Kutschke (Nick)", position: "Frontend and Feature Engineer", photo: "/path-to-photo/charlie.jpg" },
-  { name: "Cole Lentini", position: "Algorithms and Feature Engineer & Documentation Analyst", photo: "/path-to-photo/charlie.jpg" },
-  { name: "Felicia Moua", position: "Frontend Engineer & Product Owner", photo: "/path-to-photo/charlie.jpg" },
-  { name: "Michael Napoleone (Mike)", position: "Frontend Engineer & Project Manager", photo: "/path-to-photo/charlie.jpg" },
-  { name: "An Phan", position: "Algorithms and Features", photo: "/path-to-photo/charlie.jpg" },
-  { name: "Xin Yu Wu (Cindy)", position: "Frontend Engineer & SCRUM Master", photo: "/path-to-photo/charlie.jpg" },
+  { name: "Phuong Tran", position: "Lead Software Engineer", photo: "/Pfps/Tran.png" },
+  { name: "Sidharth Atluri (Sid)", position: "Frontend Assistant Lead", photo: "/Pfps/Sid.png" },
+  { name: "Abhi Chillara", position: "Co-backend Assistant Lead", photo: "/Pfps/Abhi.png" },
+  { name: "Robert Galpern-Levin (Robbie)", position: "Co-backend Assistant Lead", photo: "/Pfps/Robbie.png" },
+  { name: "Nicholas Kutschke (Nick)", position: "Frontend and Feature Engineer", photo: "/Pfps/Nick.png" },
+  { name: "Cole Lentini", position: "Algorithms and Feature Engineer & Documentation Analyst", photo: "/Pfps/Cole.png" },
+  { name: "Felicia Moua", position: "Frontend Engineer & Product Owner", photo: "/Pfps/Felicia.png" },
+  { name: "Michael Napoleone (Mike)", position: "Frontend Engineer & Project Manager", photo: "/Pfps/Mike.png" },
+  { name: "An Phan", position: "Algorithms and Features", photo: "/Pfps/An.png" },
+  { name: "Xin Yu Wu (Cindy)", position: "Frontend Engineer & SCRUM Master", photo: "/Pfps/Cindy.png" },
 ];
 
 const AboutUs: React.FC = () => {
@@ -32,6 +32,13 @@ const AboutUs: React.FC = () => {
 
   return (
     <div className="flex flex-col items-center min-h-screen px-4 py-12 bg-background bg-cover bg-center" style={{ backgroundColor: "#d2ddd7" }}>
+      <div className="text-center space-y-1 mb-8">
+        <p className="text-lg font-semibold">WPI Computer Science Department</p>
+        <p className="text-lg font-semibold">CS3733-D25 Software Engineering</p>
+        <p className="text-lg font-semibold">Professor Wilson Wong</p>
+        <p className="text-lg font-semibold">Team Coach: Keira Schoolcraft</p>
+      </div>
+
       <h1 className="text-4xl font-bold text-center mb-10">Meet the Team</h1>
 
       <div className="flex items-center space-x-6">
@@ -45,7 +52,7 @@ const AboutUs: React.FC = () => {
                 index === 1 ? "scale-110" : "scale-90 opacity-60"
               }`}
             >
-              <div className="w-24 h-24 mb-4">
+              <div className="w-32 h-32 mb-2">
                 <img
                   src={member.photo}
                   alt={member.name}
