@@ -214,6 +214,7 @@ const EditMap: React.FC = () => {
 
     // Handle floor button click
     const handleFloorClick = useCallback((floor: string) => {
+        if (selectedFloor === floor) return;
         setIsToggled(!isToggled);
         setNodes([]);
 
@@ -562,43 +563,64 @@ const EditMap: React.FC = () => {
         circleRefs.current = []; // Clear the refs
     }, [nodes]);
 
-    useEffect(() => {
-        if (!transcript) return;
+    const [activeDep, setActiveDep] = useState<string | null>(null);
 
+    const handleVoiceCommand = (transcript: string) => {
         const normalized = transcript.toLowerCase().trim();
 
-        if(normalized.includes("chestnut")) {
-            if (normalized.includes("one")) {
+        if (normalized.includes("patriot")) {
+            setActiveDep("patriot");
+        }
+        if (normalized.includes("chestnut") || (normalized.includes("just") && normalized.includes("not"))) {
+            setActiveDep("chestnut");
+        }
+        if (normalized.includes("faulkner") || normalized.includes("falconer")) {
+            setActiveDep("faulkner")
+        }
+        if (normalized.includes("belkin")) {
+            setActiveDep("belkin");
+        }
+
+        if (activeDep) {
+            if (activeDep === "patriot") {
+                if (normalized.includes("one") || normalized.includes("1")) {
+                    setSelectedFloor("F1");
+                    handleFloorClick("F1");
+                } else if (normalized.includes("three") || normalized.includes("3")) {
+                    setSelectedFloor("F3");
+                    handleFloorClick("F3");
+                } else if (normalized.includes("four") || normalized.includes("4")) {
+                    setSelectedFloor("F4");
+                    handleFloorClick("F4");
+                }
+            }
+            if (activeDep === "chestnut") {
                 setSelectedFloor("C1");
                 handleFloorClick("C1");
             }
-
-        }
-        if(normalized.includes("patriot")) {
-            if (normalized.includes("one")) {
-                setSelectedFloor("F1");
-                handleFloorClick("F1");
-            }
-            if (normalized.includes("three")) {
-                setSelectedFloor("F3");
-                handleFloorClick("F3");
-            }
-            if (normalized.includes("four")) {
-                setSelectedFloor("F4");
-                handleFloorClick("F4");
-            }
-        }
-        if(normalized.includes("faulkner")) {
-            if (normalized.includes("main")) {
+            if (activeDep === "faulkner") {
                 setSelectedFloor("FK1");
-                handleFloorClick("FK1")
+                handleFloorClick("FK1");
             }
-            if (normalized.includes("belkin")) {
-                setSelectedFloor("BL1");
-                handleFloorClick("BL1")
+            if (activeDep === "belkin") {
+                    setSelectedFloor("BL1");
+                    handleFloorClick("BL1");
             }
         }
-    }, [transcript, handleFloorClick, setNodes, setSelectedFloor]);
+    };
+
+    let timeout;
+    useEffect(() => {
+        if (!transcript) return;
+
+        clearTimeout(timeout);
+        timeout = setTimeout(() => {
+            const normalized = transcript.toLowerCase().trim();
+            if (normalized.includes("chestnut") || normalized.includes("belkin") || normalized.includes("faulkner") || normalized.includes("patriot") || normalized.includes("falconer") || (normalized.includes("just") && normalized.includes("not"))) {
+                handleVoiceCommand(transcript);
+            }
+        }, 500);
+    }, [transcript, handleVoiceCommand]);
 
     return (
         <div className="w-full h-full absolute inset-0">
@@ -788,7 +810,7 @@ const EditMap: React.FC = () => {
                 <div className="absolute top-0 left-0 z-20 flex items-start">
                     <div className="w-64 max-h-full overflow-y-auto bg-white/95 backdrop-blur-md shadow-lg flex flex-col items-center p-4 gap-4 pointer-events-auto">
                         <div className="w-full mt-2 space-y-1 border-t pt-2">
-                            <p className="text-sm font-medium text-gray-600 px-2">Patriot Pl Floors:</p>
+                            <p className="text-sm font-medium text-gray-600 px-2">Patriot Place Floors:</p>
                             <div className="flex justify-around gap-1">
                                 <button
                                     onClick={() => handleFloorClick("F1")}
