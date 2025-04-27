@@ -39,15 +39,97 @@ const RequestDashboard: React.FC = () => {
     const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
     const { transcript } = useSpeech();
 
+    // turn spoken date into an actual date
+    function parseSpokenDate(spokenDate: string): string | null {
+        try {
+            const date = new Date(spokenDate);
+            if (isNaN(date.getTime())) return null; // invalid date
+            const year = date.getFullYear();
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            return `${year}-${month}-${day}`; // format yyyy-mm-dd
+        } catch {
+            return null;
+        }
+    }
+
+    // update a text field on the create request form
+    function updateNewRequestField(field: keyof Request, value: string) {
+        setNewRequest(prev => ({
+            ...prev,
+            [field]: value
+        }));
+    }
+
+    // update a dropdown field on the create request form
+    function setDropdownValue(fieldName: keyof Request, value: string) {
+        const select = document.querySelector<HTMLSelectElement>(`select[name="${fieldName}"]`);
+        if (!select) return;
+
+        const spoken = value.toLowerCase();
+
+        for (const option of select.options) {
+            if (option.value.toLowerCase() === spoken) {
+                updateNewRequestField(fieldName, option.value);
+                break;
+            }
+        }
+    }
+
     // handle voice commands
     useEffect(() => {
         if (!transcript) return;
 
         const normalized = transcript.toLowerCase();
+        // open create request form
         if (normalized.includes('create new request')) {
             setOpen(true);
         }
-        // more to add
+        // commands for form fields:
+        else if (normalized.includes('set full name')) {
+            const value = normalized.replace(/.*set full name /, '').trim();
+            if (value && !value.includes('set full name')) {
+                updateNewRequestField('name', value);
+            }
+        }
+        else if (normalized.includes('set location')) {
+            const value = normalized.replace(/.*set location /, '').trim();
+            if (value && !value.includes('set location')) {
+                setDropdownValue('location', value);
+            }
+        }
+        else if (normalized.includes('set service request type')) {
+            const value = normalized.replace(/.*set service request type /, '').trim();
+            if (value && !value.includes('set service request type')) {
+                setDropdownValue('serviceRequestType', value);
+            }
+        }
+        // TODO: fix date recognition
+        else if (normalized.includes('set date')) {
+            const value = normalized.replace(/.*set date /, '').trim();
+            if (value && !value.includes('set date')) {
+                console.log("set date: " + parseSpokenDate(value));
+            }
+        }
+        else if (normalized.includes('set priority')) {
+            const value = normalized.replace(/.*set priority /, '').trim();
+            if (value && !value.includes('set priority')) {
+                setDropdownValue('priority', value);
+            }
+        }
+        else if (normalized.includes('set status')) {
+            const value = normalized.replace(/.*set status /, '').trim();
+            if (value && !value.includes('set status')) {
+                setDropdownValue('status', value);
+            }
+        }
+        else if (normalized.includes('set comments')) {
+            const value = normalized.replace(/.*set comments /, '').trim();
+            if (value && !value.includes('set comments')) {
+                updateNewRequestField('comments', value);
+            }
+        }
+        // commands for pressing form buttons:
         else if (normalized.includes('cancel')) {
             setOpen(false);
         }
@@ -56,6 +138,7 @@ const RequestDashboard: React.FC = () => {
                 handleSubmitForm(new Event('submit') as unknown as React.FormEvent<HTMLFormElement>);
             }
         }
+        // commands for opening filters tab and changing filters:
         else if (normalized.includes('open filters')) {
             setFilterOpen(true);
         }
@@ -89,27 +172,60 @@ const RequestDashboard: React.FC = () => {
         else if (normalized.includes('close date range')) {
             document.getElementById('filter-dateRange')?.removeAttribute('open');
         }
-        else if (normalized.startsWith('select')) {
-            const value = normalized.replace('select', '').trim();
-            const inputs = document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
-            for (const input of inputs) {
-                if (input.value.toLowerCase() === value.toLowerCase()) {
-                    if (!input.checked) {
-                        input.click();
+        // command for selecting/deselecting options under the dropdowns on the filters tab
+        else if (normalized.includes('select')) {
+            if (normalized.includes('deselect')) {
+                const value = normalized.replace(/.*deselect /, '').trim();
+
+                // if they're trying to deselect something other than the start or end date
+                if (!value.includes('start date') && !value.includes('end date')) {
+                    const inputs = document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+                    for (const input of inputs) {
+                        if (input.value.toLowerCase() === value.toLowerCase()) {
+                            if (input.checked) {
+                                input.click();
+                            }
+                            break;
+                        }
                     }
-                    break;
+                }
+                // TODO: fix date recognition
+                // if they're trying to select a start date
+                else if (value.includes('start date')) {
+                    const value = normalized.replace('start date', '').trim();
+                    console.log("start date: " + parseSpokenDate(value));
+                }
+                // if they're trying to select an end date
+                else if (value.includes('end date')) {
+                    const value = normalized.replace('end date', '').trim();
+                    console.log("end date: " + parseSpokenDate(value));
                 }
             }
-        }
-        else if (normalized.startsWith('deselect')) {
-            const value = normalized.replace('deselect', '').trim();
-            const inputs = document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
-            for (const input of inputs) {
-                if (input.value.toLowerCase() === value.toLowerCase()) {
-                    if (input.checked) {
-                        input.click();
+            else {
+                const value = normalized.replace(/.*select /, '').trim();
+
+                // if they're trying to select something other than the start or end date
+                if (!value.includes('start date') && !value.includes('end date')) {
+                    const inputs = document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+                    for (const input of inputs) {
+                        if (input.value.toLowerCase() === value.toLowerCase()) {
+                            if (!input.checked) {
+                                input.click();
+                            }
+                            break;
+                        }
                     }
-                    break;
+                }
+                // TODO: fix date recognition
+                // if they're trying to select a start date
+                else if (value.includes('start date')) {
+                    const value = normalized.replace('start date', '').trim();
+                    console.log("start date: " + parseSpokenDate(value));
+                }
+                // if they're trying to select an end date
+                else if (value.includes('end date')) {
+                    const value = normalized.replace('end date', '').trim();
+                    console.log("end date: " + parseSpokenDate(value));
                 }
             }
         }
@@ -122,12 +238,19 @@ const RequestDashboard: React.FC = () => {
                 }
             }
         }
-        else if (normalized.includes('close filters')) {
-            setFilterOpen(false);
+        else if (normalized.includes('clear filters')) {
+            const buttons = document.querySelectorAll('button');
+            for (const button of buttons) {
+                if (button.textContent?.toLowerCase().includes('clear filters')) {
+                    button.click();
+                    break;
+                }
+            }
         }
         else if (normalized.includes('close filters')) {
             setFilterOpen(false);
         }
+        // commands for changing dashboard view:
         else if (normalized.includes('card view')) {
             setViewMode('card')
         }
