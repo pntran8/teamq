@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { Request } from '../routes/RequestDashboard.tsx';
+import {useSpeech} from "./SpeechContext";
 
 type RequestFilterProps = {
     requests: Request[];
@@ -9,6 +10,8 @@ type RequestFilterProps = {
 };
 
 const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequests, closeFilter }) => {
+    const { transcript } = useSpeech();
+
     const [filters, setFilters] = useState({
         status: [] as string[],
         serviceRequestType: [] as string[],
@@ -16,6 +19,73 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
         priority: [] as string[],
         startDate: '',
         endDate: ''
+    });
+
+    // turn spoken date into properly formatted date string
+    function parseSpokenDateToString(spokenDate: string): string {
+        try {
+            // clean up the spoken date (make lowercase, remove commas and periods, etc)
+            const cleanedDate = spokenDate.toLowerCase().replace(/[.,]/g, '').replace(/\b(\d+)(st|nd|rd|th)\b/g, '$1').trim();
+
+            const timestamp = Date.parse(cleanedDate);
+            const date = new Date(timestamp);
+            // if invalid date
+            if (isNaN(date.getTime())) return '';
+            const year = date.getFullYear();
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            const formattedDate = `${year}-${month}-${day}`;
+            return formattedDate;
+        } catch {
+            return '';
+        }
+    }
+
+    // handle voice commands for date filters
+    useEffect(() => {
+        if (!transcript) return;
+
+        const normalized = transcript.toLowerCase();
+        if (normalized.includes('select start date')) {
+            const value = normalized.replace(/.*select start date /, '').trim();
+            console.log("start date: " + parseSpokenDateToString(value));
+
+            setFilters(prev => ({
+                ...prev,
+                startDate: parseSpokenDateToString(value)
+            }));
+            setFilteredRequests(requests);
+        }
+        if (normalized.includes('clear start date')) {
+            const value = normalized.replace(/.*clear start date /, '').trim();
+            console.log("clearing start date: " + parseSpokenDateToString(value));
+
+            setFilters(prev => ({
+                ...prev,
+                startDate: ''
+            }));
+            setFilteredRequests(requests);
+        }
+        else if (normalized.includes('select end date')) {
+            const value = normalized.replace(/.*select start date /, '').trim();
+            console.log("start date: " + parseSpokenDateToString(value));
+
+            setFilters(prev => ({
+                ...prev,
+                endDate: parseSpokenDateToString(value)
+            }));
+            setFilteredRequests(requests);
+        }
+        if (normalized.includes('clear end date')) {
+            const value = normalized.replace(/.*clear end date /, '').trim();
+            console.log("clearing end date: " + parseSpokenDateToString(value));
+
+            setFilters(prev => ({
+                ...prev,
+                endDate: ''
+            }));
+            setFilteredRequests(requests);
+        }
     });
 
     const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {

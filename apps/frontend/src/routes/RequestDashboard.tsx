@@ -40,14 +40,44 @@ const RequestDashboard: React.FC = () => {
     const { transcript } = useSpeech();
 
     // turn spoken date into an actual date
-    function parseSpokenDate(spokenDate: string): string | null {
+    function parseSpokenDateToDate(spokenDate: string): Date | null {
         try {
-            const date = new Date(spokenDate);
+            console.log("trying to convert " + spokenDate + " to date");
+
+            // clean up the spoken date (make lowercase, remove commas and periods, etc)
+            const cleanedDate = spokenDate.toLowerCase().replace(/[.,]/g, '').replace(/\b(\d+)(st|nd|rd|th)\b/g, '$1').trim();
+
+            const timestamp = Date.parse(cleanedDate);
+            const date = new Date(timestamp);
             if (isNaN(date.getTime())) return null; // invalid date
             const year = date.getFullYear();
             const month = (date.getMonth() + 1).toString().padStart(2, '0');
             const day = date.getDate().toString().padStart(2, '0');
-            return `${year}-${month}-${day}`; // format yyyy-mm-dd
+            const hours = date.getHours();   // 0–23
+            const minutes = date.getMinutes(); // 0–59
+            return date;
+        } catch {
+            return null;
+        }
+    }
+
+    // turn spoken date into properly formatted date string
+    function parseSpokenDateToString(spokenDate: string): string | null {
+        try {
+            console.log("trying to convert " + spokenDate + " to string date");
+
+            // clean up the spoken date (make lowercase, remove commas and periods, etc)
+            const cleanedDate = spokenDate.toLowerCase().replace(/[.,]/g, '').replace(/\b(\d+)(st|nd|rd|th)\b/g, '$1').trim();
+
+            const timestamp = Date.parse(cleanedDate);
+            const date = new Date(timestamp);
+            // if invalid date
+            if (isNaN(date.getTime())) return null;
+            const year = date.getFullYear();
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            const formattedDate = `${year}-${month}-${day}`;
+            return formattedDate;
         } catch {
             return null;
         }
@@ -104,11 +134,11 @@ const RequestDashboard: React.FC = () => {
                 setDropdownValue('serviceRequestType', value);
             }
         }
-        // TODO: fix date recognition
         else if (normalized.includes('set date')) {
             const value = normalized.replace(/.*set date /, '').trim();
             if (value && !value.includes('set date')) {
-                console.log("set date: " + parseSpokenDate(value));
+                console.log("set date: " + parseSpokenDateToDate(value));
+                updateNewRequestField('date', parseSpokenDateToDate(value));
             }
         }
         else if (normalized.includes('set priority')) {
@@ -189,16 +219,25 @@ const RequestDashboard: React.FC = () => {
                         }
                     }
                 }
-                // TODO: fix date recognition
                 // if they're trying to select a start date
                 else if (value.includes('start date')) {
                     const value = normalized.replace('start date', '').trim();
-                    console.log("start date: " + parseSpokenDate(value));
+
+                    // clear here
+                    setFilteredRequests(prev => ({
+                        ...prev,
+                        ["startDate"]: ''
+                    }));
                 }
                 // if they're trying to select an end date
                 else if (value.includes('end date')) {
                     const value = normalized.replace('end date', '').trim();
-                    console.log("end date: " + parseSpokenDate(value));
+
+                    // clear here
+                    setFilteredRequests(prev => ({
+                        ...prev,
+                        ["endDate"]: ''
+                    }));
                 }
             }
             else {
@@ -215,17 +254,6 @@ const RequestDashboard: React.FC = () => {
                             break;
                         }
                     }
-                }
-                // TODO: fix date recognition
-                // if they're trying to select a start date
-                else if (value.includes('start date')) {
-                    const value = normalized.replace('start date', '').trim();
-                    console.log("start date: " + parseSpokenDate(value));
-                }
-                // if they're trying to select an end date
-                else if (value.includes('end date')) {
-                    const value = normalized.replace('end date', '').trim();
-                    console.log("end date: " + parseSpokenDate(value));
                 }
             }
         }
