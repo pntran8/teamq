@@ -32,9 +32,13 @@ const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
         if (normalized.startsWith('set name')) {
             const name = transcript.slice('set name'.length + 1).trim();
             setFormData(prev => ({ ...prev, name }));
-        } else if (normalized.startsWith('set message')) {
+        }
+        else if (normalized.startsWith('set message')) {
             const comment = transcript.slice('set message'.length + 1).trim();
             setFormData(prev => ({ ...prev, comment }));
+        }
+        else if (normalized.includes('submit')) {
+            submitForm();
         }
     }, [transcript]);
 
@@ -45,6 +49,12 @@ const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        onSubmit(formData);
+        setFormData({ name: '', comment: '' });
+    };
+
+    // function for submitting (used above with voice control)
+    const submitForm = () => {
         onSubmit(formData);
         setFormData({ name: '', comment: '' });
     };

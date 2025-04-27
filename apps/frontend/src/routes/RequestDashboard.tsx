@@ -7,6 +7,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { UserID } from '../components/UserID';
 import { useAdminState } from '../components/IsAdmin';
 import HomePageHeader from '../components/contact_us_heading.tsx';
+import { useSpeech } from "../components/SpeechContext";
 
 export type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | '';
 
@@ -36,6 +37,104 @@ const RequestDashboard: React.FC = () => {
     const [open, setOpen] = useState(false);
     const [filterOpen, setFilterOpen] = useState(false);
     const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
+    const { transcript } = useSpeech();
+
+    // handle voice commands
+    useEffect(() => {
+        if (!transcript) return;
+
+        const normalized = transcript.toLowerCase();
+        if (normalized.includes('create new request')) {
+            setOpen(true);
+        }
+        // more to add
+        else if (normalized.includes('cancel')) {
+            setOpen(false);
+        }
+        else if (normalized.includes('submit request')) {
+            if (open) {
+                handleSubmitForm(new Event('submit') as unknown as React.FormEvent<HTMLFormElement>);
+            }
+        }
+        else if (normalized.includes('open filters')) {
+            setFilterOpen(true);
+        }
+        else if (normalized.includes('open status')) {
+            document.getElementById('filter-status')?.setAttribute('open', '');
+        }
+        else if (normalized.includes('close status')) {
+            document.getElementById('filter-status')?.removeAttribute('open');
+        }
+        else if (normalized.includes('open request type')) {
+            document.getElementById('filter-serviceRequestType')?.setAttribute('open', '');
+        }
+        else if (normalized.includes('close request type')) {
+            document.getElementById('filter-serviceRequestType')?.removeAttribute('open');
+        }
+        else if (normalized.includes('open location')) {
+            document.getElementById('filter-location')?.setAttribute('open', '');
+        }
+        else if (normalized.includes('close location')) {
+            document.getElementById('filter-location')?.removeAttribute('open');
+        }
+        else if (normalized.includes('open priority')) {
+            document.getElementById('filter-priority')?.setAttribute('open', '');
+        }
+        else if (normalized.includes('close priority')) {
+            document.getElementById('filter-priority')?.removeAttribute('open');
+        }
+        else if (normalized.includes('open date range')) {
+            document.getElementById('filter-dateRange')?.setAttribute('open', '');
+        }
+        else if (normalized.includes('close date range')) {
+            document.getElementById('filter-dateRange')?.removeAttribute('open');
+        }
+        else if (normalized.startsWith('select')) {
+            const value = normalized.replace('select', '').trim();
+            const inputs = document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+            for (const input of inputs) {
+                if (input.value.toLowerCase() === value.toLowerCase()) {
+                    if (!input.checked) {
+                        input.click();
+                    }
+                    break;
+                }
+            }
+        }
+        else if (normalized.startsWith('deselect')) {
+            const value = normalized.replace('deselect', '').trim();
+            const inputs = document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+            for (const input of inputs) {
+                if (input.value.toLowerCase() === value.toLowerCase()) {
+                    if (input.checked) {
+                        input.click();
+                    }
+                    break;
+                }
+            }
+        }
+        else if (normalized.includes('apply filters')) {
+            const buttons = document.querySelectorAll('button');
+            for (const button of buttons) {
+                if (button.textContent?.toLowerCase().includes('apply filters')) {
+                    button.click();
+                    break;
+                }
+            }
+        }
+        else if (normalized.includes('close filters')) {
+            setFilterOpen(false);
+        }
+        else if (normalized.includes('close filters')) {
+            setFilterOpen(false);
+        }
+        else if (normalized.includes('card view')) {
+            setViewMode('card')
+        }
+        else if (normalized.includes('table view')) {
+            setViewMode('table')
+        }
+    }, [transcript]);
 
     useEffect(() => {
         if (isAdmin !== null) {

@@ -20,9 +20,9 @@ const VoiceInput = () => {
 
         if (normalized.includes("map")) navigate("/directory");
         else if (normalized.includes("contact")) navigate("/ContactUs");
-        else if (normalized.includes("kids")) navigate("/ForKids");
+        else if (normalized.includes("games")) navigate("/ForKids");
         else if (normalized.includes("home")) navigate("/");
-        else if (normalized.includes("dashboard")) navigate("/dashboard");
+        else if (normalized.includes("requests")) navigate("/dashboard");
         else if (normalized.includes("admin")) navigate("/AdminPage");
 
         // Stop listening if "stop listening" is said

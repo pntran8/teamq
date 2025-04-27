@@ -72,7 +72,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
     };
 
     const renderCheckboxGroup = (label: string, name: string, options: string[], color: string) => (
-        <details className="group open:mb-2">
+        <details id={`filter-${name}`} className="group open:mb-2">
             <summary className={`cursor-pointer px-2 py-1 rounded-md font-medium`} style={{ backgroundColor: color }}>
                 {label}
             </summary>
@@ -102,7 +102,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
                 {renderCheckboxGroup('Request Type', 'serviceRequestType', ['Equipment', 'Interpreter', 'Transportation', 'Maintenance'], '#f0e2cc')}
                 {renderCheckboxGroup('Location', 'location', ['Imaging', 'Urgent Care', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Hospital Wards'], '#e0f1e0')}
                 {renderCheckboxGroup('Priority', 'priority', ['Low', 'Medium', 'High', 'Emergency'], '#fce2e2')}
-                <details className="group open:mb-2">
+                <details id="filter-dateRange" className="group open:mb-2">
                     <summary className="cursor-pointer px-2 py-1 bg-[#dee1f5] rounded-md font-medium">
                         Date Range
                     </summary>
