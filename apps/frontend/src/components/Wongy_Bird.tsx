@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react'
+import {useSpeech} from "./SpeechContext";
+import ClapDetector from './ClapDetector';
 
 // change & adjust settings
 const GRAVITY = 0.5;
@@ -36,6 +38,7 @@ export default function WongyBird() {
     const pipeImage = useRef<HTMLImageElement | null>(null)
     const restartImage = useRef<HTMLImageElement | null>(null);
     const [assetsLoaded, setAssetsLoaded] = useState(false)
+    const { transcript } = useSpeech();
 
     // audio refs
     const pointSound = useRef<HTMLAudioElement | null>(null)
@@ -126,6 +129,17 @@ export default function WongyBird() {
             setGameStarted(true);
         }
     }, [gameOver, gameStarted, playSound]);
+
+    useEffect(() => {
+        const normalized = transcript.toLowerCase();
+
+        if (normalized.includes("play")) {
+            setGameStarted(true);
+        }
+        if (normalized.includes("restart")) {
+            restartGame();
+        }
+    }, [transcript]);
 
     const restartGame = useCallback(() => {
         setBird({ y: 200, velocity: 0, frame: 0 });
@@ -326,6 +340,7 @@ export default function WongyBird() {
     }, [gameOver, jump, restartGame])
 
     // sizing of screen to fit in pop-up
+    // also you can clap or say jump to jump
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100">
             <canvas
@@ -335,6 +350,7 @@ export default function WongyBird() {
                 className="border border-gray-300"
                 onClick={handleCanvasClick}
             />
+            <ClapDetector onClap={jump} />
             <p className="mt-4 text-lg">Press Space or Click to Start</p>
         </div>
     )

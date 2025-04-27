@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { LocationIcon } from './LocationIcon'; // someone need to change this into a proper icon later. THis one looks ass
+import { LocationIcon } from './LocationIcon';
+import {useSpeech} from "./SpeechContext"; // someone need to change this into a proper icon later. THis one looks ass
 
 interface AddressInputBoxProps {
     onSubmit: (address: string) => void;
@@ -13,6 +14,8 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
     const inputRef = useRef<HTMLInputElement>(null);
     const autoCompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
     const debounceTimerRef = useRef<number | null>(null);
+    const { transcript } = useSpeech();
+
 
     const initAutocomplete = useCallback(() => {
         if (typeof onAddressChange !== 'function') {
@@ -153,6 +156,24 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
             onSubmit(addressValue);
         }
     };
+
+    useEffect(() => {
+        if (!transcript) return;
+
+        const normalized = transcript.toLowerCase().trim();
+        console.log("Processing voice command:", normalized);
+
+        if (normalized.startsWith("input address")) {
+            const addressPart = normalized.replace("input address", "").trim();
+            if (addressPart) {
+                console.log("Voice command: Setting address to", addressPart);
+                handleSubmit(addressPart);
+            }
+        } else if (normalized.includes("current location")) {
+            handleGetCurrentLocation();
+        }
+    }, [transcript, handleSubmit]);
+
 
     return (
         <div className="w-auto p-4">
