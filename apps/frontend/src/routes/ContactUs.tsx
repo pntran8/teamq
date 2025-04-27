@@ -9,6 +9,8 @@ import {
     Typography,
     Button,
 } from "@material-tailwind/react";
+import {string} from "prop-types";
+
 
 
 interface messageData {
@@ -34,8 +36,16 @@ const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
         setFormData({ name: '', comment: '' });
     };
 
+    /*
+    const themes = ['light', 'dark'];
+    const [theme, setTheme]= useState<string><(themes[0]);
+
+
+     */
     return (
+
         <div className="min-h-screen w-full text-gray-900 flex flex-col font-poppins">
+
             <div className="bg-[#6D9396] text-white">
                 <HomePageHeader isAdmin={false} className="h-[40px] z-10" />
                 <div className="">
@@ -109,6 +119,7 @@ const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
                     </Card>
 
                     <div className="flex flex-col gap-5.5 ml-12">
+
                         <div className="flex flex-col gap-6">
                             <Card className="w-[25vw] bg-[#D0E2E6] text-center p-4 rounded-3xl">
                                 <CardBody>
