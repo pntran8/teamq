@@ -20,6 +20,13 @@ import {
     locations, departmentLocations
 } from './LocationData.ts'
 
+interface HandMotionData {
+    gesture: 'none' | 'open' | 'closed' | 'transition';
+    position: [number, number];
+    movement: [number, number];
+    stableFrames: number;
+}
+
 import { CarIcon } from './CarIcon.tsx';
 import { TransitIcon } from './TransitIcon.tsx';
 import { createRotatedOverlayClass } from "./RotatedOverlay";
@@ -27,6 +34,9 @@ import ContactUsHeading from './contact_us_heading.tsx';
 
 import {useAdminState} from "./IsAdmin.ts";
 import EditMap from "./EditMap.tsx";
+import {useSpeech} from "./SpeechContext";
+import HandMotion from "./HandMotion.tsx";
+import {Video} from "lucide-react";
 
 const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const RotatedOverlay = createRotatedOverlayClass();
@@ -55,6 +65,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [showDirectionsSidebar, setShowDirectionsSidebar] = useState(true);
     const [ttsPlaying, setTtsPlaying] = useState<null | boolean>(null);
     const [indoorDirections, setIndoorDirections] = useState<string[]>([]);
+    const { transcript } = useSpeech();
+    const [isVideoOpen, setIsVideoOpen] = useState(false);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -408,6 +420,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             clearFloorPlanOverlays();
 
             // THEN update the visualizations
+            mapRef.current.setMapTypeId("539d00dd1c855e49");
             updateMapVisualization();
         }
     }, [clearPathPolyline, updateMapVisualization, selectedDepartment, selectedLocation, clearFloorPlanOverlays]);
@@ -637,7 +650,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     directionBounds.extend(startLatLng);
                     directionBounds.extend(destination);
                     mapRef.current?.fitBounds(directionBounds);
-                    mapRef.current.setZoom();
+                    mapRef.current.setZoom(); //THIS IS ON PURPOSE, KEEP IT
 
                     setRoutesCleared(false);
                 } else {
@@ -839,7 +852,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         }
     }
 
-
     // for testing for now. PLEASE CHANGE LATER. THis looks ass
     const PlayIcon = () => (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -868,6 +880,126 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         }
     }, [showDirectionsSidebar]);
 
+    const [activeLocation, setActiveLocation] = useState<string | null>(null);
+
+    const handleVoiceCommand = (transcript: string) => {
+        const normalized = transcript.toLowerCase().trim();
+
+        // Check for "open <location>" and set it as active
+        locations.forEach(location => {
+            const locationName = location.name.toLowerCase();
+
+            if (normalized.includes(`open ${locationName}`)) {
+                setExpandedLocations([location.name]);
+                setActiveLocation(location.name);
+            }
+        });
+
+        // If "select <department>" is said, apply it to the active location
+        if (activeLocation) {
+            const active = locations.find(loc => loc.name === activeLocation);
+            if (active) {
+                active.departments.forEach(dept => {
+                    const deptLower = dept.toLowerCase();
+                    if (normalized.includes(`select ${deptLower}`)) {
+                        handleDepartmentSelect(dept, activeLocation);
+                    }
+                });
+            }
+        }
+    };
+
+    const [pathfindingTriggered, setPathfindingTriggered] = useState(false);
+    const [ttsTriggered, setTtsTriggered] = useState(false);
+
+    useEffect(() => {
+        if (!transcript) return;
+
+        const normalized = transcript.toLowerCase().trim();
+        console.log("Processing voice command:", normalized);
+
+        //get department and location
+        if (normalized.includes("chestnut") || normalized.includes("patriot") || normalized.includes("faulkner") || normalized.includes("select") || normalized.includes("department")) {
+            handleVoiceCommand(transcript);
+        }
+
+        if ((normalized.includes("find route") || normalized.includes("get directions") || normalized.includes("indoor")) && !pathfindingTriggered) {
+            setPathfindingTriggered(true);
+            handleSubmitPathfinding();
+        }
+
+        // Reset flag when user says something else
+        if (!normalized.includes("find route") && !normalized.includes("get directions") && !normalized.includes("indoor")) {
+            setPathfindingTriggered(false);
+        }
+
+        //submit location route
+        if (normalized.includes("submit")) {
+            handleAddressSubmit(originAddress);
+        }
+
+        //close the menu on the left
+        if (normalized.includes("close menu")) {
+            setIsSidebarOpen(false);
+        } else if (normalized.includes("open menu")) {
+            setIsSidebarOpen(true);
+        }
+
+        //clear all routes
+        if (normalized.includes("clear route") || normalized.includes("wipe map") || normalized.includes("clean")) {
+            clearAllRoutes();
+        }
+
+        //close the directions menu
+        if (normalized.includes("close direction")) {
+            setShowDirectionsSidebar(false);
+        } else if (normalized.includes("open direction")) {
+            setShowDirectionsSidebar(true);
+        }
+
+        if (normalized.includes("car")) {
+            setTravelMode('DRIVING');
+        } else if (normalized.includes("bus")) {
+            setTravelMode('TRANSIT');
+        }
+
+        if ((normalized.includes("pause") || normalized.includes("stop playing") || normalized.includes("play")) && !ttsTriggered) {
+            handleTtsToggle(getTextDirections(directionsResponse));
+            setTtsTriggered(true);
+        }
+        if (!normalized.includes("pause") && !normalized.includes("play")) {
+            setTtsTriggered(false);
+        }
+
+        if (normalized.includes("open") && normalized.includes("video")) {
+            setIsVideoOpen(true);
+        } else if (normalized.includes("close") && normalized.includes("video")) {
+            setIsVideoOpen(false);
+        }
+
+        if (normalized.includes("open") && (normalized.includes("setting") || normalized.includes("settings"))) {
+            setShowSettings(true);
+        }
+        if (normalized.includes("close") && (normalized.includes("setting") || normalized.includes("settings"))) {
+            setShowSettings(false);
+        }
+
+        if (normalized.includes("b") || normalized.includes("breath")) {
+            setIndoorAlgorithm('BFS');
+        }
+        if (normalized.includes("depth") || normalized.includes("d")) {
+            setIndoorAlgorithm('DFS');
+        }
+        if (normalized.includes("save")) {
+            handleSaveSettings();
+        }
+
+        if (normalized.includes("edit map")) {
+            navigate('/editmap');
+        }
+
+    }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes, setShowSettings, setIndoorAlgorithm, navigate]);
+
     // the actual html of this freaking long file
     return (
         <div className="w-screen h-screen overflow-hidden relative">
@@ -876,7 +1008,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 <div className="fixed top-0 left-0 w-80 h-full bg-[#FBF8F3] z-50 shadow-2xl flex flex-col p-6 rounded-2xl animate-slide-in border border-[#D0E2E6]" style={{maxWidth:'100vw'}}>
                     <div className="flex justify-between items-center mb-4">
                         <h2 className="text-lg font-bold text-[#669295]">Settings</h2>
-                        <button onClick={() => setShowSettings(false)} className="text-[#669295] font-semibold hover:underline px-2 py-1 rounded transition" title="Close settings">Close</button>
+                        <button onClick={() => setShowSettings(false)} className="text-[#669295] font-semibold hover:underline px-2 py-1 rounded transition" title="Close settings">Close Setting</button>
                     </div>
                     <div className="mb-6">
                         <label className="block text-sm font-semibold mb-2 text-[#669295]">Indoor Pathfinding Algorithm:</label>
@@ -889,19 +1021,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 <input type="radio" name="algo" value="DFS" checked={indoorAlgorithm==='DFS'} onChange={()=>setIndoorAlgorithm('DFS')} />
                                 <span>DFS</span>
                             </label>
-                            {/*<label className="flex items-center gap-2 cursor-pointer" title="Dijkstra's Algorithm: Finds the shortest path using a priority queue. (All edges = 1)">
-                                <input type="radio" name="algo" value="DIJKSTRA" checked={indoorAlgorithm==='DIJKSTRA'} onChange={()=>setIndoorAlgorithm('DIJKSTRA')} />
-                                <span>Dijkstra</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer" title="A*: Uses a heuristic (Euclidean distance) to find the shortest path more efficiently.">
-                                <input type="radio" name="algo" value="ASTAR" checked={indoorAlgorithm==='ASTAR'} onChange={()=>setIndoorAlgorithm('ASTAR')} />
-                                <span>A*</span>
-                            </label>*/}
                         </div>
                     </div>
                     <button onClick={handleSaveSettings} className="w-full bg-[#669295] hover:bg-[#507875] text-white font-medium py-2 px-4 rounded-md transition-colors">Save</button>
                 </div>
             )}
+
             {/*givesf the error screen thingy */}
             {directionsError && (
                 <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded z-10 shadow-md">
@@ -909,7 +1034,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     <span className="block sm:inline">{directionsError}</span>
                 </div>
             )}
+
             <ContactUsHeading />
+
             {/*actually loads the map */}
             <GoogleMap
                 onLoad={onLoad}
@@ -933,6 +1060,24 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 }}
             >
                 {travelMode === 'TRANSIT' && <TransitLayer />}
+
+                {/* make into an icon of a video that opens to a video popup at the bottom right corner*/}
+                <div className="z-20 fixed bottom-6 right-6">
+                    <button
+                        className="bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition"
+                        onClick={() => setIsVideoOpen(!isVideoOpen)}
+                    >
+                        <Video className="w-6 h-6 text-gray-700" />
+                    </button>
+
+                    {isVideoOpen && (
+                        <div className="fixed bottom-20 right-6 w-[360px] max-h-[500px] bg-white rounded-xl shadow-2xl overflow-hidden z-50">
+                            <div className="relative">
+                                <HandMotion mapRef={mapRef} />
+                            </div>
+                        </div>
+                    )}
+                </div>
 
                 {/*this is for the side bar */}
                 <div className="z-20 flex items-start left-0">
@@ -1021,7 +1166,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             {(directionsResponse || pathPolylineRef.current || floorPlanOverlaysRef.current.length > 0) && (
                                 <button
                                     onClick={clearAllRoutes}
-                                    className="w-full bg-[#ADA771] hover:bg-[#D9D4AB] text-white font-medium py-2 px-4 rounded-md transition-colors"
+                                    className="w-full bg-[#E1C16E] hover:bg-[#bd9f51] text-white font-medium py-2 px-4 rounded-md transition-colors"
                                 >
                                     Clear All Routes
                                 </button>
@@ -1033,7 +1178,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                     className="self-center mb-2 px-4 py-1 rounded-full border text-sm font-medium transition-colors bg-gray-100 hover:bg-[#D0E2E6] text-[#669295] border-[#D0E2E6] shadow"
                                     style={{ marginTop: 0 }}
                                 >
-                                    Settings
+                                    Open Settings
                                 </button>
                             )}
                         </div>
@@ -1052,9 +1197,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     <div className="absolute top-0 right-0 z-20 flex items-start p-2">
                         <button
                             onClick={() => navigate('/editmap')}
-                            className="bg-[#E1C16E] text-white px-4 py-2 rounded hover:bg-[#E1C787] transition"
+                            className="bg-[#E1C16E] text-white px-4 py-2 rounded hover:bg-[#bd9f51] transition"
                         >
-                            Go to Editable Map
+                            Go to Edit Map
                         </button>
                     </div>
                 }
@@ -1082,6 +1227,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     }
                     return null;
                 })()}
+
 
                 <React.Fragment>
                     {(() => { 
@@ -1153,6 +1299,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                         <div className="flex-grow overflow-y-auto space-y-4 pr-2 pb-4">
                             {directionsResponse && (
                                 <div>
+
                                     <h3 className="text-md font-semibold text-[#333] mb-2 border-b pb-1">Outdoor Directions</h3>
                                     <ol className="list-decimal list-inside space-y-2 text-sm text-[#333]">
                                         {getTextDirections(directionsResponse).map((instr, idx) => (

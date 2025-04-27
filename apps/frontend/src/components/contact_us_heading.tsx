@@ -9,6 +9,7 @@ import {useAdminState} from "./IsAdmin.ts";
 import {useAuth0} from "@auth0/auth0-react";
 import {UserID} from "./UserID.tsx";
 import ForKids from "../routes/ForKids.tsx";
+import VoiceInput from "./VoiceInput.tsx";
 
 
 const HomePageHeader = () => {
@@ -35,6 +36,7 @@ const HomePageHeader = () => {
             </div>
 
             {/* Profile icon on the right */}
+            <VoiceInput />
             <ProfileIcon />
         </div>
     );

@@ -16,6 +16,10 @@ import {
 
 import { createRotatedOverlayClass } from "./RotatedOverlay";
 import { useAdminState } from "./IsAdmin.ts";
+import HomePageHeader from "./contact_us_heading.tsx";
+import HandMotion from "./HandMotion.tsx";
+import {Video} from "lucide-react";
+import {useSpeech} from "./SpeechContext";
 
 
 type MapNode = {
@@ -45,6 +49,8 @@ const EditMap: React.FC = () => {
     const [selectedNode, setSelectedNode] = useState<MapNode | null>(null);
     const [nodeForm, setNodeForm] = useState<Partial<MapNode> | null>(null);
     const [loadingNodes, setLoadingNodes] = useState(false);
+    const { transcript } = useSpeech();
+    const [isVideoOpen, setIsVideoOpen] = useState(false);
 
     // Define bounds for the different floor plans
     const boundsP20 = useMemo(() => {
@@ -208,6 +214,7 @@ const EditMap: React.FC = () => {
 
     // Handle floor button click
     const handleFloorClick = useCallback((floor: string) => {
+        if (selectedFloor === floor) return;
         setIsToggled(!isToggled);
         setNodes([]);
 
@@ -258,7 +265,7 @@ const EditMap: React.FC = () => {
         if (mapRef.current) {
             loadFloorPlans(mapRef.current);
         }
-    }, [isToggled, clearFloorPlanOverlays, loadFloorPlans]);
+    }, [isToggled, clearFloorPlanOverlays, loadFloorPlans, setNodes]);
 
     // Effect to update floor plan when selectedFloor changes
     useEffect(() => {
@@ -470,11 +477,6 @@ const EditMap: React.FC = () => {
         console.log("Nodes changed:", nodes);
     }, [nodes]);
 
-    /*useEffect(() => {
-        fetchNodes();
-    }, [fetchNodes]);*/
-
-
     const handleMapClick = useCallback((e: google.maps.MapMouseEvent) => {
         if (!isAdmin || !e.latLng) return;
         setNodeForm({
@@ -561,12 +563,78 @@ const EditMap: React.FC = () => {
         circleRefs.current = []; // Clear the refs
     }, [nodes]);
 
+    const [activeDep, setActiveDep] = useState<string | null>(null);
+
+    const handleVoiceCommand = (transcript: string) => {
+        const normalized = transcript.toLowerCase().trim();
+
+        if (normalized.includes("patriot")) {
+            setActiveDep("patriot");
+        }
+        if (normalized.includes("chestnut") || (normalized.includes("just") && normalized.includes("not"))) {
+            setActiveDep("chestnut");
+        }
+        if (normalized.includes("faulkner") || normalized.includes("falconer")) {
+            setActiveDep("faulkner")
+        }
+        if (normalized.includes("belkin")) {
+            setActiveDep("belkin");
+        }
+
+        if (activeDep) {
+            if (activeDep === "patriot") {
+                if (normalized.includes("one") || normalized.includes("1")) {
+                    setSelectedFloor("F1");
+                    handleFloorClick("F1");
+                } else if (normalized.includes("three") || normalized.includes("3")) {
+                    setSelectedFloor("F3");
+                    handleFloorClick("F3");
+                } else if (normalized.includes("four") || normalized.includes("4")) {
+                    setSelectedFloor("F4");
+                    handleFloorClick("F4");
+                }
+            }
+            if (activeDep === "chestnut") {
+                setSelectedFloor("C1");
+                handleFloorClick("C1");
+            }
+            if (activeDep === "faulkner") {
+                setSelectedFloor("FK1");
+                handleFloorClick("FK1");
+            }
+            if (activeDep === "belkin") {
+                    setSelectedFloor("BL1");
+                    handleFloorClick("BL1");
+            }
+        }
+    };
+
+    let timeout;
+    useEffect(() => {
+        if (!transcript) return;
+
+        clearTimeout(timeout);
+        timeout = setTimeout(() => {
+            const normalized = transcript.toLowerCase().trim();
+            if (normalized.includes("chestnut") || normalized.includes("belkin") || normalized.includes("faulkner") || normalized.includes("patriot") || normalized.includes("falconer") || (normalized.includes("just") && normalized.includes("not"))) {
+                handleVoiceCommand(transcript);
+            }
+
+            if (normalized.includes("open") && normalized.includes("video")) {
+                setIsVideoOpen(true);
+            } else if (normalized.includes("close") && normalized.includes("video")) {
+                setIsVideoOpen(false);
+            }
+        }, 500);
+    }, [transcript, handleVoiceCommand]);
+
     return (
-        <div className="w-full h-full absolute inset-0">
+        <div className="w-full h-screen absolute inset-0 overflow-hidden">
+            <HomePageHeader />
             <GoogleMap
                 onLoad={onLoad}
                 onUnmount={onUnmount}
-                mapContainerStyle={{ width: '100%', height: '100%' }}
+                mapContainerStyle={{ width: '100%', height: '90%' }}
                 options={{
                     mapTypeId: 'roadmap',
                     streetViewControl: false,
@@ -585,6 +653,23 @@ const EditMap: React.FC = () => {
                 }}
                 onClick={handleMapClick}
             >
+                <div className="z-20 fixed bottom-6 right-6">
+                    <button
+                        className="bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition"
+                        onClick={() => setIsVideoOpen(!isVideoOpen)}
+                    >
+                        <Video className="w-6 h-6 text-gray-700" />
+                    </button>
+
+                    {isVideoOpen && (
+                        <div className="fixed bottom-20 right-6 w-[360px] max-h-[500px] bg-white rounded-xl shadow-2xl overflow-hidden z-50">
+                            <div className="relative">
+                                <HandMotion mapRef={mapRef} />
+                            </div>
+                        </div>
+                    )}
+                </div>
+
                 {/* backdrop blur overlay for nodeForm */}
                 {nodeForm && (
                     <div className="absolute inset-0 z-10 backdrop-blur-sm bg-white/30 pointer-events-none" />
@@ -617,11 +702,11 @@ const EditMap: React.FC = () => {
                         <div>Building: {selectedNode.building}</div>
                         <div>Floor: {selectedNode.floor}</div>
                         <div>Connections: {selectedNode.connections.join(', ')}</div>
-                            <div className="mt-2 flex gap-2">
-                                <button className="bg-blue-500 text-white px-2 py-1 rounded" onClick={() => setNodeForm(selectedNode)}>Edit</button>
-                                <button className="bg-red-500 text-white px-2 py-1 rounded" onClick={handleNodeDelete}>Delete</button>
-                                <button className="bg-gray-300 px-2 py-1 rounded" onClick={() => setSelectedNode(null)}>Close</button>
-                            </div>
+                        <div className="mt-2 flex gap-2">
+                            <button className="bg-blue-500 text-white px-2 py-1 rounded" onClick={() => setNodeForm(selectedNode)}>Edit</button>
+                            <button className="bg-red-500 text-white px-2 py-1 rounded" onClick={handleNodeDelete}>Delete</button>
+                            <button className="bg-gray-300 px-2 py-1 rounded" onClick={() => setSelectedNode(null)}>Close</button>
+                        </div>
                     </div>
                 )}
 
@@ -748,7 +833,7 @@ const EditMap: React.FC = () => {
                 <div className="absolute top-0 left-0 z-20 flex items-start">
                     <div className="w-64 max-h-full overflow-y-auto bg-white/95 backdrop-blur-md shadow-lg flex flex-col items-center p-4 gap-4 pointer-events-auto">
                         <div className="w-full mt-2 space-y-1 border-t pt-2">
-                            <p className="text-sm font-medium text-gray-600 px-2">Patriot Pl Floors:</p>
+                            <p className="text-sm font-medium text-gray-600 px-2">Patriot Place Floors:</p>
                             <div className="flex justify-around gap-1">
                                 <button
                                     onClick={() => handleFloorClick("F1")}

@@ -19,13 +19,18 @@ import { API_ROUTES } from "common/src/constants.ts";
 import mapRouter from "./routes/Map.ts";
 import nodeRouter from "./routes/PathFindingNodes.ts";
 import messagesRouter from "./routes/Messages.ts";
+import handMotionRouter from "./routes/HandMotion.ts";
 
 const app: Express = express(); // Set up the backend
 var cors = require("cors");
 // Define the CORS options
 const corsOptions = {
   credentials: true,
-  origin: ["http://localhost:3001", "http://localhost:3000"], // Whitelist the domains you want to allow
+  origin: [
+    "http://localhost:3001",
+    "http://localhost:3000",
+    "http://localhost:5000",
+  ], // Whitelist the domains you want to allow
 };
 app.use(cors(corsOptions));
 app.use(express.json());
@@ -58,6 +63,7 @@ app.use(API_ROUTES.DELETE, deleteCardRouter);
 app.use(API_ROUTES.MAPPING, mapRouter);
 app.use(API_ROUTES.NODES, nodeRouter);
 app.use(API_ROUTES.MESSAGES, messagesRouter);
+app.use(API_ROUTES.HANDMOTION, handMotionRouter);
 
 // gg maps api key endpoint
 app.get("/api/maps/key", (req: Request, res: Response, next: NextFunction) => {

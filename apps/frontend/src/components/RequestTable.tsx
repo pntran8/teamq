@@ -1,30 +1,72 @@
 import React from 'react';
 import type { Request } from '../routes/RequestDashboard';
-import { Pencil } from 'lucide-react';
+import { Pencil, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
 import { Button } from './ui/Button';
-import DeleteAlert from "./ui/DeleteAlert.tsx";
+import DeleteAlert from './ui/DeleteAlert.tsx';
 
 interface RequestTableProps {
     requests: Request[];
     deleteCard: (id: number) => void;
     editCard: (request: Request) => void;
+    sortKey: keyof Request | '';
+    sortOrder: 'asc' | 'desc';
+    setSortKey: (key: keyof Request) => void;
+    setSortOrder: (order: 'asc' | 'desc') => void;
 }
 
-const RequestTable: React.FC<RequestTableProps> = ({ requests, deleteCard, editCard }) => {
+const RequestTable: React.FC<RequestTableProps> = ({
+                                                       requests,
+                                                       deleteCard,
+                                                       editCard,
+                                                       sortKey,
+                                                       sortOrder,
+                                                       setSortKey,
+                                                       setSortOrder
+                                                   }) => {
+    const handleSort = (key: keyof Request) => {
+        if (sortKey === key) {
+            setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'));
+        } else {
+            setSortKey(key);
+            setSortOrder('asc');
+        }
+    };
+
+    const getSortIcon = (key: keyof Request) => {
+        if (sortKey !== key) return <ArrowUpDown className="w-4 h-4 inline ml-1" />;
+        return sortOrder === 'asc' ? (
+            <ArrowUp className="w-4 h-4 inline ml-1" />
+        ) : (
+            <ArrowDown className="w-4 h-4 inline ml-1" />
+        );
+    };
+
     return (
         <div className="">
 
             <table className="min-w-full bg-white border border-gray-300 text-sm border-separate border-spacing-0">
                 <thead className="sticky top-0 bg-[#1D2D24] text-white z-10 isolate">
                 <tr>
-                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Name</th>
-                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Date</th>
-                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Location</th>
-                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Type</th>
-                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Status</th>
-                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Priority</th>
-                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Details</th>
-                    <th className="px-4 py-2 text-left bg-[#1D2D24] text-white">Actions</th>
+                    <th className="px-4 py-2 text-left cursor-pointer" onClick={() => handleSort('name')}>
+                        Name {getSortIcon('name')}
+                    </th>
+                    <th className="px-4 py-2 text-left cursor-pointer" onClick={() => handleSort('date')}>
+                        Date {getSortIcon('date')}
+                    </th>
+                    <th className="px-4 py-2 text-left cursor-pointer" onClick={() => handleSort('location')}>
+                        Location {getSortIcon('location')}
+                    </th>
+                    <th className="px-4 py-2 text-left cursor-pointer" onClick={() => handleSort('serviceRequestType')}>
+                        Type {getSortIcon('serviceRequestType')}
+                    </th>
+                    <th className="px-4 py-2 text-left cursor-pointer" onClick={() => handleSort('status')}>
+                        Status {getSortIcon('status')}
+                    </th>
+                    <th className="px-4 py-2 text-left cursor-pointer" onClick={() => handleSort('priority')}>
+                        Priority {getSortIcon('priority')}
+                    </th>
+                    <th className="px-4 py-2 text-left">Details</th>
+                    <th className="px-4 py-2 text-left">Actions</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -46,7 +88,9 @@ const RequestTable: React.FC<RequestTableProps> = ({ requests, deleteCard, editC
                                     case 'Transportation':
                                         return `${req.TransportationRequest?.method} (${req.TransportationRequest?.numPatients})`;
                                     case 'Maintenance':
-                                        return `${req.MaintenanceRequest?.equipment} (Fixed: ${new Date(req.MaintenanceRequest?.lastFixed).toLocaleString()})`;
+                                        return `${req.MaintenanceRequest?.equipment} (Fixed: ${new Date(
+                                            req.MaintenanceRequest?.lastFixed
+                                        ).toLocaleString()})`;
                                     default:
                                         return '';
                                 }
@@ -60,7 +104,7 @@ const RequestTable: React.FC<RequestTableProps> = ({ requests, deleteCard, editC
                                 <Pencil size={14} />
                                 Edit
                             </Button>
-                            <DeleteAlert request={req} deleteCard={deleteCard}  />
+                            <DeleteAlert request={req} deleteCard={deleteCard} />
                         </td>
                     </tr>
                 ))}
