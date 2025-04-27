@@ -3,7 +3,7 @@
     "extends": "./configs/ts-config-custom/tsconfig.base.json",
     "compilerOptions": {
         "module": "commonjs",
-        "moduleResolution": "node",
+        "moduleResolution": "node16",
         "allowSyntheticDefaultImports": true,
         "esModuleInterop": true,
         "resolveJsonModule": true,
