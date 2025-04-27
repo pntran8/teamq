@@ -20,6 +20,13 @@ import {
     locations, departmentLocations
 } from './LocationData.ts'
 
+interface HandMotionData {
+    gesture: 'none' | 'open' | 'closed' | 'transition';
+    position: [number, number];
+    movement: [number, number];
+    stableFrames: number;
+}
+
 import { CarIcon } from './CarIcon.tsx';
 import { TransitIcon } from './TransitIcon.tsx';
 import { createRotatedOverlayClass } from "./RotatedOverlay";
@@ -28,6 +35,12 @@ import ContactUsHeading from './contact_us_heading.tsx';
 import {useAdminState} from "./IsAdmin.ts";
 import EditMap from "./EditMap.tsx";
 import {useSpeech} from "./SpeechContext";
+import HandMotion from "./HandMotion.tsx";
+import {Video} from "lucide-react";
+
+function stripHtml(html: string): string {
+    return html.replace(/<[^>]+>/g, '');
+}
 
 const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const RotatedOverlay = createRotatedOverlayClass();
@@ -54,9 +67,14 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [indoorAlgorithm, setIndoorAlgorithm] = useState<'BFS' | 'DFS'>('BFS');
     const [showSettings, setShowSettings] = useState(false);
     const [showDirectionsSidebar, setShowDirectionsSidebar] = useState(true);
-    const [ttsPlaying, setTtsPlaying] = useState<null | boolean>(null);
     const [indoorDirections, setIndoorDirections] = useState<string[]>([]);
     const { transcript } = useSpeech();
+    const [isVideoOpen, setIsVideoOpen] = useState(false);
+    const [currentOutdoorStepIndex, setCurrentOutdoorStepIndex] = useState<number>(-1);
+    const [currentIndoorStepIndex, setCurrentIndoorStepIndex] = useState<number>(-1);
+    const [selectedRouteIndex, setSelectedRouteIndex] = useState<number>(0);
+    const [ttsIsSpeaking, setTtsIsSpeaking] = useState<boolean>(false);
+    const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -410,6 +428,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             clearFloorPlanOverlays();
 
             // THEN update the visualizations
+            mapRef.current.setMapTypeId("539d00dd1c855e49");
             updateMapVisualization();
         }
     }, [clearPathPolyline, updateMapVisualization, selectedDepartment, selectedLocation, clearFloorPlanOverlays]);
@@ -639,7 +658,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     directionBounds.extend(startLatLng);
                     directionBounds.extend(destination);
                     mapRef.current?.fitBounds(directionBounds);
-                    mapRef.current.setZoom();
+                    mapRef.current.setZoom(); //THIS IS ON PURPOSE, KEEP IT
 
                     setRoutesCleared(false);
                 } else {
@@ -771,12 +790,91 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         return steps.map(step => step.instructions);
     }
 
-    function speakDirections(directions: string[]) {
-        if (!('speechSynthesis' in window)) return;
-        const plainText = directions.map(instr => instr.replace(/<[^>]+>/g, '')).join('. ');
+    const speakText = useCallback((text: string, onEndCallback?: () => void) => {
+        if (!('speechSynthesis' in window) || !text) return;
+
+        window.speechSynthesis.cancel();
+
+        const plainText = stripHtml(text);
         const utterance = new window.SpeechSynthesisUtterance(plainText);
+        utteranceRef.current = utterance;
+
+        utterance.onstart = () => {
+            setTtsIsSpeaking(true);
+        };
+
+        utterance.onend = () => {
+            setTtsIsSpeaking(false);
+            utteranceRef.current = null;
+            onEndCallback?.();
+        };
+
+        utterance.onerror = (event) => {
+            console.error("Speech synthesis error:", event);
+            setTtsIsSpeaking(false);
+            utteranceRef.current = null;
+        };
+
         window.speechSynthesis.speak(utterance);
-    }
+    }, []);
+
+    const stopSpeaking = useCallback(() => {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            setTtsIsSpeaking(false);
+            utteranceRef.current = null;
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!showDirectionsSidebar) {
+            stopSpeaking();
+        }
+    }, [showDirectionsSidebar, stopSpeaking]);
+
+    const outdoorSteps = useMemo(() => getTextDirections(directionsResponse), [directionsResponse]);
+
+    const handleOutdoorStepNavigation = useCallback((direction: 'next' | 'prev') => {
+        const currentSteps = outdoorSteps;
+        if (!currentSteps.length) return;
+
+        let nextIndex = currentOutdoorStepIndex;
+        if (direction === 'next') {
+            nextIndex = Math.min(currentOutdoorStepIndex + 1, currentSteps.length - 1);
+        } else if (direction === 'prev') {
+            nextIndex = Math.max(currentOutdoorStepIndex - 1, 0);
+        }
+
+        if (nextIndex !== currentOutdoorStepIndex || !ttsIsSpeaking) {
+            setCurrentOutdoorStepIndex(nextIndex);
+            speakText(currentSteps[nextIndex]);
+        }
+    }, [outdoorSteps, currentOutdoorStepIndex, speakText, ttsIsSpeaking]);
+
+    const handleIndoorStepNavigation = useCallback((direction: 'next' | 'prev') => {
+        const currentSteps = indoorDirections;
+        if (!currentSteps.length) return;
+
+        let nextIndex = currentIndoorStepIndex;
+        if (direction === 'next') {
+            nextIndex = Math.min(currentIndoorStepIndex + 1, currentSteps.length - 1);
+        } else if (direction === 'prev') {
+            nextIndex = Math.max(currentIndoorStepIndex - 1, 0);
+        }
+
+        if (nextIndex !== currentIndoorStepIndex || !ttsIsSpeaking) {
+            setCurrentIndoorStepIndex(nextIndex);
+            speakText(currentSteps[nextIndex]);
+        }
+    }, [indoorDirections, currentIndoorStepIndex, speakText, ttsIsSpeaking]);
+
+    useEffect(() => {
+        setCurrentOutdoorStepIndex(outdoorSteps.length > 0 ? 0 : -1);
+    }, [outdoorSteps]);
+
+    useEffect(() => {
+        setCurrentIndoorStepIndex(indoorDirections.length > 0 ? 0 : -1);
+    }, [indoorDirections]);
 
     // for testing for now. PLEASE CHANGE LATER. THis looks ass
     const SpeakerIcon = () => (
@@ -787,60 +885,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             <path d="M18.5 5.5C21.5376 8.53757 21.5376 13.4624 18.5 16.5" stroke="#669295" strokeWidth="2" strokeLinecap="round"/>
         </svg>
     );
-
-    function pauseTTS() {
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.pause();
-            setTtsPlaying(false);
-        }
-    }
-
-    function stopTTS() {
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            setTtsPlaying(null);
-        }
-    }
-
-    function resumeTTS() {
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.resume();
-            setTtsPlaying(true);
-        }
-    }
-
-    function handleTtsToggle(directions: string[]) {
-        if (!('speechSynthesis' in window)) return;
-
-        if (ttsPlaying === null) {
-            let index = 0;
-
-            const speakNext = () => {
-                if (index >= directions.length) {
-                    setTtsPlaying(null);
-                    return;
-                }
-
-                const plainText = directions[index].replace(/<[^>]+>/g, '');
-                const utterance = new window.SpeechSynthesisUtterance(plainText);
-                utterance.onend = () => {
-                    index++;
-                    setTimeout(speakNext, 200); // pause for 2 seconds (i think)
-                };
-                utterance.onerror = () => setTtsPlaying(null);
-
-                window.speechSynthesis.speak(utterance);
-            };
-
-            setTtsPlaying(true);
-            speakNext();
-        } else if (ttsPlaying === true) {
-            pauseTTS();
-        } else if (ttsPlaying === false) {
-            resumeTTS();
-        }
-    }
-
 
     // for testing for now. PLEASE CHANGE LATER. THis looks ass
     const PlayIcon = () => (
@@ -860,13 +904,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     useEffect(() => {
         if (directionsResponse && startPoint && destination) {
             setShowDirectionsSidebar(true);
-            setTtsPlaying(null);
         }
     }, [directionsResponse, startPoint, destination]);
 
     useEffect(() => {
         if (!showDirectionsSidebar) {
-            stopTTS();
+            window.speechSynthesis?.cancel();
         }
     }, [showDirectionsSidebar]);
 
@@ -947,31 +990,47 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             setShowDirectionsSidebar(true);
         }
 
-        //do text to speech stuff??
-        /*if (normalized.includes("play")) {
-            setTtsPlaying(true); //TODO idk??
-        } else if (normalized.includes("stop playing")) {
-            setTtsPlaying(false);
-        }*/
-
         if (normalized.includes("car")) {
             setTravelMode('DRIVING');
         } else if (normalized.includes("bus")) {
             setTravelMode('TRANSIT');
         }
 
-        if (
-            (normalized.includes("pause") || normalized.includes("stop playing") || normalized.includes("play")) &&
-            !ttsTriggered
-        ) {
-            handleTtsToggle(getTextDirections(directionsResponse));
+        if ((normalized.includes("pause") || normalized.includes("stop playing") || normalized.includes("play")) && !ttsTriggered) {
             setTtsTriggered(true);
         }
         if (!normalized.includes("pause") && !normalized.includes("play")) {
             setTtsTriggered(false);
         }
 
-    }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes]);
+        if (normalized.includes("open") && normalized.includes("video")) {
+            setIsVideoOpen(true);
+        } else if (normalized.includes("close") && normalized.includes("video")) {
+            setIsVideoOpen(false);
+        }
+
+        if (normalized.includes("open") && (normalized.includes("setting") || normalized.includes("settings"))) {
+            setShowSettings(true);
+        }
+        if (normalized.includes("close") && (normalized.includes("setting") || normalized.includes("settings"))) {
+            setShowSettings(false);
+        }
+
+        if (normalized.includes("b") || normalized.includes("breath")) {
+            setIndoorAlgorithm('BFS');
+        }
+        if (normalized.includes("depth") || normalized.includes("d")) {
+            setIndoorAlgorithm('DFS');
+        }
+        if (normalized.includes("save")) {
+            handleSaveSettings();
+        }
+
+        if (normalized.includes("edit map")) {
+            navigate('/editmap');
+        }
+
+    }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes, setShowSettings, setIndoorAlgorithm, navigate]);
 
     // the actual html of this freaking long file
     return (
@@ -981,7 +1040,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 <div className="fixed top-0 left-0 w-80 h-full bg-[#FBF8F3] z-50 shadow-2xl flex flex-col p-6 rounded-2xl animate-slide-in border border-[#D0E2E6]" style={{maxWidth:'100vw'}}>
                     <div className="flex justify-between items-center mb-4">
                         <h2 className="text-lg font-bold text-[#669295]">Settings</h2>
-                        <button onClick={() => setShowSettings(false)} className="text-[#669295] font-semibold hover:underline px-2 py-1 rounded transition" title="Close settings">Close</button>
+                        <button onClick={() => setShowSettings(false)} className="text-[#669295] font-semibold hover:underline px-2 py-1 rounded transition" title="Close settings">Close Setting</button>
                     </div>
                     <div className="mb-6">
                         <label className="block text-sm font-semibold mb-2 text-[#669295]">Indoor Pathfinding Algorithm:</label>
@@ -999,6 +1058,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     <button onClick={handleSaveSettings} className="w-full bg-[#669295] hover:bg-[#507875] text-white font-medium py-2 px-4 rounded-md transition-colors">Save</button>
                 </div>
             )}
+
             {/*givesf the error screen thingy */}
             {directionsError && (
                 <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded z-10 shadow-md">
@@ -1006,7 +1066,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     <span className="block sm:inline">{directionsError}</span>
                 </div>
             )}
+
             <ContactUsHeading />
+
             {/*actually loads the map */}
             <GoogleMap
                 onLoad={onLoad}
@@ -1030,6 +1092,24 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 }}
             >
                 {travelMode === 'TRANSIT' && <TransitLayer />}
+
+                {/* make into an icon of a video that opens to a video popup at the bottom right corner*/}
+                <div className="z-20 fixed bottom-6 right-6">
+                    <button
+                        className="bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition"
+                        onClick={() => setIsVideoOpen(!isVideoOpen)}
+                    >
+                        <Video className="w-6 h-6 text-gray-700" />
+                    </button>
+
+                    {isVideoOpen && (
+                        <div className="fixed bottom-20 right-6 w-[360px] max-h-[500px] bg-white rounded-xl shadow-2xl overflow-hidden z-50">
+                            <div className="relative">
+                                <HandMotion mapRef={mapRef} />
+                            </div>
+                        </div>
+                    )}
+                </div>
 
                 {/*this is for the side bar */}
                 <div className="z-20 flex items-start left-0">
@@ -1118,7 +1198,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             {(directionsResponse || pathPolylineRef.current || floorPlanOverlaysRef.current.length > 0) && (
                                 <button
                                     onClick={clearAllRoutes}
-                                    className="w-full bg-[#ADA771] hover:bg-[#D9D4AB] text-white font-medium py-2 px-4 rounded-md transition-colors"
+                                    className="w-full bg-[#E1C16E] hover:bg-[#bd9f51] text-white font-medium py-2 px-4 rounded-md transition-colors"
                                 >
                                     Clear All Routes
                                 </button>
@@ -1130,7 +1210,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                     className="self-center mb-2 px-4 py-1 rounded-full border text-sm font-medium transition-colors bg-gray-100 hover:bg-[#D0E2E6] text-[#669295] border-[#D0E2E6] shadow"
                                     style={{ marginTop: 0 }}
                                 >
-                                    Settings
+                                    Open Settings
                                 </button>
                             )}
                         </div>
@@ -1149,9 +1229,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     <div className="absolute top-0 right-0 z-20 flex items-start p-2">
                         <button
                             onClick={() => navigate('/editmap')}
-                            className="bg-[#E1C16E] text-white px-4 py-2 rounded hover:bg-[#E1C787] transition"
+                            className="bg-[#E1C16E] text-white px-4 py-2 rounded hover:bg-[#bd9f51] transition"
                         >
-                            Go to Editable Map
+                            Go to Edit Map
                         </button>
                     </div>
                 }
@@ -1179,6 +1259,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     }
                     return null;
                 })()}
+
 
                 <React.Fragment>
                     {(() => { 
@@ -1224,38 +1305,45 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     <div className="fixed top-0 right-0 h-full w-80 bg-white/95 border-l border-[#D0E2E6] shadow-2xl z-40 flex flex-col p-4 gap-4 overflow-hidden" style={{maxWidth:'100vw'}}>
                         <div className="flex items-center justify-between mb-2 flex-shrink-0">
                             <h2 className="text-lg font-bold text-[#669295]">Directions</h2>
-                            <div className="flex items-center gap-1">
-                                {directionsResponse && (
-                                    <>
-                                        <button
-                                            title={ttsPlaying === true ? 'Pause outdoor directions audio' : 'Play outdoor directions audio'}
-                                            onClick={() => handleTtsToggle(getTextDirections(directionsResponse))}
-                                            className="p-1.5 rounded hover:bg-[#D0E2E6] focus:outline-none"
-                                        >
-                                            {ttsPlaying === true ? <PauseIcon /> : <PlayIcon />}
-                                        </button>
-                                    </>
-                                )}
-                                <button
-                                    title="Close directions sidebar"
-                                    onClick={() => setShowDirectionsSidebar(false)}
-                                    className="ml-1 p-1.5 rounded hover:bg-[#F8D7DA] focus:outline-none text-[#B94A48]"
-                                    style={{ fontWeight: 'bold', fontSize: '1.2rem' }}
-                                >
-                                    ×
-                                </button>
-                            </div>
+                            <button
+                                title="Close directions sidebar"
+                                onClick={() => setShowDirectionsSidebar(false)}
+                                className="ml-1 p-1.5 rounded hover:bg-[#F8D7DA] focus:outline-none text-[#B94A48]"
+                                style={{ fontWeight: 'bold', fontSize: '1.2rem' }}
+                            >
+                                ×
+                            </button>
                         </div>
 
                         <div className="flex-grow overflow-y-auto space-y-4 pr-2 pb-4">
                             {directionsResponse && (
                                 <div>
                                     <h3 className="text-md font-semibold text-[#333] mb-2 border-b pb-1">Outdoor Directions</h3>
-                                    <ol className="list-decimal list-inside space-y-2 text-sm text-[#333]">
-                                        {getTextDirections(directionsResponse).map((instr, idx) => (
-                                            <li key={`outdoor-${idx}`} dangerouslySetInnerHTML={{ __html: instr }} />
+                                    <ol className="list-decimal list-inside space-y-1 text-sm text-[#333]">
+                                        {outdoorSteps.map((instr, idx) => (
+                                            <li
+                                                key={`outdoor-${idx}`}
+                                                className={`p-1 rounded ${idx === currentOutdoorStepIndex ? 'bg-[#D0E2E6]' : ''}`}
+                                                dangerouslySetInnerHTML={{ __html: instr }}
+                                            />
                                         ))}
                                     </ol>
+                                    <div className="flex justify-between mt-2">
+                                        <button
+                                            onClick={() => handleOutdoorStepNavigation('prev')}
+                                            disabled={currentOutdoorStepIndex <= 0}
+                                            className="px-3 py-1 text-sm bg-blue-500 text-white rounded disabled:opacity-50 hover:bg-blue-600"
+                                        >
+                                            Previous Step
+                                        </button>
+                                        <button
+                                            onClick={() => handleOutdoorStepNavigation('next')}
+                                            disabled={currentOutdoorStepIndex >= outdoorSteps.length - 1}
+                                            className="px-3 py-1 text-sm bg-teal-500 text-white rounded disabled:opacity-50 hover:bg-teal-600"
+                                        >
+                                            Next Step
+                                        </button>
+                                    </div>
                                 </div>
                             )}
 
@@ -1265,18 +1353,70 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
                             {indoorDirections.length > 0 && (
                                 <div>
-                                    <h3 className="text-md font-semibold text-[#333] mb-2 border-b pb-1">Indoor Directions ({indoorAlgorithm})</h3>
-                                    <ol className="list-decimal list-inside space-y-2 text-sm text-[#333]">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <h3 className="text-md font-semibold text-[#333] border-b pb-1 flex-grow">Indoor Directions ({indoorAlgorithm})</h3>
+                                    </div>
+                                    <ol className="list-decimal list-inside space-y-1 text-sm text-[#333]">
                                         {destinationName && departmentStartpoints[selectedDepartment.toLowerCase()] && (
-                                          <li className="font-medium italic">Start at entrance: {departmentStartpoints[selectedDepartment.toLowerCase()]}</li>
+                                          <li className={`p-1 rounded font-medium italic ${currentIndoorStepIndex === -1 ? 'bg-[#D0E2E6]' : ''}`}>
+                                                Start at entrance: {departmentStartpoints[selectedDepartment.toLowerCase()]}
+                                            </li>
                                         )}
                                         {indoorDirections.map((instr, idx) => (
-                                            <li key={`indoor-${idx}`}>{instr}</li>
+                                            <li
+                                                key={`indoor-${idx}`}
+                                                className={`p-1 rounded ${idx === currentIndoorStepIndex ? 'bg-[#D0E2E6]' : ''}`}
+                                            >
+                                                {instr}
+                                            </li>
                                         ))}
                                          {destinationName && departmentEndpoints[selectedDepartment.toLowerCase()] && (
-                                          <li className="font-medium italic">Arrive at destination: {departmentEndpoints[selectedDepartment.toLowerCase()]}</li>
-                                        )}
+                                           <li className={`p-1 rounded font-medium italic ${currentIndoorStepIndex === indoorDirections.length ? 'bg-[#D0E2E6]' : ''}`}>
+                                                Arrive at destination: {departmentEndpoints[selectedDepartment.toLowerCase()]}
+                                            </li>
+                                         )}
                                     </ol>
+                                    <div className="flex justify-between mt-2">
+                                         <button
+                                             onClick={() => handleIndoorStepNavigation('prev')}
+                                             disabled={currentIndoorStepIndex <= 0}
+                                             className="px-3 py-1 text-sm bg-blue-500 text-white rounded disabled:opacity-50 hover:bg-blue-600"
+                                         >
+                                             Previous Step
+                                         </button>
+                                         <button
+                                             onClick={() => handleIndoorStepNavigation('next')}
+                                             disabled={currentIndoorStepIndex >= indoorDirections.length - 1}
+                                             className="px-3 py-1 text-sm bg-teal-500 text-white rounded disabled:opacity-50 hover:bg-teal-600"
+                                         >
+                                             Next Step
+                                         </button>
+                                     </div>
+                                </div>
+                            )}
+
+                            {directionsResponse && directionsResponse.routes.length > 1 && (
+                                <div className="mt-4">
+                                    <h4 className="text-md font-semibold text-[#333] mb-2 border-t pt-2">Alternative Routes</h4>
+                                    <div className="space-y-1">
+                                        {directionsResponse.routes.map((route, index) => (
+                                            <button
+                                                key={`route-${index}`}
+                                                onClick={() => {
+                                                    setSelectedRouteIndex(index);
+                                                    directionsRendererRef.current?.setRouteIndex(index);
+                                                    setCurrentOutdoorStepIndex(0);
+                                                    stopSpeaking(); 
+                                                }}
+                                                className={`w-full text-left p-2 rounded border ${index === selectedRouteIndex ? 'bg-blue-100 border-blue-300' : 'bg-gray-50 hover:bg-gray-100 border-gray-200'}`}
+                                            >
+                                                <span className="font-medium text-sm">{route.summary || `Route ${index + 1}`}</span>
+                                                <span className="block text-xs text-gray-600">
+                                                    {route.legs[0]?.distance?.text} • {route.legs[0]?.duration?.text}
+                                                </span>
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
                             )}
                         </div>
