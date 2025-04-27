@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import '@fontsource/pt-serif';
 @import '@fontsource/istok-web';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /* Apply font-family to ALL elements */
 * {
@@ -29,7 +32,7 @@
 
     --color-other-light: #D0E2E6;
     --color-other-primary: #9BB8B9;
-    --color-other-mid: #6A9091;
+    --color-other-mid: #6D9396;
     --color-other-dark: #101E15;
     --color-other-dark-light: #444443;
 
@@ -50,6 +53,23 @@
     --color-font-black: #000000;
 }
 
+.theme-light{
+    --font-family: pt-serif, istok-web, sans-serif;
+    --color-bg-primary: #D0E2E6;
+    --color-other-mid: #6D9396;
+    --color-font-white: #FFFFFF;
+    --color-font-primary: #101E15;
+    --color-font-secondary: #5A5B5B;
+}
+
+.theme-dark{
+    --font-family: pt-serif, istok-web, sans-serif;
+    --color-bg-primary: #1E1E1E;
+    --color-other-mid: #395957;
+    --color-font-white: #D7E4E2;
+    --color-font-primary: #D7E4E2;
+    --color-font-secondary: #9BB8B9;
+}
 @keyframes fadeIn {
     from {
         opacity: 0;
