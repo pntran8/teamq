@@ -38,7 +38,7 @@ const useSpeechToText = (options = {}) => {
 
         recognition.continuous = options.continuous ?? false;
         recognition.interimResults = options.interimResults ?? true;
-        recognition.lang = options.lang || 'en-US';
+        recognition.lang = options.lang || 'en-US'; //TODO test out other languates
 
         if ('webkitSpeechGrammarList' in window) {
             const grammar = buildGrammar(commandPhrases);
@@ -125,6 +125,7 @@ const useSpeechToText = (options = {}) => {
             setIsListening(false);
         }
     };*/
+
     const stopListening = () => {
         if (recognitionRef.current) {
             //recognitionRef.current.onend = null;
