@@ -380,14 +380,13 @@ const EditMap: React.FC = () => {
                 'FK1': new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5), 'BL1': new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5)
             };
             console.log("Overlay instances created:", Object.keys(floorPlanOverlaysRef.current));
-            if (!selectedFloor) {
-                 console.log("Setting default floor F1 after overlay init.");
-                 handleFloorClick("F1");
-            } else if (mapRef.current) {
+            if (mapRef.current) {
                  console.log(`Overlays ready, ensuring overlay for initial floor '${selectedFloor}' is loaded.`);
                  loadFloorPlans(mapRef.current);
             }
-        } catch (error) { console.error("Error creating overlay instances:", error); alert("Error loading floor plan images."); }
+        } catch (error) {
+            console.error("Error creating overlay instances:", error); alert("Error loading floor plan images.");
+        }
     }, [RotatedOverlay, boundsP20, boundsP22F3, boundsP22F4, boundsC1, boundsF1, boundsB1, selectedFloor, handleFloorClick, loadFloorPlans]);
 
     useEffect(() => {
@@ -481,13 +480,15 @@ const EditMap: React.FC = () => {
     }, [nodes]);
 
     const [sidebarGroups, setSidebarGroups] = useState({
-      '20 Patriot': true,
+      '20 Patriot': false,
       '22 Patriot': false,
       'Chestnut Hill': false,
       'Faulkner': false,
       'Belkin Lab': false,
     });
+
     const toggleSidebarGroup = (group: string) => setSidebarGroups(s => ({ ...s, [group]: !s[group] }));
+
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     return (
         <div className="w-full h-screen absolute inset-0 overflow-hidden flex flex-col">
@@ -507,17 +508,23 @@ const EditMap: React.FC = () => {
                     options={{ mapTypeId: 'roadmap', streetViewControl: false, mapTypeControl: false, fullscreenControl: false, zoomControl: true, draggable: true, clickableIcons: false, gestureHandling: 'cooperative', styles: [ { featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] }, { featureType: "transit", elementType: "labels", stylers: [{ visibility: "off" }] }, { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] } ] }}
                     onClick={handleMapClick}
                 >
-                    <div className="z-10 fixed bottom-6 right-6">
-                        <button className="bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition" onClick={() => setIsVideoOpen(!isVideoOpen)} title={isVideoOpen ? "Close Video Help" : "Open Video Help"}>
+                    <div className="z-20 fixed bottom-6 right-6">
+                        <button
+                            className="bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition"
+                            onClick={() => setIsVideoOpen(!isVideoOpen)}
+                        >
                             <Video className="w-6 h-6 text-gray-700" />
                         </button>
-                        {isVideoOpen && ( <div className="fixed bottom-20 right-6 w-[360px] max-h-[500px] bg-white rounded-xl shadow-2xl overflow-hidden z-50"><div className="relative">
-                                <button onClick={() => setIsVideoOpen(false)} className="absolute top-2 right-2 bg-gray-600 text-white rounded-full p-1 z-10 hover:bg-gray-800" aria-label="Close video help">
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-                                </button>
-                                <HandMotion mapRef={mapRef} />
-                        </div></div>)}
+
+                        {isVideoOpen && (
+                            <div className="fixed bottom-20 right-6 w-[360px] max-h-[500px] bg-white rounded-xl shadow-2xl overflow-hidden z-50">
+                                <div className="relative">
+                                    <HandMotion mapRef={mapRef} />
+                                </div>
+                            </div>
+                        )}
                     </div>
+
                     {nodeForm && <div className="absolute inset-0 z-40 backdrop-blur-sm bg-black/20 pointer-events-none" />}
                     {selectedNode && !nodeForm && editMode !== 'connect' && (
                          <div className="absolute left-1/2 top-20 z-50 bg-white border border-gray-300 rounded shadow-lg p-4 max-w-xs" style={{ transform: 'translateX(-50%)' }}>
@@ -536,6 +543,7 @@ const EditMap: React.FC = () => {
                             </div>
                          </div>
                     )}
+
                     {nodeForm && (
                         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 bg-[#d0e0e4] rounded-lg shadow-xl p-6 w-[90%] max-w-lg max-h-[90vh] overflow-y-auto">
                             <h2 className="text-xl font-semibold mb-4">{selectedNode ? `Edit Node: ${selectedNode.name}` : 'Add New Node'}</h2>
@@ -548,15 +556,15 @@ const EditMap: React.FC = () => {
                             </form>
                         </div>
                     )}
+
                     {/* Sidebar and toggle*/}
-                    <div className="absolute top-6 left-0 z-40 flex items-start">
+                    <div className="absolute top-0 left-0 z-40 flex items-start">
                         {isSidebarOpen && (
                             <div className="w-80 max-h-[calc(100vh-100px)] overflow-y-auto rounded-2xl shadow-xl bg-[#FBF8F3] backdrop-blur-md p-4 sm:p-6 flex flex-col gap-2 pointer-events-auto">
+
                                 {/* Building/floor groups */}
-                                <SidebarGroup label="20 Patriot" expanded={sidebarGroups['20 Patriot']} onToggle={() => toggleSidebarGroup('20 Patriot')}>
+                                <SidebarGroup label="Patriot Place" expanded={sidebarGroups['20 Patriot']} onToggle={() => toggleSidebarGroup('20 Patriot')}>
                                   <button onClick={()=>handleFloorClick("F1")} className={`w-full text-sm px-3 py-2 rounded hover:bg-blue-50 ${selectedFloor==='F1'?'bg-blue-500 text-white':''}`}>Floor 1</button>
-                                </SidebarGroup>
-                                <SidebarGroup label="22 Patriot" expanded={sidebarGroups['22 Patriot']} onToggle={() => toggleSidebarGroup('22 Patriot')}>
                                   <button onClick={()=>handleFloorClick("F3")} className={`w-full text-sm px-3 py-2 rounded hover:bg-blue-50 ${selectedFloor==='F3'?'bg-blue-500 text-white':''}`}>Floor 3</button>
                                   <button onClick={()=>handleFloorClick("F4")} className={`w-full text-sm px-3 py-2 rounded hover:bg-blue-50 ${selectedFloor==='F4'?'bg-blue-500 text-white':''}`}>Floor 4</button>
                                 </SidebarGroup>
@@ -571,6 +579,7 @@ const EditMap: React.FC = () => {
                                 </SidebarGroup>
                             </div>
                         )}
+
                         {/* Collapse toggle */}
                         <button
                             onClick={() => setIsSidebarOpen(prev => !prev)}
@@ -580,6 +589,7 @@ const EditMap: React.FC = () => {
                             {isSidebarOpen ? '❮' : '❯'}
                         </button>
                     </div>
+
                     {/* Mode toggle*/}
                     {isAdmin && selectedFloor && (
                         <div className="absolute top-6 left-1/2 transform -translate-x-1/2 z-40 flex items-center gap-2 bg-white/80 rounded-xl shadow border border-[#D0E2E6] px-3 py-2 pointer-events-auto">
@@ -600,13 +610,14 @@ const EditMap: React.FC = () => {
                             <span className="text-sm self-center ml-2 text-[#669295] font-medium">{editMode==='none'?"Mode: View/Add/Edit":editMode==='drag'?"Mode: Drag":editMode==='connect'&&!connectingNode?"Mode: Connection. Click 1st node":`Connecting: ${connectingNode?.name}. Click 2nd.`}</span>
                         </div>
                     )}
+
                     {/* Exit Edit Map button*/}
-                    <div className="absolute top-6 right-6 z-40 flex flex-row items-center gap-2 pointer-events-auto">
+                    <div className="absolute top-0 right-0 z-20 flex items-start p-2">
                         <button
                             onClick={() => navigate('/directory')}
                             className="bg-[#E1C16E] hover:bg-[#bd9f51] text-white font-medium py-2 px-4 rounded-md shadow transition-colors pointer-events-auto border border-[#D0E2E6]"
                         >
-                            Exit Edit Map
+                            Go to Main Map
                         </button>
                     </div>
                 </GoogleMap>
