@@ -43,6 +43,7 @@ const RequestTable: React.FC<RequestTableProps> = ({
 
     return (
         <div className="">
+
             <table className="min-w-full bg-white border border-gray-300 text-sm border-separate border-spacing-0">
                 <thead className="sticky top-0 bg-[#1D2D24] text-white z-10 isolate">
                 <tr>
