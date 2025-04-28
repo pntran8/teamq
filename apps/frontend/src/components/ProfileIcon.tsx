@@ -61,9 +61,9 @@ const ProfileSidebar: React.FC = () => {
             <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 bg-black/20 z-40"/>
                 <Dialog.Content
-                    className="fixed top-0 right-0 w-75 h-full bg-white shadow-xl z-50 flex flex-col px-6 py-4 gap-4"
+                    className="m-2 fixed top-0 right-0 w-75 rounded-l h-65 bg-[#FBF8F3] shadow-xl z-50 flex flex-col px-6 py-5 gap-4"
                 >
-                    <div className="flex justify-between items-center mb-2">
+                    <div className="flex justify-between items-center mb-1">
                         <h2 className="text-lg font-semibold">
                             {isAuthenticated && "Profile"}
                             {!isAuthenticated && "Welcome!"}
@@ -77,7 +77,7 @@ const ProfileSidebar: React.FC = () => {
 
                     <div className="flex flex-col gap-4">
                         {isAuthenticated && user && (
-                            <div className="text-sm text-gray-700">
+                            <div className="flex flex-col gap-2 text-sm text-gray-700">
                                 <p><strong>Name:</strong> {user.name}</p>
                                 <p><strong>Email:</strong> {user.email}</p>
                                 <p><strong>Department:</strong> {user["https://brighamsandwomens.com/department"]}</p>
