@@ -572,10 +572,8 @@ const EditMap: React.FC = () => {
                                   <button onClick={()=>handleFloorClick("C1")} className={`w-full text-sm px-3 py-2 rounded hover:bg-blue-50 ${selectedFloor==='C1'?'bg-gray-200 text-white':''}`}>Floor 1</button>
                                 </SidebarGroup>
                                 <SidebarGroup label="Faulkner" expanded={sidebarGroups['Faulkner']} onToggle={() => toggleSidebarGroup('Faulkner')}>
-                                  <button onClick={()=>handleFloorClick("FK1")} className={`w-full text-sm px-3 py-2 rounded hover:bg-blue-50 ${selectedFloor==='FK1'?'bg-gray-200 text-white':''}`}>Main Floor</button>
-                                </SidebarGroup>
-                                <SidebarGroup label="Belkin Lab" expanded={sidebarGroups['Belkin Lab']} onToggle={() => toggleSidebarGroup('Belkin Lab')}>
-                                  <button onClick={()=>handleFloorClick("BL1")} className={`w-full text-sm px-3 py-2 rounded hover:bg-gray-200 ${selectedFloor==='BL1'?'bg-gray-200':''}`}>Floor 1</button>
+                                  <button onClick={()=>handleFloorClick("FK1")} className={`w-full text-sm px-3 py-2 rounded hover:bg-blue-50 ${selectedFloor==='FK1'?'bg-gray-200 text-white':''}`}>Faulkner Main</button>
+                                <button onClick={()=>handleFloorClick("BL1")} className={`w-full text-sm px-3 py-2 rounded hover:bg-gray-200 ${selectedFloor==='BL1'?'bg-gray-200':''}`}>Belkin Labs</button>
                                 </SidebarGroup>
                             </div>
                         )}
