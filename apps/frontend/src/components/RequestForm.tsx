@@ -70,61 +70,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
         </div>
     );
 
-    // Updated handleInputChange!
-    const onInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
-
-        if (name === 'serviceRequestType') {
-            // Reset related fields when service type changes
-            handleInputChange({
-                ...e,
-                target: {
-                    ...e.target,
-                    name: name,
-                    value: value,
-                }
-            });
-
-            handleInputChange({
-                ...e,
-                target: {
-                    ...e.target,
-                    name: 'EquipmentRequest',
-                    value: '',
-                }
-            });
-
-            handleInputChange({
-                ...e,
-                target: {
-                    ...e.target,
-                    name: 'InterpreterRequest',
-                    value: '',
-                }
-            });
-
-            handleInputChange({
-                ...e,
-                target: {
-                    ...e.target,
-                    name: 'TransportationRequest',
-                    value: '',
-                }
-            });
-
-            handleInputChange({
-                ...e,
-                target: {
-                    ...e.target,
-                    name: 'MaintenanceRequest',
-                    value: '',
-                }
-            });
-
-        } else {
-            handleInputChange(e);
-        }
-    };
 
     return (
         <div className="bg-[#D0E2E6] p-6 rounded-lg max-w-xl w-full max-h-[85vh] overflow-y-auto shadow-lg">
@@ -138,7 +83,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             type="text"
                             name="name"
                             value={newRequest.name}
-                            onChange={onInputChange}
+                            onChange={handleInputChange}
                             className="w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white"
                             required
                         />
@@ -162,7 +107,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             name="date"
                             value={newRequest.date ? new Date(newRequest.date).toISOString().slice(0, 16) : ''}
                             min={today}
-                            onChange={onInputChange}
+                            onChange={handleInputChange}
                             className="w-full border-[2px] border-black p-2 mt-1 rounded-md bg-white"
                             required
                         />
@@ -185,7 +130,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             <select
                                 name="assignedEmpID"
                                 value={newRequest.assignedEmpID}
-                                onChange={onInputChange}
+                                onChange={handleInputChange}
                                 className="w-full border-[2px] border-black p-2 mt-1 rounded-md bg-white"
                                 required
                             >
@@ -211,7 +156,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                     type="number"
                                     name="quantity"
                                     value={newRequest.EquipmentRequest?.quantity ?? ''}
-                                    onChange={onInputChange}
+                                    onChange={handleInputChange}
                                     className="w-full border-[2px] border-black p-2 mt-1 rounded-md bg-white"
                                     required
                                 />
@@ -232,7 +177,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                         type="text"
                                         name="customLanguage"
                                         value={newRequest.InterpreterRequest?.customLanguage ?? ''}
-                                        onChange={onInputChange}
+                                        onChange={handleInputChange}
                                         className="w-full p-2 border-[2px] border-black mt-1 rounded-md bg-white"
                                         required
                                     />
@@ -256,7 +201,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                     type="number"
                                     name="numPatients"
                                     value={newRequest.TransportationRequest?.numPatients ?? ''}
-                                    onChange={onInputChange}
+                                    onChange={handleInputChange}
                                     className="w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white"
                                     required
                                 />
@@ -278,7 +223,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                                         ? new Date(newRequest.MaintenanceRequest.lastFixed).toISOString().slice(0, 16)
                                         : ''}
                                     max={today}
-                                    onChange={onInputChange}
+                                    onChange={handleInputChange}
                                     className="w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white"
                                     required
                                 />
@@ -292,7 +237,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         <textarea
                             name="comments"
                             value={newRequest.comments}
-                            onChange={onInputChange}
+                            onChange={handleInputChange}
                             className="w-full p-2 mt-1 border-[2px] border-black rounded-md bg-white"
                             rows={3}
                             placeholder="Additional details..."
