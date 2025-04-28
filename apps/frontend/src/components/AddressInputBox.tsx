@@ -7,9 +7,11 @@ interface AddressInputBoxProps {
     isLoaded: boolean;
     addressValue: string;
     onAddressChange: (newAddress: string) => void;
+    showFullAddress?: boolean;
+    onCoordsObtained?: (coords: google.maps.LatLngLiteral) => void;
 }
 
-const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, addressValue, onAddressChange }) => {
+const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, addressValue, onAddressChange, showFullAddress = false, onCoordsObtained }) => {
     const [debouncedInput, setDebouncedInput] = useState(addressValue);
     const inputRef = useRef<HTMLInputElement>(null);
     const autoCompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
@@ -100,8 +102,8 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
             console.error("Geolocation is not supported by this browser.");
             return;
         }
-        if (!isLoaded || !window.google?.maps?.Geocoder) {
-            console.error("Google Maps API or Geocoder not loaded yet.");
+        if (!isLoaded) {
+            console.error("Google Maps API not loaded yet.");
             return;
         }
 
@@ -114,24 +116,29 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
                     lng: position.coords.longitude,
                 };
                 console.log("Location obtained:", latLng);
-
-                const geocoder = new window.google.maps.Geocoder();
-                try {
-                    const response = await geocoder.geocode({ location: latLng });
-                    if (response.results && response.results[0]) {
-                        const formattedAddress = response.results[0].formatted_address;
-                        console.log("Reverse geocoded address:", formattedAddress);
-                        if (typeof onAddressChange === 'function') {
-                            onAddressChange(formattedAddress); 
+                if (typeof onCoordsObtained === 'function') {
+                    onCoordsObtained(latLng);
+                }
+                if (showFullAddress && window.google?.maps?.Geocoder) {
+                    const geocoder = new window.google.maps.Geocoder();
+                    try {
+                        const response = await geocoder.geocode({ location: latLng });
+                        if (response.results && response.results[0]) {
+                            const formattedAddress = response.results[0].formatted_address;
+                            console.log("Reverse geocoded address:", formattedAddress);
+                            if (typeof onAddressChange === 'function') {
+                                onAddressChange(formattedAddress); 
+                            }
                         } else {
-                             console.warn('onAddressChange is not a function in handleGetCurrentLocation success');
+                            console.warn("Reverse geocoding returned nothing.");
                         }
-                    } else {
-                        console.warn("Reverse geocoding returned nothing.");
+                    } catch (error) {
+                        console.error("Error during reverse geocoding:", error);
                     }
-                } catch (error) {
-                    console.error("Error during reverse geocoding:", error);
-                } finally {
+                } else {
+                    if (typeof onAddressChange === 'function') {
+                        onAddressChange('Current Location');
+                    }
                 }
             },
             (error) => {
@@ -143,7 +150,7 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
                 maximumAge: 0 
             }
         );
-    }, [isLoaded, onAddressChange]);
+    }, [isLoaded, onAddressChange, showFullAddress, onCoordsObtained]);
 
 
     const handleSubmit = (event: React.FormEvent) => {
