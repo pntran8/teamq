@@ -75,6 +75,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [selectedRouteIndex, setSelectedRouteIndex] = useState<number>(0);
     const [ttsIsSpeaking, setTtsIsSpeaking] = useState<boolean>(false);
     const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+    const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'satellite'>('roadmap'); 
+    const [showLabels, setShowLabels] = useState<boolean>(true);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -772,15 +774,25 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     // On mount, loaddefault from localStorage
     useEffect(() => {
-        const saved = localStorage.getItem('defaultIndoorAlgorithm');
-        if (saved && ['BFS','DFS','DIJKSTRA','ASTAR'].includes(saved)) {
-            setIndoorAlgorithm(saved as any);
+        const savedAlgo = localStorage.getItem('defaultIndoorAlgorithm');
+        if (savedAlgo && ['BFS','DFS','DIJKSTRA','ASTAR'].includes(savedAlgo)) {
+            setIndoorAlgorithm(savedAlgo as any);
+        }
+        const savedMapType = localStorage.getItem('defaultMapType');
+        if (savedMapType && ['roadmap', 'satellite'].includes(savedMapType)) {
+            setMapTypeId(savedMapType as 'roadmap' | 'satellite');
+        }
+        const savedShowLabels = localStorage.getItem('defaultShowLabels');
+        if (savedShowLabels !== null) {
+            setShowLabels(savedShowLabels === 'true');
         }
     }, []);
 
     // user save settings
     const handleSaveSettings = () => {
         localStorage.setItem('defaultIndoorAlgorithm', indoorAlgorithm);
+        localStorage.setItem('defaultMapType', mapTypeId); 
+        localStorage.setItem('defaultShowLabels', String(showLabels)); 
         setShowSettings(false);
     };
 
@@ -1055,6 +1067,34 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             </label>
                         </div>
                     </div>
+                    {/* Map Style Selection*/}
+                    <div className="mb-6">
+                        <label className="block text-sm font-semibold mb-2 text-[#669295]">Map Type:</label>
+                        <div className="flex flex-col gap-2">
+                            <label className="flex items-center gap-2 cursor-pointer" title="Standard map with place labels.">
+                                <input type="radio" name="mapType" value="roadmap" checked={mapTypeId === 'roadmap'} onChange={() => setMapTypeId('roadmap')} />
+                                <span>Roadmap</span>
+                            </label>
+                            <label className="flex items-center gap-2 cursor-pointer" title="Satellite imagery.">
+                                <input type="radio" name="mapType" value="satellite" checked={mapTypeId === 'satellite'} onChange={() => setMapTypeId('satellite')} />
+                                <span>Satellite</span>
+                            </label>
+                        </div>
+                    </div>
+                    {/* Label Visibility Selection */}
+                    <div className="mb-6">
+                        <label className="block text-sm font-semibold mb-2 text-[#669295]">Label Visibility:</label>
+                        <div className="flex flex-col gap-2">
+                            <label className="flex items-center gap-2 cursor-pointer" title="Show place names and other labels on the map.">
+                                <input type="radio" name="showLabels" value="true" checked={showLabels === true} onChange={() => setShowLabels(true)} />
+                                <span>Show Labels</span>
+                            </label>
+                            <label className="flex items-center gap-2 cursor-pointer" title="Hide place names and other labels.">
+                                <input type="radio" name="showLabels" value="false" checked={showLabels === false} onChange={() => setShowLabels(false)} />
+                                <span>Hide Labels</span>
+                            </label>
+                        </div>
+                    </div>
                     <button onClick={handleSaveSettings} className="w-full bg-[#669295] hover:bg-[#507875] text-white font-medium py-2 px-4 rounded-md transition-colors">Save</button>
                 </div>
             )}
@@ -1075,20 +1115,20 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 onUnmount={onUnmount}
                 mapContainerStyle={{ width: '100%', height: '90%' }}
                 options={{
-                    mapTypeId: 'roadmap',
+                    mapTypeId: mapTypeId, 
                     streetViewControl: false,
                     mapTypeControl: false,
                     fullscreenControl: false,
                     zoomControl: true,
                     draggable: true,
                     gestureHandling: 'cooperative',
-                    styles: [
+                    styles: !showLabels ? [ 
                         {
                             featureType: "all",
                             elementType: "labels",
                             stylers: [{ visibility: "off" }]
                         }
-                    ]
+                    ] : [] 
                 }}
             >
                 {travelMode === 'TRANSIT' && <TransitLayer />}
