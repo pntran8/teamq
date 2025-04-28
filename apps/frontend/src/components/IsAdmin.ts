@@ -12,7 +12,7 @@ export const useAdminState = () => {
     const { user, isAuthenticated } = useAuth0();
     const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
-    console.log("in use admin state before useEffect: ", isAdmin);
+    /*console.log("in use admin state before useEffect: ", isAdmin);*/
 
     useEffect(() => {
         console.log("user email: ", user?.email);

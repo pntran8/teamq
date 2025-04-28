@@ -15,8 +15,8 @@ import VoiceInput from "./VoiceInput.tsx";
 const HomePageHeader = () => {
     const isAdmin = useAdminState(); // Determine if the current user is an admin
     const {isAuthenticated} = useAuth0();
-    console.log("is admin in button banner: ", isAdmin);
-    console.log("this is to test userid: ", UserID());
+    /*console.log("is admin in button banner: ", isAdmin);
+    console.log("this is to test userid: ", UserID());*/
 
     return (
         <div className="flex items-center justify-between w-full px-6 py-2 bg-[#6D9396] text-white font-poppins z-10">

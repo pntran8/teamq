@@ -43,6 +43,7 @@ const RequestTable: React.FC<RequestTableProps> = ({
 
     return (
         <div className="">
+
             <table className="min-w-full bg-white border border-gray-300 text-sm border-separate border-spacing-0">
                 <thead className="sticky top-0 bg-[#1D2D24] text-white z-10 isolate">
                 <tr>
@@ -85,7 +86,7 @@ const RequestTable: React.FC<RequestTableProps> = ({
                                     case 'Interpreter':
                                         return `${req.InterpreterRequest?.language} (${req.InterpreterRequest?.commMode})`;
                                     case 'Transportation':
-                                        return `${req.TransportationRequest?.method} (${req.TransportationRequest?.numPatients})`;
+                                        return `${req.TransportationRequest?.method} (Patient Count: ${req.TransportationRequest?.numPatients})`;
                                     case 'Maintenance':
                                         return `${req.MaintenanceRequest?.equipment} (Fixed: ${new Date(
                                             req.MaintenanceRequest?.lastFixed
