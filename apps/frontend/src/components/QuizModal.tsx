@@ -141,16 +141,16 @@ const QuizModal: React.FC<QuizModalProps> = ({onClose}) => {
                     >
                         X
                     </button>
-                    <h2 className="text-2xl font-semibold text-[#1c3d5a] mb-4">
+                    <h2 className="text-3xl font-bold text-[#457073] mb-6 tracking-wide">
                         Quiz ({currentIndex + 1}/{questions.length})
                     </h2>
-                    <p className="mb-4">{current.prompt}</p>
+                    <p className="mb-6 text-lg text-gray-800 font-medium text-center">{current.prompt}</p>
                     <div className="grid gap-2">
                         {current.choices.map((c) => (
                             <button
                                 key={c.letter}
                                 onClick={() => handleAnswer(c.letter)}
-                                className="px-4 py-2 bg-green-100 rounded hover:bg-green-200 transition"
+                                className="px-6 py-3 bg-[#457073] rounded-lg hover:bg-[#5c8d89] transition text-white font-semibold shadow-md hover:scale-105 duration-200 text-left w-full"
                             >
                                 <strong>{c.letter}.</strong> {c.text}
                             </button>
