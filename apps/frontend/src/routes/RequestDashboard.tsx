@@ -19,7 +19,6 @@ export type Request = {
     date: string;
     serviceRequestType: RequestType;
     comments: string;
-    requesterID: string;
     assignedEmpID: string;
     EquipmentRequest?: { device: string; quantity: number };
     InterpreterRequest?: { language: string; commMode: string; customLanguage?: string };
@@ -75,8 +74,7 @@ const RequestDashboard: React.FC = () => {
         date: '',
         serviceRequestType: '',
         comments: '',
-        requesterID: userID || '',
-        assignedEmpID: userID || '',
+        assignedEmpID: '',
         EquipmentRequest: { device: '', quantity: 0 },
         InterpreterRequest: { language: '', commMode: '', customLanguage: '' },
         TransportationRequest: { method: '', numPatients: 0 },
@@ -92,6 +90,12 @@ const RequestDashboard: React.FC = () => {
 
         setNewRequest(prev => {
             const updatedRequest: Request = { ...prev };
+
+            if (name === 'assignedEmpID') {
+                console.log("????????????????????????????????????????")
+                updatedRequest.assignedEmpID = value;
+                return updatedRequest;
+            }
 
             switch (prev.serviceRequestType) {
                 case 'Equipment':
@@ -151,6 +155,7 @@ const RequestDashboard: React.FC = () => {
 
     const handleSubmitForm = async (e: React.FormEvent) => {
         e.preventDefault();
+        console.log("newRequest.assignedEmpID: ", newRequest.assignedEmpID);
         const employeeID = newRequest.assignedEmpID || userID;
         const commonFields = {
             name: newRequest.name,

@@ -70,7 +70,6 @@ const RequestForm: React.FC<RequestFormProps> = ({
         </div>
     );
 
-
     return (
         <div className="bg-[#D0E2E6] p-6 rounded-lg max-w-xl w-full max-h-[85vh] overflow-y-auto shadow-lg">
             <h2 className="text-2xl font-semibold text-black mb-6">Create New Request</h2>
@@ -129,7 +128,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             <label className="block text-sm font-medium text-[#1D2D24]">Assign Employee</label>
                             <select
                                 name="assignedEmpID"
-                                value={newRequest.assignedEmpID}
+                                value={newRequest.assignedEmpID || ''}
                                 onChange={handleInputChange}
                                 className="w-full border-[2px] border-black p-2 mt-1 rounded-md bg-white"
                                 required
