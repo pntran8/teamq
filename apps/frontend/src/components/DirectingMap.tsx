@@ -21,13 +21,6 @@ import {
     locations, departmentLocations
 } from './LocationData.ts'
 
-interface HandMotionData {
-    gesture: 'none' | 'open' | 'closed' | 'transition';
-    position: [number, number];
-    movement: [number, number];
-    stableFrames: number;
-}
-
 import { CarIcon } from './CarIcon.tsx';
 import { TransitIcon } from './TransitIcon.tsx';
 import { createRotatedOverlayClass } from "./RotatedOverlay";
@@ -76,7 +69,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [selectedRouteIndex, setSelectedRouteIndex] = useState<number>(0);
     const [ttsIsSpeaking, setTtsIsSpeaking] = useState<boolean>(false);
     const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
-    const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'satellite'>('roadmap'); 
+    const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'satellite' | 'hybrid'>('roadmap'); //TODO need to change if want to rotate
     const [showLabels, setShowLabels] = useState<boolean>(true);
     const [showFullAddress, setShowFullAddress] = useState<boolean>(false);
     const [currentLocationCoords, setCurrentLocationCoords] = useState<google.maps.LatLngLiteral | null>(null);
@@ -1124,13 +1117,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 onUnmount={onUnmount}
                 mapContainerStyle={{ width: '100%', height: '90%' }}
                 options={{
-                    mapTypeId: mapTypeId, 
+                    mapTypeId: mapTypeId,
                     streetViewControl: false,
                     mapTypeControl: false,
                     fullscreenControl: false,
                     zoomControl: true,
                     draggable: true,
+                    mapId: "909abeb1ff74d6d0",
                     gestureHandling: 'cooperative',
+                    rotateControl: true,
+                    heading: 0,
+                    tilt: 45,
                     styles: !showLabels ? [ 
                         {
                             featureType: "all",
