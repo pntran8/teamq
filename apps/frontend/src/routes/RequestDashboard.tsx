@@ -443,27 +443,27 @@ const RequestDashboard: React.FC = () => {
             setSortOrder('desc');
         }
         else if (normalized.includes('sort type ascending')) {
-            setSortKey('location');
+            setSortKey('serviceRequestType');
             setSortOrder('asc');
         }
         else if (normalized.includes('sort type descending')) {
-            setSortKey('location');
+            setSortKey('serviceRequestType');
             setSortOrder('desc');
         }
         else if (normalized.includes('sort status ascending')) {
-            setSortKey('location');
+            setSortKey('status');
             setSortOrder('asc');
         }
         else if (normalized.includes('sort status descending')) {
-            setSortKey('location');
+            setSortKey('status');
             setSortOrder('desc');
         }
         else if (normalized.includes('sort priority ascending')) {
-            setSortKey('location');
+            setSortKey('priority');
             setSortOrder('asc');
         }
         else if (normalized.includes('sort priority descending')) {
-            setSortKey('location');
+            setSortKey('priority');
             setSortOrder('desc');
         }
     }, [transcript]);
@@ -508,6 +508,19 @@ const RequestDashboard: React.FC = () => {
         TransportationRequest: { method: '', numPatients: 0 },
         MaintenanceRequest: { equipment: '', lastFixed: '' },
     });
+
+    const sortRequests = (reqs: Request[]) => {
+        console.log("sorting");
+        if (!sortKey) return reqs;
+        return [...reqs].sort((a, b) => {
+            const aValue = a[sortKey];
+            const bValue = b[sortKey];
+            if (!aValue || !bValue) return 0;
+            return sortOrder === 'asc'
+                ? String(aValue).localeCompare(String(bValue))
+                : String(bValue).localeCompare(String(aValue));
+        });
+    };
 
     const getDefaultRequest = (): Request => ({
         name: '',
@@ -716,6 +729,7 @@ const RequestDashboard: React.FC = () => {
             <div className="py-2 mt-0 pt-0">
                 <HomePageHeader />
             </div>
+            {/* controls */}
             <div className="flex items-center justify-between px-2">
                 <div className="flex gap-4 items-center">
                     <div className="relative">
@@ -775,7 +789,7 @@ const RequestDashboard: React.FC = () => {
             <div className="m-2 bg-white rounded-md overflow-y-scroll overflow-x-auto">
                 {viewMode === 'card' ? (
                     <div className="grid grid-cols-3 gap-4 p-4">
-                        {filteredRequests.map((request, index) => (
+                        {sortRequests(filteredRequests).map((request, index) => (
                             <RequestCard
                                 key={`${request?.requestID ?? 'req'}-${index}`}
                                 request={request}
@@ -786,13 +800,15 @@ const RequestDashboard: React.FC = () => {
                         ))}
                     </div>
                 ) : (
-                    <div className="min-w-full overflow-x-auto">
-                        <RequestTable
-                            requests={filteredRequests}
-                            deleteCard={deleteCard}
-                            editCard={editCard}
-                        />
-                    </div>
+                    <RequestTable
+                        requests={sortRequests(filteredRequests)}
+                        deleteCard={deleteCard}
+                        editCard={editCard}
+                        sortKey={sortKey}
+                        sortOrder={sortOrder}
+                        setSortKey={setSortKey}
+                        setSortOrder={setSortOrder}
+                    />
                 )}
             </div>
         </div>
