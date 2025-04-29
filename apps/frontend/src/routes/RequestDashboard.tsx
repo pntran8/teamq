@@ -7,6 +7,8 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { UserID } from '../components/UserID';
 import { useAdminState } from '../components/IsAdmin';
 import HomePageHeader from '../components/contact_us_heading.tsx';
+import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid,} from 'recharts';
+
 
 export type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | '';
 
@@ -40,6 +42,7 @@ const RequestDashboard: React.FC = () => {
     const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
     const [sortKey, setSortKey] = useState<keyof Request | ''>('');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+    const [graphOpen, setGraphOpen] = useState(false);
 
     const userID = UserID();
     const isAdmin = useAdminState();
@@ -80,6 +83,7 @@ const RequestDashboard: React.FC = () => {
         date: '',
         serviceRequestType: '',
         comments: '',
+        requesterID: userID || '',
         assignedEmpID: userID || '',
         EquipmentRequest: { device: '', quantity: 0 },
         InterpreterRequest: { language: '', commMode: '', customLanguage: '' },
@@ -236,13 +240,39 @@ const RequestDashboard: React.FC = () => {
         setOpen(true);
     };
 
+    const countNumOfEachStatus = () => {
+        const counts = { Unassigned: 0, Assigned: 0, Working: 0, Done: 0 };
+
+        filteredRequests.forEach((req) => {
+            if (req.status in counts) {
+                counts[req.status as keyof typeof counts]++;
+            }
+        });
+
+        return [
+            { status: 'Unassigned', count: counts.Unassigned },
+            { status: 'Assigned', count: counts.Assigned },
+            { status: 'Working', count: counts.Working },
+            { status: 'Done', count: counts.Done },
+        ];
+    };
+
+    const colors = (status: string) => {
+        switch (status) {
+            case 'Unassigned': return '#6C767DFF';
+            case 'Assigned': return '#006FFFFF';
+            case 'Working': return '#FFCD07FF';
+            case 'Done': return '#28A757FF';
+            default: return '#8884D8FF';
+        }
+    };
+
     return (
         <div className="h-screen p-0 bg-[#D2DDD8] flex flex-col gap-6 overflow-hidden">
             <div className="py-2 mt-0 pt-0">
                 <HomePageHeader />
             </div>
 
-            {/* Controls */}
             <div className="flex items-center justify-between px-2 relative">
                 <div className="flex gap-2 items-center">
                     <div className="relative">
@@ -264,6 +294,37 @@ const RequestDashboard: React.FC = () => {
                             </div>
                         )}
                     </div>
+                    <div className="relative">
+                        <button
+                            onClick={() => setGraphOpen(prev => !prev)}
+                            className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition"
+                        >
+                            {graphOpen ? 'Close Graphs' : 'Graphs'}
+                        </button>
+                        {graphOpen && (
+                            <div className="absolute mt-2 z-50 w-80 bg-white rounded-lg shadow-lg p-4">
+                                <div className="h-60 w-full">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart
+                                            data={countNumOfEachStatus()}
+                                            layout="horizontal"
+                                            margin={{ top: 5, right: 5, left: 5, bottom: 5 }}
+                                        >
+                                            <CartesianGrid strokeDasharray="3 3" />
+                                            <XAxis dataKey="status" tick={{ fontSize: 12 }} height={40} interval={0} />
+                                            <YAxis allowDecimals={false} />
+                                            <Tooltip />
+                                            <Bar dataKey="count" name="Status Count" minPointSize={3}>
+                                                {countNumOfEachStatus().map((element, num) => (
+                                                    <Cell key={`cell-${num}`} fill={colors(element.status)} />
+                                                ))}
+                                            </Bar>
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            </div>
+                        )}
+                    </div>
 
                     <button
                         onClick={() => setViewMode('card')}
@@ -278,6 +339,7 @@ const RequestDashboard: React.FC = () => {
                         Table View
                     </button>
                 </div>
+
 
                 <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
                     <DialogPrimitive.Trigger className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition">
