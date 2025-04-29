@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import HomePageHeader from "../components/contact_us_heading.tsx";
 
 const stack = [
@@ -9,7 +8,7 @@ const stack = [
 ];
 
 const tools = [
-    { name: "Vite", image: "Vite.png", description: "Fast frontend tooling and development server.", link: "https://vitejs.dev/" },
+    { name: "Vite", image: "Vitejs-logo.svg", description: "Fast frontend tooling and development server.", link: "https://vitejs.dev/" },
     { name: "Tailwind CSS", image: "tailwindcss.png", description: "Utility-first CSS framework for styling.", link: "https://tailwindcss.com/" },
     { name: "Material Tailwind", image: "materialtailwind.png", description: "React components built with TailwindCSS.", link: "https://www.material-tailwind.com/" },
     { name: "Auth0", image: "auth0.png", description: "Authentication and authorization platform.", link: "https://auth0.com/" },
