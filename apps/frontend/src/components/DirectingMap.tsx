@@ -1003,11 +1003,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             setTravelMode('TRANSIT');
         }
 
-        if ((normalized.includes("pause") || normalized.includes("stop playing") || normalized.includes("play")) && !ttsTriggered) {
+        /*if ((normalized.includes("pause") || normalized.includes("stop playing") || normalized.includes("play")) && !ttsTriggered) {
             setTtsTriggered(true);
         }
         if (!normalized.includes("pause") && !normalized.includes("play")) {
             setTtsTriggered(false);
+        }*/
+        if(normalized.includes("next step")) {
+            handleOutdoorStepNavigation("next");
+        }
+        if(normalized.includes("previous step")) {
+            handleOutdoorStepNavigation("prev");
         }
 
         if (normalized.includes("open") && normalized.includes("video")) {
@@ -1037,7 +1043,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             navigate('/editmap');
         }
 
-    }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes, setShowSettings, setIndoorAlgorithm, navigate]);
+    }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes, setShowSettings, setIndoorAlgorithm, navigate, handleOutdoorStepNavigation]);
 
     // the actual html of this freaking long file
     return (

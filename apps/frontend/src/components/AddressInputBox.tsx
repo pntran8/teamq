@@ -119,7 +119,7 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
                 if (typeof onCoordsObtained === 'function') {
                     onCoordsObtained(latLng);
                 }
-                if (showFullAddress && window.google?.maps?.Geocoder) {
+                //if (showFullAddress && window.google?.maps?.Geocoder) {
                     const geocoder = new window.google.maps.Geocoder();
                     try {
                         const response = await geocoder.geocode({ location: latLng });
@@ -135,11 +135,11 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
                     } catch (error) {
                         console.error("Error during reverse geocoding:", error);
                     }
-                } else {
+                /*} else {
                     if (typeof onAddressChange === 'function') {
-                        onAddressChange('Current Location');
+                        onAddressChange(formattedAddress);
                     }
-                }
+                }*/
             },
             (error) => {
                 console.error(`Geolocation error: ${error.message} (Code: ${error.code})`);
@@ -174,13 +174,16 @@ const AddressInputBox: React.FC<AddressInputBoxProps> = ({ onSubmit, isLoaded, a
             const addressPart = normalized.replace("input address", "").trim();
             if (addressPart) {
                 console.log("Voice command: Setting address to", addressPart);
-                handleSubmit(addressPart);
+                // Simulate a change event
+                const fakeEvent = {
+                    target: { value: addressPart }
+                } as React.ChangeEvent<HTMLInputElement>;
+                handleInputChange(fakeEvent);
             }
         } else if (normalized.includes("current location")) {
             handleGetCurrentLocation();
         }
-    }, [transcript, handleSubmit]);
-
+    }, [transcript, handleInputChange]);
 
     return (
         <div className="w-auto p-4">
