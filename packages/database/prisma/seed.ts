@@ -69,6 +69,104 @@ async function main() {
         },
     });
 
+    // After creating staff, john, robbie, wyatt, bob
+
+    await prisma.serviceRequest.create({
+        data: {
+            name: 'Staff',
+            priority: 'High',
+            location: 'Phlebotomy',
+            status: 'Unassigned',
+            date: new Date('2025-03-15T00:00:00Z'),
+            comments: '',
+            employeeID: staff.eid,
+            serviceRequestType: 'Equipment',
+            EquipmentRequest: {
+                create: {
+                    device: 'Crutches',
+                    quantity: 2,
+                }
+            }
+        }
+    });
+
+    await prisma.serviceRequest.create({
+        data: {
+            name: 'John',
+            priority: 'Medium',
+            location: 'Urgent Care',
+            status: 'Unassigned',
+            date: new Date('2025-05-22T00:00:00Z'),
+            comments: '',
+            employeeID: john.eid,
+            serviceRequestType: 'Interpreter',
+            InterpreterRequest: {
+                create: {
+                    language: 'Spanish',
+                    commMode: 'Speaking',
+                }
+            }
+        }
+    });
+
+    await prisma.serviceRequest.create({
+        data: {
+            name: 'Robbie',
+            priority: 'Emergency',
+            location: 'Imaging',
+            status: 'Unassigned',
+            date: new Date('2025-07-08T00:00:00Z'),
+            comments: '',
+            employeeID: robbie.eid,
+            serviceRequestType: 'Transportation',
+            TransportationRequest: {
+                create: {
+                    method: 'Helicopter',
+                    numPatients: 1,
+                }
+            }
+        }
+    });
+
+    await prisma.serviceRequest.create({
+        data: {
+            name: 'Wyatt',
+            priority: 'Low',
+            location: 'Pharmacy',
+            status: 'Unassigned',
+            date: new Date('2025-09-17T00:00:00Z'),
+            comments: '',
+            employeeID: wyatt.eid,
+            serviceRequestType: 'Maintenance',
+            MaintenanceRequest: {
+                create: {
+                    equipment: 'Plumbing',
+                    lastFixed: new Date('2022-01-01T00:00:00Z'),
+                }
+            }
+        }
+    });
+
+    await prisma.serviceRequest.create({
+        data: {
+            name: 'Bob',
+            priority: 'Medium',
+            location: 'Hospital Wards',
+            status: 'Unassigned',
+            date: new Date('2025-11-30T00:00:00Z'),
+            comments: 'Need beds',
+            employeeID: bob.eid,
+            serviceRequestType: 'Equipment',
+            EquipmentRequest: {
+                create: {
+                    device: 'Bed',
+                    quantity: 5,
+                }
+            }
+        }
+    });
+
+
 
     // 20 (right) patriot place floor 1 nodes
     const RP101 = await prisma.nodes.create({
