@@ -5,65 +5,65 @@ async function main() {
     await prisma.nodes.deleteMany({})
 
     const staff = await prisma.employee.upsert({
-        where: { eid: 'auth0|680bcdcfaeb5b7dc77f99aa6' },
+        where: { eid: '680bcdcfaeb5b7dc77f99aa6' },
         update: {
             email: 'staffd25q@gmail.com',
             dept: 'Phlebotomy',
         },
         create: {
-            eid: 'auth0|680bcdcfaeb5b7dc77f99aa6',
+            eid: '680bcdcfaeb5b7dc77f99aa6',
             email: 'staffd25q@gmail.com',
             dept: 'Phlebotomy',
         },
     });
 
     const john = await prisma.employee.upsert({
-        where: { eid: 'auth0|680bd39daeb5b7dc77f99b04' },
+        where: { eid: '680bd39daeb5b7dc77f99b04' },
         update: {
             email: 'john@gmail.com',
             dept: 'Specialty',
         },
         create: {
-            eid: 'auth0|680bd39daeb5b7dc77f99b04',
+            eid: '680bd39daeb5b7dc77f99b04',
             email: 'john@gmail.com',
             dept: 'Specialty',
         },
     });
 
     const robbie = await prisma.employee.upsert({
-        where: { eid: 'auth0|67ff20e134782da8189b4334' },
+        where: { eid: '67ff20e134782da8189b4334' },
         update: {
             email: 'robbie1@gmail.com',
             dept: 'Imaging',
         },
         create: {
-            eid: 'auth0|67ff20e134782da8189b4334',
+            eid: '67ff20e134782da8189b4334',
             email: 'robbie1@gmail.com',
             dept: 'Imaging',
         },
     });
 
     const wyatt = await prisma.employee.upsert({
-        where: { eid: 'auth0|680bd3c1974c5a13f1a4986b' },
+        where: { eid: '680bd3c1974c5a13f1a4986b' },
         update: {
             email: 'wyatt@gmail.com',
             dept: 'Cardiology',
         },
         create: {
-            eid: 'auth0|680bd3c1974c5a13f1a4986b',
+            eid: '680bd3c1974c5a13f1a4986b',
             email: 'wyatt@gmail.com',
             dept: 'Cardiology',
         },
     });
 
     const bob = await prisma.employee.upsert({
-        where: { eid: 'auth0|680bd40baeb5b7dc77f99b0d' },
+        where: { eid: '680bd40baeb5b7dc77f99b0d' },
         update: {
             email: 'bob@gmail.com',
             dept: 'Pediatrics',
         },
         create: {
-            eid: 'auth0|680bd40baeb5b7dc77f99b0d',
+            eid: '680bd40baeb5b7dc77f99b0d',
             email: 'bob@gmail.com',
             dept: 'Pediatrics',
         },
