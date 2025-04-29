@@ -3,13 +3,13 @@ import HomePageHeader from "../components/contact_us_heading.tsx";
 
 const teamMembers = [
   { name: "Phuong Tran", position: "Lead Software Engineer", photo: "/Pfps/Tran.png" },
-  { name: "Sidharth Atluri (Sid)", position: "Frontend Assistant Lead", photo: "/Pfps/Sid.png" },
-  { name: "Abhi Chillara", position: "Co-backend Assistant Lead", photo: "/Pfps/Abhi.png" },
+  { name: "Sidharth Atluri (Sid)", position: "Frontend Assistant Lead", photo: "/Pfps/Sid.jpeg" },
+  { name: "Abhi Chillara", position: "Co-backend Assistant Lead", photo: "/Pfps/Abhi.jpg" },
   { name: "Robert Galpern-Levin (Robbie)", position: "Co-backend Assistant Lead", photo: "/Pfps/Robbie.png" },
   { name: "Nicholas Kutschke (Nick)", position: "Frontend and Feature Engineer", photo: "/Pfps/Nick.png" },
-  { name: "Cole Lentini", position: "Algorithms and Feature Engineer & Documentation Analyst", photo: "/Pfps/Cole.png" },
+  { name: "Cole Lentini", position: "Algorithms and Feature Engineer & Documentation Analyst", photo: "/Pfps/Cole.jpg" },
   { name: "Felicia Moua", position: "Frontend Engineer & Product Owner", photo: "/Pfps/Felicia.png" },
-  { name: "Michael Napoleone (Mike)", position: "Frontend Engineer & Project Manager", photo: "/Pfps/Mike.png" },
+  { name: "Michael Napoleone (Mike)", position: "Frontend Engineer & Project Manager", photo: "/Pfps/Mike.jpg" },
   { name: "An Phan", position: "Algorithms and Features", photo: "/Pfps/An.png" },
   { name: "Xin Yu Wu (Cindy)", position: "Frontend Engineer & SCRUM Master", photo: "/Pfps/Cindy.png" },
 ];
@@ -40,17 +40,17 @@ const AboutUs: React.FC = () => {
       {/* header */}
       <HomePageHeader />
 
-      <div className="flex flex-col items-center px-4 py-5 bg-background bg-cover bg-center">
+      <div className="flex flex-col items-center px-4 py-12 bg-background bg-cover bg-center">
         {/* AboutUs page department & course information */}
-        <div className="text-center mb-8">
-          <p className="text-md font-semibold">WPI Computer Science Department</p>
-          <p className="text-md font-semibold">CS3733-D25 Software Engineering</p>
-          <p className="text-md font-semibold">Professor Wilson Wong</p>
-          <p className="text-md font-semibold">Team Coach: Keira Schoolcraft</p>
+        <div className="text-center space-y-1 mb-8">
+          <p className="text-lg font-semibold">WPI Computer Science Department</p>
+          <p className="text-lg font-semibold">CS3733-D25 Software Engineering</p>
+          <p className="text-lg font-semibold">Professor Wilson Wong</p>
+          <p className="text-lg font-semibold">Team Coach: Keira Schoolcraft</p>
         </div>
 
         {/* main heading for the team carousel */}
-        <h1 className="text-4xl font-bold text-center mb-5">Meet the Team</h1>
+        <h1 className="text-4xl font-bold text-center mb-10">Meet the Team</h1>
 
         {/* carousel w/ navigation arrows & visible team member cards */}
         <div className="flex justify-center items-center w-full space-x-6">
@@ -69,11 +69,11 @@ const AboutUs: React.FC = () => {
                   if (index === 0) handlePrev();
                   if (index === 2) handleNext();
                 }}
-                className={`cursor-pointer flex flex-col items-center justify-between bg-white rounded-2xl overflow-hidden shadow-md p-6 w-72 md:w-80 transition-transform duration-300 ${
+                className={`cursor-pointer flex flex-col items-center justify-between bg-white rounded-2xl overflow-hidden shadow-md p-6 w-72 md:w-80 min-h-[380px] transition-transform duration-300 ${
                   index === 1 ? "scale-110 shadow-xl cursor-default" : "scale-85 opacity-60 hover:scale-90"
                 }`}
               >
-                <div className="w-40 h-40 mb-2">
+                <div className="w-40 h-40 mb-0">
                   <img
                     src={member.photo}
                     alt={member.name}
