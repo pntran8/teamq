@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { Request } from '../routes/RequestDashboard.tsx';
+import {useAdminState} from "./IsAdmin.ts";
 
 type RequestFilterProps = {
     requests: Request[];
@@ -73,7 +74,10 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
             filtered = filtered.filter(r => filters.priority.includes(r.priority));
         }
         if (filters.assignedEmpID.length) {
-            filtered = filtered.filter(r => filters.assignedEmpID.includes(r.assignedEmpID));
+            filtered = filtered.filter(r =>
+                r.status === 'Assigned' &&
+                r.employee && filters.assignedEmpID.includes(r.employee.email)
+            );
         }
         if (filters.startDate) {
             filtered = filtered.filter(r => new Date(r.date) >= new Date(filters.startDate));
@@ -84,6 +88,8 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
         setFilteredRequests(filtered);
         closeFilter();
     };
+
+    const isAdmin = useAdminState();
 
     const renderCheckboxGroup = (label: string, name: string, options: string[], color: string) => (
         <details className="group open:mb-2">
@@ -117,27 +123,28 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
                 {renderCheckboxGroup('Location', 'location', ['Imaging', 'Urgent Care', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Hospital Wards'], '#e0f1e0')}
                 {renderCheckboxGroup('Priority', 'priority', ['Low', 'Medium', 'High', 'Emergency'], '#fce2e2')}
 
-                {/* Assigned Employee filter */}
-                <details className="group open:mb-2">
-                    <summary className="cursor-pointer px-2 py-1 rounded-md font-medium" style={{ backgroundColor: '#ece2f5' }}>
-                        Assigned Employee
-                    </summary>
-                    <div className="mt-2 flex flex-col items-start justify-center gap-2">
-                        {employeeOptions.map(emp => (
-                            <label key={emp.eid} className="flex items-center gap-2 whitespace-nowrap">
-                                <input
-                                    className="mt-2"
-                                    type="checkbox"
-                                    name="assignedEmpID"
-                                    value={emp.eid}
-                                    checked={filters.assignedEmpID.includes(emp.eid)}
-                                    onChange={handleCheckboxChange}
-                                />
-                                {emp.email}
-                            </label>
-                        ))}
-                    </div>
-                </details>
+                {isAdmin && (
+                    <details className="group open:mb-2">
+                        <summary className="cursor-pointer px-2 py-1 rounded-md font-medium" style={{ backgroundColor: '#ece2f5' }}>
+                            Assigned Employee
+                        </summary>
+                        <div className="mt-2 flex flex-col items-start justify-center gap-2">
+                            {employeeOptions.map(emp => (
+                                <label key={emp.eid} className="flex items-center gap-2 whitespace-nowrap">
+                                    <input
+                                        className="mt-2"
+                                        type="checkbox"
+                                        name="assignedEmpID"
+                                        value={emp.email}
+                                        checked={filters.assignedEmpID.includes(emp.email)}
+                                        onChange={handleCheckboxChange}
+                                    />
+                                    {emp.email}
+                                </label>
+                            ))}
+                        </div>
+                    </details>
+                )}
 
                 {/* Date Range */}
                 <details className="group open:mb-2">
