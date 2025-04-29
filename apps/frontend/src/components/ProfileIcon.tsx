@@ -7,6 +7,10 @@ import { X } from "lucide-react";
 import {useNavigate} from "react-router-dom";
 import {useSpeech} from "./SpeechContext";
 import {useEffect} from "react";
+import { FaUser } from "react-icons/fa";
+import { MdEmail } from "react-icons/md";
+import { FaBuilding } from "react-icons/fa6";
+import { FaIdCard } from "react-icons/fa";
 
 const ProfileSidebar: React.FC = () => {
     const {isAuthenticated, user, loginWithRedirect, logout} = useAuth0();
@@ -61,10 +65,10 @@ const ProfileSidebar: React.FC = () => {
             <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 bg-black/20 z-40"/>
                 <Dialog.Content
-                    className="fixed top-0 right-0 w-75 h-full bg-white shadow-xl z-50 flex flex-col px-6 py-4 gap-4"
+                    className="fixed top-0 right-0 w-75 rounded-l h-full bg-[#FBF8F3] shadow-xl z-50 flex flex-col px-6 py-5 gap-4"
                 >
-                    <div className="flex justify-between items-center mb-2">
-                        <h2 className="text-lg font-semibold">
+                    <div className="flex justify-between items-center mb-1">
+                        <h2 className="text-xl font-semibold">
                             {isAuthenticated && "Profile"}
                             {!isAuthenticated && "Welcome!"}
                         </h2>
@@ -77,12 +81,24 @@ const ProfileSidebar: React.FC = () => {
 
                     <div className="flex flex-col gap-4">
                         {isAuthenticated && user && (
-                            <div className="text-sm text-gray-700">
-                                <p><strong>Name:</strong> {user.name}</p>
-                                <p><strong>Email:</strong> {user.email}</p>
-                                <p><strong>Department:</strong> {user["https://brighamsandwomens.com/department"]}</p>
-                                <p><strong>Employee ID:</strong> {user.sub?.split("|")[1].slice(0, 8).toUpperCase()}</p> {/*user.sub is the FULL unique id, but I cut  it to make it look nicer. When putting in db, use the one that cuts off the first part*/}
-                            </div>
+                            <div className="flex flex-col gap-2 text-sm text-gray-700">
+                                <div className="flex flex-row gap-1 items-center">
+                                    <FaUser className="text-sm"/>
+                                    <p><strong>Name:</strong> {user.name}</p>
+                                </div>
+                                <div className="flex flex-row gap-1 items-center">
+                                    <MdEmail className='text-m'/>
+                                    <p><strong>Email:</strong> {user.email}</p>
+                                </div>
+                                <div className="flex flex-row gap-1 items-center">
+                                    <FaBuilding className="text-sm"/>
+                                    <p><strong>Department:</strong> {user["https://brighamsandwomens.com/department"]}</p>
+                                </div>
+                                <div className="flex flex col gap-1 items-center">
+                                    <FaIdCard className="text-sm"/>
+                                    <p><strong>Employee ID:</strong> {user.sub?.split("|")[1].slice(0, 8).toUpperCase()}</p> {/*user.sub is the FULL unique id, but I cut  it to make it look nicer. When putting in db, use the one that cuts off the first part*/}
+                                </div>
+                                </div>
                         )}
 
                         <Button
