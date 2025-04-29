@@ -86,7 +86,7 @@ const RequestTable: React.FC<RequestTableProps> = ({
                                     case 'Interpreter':
                                         return `${req.InterpreterRequest?.language} (${req.InterpreterRequest?.commMode})`;
                                     case 'Transportation':
-                                        return `${req.TransportationRequest?.method} (${req.TransportationRequest?.numPatients})`;
+                                        return `${req.TransportationRequest?.method} (Patient Count: ${req.TransportationRequest?.numPatients})`;
                                     case 'Maintenance':
                                         return `${req.MaintenanceRequest?.equipment} (Fixed: ${new Date(
                                             req.MaintenanceRequest?.lastFixed

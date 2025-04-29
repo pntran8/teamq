@@ -89,11 +89,65 @@ const RequestDashboard: React.FC = () => {
         e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
     ) => {
         const { name, value } = e.target;
-        setNewRequest(prev => ({
-            ...prev,
-            [name]: value,
-        }));
+
+        setNewRequest(prev => {
+            const updatedRequest: Request = { ...prev };
+
+            switch (prev.serviceRequestType) {
+                case 'Equipment':
+                    if (name === 'device' || name === 'quantity') {
+                        updatedRequest.EquipmentRequest = {
+                            device: name === 'device' ? value : prev.EquipmentRequest?.device ?? '',
+                            quantity: name === 'quantity' ? Number(value) : prev.EquipmentRequest?.quantity ?? 0,
+                        };
+                        return updatedRequest;
+                    }
+                    break;
+
+                case 'Interpreter':
+                    if (['language', 'commMode', 'customLanguage'].includes(name)) {
+                        updatedRequest.InterpreterRequest = {
+                            language: name === 'language' ? value : prev.InterpreterRequest?.language ?? '',
+                            commMode: name === 'commMode' ? value : prev.InterpreterRequest?.commMode ?? '',
+                            customLanguage: name === 'customLanguage' ? value : prev.InterpreterRequest?.customLanguage ?? '',
+                        };
+                        return updatedRequest;
+                    }
+                    break;
+
+                case 'Transportation':
+                    if (name === 'method' || name === 'numPatients') {
+                        updatedRequest.TransportationRequest = {
+                            method: name === 'method' ? value : prev.TransportationRequest?.method ?? '',
+                            numPatients: name === 'numPatients' ? Number(value) : prev.TransportationRequest?.numPatients ?? 0,
+                        };
+                        return updatedRequest;
+                    }
+                    break;
+
+                case 'Maintenance':
+                    if (name === 'equipment' || name === 'lastFixed') {
+                        updatedRequest.MaintenanceRequest = {
+                            equipment: name === 'equipment' ? value : prev.MaintenanceRequest?.equipment ?? '',
+                            lastFixed: name === 'lastFixed' ? value : prev.MaintenanceRequest?.lastFixed ?? '',
+                        };
+                        return updatedRequest;
+                    }
+                    break;
+            }
+
+            return {
+                ...prev,
+                [name]: value,
+            };
+        });
     };
+
+
+    const handleCloseForm = () => {
+        setNewRequest(getDefaultRequest());
+        setOpen(false);
+    }
 
     const handleSubmitForm = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -152,8 +206,7 @@ const RequestDashboard: React.FC = () => {
             }
         }
 
-        setNewRequest(getDefaultRequest());
-        setOpen(false);
+        handleCloseForm();
     };
 
     const deleteCard = (id: number) => {
@@ -175,7 +228,7 @@ const RequestDashboard: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen p-0 bg-[#D2DDD8] flex flex-col gap-6 overflow-hidden">
+        <div className="h-screen p-0 bg-[#D2DDD8] flex flex-col gap-6 overflow-hidden">
             <div className="py-2 mt-0 pt-0">
                 <HomePageHeader />
             </div>
@@ -222,21 +275,21 @@ const RequestDashboard: React.FC = () => {
                         Create New Request
                     </DialogPrimitive.Trigger>
                     <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
-                    <DialogPrimitive.Content className="fixed z-50 inset-0 flex items-center justify-center p-4">
+                    <DialogPrimitive.Content onEscapeKeyDown={handleCloseForm} className="fixed z-50 inset-0 flex items-center justify-center p-4">
                         <RequestForm
                             newRequest={newRequest}
                             handleInputChange={handleInputChange}
                             handleSubmitForm={handleSubmitForm}
-                            handleCloseForm={() => setOpen(false)}
+                            handleCloseForm={handleCloseForm}
                         />
-                        <DialogPrimitive.Close />
+                        <DialogPrimitive.Close/>
                     </DialogPrimitive.Content>
                 </DialogPrimitive.Root>
             </div>
 
             <div className="px-2 text-2xl font-semibold text-black">Request Dashboard</div>
 
-            <div className="m-2 bg-white rounded-md overflow-y-scroll overflow-x-auto">
+            <div className="m-2 mb-4 bg-white rounded-md overflow-y-scroll overflow-x-auto">
                 {viewMode === 'card' ? (
                     <div className="grid grid-cols-3 gap-4 p-4">
                         {sortRequests(filteredRequests).map((request, index) => (
