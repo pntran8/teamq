@@ -21,6 +21,11 @@ export type Request = {
     comments: string;
     requesterID: string;
     assignedEmpID: string;
+    employee?: {
+        eid: string;
+        email: string;
+        dept: string;
+    };
     EquipmentRequest?: { device: string; quantity: number };
     InterpreterRequest?: { language: string; commMode: string; customLanguage?: string };
     TransportationRequest?: { method: string; numPatients: number };
@@ -75,7 +80,6 @@ const RequestDashboard: React.FC = () => {
         date: '',
         serviceRequestType: '',
         comments: '',
-        requesterID: userID || '',
         assignedEmpID: userID || '',
         EquipmentRequest: { device: '', quantity: 0 },
         InterpreterRequest: { language: '', commMode: '', customLanguage: '' },
@@ -92,6 +96,11 @@ const RequestDashboard: React.FC = () => {
 
         setNewRequest(prev => {
             const updatedRequest: Request = { ...prev };
+
+            if (name === 'assignedEmpID') {
+                updatedRequest.assignedEmpID = value;
+                return updatedRequest;
+            }
 
             switch (prev.serviceRequestType) {
                 case 'Equipment':
