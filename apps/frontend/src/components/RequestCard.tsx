@@ -77,6 +77,13 @@ const RequestCard: React.FC<RequestCardProps> = ({ request, deleteCard, setOpen,
                         <p className="text-gray-700">Number of Patients: {request.TransportationRequest?.numPatients}</p>
                     </>
                 );
+            case 'Sanitation':
+                return (
+                    <>
+                        <p className="text-gray-700">Cleaning Type: {request.SanitationRequest?.cleaningType}</p>
+                        <p className="text-gray-700">Area: {request.SanitationRequest?.areaType}</p>
+                    </>
+                );
         }
     };
 

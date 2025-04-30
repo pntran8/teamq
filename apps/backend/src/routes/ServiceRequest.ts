@@ -15,6 +15,7 @@ router.get("/", async (req: Request, res: Response) => {
         InterpreterRequest: true,
         TransportationRequest: true,
         MaintenanceRequest: true,
+        SanitationRequest: true,
         employee: true,
       },
     });

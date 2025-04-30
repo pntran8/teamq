@@ -5,6 +5,7 @@ export const API_ROUTES = {
     INTERPRETERREQUEST: '/api/interpreterRequest',
     MAINTTENANCEREQUEST: '/api/maintenanceRequest',
     TRANSPORTATIONREQUEST: '/api/transportationRequest',
+    SANITATIONREQUEST: '/api/sanitationRequest',
     SERVICEREQUEST: '/api/serviceRequest',
     DIRECTORY: '/api/directory',
     DELETE: '/api/deleteRequest',
