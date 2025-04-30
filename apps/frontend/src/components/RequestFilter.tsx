@@ -27,6 +27,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
         { eid: 'auth0|67ff20e134782da8189b4334', email: 'robbie1@gmail.com' },
         { eid: 'auth0|680bd3c1974c5a13f1a4986b', email: 'wyatt@gmail.com' },
         { eid: 'auth0|680bd40baeb5b7dc77f99b0d', email: 'bob@gmail.com' },
+        { eid: 'auth0|67face8be4d6d9e8922b462d', email: 'admin25Q@gmail.com ' }
     ];
 
     const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
