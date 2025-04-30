@@ -20,13 +20,6 @@ import {
     locations, departmentLocations
 } from './LocationData.ts'
 
-interface HandMotionData {
-    gesture: 'none' | 'open' | 'closed' | 'transition';
-    position: [number, number];
-    movement: [number, number];
-    stableFrames: number;
-}
-
 import { CarIcon } from './CarIcon.tsx';
 import { TransitIcon } from './TransitIcon.tsx';
 import { createRotatedOverlayClass } from "./RotatedOverlay";
@@ -75,12 +68,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [selectedRouteIndex, setSelectedRouteIndex] = useState<number>(0);
     const [ttsIsSpeaking, setTtsIsSpeaking] = useState<boolean>(false);
     const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
-    const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'satellite'>('roadmap'); 
+    const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'satellite' | 'hybrid'>('roadmap'); //TODO need to change if want to rotate
     const [showLabels, setShowLabels] = useState<boolean>(true);
     const [showFullAddress, setShowFullAddress] = useState<boolean>(false);
     const [currentLocationCoords, setCurrentLocationCoords] = useState<google.maps.LatLngLiteral | null>(null);
-
-
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -124,12 +115,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
 
     useEffect(() => {
-        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75);
-        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95);
-        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53);
-        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5);
-        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5);
-        overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5);
+        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75, mapRef);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95, mapRef);
+        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53, mapRef);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5, mapRef);
+        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5, mapRef);
+        overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef);
 
         /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
@@ -145,6 +136,16 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             overlayB1Ref.current?.setMap(null);
         };
     }, []);
+    function rotateClockwise(mapRef, degrees = 20) {
+        if (!mapRef) return;
+        const currentHeading = mapRef.getHeading() || 0;
+        mapRef.setHeading(currentHeading - degrees); // Negative for clockwise rotation
+    }
+    function rotateCounterclockwise(mapRef, degrees = 20) {
+        if (!mapRef) return;
+        const currentHeading = mapRef.getHeading() || 0;
+        mapRef.setHeading(currentHeading + degrees); // Positive for counterclockwise rotation
+    }
 
     // new state to track if we're ready to submit path finding
     const [readyToSubmit, setReadyToSubmit] = useState<boolean>(false);
@@ -324,10 +325,16 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 }
 
                 for (let i = 0; i < coords.length - 1; i++) {
-                    distances.push(google.maps.geometry.spherical.computeDistanceBetween(coords[i], coords[i+1]));
-                    directions[i] += distances[i];
-                    console.log(directions[i] + " meters");
+                    const distance = google.maps.geometry.spherical.computeDistanceBetween(coords[i], coords[i + 1]);
+                    const roundedDistance = Math.round(distance);
+                    distances.push(roundedDistance);
+
+                    directions[i] += ` for ${roundedDistance}m`;
                 }
+
+                directions.pop();
+
+                console.log(directions);
 
                 console.log("Set of coordinates" + coords);
 
@@ -1135,13 +1142,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 onUnmount={onUnmount}
                 mapContainerStyle={{ width: '100%', height: '90%' }}
                 options={{
-                    mapTypeId: mapTypeId, 
+                    mapTypeId: mapTypeId,
                     streetViewControl: false,
                     mapTypeControl: false,
                     fullscreenControl: false,
                     zoomControl: true,
                     draggable: true,
+                    mapId: "de3bcfdbb5cb72f9",
                     gestureHandling: 'cooperative',
+                    rotateControl: true,
+                    heading: 0,
+                    tilt: 0,
                     styles: !showLabels ? [ 
                         {
                             featureType: "all",
@@ -1191,6 +1202,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 >
                                     <TransitIcon />
                                 </button>
+                                <button onClick={() => rotateClockwise(mapRef.current)}>Rotate Clockwise</button>
+                                <button onClick={() => rotateCounterclockwise(mapRef.current)}>Rotate Counterclockwise</button>
                             </div>
 
                             {/* Address Box */}

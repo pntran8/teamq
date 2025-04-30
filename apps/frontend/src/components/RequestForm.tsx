@@ -72,7 +72,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
 
 
     return (
-        <div className="bg-[#D0E2E6] p-6 rounded-lg max-w-xl w-full max-h-[85vh] overflow-y-auto shadow-lg">
+            <div className="bg-[#D0E2E6] p-6 rounded-lg max-w-xl w-full max-h-[85vh] overflow-y-auto shadow-lg">
             <h2 className="text-2xl font-semibold text-black mb-6">Create New Request</h2>
             <form onSubmit={handleSubmitForm}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -96,7 +96,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
 
                     {/* Service Request Type */}
                     {renderSelect('Service Request Type', 'serviceRequestType', newRequest.serviceRequestType, [
-                        'Equipment', 'Interpreter', 'Transportation', 'Maintenance'
+                        'Equipment', 'Interpreter', 'Transportation', 'Maintenance', 'Sanitation'
                     ], true, !!newRequest?.requestID)}
 
                     {/* Date */}
@@ -231,6 +231,19 @@ const RequestForm: React.FC<RequestFormProps> = ({
                         </>
                     )}
 
+                    {newRequest.serviceRequestType === 'Sanitation' && (
+                        <>
+                            {renderSelect('Cleaning Type', 'cleaningType', newRequest.SanitationRequest?.cleaningType ?? '', [
+                                'Spillage', 'Bodily Fluid', 'Trash', 'Vacuum',
+                            ], true)}
+                            {renderSelect('Area', 'areaType', newRequest.SanitationRequest?.areaType ?? '', [
+                                'Restroom', 'Bathroom', 'Office', 'Patient Room',
+                            ], true)}
+                        </>
+                    )}
+
+
+
                     {/* Comments */}
                     <div className="md:col-span-2">
                         <label className="block text-sm font-medium text-[#1D2D24]">Comments (optional)</label>
@@ -250,6 +263,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     <button
                         type="submit"
                         className="mt-2 bg-[#1D2D24] hover:bg-[#213C2D] text-white p-2 rounded-md transition"
+                        onClick={handleSubmitForm}
                     >
                         Submit Request
                     </button>

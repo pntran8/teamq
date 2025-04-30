@@ -91,6 +91,8 @@ const RequestTable: React.FC<RequestTableProps> = ({
                                         return `${req.MaintenanceRequest?.equipment} (Fixed: ${new Date(
                                             req.MaintenanceRequest?.lastFixed
                                         ).toLocaleString()})`;
+                                    case 'Sanitation':
+                                        return `${req.SanitationRequest?.cleaningType} (Area: ${req.SanitationRequest?.areaType})`;
                                     default:
                                         return '';
                                 }

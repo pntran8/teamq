@@ -36,6 +36,7 @@ model ServiceRequest {
   InterpreterRequest    InterpreterRequest?
   TransportationRequest TransportationRequest?
   MaintenanceRequest    MaintenanceRequest?
+  SanitationRequest     SanitationRequest?
 }
 
 model EquipmentRequest {
@@ -62,8 +63,15 @@ model MaintenanceRequest {
 model InterpreterRequest {
   id       Int            @id
   language String
-  commMode String // Communication Modes that patient can do: Speaking, Reading, Writing (checkbox field, multiple possible)
+  commMode String
   service  ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
+}
+
+model SanitationRequest {
+  id           Int            @id
+  cleaningType String
+  areaType     String
+  service      ServiceRequest @relation(fields: [id], references: [requestID], onDelete: Cascade)
 }
 
 model Nodes {
