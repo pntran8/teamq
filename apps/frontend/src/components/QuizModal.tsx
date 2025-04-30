@@ -132,25 +132,26 @@ const QuizModal: React.FC<QuizModalProps> = ({onClose}) => {
     return (
         <>
             {/* Quiz overlay */}
-            <div className="fixed inset-0 bg-[#f4f9f9]/60 flex justify-center items-start pt-24 z-50">
-                <div className="bg-white rounded-xl shadow-md w-[45vw] max-w-3xl h-[70vh] p-8 relative overflow-auto
-                flex flex-col justify-center items-center mt-6">
+            <div className="fixed inset-0 bg-[url('/wongybird/forkidsbg.png')] bg-cover bg-center flex justify-center items-start pt-24 z-50">
+                <div
+                    className="bg-white rounded-xl shadow-md w-[45vw] max-w-3xl h-[70vh] p-8 relative overflow-auto flex flex-col justify-center items-center mt-6"
+                >
                     <button
                         onClick={onClose}
                         className="absolute top-2 right-2 text-gray-600 hover:text-red-600 font-bold"
                     >
                         X
                     </button>
-                    <h2 className="text-2xl font-semibold text-[#1c3d5a] mb-4">
+                    <h2 className="text-3xl font-bold text-[#457073] mb-6 tracking-wide">
                         Quiz ({currentIndex + 1}/{questions.length})
                     </h2>
-                    <p className="mb-4">{current.prompt}</p>
+                    <p className="mb-6 text-lg text-gray-800 font-medium text-center">{current.prompt}</p>
                     <div className="grid gap-2">
                         {current.choices.map((c) => (
                             <button
                                 key={c.letter}
                                 onClick={() => handleAnswer(c.letter)}
-                                className="px-4 py-2 bg-green-100 rounded hover:bg-green-200 transition"
+                                className="px-6 py-3 bg-[#457073] rounded-lg hover:bg-[#5c8d89] transition text-white font-semibold shadow-md hover:scale-105 duration-200 text-left w-full"
                             >
                                 <strong>{c.letter}.</strong> {c.text}
                             </button>
