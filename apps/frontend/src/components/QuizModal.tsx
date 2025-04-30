@@ -132,9 +132,10 @@ const QuizModal: React.FC<QuizModalProps> = ({onClose}) => {
     return (
         <>
             {/* Quiz overlay */}
-            <div className="fixed inset-0 bg-[#f4f9f9]/60 flex justify-center items-start pt-24 z-50">
-                <div className="bg-white rounded-xl shadow-md w-[45vw] max-w-3xl h-[70vh] p-8 relative overflow-auto
-                flex flex-col justify-center items-center mt-6">
+            <div className="fixed inset-0 bg-[url('/wongybird/forkidsbg.png')] bg-cover bg-center flex justify-center items-start pt-24 z-50">
+                <div
+                    className="bg-white rounded-xl shadow-md w-[45vw] max-w-3xl h-[70vh] p-8 relative overflow-auto flex flex-col justify-center items-center mt-6"
+                >
                     <button
                         onClick={onClose}
                         className="absolute top-2 right-2 text-gray-600 hover:text-red-600 font-bold"

@@ -52,13 +52,13 @@ const ForKids: React.FC = () => {
         </div>
 
         {/* intro */}
-      <h1 className="text-4xl font-bold text-[#1c3d5a] mb-6 mt-8">Fun and Games for Kids</h1>
+      <h1 className="text-4xl font-bold text-[#457073] mb-6 mt-8">Fun and Games for Kids</h1>
       <p className="text-lg text-gray-700 mb-10 max-w-2xl mx-auto">
         Visiting the hospital can be scary—but it doesn’t have to be! Here are some fun games to help make your visit more enjoyable.
       </p>
 
         {/* game 1: Quiz */}
-      <div className="flex flex-wrap justify-center items-center gap-8 mt-10 bg-[#1D2D24] rounded-xl p-6 w-max mx-auto">
+      <div className="flex flex-wrap justify-center items-center gap-8 mt-10 bg-[#457073] rounded-xl p-6 w-max mx-auto">
           <div
               className="bg-white rounded-xl shadow-md p-8 hover:shadow-lg transition cursor-pointer w-72 h-72 flex flex-col
               items-center justify-center"
