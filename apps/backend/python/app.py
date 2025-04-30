@@ -25,21 +25,13 @@ hands = mp_hands.Hands(
 mp_drawing = mp.solutions.drawing_utils
 mp_drawing_styles = mp.solutions.drawing_styles
 
-# vars to track hand STATE
-current_hand_state = {
-    "state": "no_hand",  # "no_hand", "open", "closed"
-    "position": {"x": 0.5, "y": 0.5},
-    "twoHands": False,
-    "hands": [],
-    "zoomGesture": False,
-    "zoomDistance": 0
-}
-
 # API endpoints
+'''
 @app.route('/api/handstate', methods=['GET'])
 def hand_state():
     # gets the current hand state
     return jsonify(current_hand_state)
+    '''
 
 def is_finger_raised(landmarks, finger_idx, img_w, img_h):
     """
@@ -256,202 +248,170 @@ def detect_rotation_gesture(landmarks, img_w, img_h):
         "rotation_speed": rotation_speed
     }
 
-def generate_frames():
-    global current_hand_state
+def process_frame(img):
+    """
+    Run mediapipe on a single frame and return exactly the same
+    state dict you used to build in current_hand_state.
+    """
+    h, w, _ = img.shape
+    results = hands.process(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+
+    state = {
+        "state": "no_hand",
+        "position": {"x": 0.5, "y": 0.5},
+        "twoHands": False,
+        "hands": [],
+        "zoomGesture": False,
+        "zoomDistance": 0.0,
+        "rotationGesture": False,
+        "rotationAngle": 0.0,
+        "rotationSpeed": 0.0
+    }
+
+    if not results.multi_hand_landmarks:
+        return state
+
+    hand_centers = []
+    closed_hands = 0
+
+    # Build per-hand info
+    for handLms, handedness in zip(results.multi_hand_landmarks, results.multi_handedness):
+        label = MessageToDict(handedness)['classification'][0]['label']
+        center = get_hand_center_position(handLms.landmark)
+        rot = detect_rotation_gesture(handLms.landmark, w, h)
+        closed = is_fist_closed(handLms.landmark, w, h)
+
+        hand_info = {
+            "type": label,
+            "position": center,
+            "closed": closed,
+            "is_rotation_gesture": rot["is_rotation_gesture"],
+            "rotation_angle": rot["rotation_angle"],
+            "rotation_speed": rot["rotation_speed"]
+        }
+        state["hands"].append(hand_info)
+        hand_centers.append(center)
+        closed_hands += closed
+
+        if rot["is_rotation_gesture"]:
+            state["rotationGesture"] = True
+            state["rotationAngle"] = rot["rotation_angle"]
+            state["rotationSpeed"] = rot["rotation_speed"]
+
+    # Single- vs. two-hand logic
+    if len(hand_centers) == 1:
+        state["state"] = "closed" if state["hands"][0]["closed"] else "open"
+        state["position"] = state["hands"][0]["position"]
+    else:
+        state["twoHands"] = True
+        d = calculate_distance(hand_centers[0], hand_centers[1])
+        state["zoomDistance"] = d
+        if closed_hands >= 2:
+            state["zoomGesture"] = True
+
+    return state
+
+@app.route('/api/handstate', methods=['GET'])
+def hand_state():
     cap = cv2.VideoCapture(0)
+    success, frame = cap.read()
+    cap.release()
+    if not success:
+        return jsonify({"error": "Could not open webcam"}), 500
 
+    # flip for selfie view
+    frame = cv2.flip(frame, 1)
+    state = process_frame(frame)
+    return jsonify(state)
+
+def generate_frames():
+    """
+    Captures from webcam, runs process_frame() on each frame to get hand
+    state, overlays status text on the image, and yields a multipart MJPEG stream.
+    """
+    cap = cv2.VideoCapture(0)
     if not cap.isOpened():
-        return jsonify({"error": "Could not open webcam"})
+        raise RuntimeError("Could not open webcam")
 
-    # gestures
-    last_hand_distance = 0
-    is_zooming = False
-    rotation_gesture_active = False
+    last_hand_distance = 0.0
 
     while True:
         success, img = cap.read()
         if not success:
             break
 
-        # mirrors the img for a selfie view
+        # mirror for selfie view
         img = cv2.flip(img, 1)
         h, w, _ = img.shape
 
-        # converts to rgb for mediapipe stuff
-        imgRGB = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-        results = hands.process(imgRGB)
+        # get fresh hand-tracking state
+        state = process_frame(img)
 
-        hand_status = "No hands detected"
+        # --- Overlay text feedback ---
+        # 1) Basic open/closed state
+        cv2.putText(
+            img,
+            f"State: {state['state']}",
+            (10, h - 50),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.8,
+            (0, 255, 0),
+            2
+        )
 
-        # resets the hand state for this frame
-        current_hand_state["state"] = "no_hand"
-        current_hand_state["twoHands"] = False
-        current_hand_state["hands"] = []
-        current_hand_state["zoomGesture"] = False
-        current_hand_state["rotationGesture"] = False
-        current_hand_state["rotationAngle"] = 0
-        current_hand_state["rotationSpeed"] = 0
+        # 2) Zoom info if two-hands detected
+        if state.get("twoHands", False):
+            zd = state.get("zoomDistance", 0.0)
+            ztxt = "Zooming" if state.get("zoomGesture", False) else "No Zoom"
+            cv2.putText(
+                img,
+                f"{ztxt}: {zd:.2f}",
+                (10, h - 80),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.8,
+                (0, 255, 0),
+                2
+            )
 
-        if results.multi_hand_landmarks:
-            num_hands = len(results.multi_hand_landmarks)
-            hand_centers = []
-            closed_hands = 0
+        # 3) Rotation info if rotation gesture active
+        if state.get("rotationGesture", False):
+            ra = state.get("rotationAngle", 0.0)
+            rs = state.get("rotationSpeed", 0.0)
+            cv2.putText(
+                img,
+                f"Rot: {ra:.1f}°",
+                (10, h - 110),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.8,
+                (0, 255, 0),
+                2
+            )
+            cv2.putText(
+                img,
+                f"Speed: {rs:.1f}",
+                (10, h - 140),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.8,
+                (0, 255, 0),
+                2
+            )
 
-            # processes each detected hand
-            for idx, (handLms, handedness) in enumerate(zip(results.multi_hand_landmarks, results.multi_handedness)):
-                '''
-                mp_drawing.draw_landmarks(
-                    img,
-                    handLms,
-                    mp_hands.HAND_CONNECTIONS,
-                    mp_drawing_styles.get_default_hand_landmarks_style(),
-                    mp_drawing_styles.get_default_hand_connections_style()
-                )
-                '''
-
-                hand_type = MessageToDict(handedness)['classification'][0]['label']
-
-                # gets hand center position
-                hand_center = get_hand_center_position(handLms.landmark)
-                rotation_data = detect_rotation_gesture(handLms.landmark, w, h)
-
-                # stires information about this hand
-                hand_info = {
-                    "type": hand_type,
-                    "position": hand_center,
-                    "closed": is_fist_closed(handLms.landmark, w, h),
-                    "is_rotation_gesture": rotation_data["is_rotation_gesture"],
-                    "rotation_angle": rotation_data["rotation_angle"],
-                    "rotation_speed": rotation_data["rotation_speed"]
-                }
-
-                current_hand_state["hands"].append(hand_info)
-                hand_centers.append(hand_center)
-
-                if hand_info["closed"]:
-                    closed_hands += 1
-
-                if rotation_data["is_rotation_gesture"]:
-                    current_hand_state["rotationGesture"] = True
-                    current_hand_state["rotationAngle"] = rotation_data["rotation_angle"]
-                    current_hand_state["rotationSpeed"] = rotation_data["rotation_speed"]
-
-                    # Visualize rotation on the video feed (optional)
-                    if rotation_data["is_rotation_gesture"]:
-                        rotation_text = f"Rotation: {rotation_data['rotation_angle']:.1f}°"
-                        speed_text = f"Speed: {rotation_data['rotation_speed']:.1f}"
-                        cv2.putText(img, rotation_text, (10, h - 110),
-                                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
-                        cv2.putText(img, speed_text, (10, h - 140),
-                                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
-
-                # detects if the hand is a closed fist
-                if is_fist_closed(handLms.landmark, w, h):
-                    label = f"{hand_type} Closed Fist"
-                else:
-                    # if NOT closed, check which fingers are raised
-                    raised_fingers = []
-                    finger_names = ["Thumb", "Index", "Middle", "Ring", "Pinky"]
-
-                    for idx, name in enumerate(finger_names):
-                        if is_finger_raised(handLms.landmark, idx, w, h):
-                            raised_fingers.append(name)
-
-                    if raised_fingers:
-                        label = f"{hand_type}: {', '.join(raised_fingers)} Raised"
-                    else:
-                        # just catching other errors
-                        label = f"{hand_type} Hand (Uncategorized)"
-
-                # displays the status on the img
-                '''
-                text_y_pos = 30 + (idx * 30)  # Stagger text for multiple hands
-                cv2.putText(img, label, (10, text_y_pos),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
-
-                '''
-                # draws fingertip coordinates
-                fingertip_ids = [4, 8, 12, 16, 20]
-                fingertip_type = ["Thumb", "Index", "Middle", "Ring", "Pinky"]
-                for tip_id, tip_name in zip(fingertip_ids, fingertip_type):
-                    lm = handLms.landmark[tip_id]
-                    cx, cy = int(lm.x * w), int(lm.y * h)
-
-                    # colors the fingertip differently based on raised status
-                    finger_idx = fingertip_ids.index(tip_id)
-                    if is_finger_raised(handLms.landmark, finger_idx, w, h):
-                        # TODO change colors to match style?
-                        color = (0, 255, 0)  # GREEN for raised
-                    else:
-                        color = (0, 0, 255)  # RED for not raised
-
-                    cv2.circle(img, (cx, cy), 10, color, cv2.FILLED)
-
-            # updates hand status info
-            if num_hands == 1:
-                # single hand: use for dragging
-                current_hand_state["twoHands"] = False
-                first_hand = current_hand_state["hands"][0]
-
-                current_hand_state["state"] = "closed" if first_hand["closed"] else "open"
-                current_hand_state["position"] = first_hand["position"]
-
-                hand_status = f"{first_hand['type']} Hand"
-
-            elif num_hands >= 2:
-                # two hands: check for zoom gesture
-                current_hand_state["twoHands"] = True
-
-                # calculates distance between hands... possibly more.....????
-                hand_distance = calculate_distance(hand_centers[0], hand_centers[1])
-                current_hand_state["zoomDistance"] = hand_distance
-
-                # checks if both hands are closed (zoom gesture)
-                if closed_hands >= 2:
-                    current_hand_state["zoomGesture"] = True
-                    if last_hand_distance > 0:
-                        # stores zoom direction:
-                        # zoom in   = +1
-                        # zoom out  = -1
-                        # no change = 0
-                        zoom_direction = 0
-                        delta = hand_distance - last_hand_distance
-
-                        if abs(delta) > 0.01:  # threshold to avoid errors (like if your hand is shaking)
-                            zoom_direction = 1 if delta > 0 else -1
-
-                        current_hand_state["zoomDirection"] = zoom_direction
-
-                        # displays zoom information on screen
-                        zoom_text = "Zoom In" if zoom_direction > 0 else "Zoom Out" if zoom_direction < 0 else "No Zoom"
-                        cv2.putText(img, f"Zoom Gesture: {zoom_text}", (10, h - 80),
-                                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
-
-                hand_status = "Both Hands"
-
-            # updates the last distance for next frame comparison
-            if current_hand_state["zoomGesture"]:
-                last_hand_distance = hand_distance
-            else:
-                last_hand_distance = 0
-
-        # displays current state information
-        cv2.putText(img, f"State: {current_hand_state['state']}", (10, h - 50),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
-
-        # writes hand status on the bottom of the screen
-        # cv2.putText(img, hand_status, (10, img.shape[0] - 20),
-        #             cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
-
-        # encodes the image and yield as a frame for streaming
+        # --- Encode & yield frame ---
         ret, buffer = cv2.imencode('.jpg', img)
-        frame = buffer.tobytes()
-        yield (b'--frame\r\n'
-               b'Content-Type: image/jpeg\r\n\r\n' + frame + b'\r\n')
+        if not ret:
+            continue
+        frame_bytes = buffer.tobytes()
+        yield (
+            b'--frame\r\n'
+            b'Content-Type: image/jpeg\r\n\r\n' +
+            frame_bytes +
+            b'\r\n'
+        )
+
+    cap.release()
 
 @app.route('/video_feed')
 def video_feed():
-    # returns a streaming response
     return Response(generate_frames(),
                     mimetype='multipart/x-mixed-replace; boundary=frame')
 
