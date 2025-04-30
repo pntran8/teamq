@@ -119,7 +119,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
             <div className="text-lg font-bold mb-2">Filters</div>
             <div className="flex-1 overflow-y-auto text-sm text-black space-y-4 px-2 pb-4">
                 {renderCheckboxGroup('Status', 'status', ['Unassigned', 'Assigned', 'Working', 'Done'], '#d3e4e4')}
-                {renderCheckboxGroup('Request Type', 'serviceRequestType', ['Equipment', 'Interpreter', 'Transportation', 'Maintenance'], '#f0e2cc')}
+                {renderCheckboxGroup('Request Type', 'serviceRequestType', ['Equipment', 'Interpreter', 'Transportation', 'Maintenance', 'Sanitation'], '#f0e2cc')}
                 {renderCheckboxGroup('Location', 'location', ['Imaging', 'Urgent Care', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Hospital Wards'], '#e0f1e0')}
                 {renderCheckboxGroup('Priority', 'priority', ['Low', 'Medium', 'High', 'Emergency'], '#fce2e2')}
 

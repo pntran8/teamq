@@ -10,7 +10,7 @@ import HomePageHeader from '../components/contact_us_heading.tsx';
 import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid,} from 'recharts';
 
 
-export type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | '';
+export type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | 'Sanitation' | '';
 
 export type Request = {
     requestID?: number;
@@ -32,6 +32,7 @@ export type Request = {
     InterpreterRequest?: { language: string; commMode: string; customLanguage?: string };
     TransportationRequest?: { method: string; numPatients: number };
     MaintenanceRequest?: { equipment: string; lastFixed: string };
+    SanitationRequest?: { cleaningType: string; areaType: string };
 };
 
 const RequestDashboard: React.FC = () => {
@@ -89,6 +90,7 @@ const RequestDashboard: React.FC = () => {
         InterpreterRequest: { language: '', commMode: '', customLanguage: '' },
         TransportationRequest: { method: '', numPatients: 0 },
         MaintenanceRequest: { equipment: '', lastFixed: '' },
+        SanitationRequest: { cleaningType: '', areaType: '' },
     });
 
     const [newRequest, setNewRequest] = useState<Request>(getDefaultRequest());
@@ -147,6 +149,15 @@ const RequestDashboard: React.FC = () => {
                         return updatedRequest;
                     }
                     break;
+                case 'Sanitation':
+                    if (name === 'cleaningType' || name === 'areaType') {
+                        updatedRequest.SanitationRequest = {
+                            cleaningType: name === 'cleaningType' ? value : prev.SanitationRequest?.cleaningType ?? '',
+                            areaType: name === 'areaType' ? value : prev.SanitationRequest?.areaType ?? '',
+                        };
+                        return updatedRequest;
+                    }
+                    break;
             }
 
             return {
@@ -201,6 +212,10 @@ const RequestDashboard: React.FC = () => {
             case 'Maintenance':
                 endpoint += '/api/maintenanceRequest';
                 fullForm = { ...commonFields, ...newRequest.MaintenanceRequest };
+                break;
+            case 'Sanitation':
+                endpoint += '/api/sanitationRequest';
+                fullForm = { ...commonFields, ...newRequest.SanitationRequest };
                 break;
         }
 
