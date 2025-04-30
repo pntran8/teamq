@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import HomePageHeader from "../components/contact_us_heading.tsx";
 import { useNavigate } from 'react-router-dom';
 import "@fontsource/poppins";
@@ -10,8 +10,7 @@ import {
     Button,
 } from "@material-tailwind/react";
 import {string} from "prop-types";
-
-
+import { useSpeech } from "../components/SpeechContext";
 
 interface messageData {
     name: string;
@@ -24,6 +23,25 @@ interface ContactUsProps {
 
 const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
     const [formData, setFormData] = useState<messageData>({ name: '', comment: '' });
+    const { transcript } = useSpeech();
+
+    // handle voice commands
+    useEffect(() => {
+        if (!transcript) return;
+
+        const normalized = transcript.toLowerCase();
+        if (normalized.startsWith('set name')) {
+            const name = transcript.slice('set name'.length + 1).trim();
+            setFormData(prev => ({ ...prev, name }));
+        }
+        else if (normalized.startsWith('set message')) {
+            const comment = transcript.slice('set message'.length + 1).trim();
+            setFormData(prev => ({ ...prev, comment }));
+        }
+        else if (normalized.includes('submit')) {
+            submitForm();
+        }
+    }, [transcript]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -36,6 +54,12 @@ const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
         setFormData({ name: '', comment: '' });
     };
 
+    // function for submitting (used above with voice control)
+    const submitForm = () => {
+        onSubmit(formData);
+        setFormData({ name: '', comment: '' });
+    };
+
     /*
     const themes = ['light', 'dark'];
     const [theme, setTheme]= useState<string><(themes[0]);
@@ -43,9 +67,7 @@ const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
 
      */
     return (
-
         <div className="min-h-screen w-full text-gray-900 flex flex-col font-poppins">
-
             <div className="bg-[#6D9396] text-white">
                 <HomePageHeader isAdmin={false} className="h-[40px] z-10" />
                 <div className="">
@@ -119,7 +141,6 @@ const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
                     </Card>
 
                     <div className="flex flex-col gap-5.5 ml-12">
-
                         <div className="flex flex-col gap-6">
                             <Card className="w-[25vw] bg-[#D0E2E6] text-center p-4 rounded-3xl">
                                 <CardBody>
