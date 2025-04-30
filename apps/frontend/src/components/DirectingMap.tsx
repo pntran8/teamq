@@ -324,10 +324,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 }
 
                 for (let i = 0; i < coords.length - 1; i++) {
-                    distances.push(google.maps.geometry.spherical.computeDistanceBetween(coords[i], coords[i+1]));
-                    directions[i] += distances[i];
-                    console.log(directions[i] + " meters");
+                    distances.push(Math.round(google.maps.geometry.spherical.computeDistanceBetween(coords[i], coords[i+1])));
+                    if(directions[i] === "Continue Straight"){
+                        directions[i] += " for " + distances[i] + " meters";
+                    } else {
+                        directions[i] += " and Continue for " + distances[i] + " meters";
+                    }
                 }
+
+                directions.pop();
+
+                console.log(directions);
 
                 console.log("Set of coordinates" + coords);
 
