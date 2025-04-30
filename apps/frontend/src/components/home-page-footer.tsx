@@ -21,6 +21,9 @@ const HomePageFooter:React.FC<HomePageFooterProps> = ({setOpen}) => {
                 >
                     Tutorial
                 </button>
+                <Link to="/credit" className="hover:underline">
+                    Credit
+                </Link>
             </div>
         </div>
     );

@@ -18,6 +18,7 @@ import { useAuth0 } from '@auth0/auth0-react';
 import Logout from './routes/Logout.tsx';
 import EditMap from './components/EditMap.tsx';
 import { SpeechProvider } from "./components/SpeechContext";
+import CreditPage from "./routes/CreditPage.tsx";
 
 interface FormData {
     name: string;
@@ -127,7 +128,8 @@ const App: () => void = () => {
                         <Route path="/ContactUs" element={<ContactUs />} />
                         <Route path="/ForKids" element={<ForKids />} />
                         <Route path="/dashboard" element={<RequestDashboard/>} />
-                    <Route path="/about" element={<AboutUs />} />
+                        <Route path="/about" element={<AboutUs />} />
+                        <Route path="/credit" element={<CreditPage />} />
                     </Routes>
                 </Router>
             </Auth0Provider>
