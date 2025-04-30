@@ -47,35 +47,34 @@ const ProfileSidebar: React.FC = () => {
         }
     }, [open, isAuthenticated, user]);
 
-    const fetchRequestData = async () => {
-        if (!user || !user.email) return;
+        const fetchRequestData = async () => {
+            if (!user || !user.email) return;
 
-        try {
-            // use the email as identifier
-            const response = await fetch(`/api/serviceRequest?email=${user.email}`);
+            try {
+                // use the email as identifier
+                const response = await fetch(`/api/serviceRequest?email=${user.email}`);
 
-            if (response.ok) {
-                const requests = await response.json();
+                if (response.ok) {
+                    const requests = await response.json();
+                    console.log("Requests received:", requests);
+                    if (Array.isArray(requests)) {
+                        // Count my requests created and assigned to me
+                        let created = 0;
+                        let numAssigned = 0;
 
-                if (Array.isArray(requests)) {
-                    // Count my requests created and assigned to me
-                    let created = 0;
-                    let assigned = 0;
+                        //increment
+                        requests.forEach(req => {
+                            if (req.employee.email === user.email) created++;
+                        });
 
-                    //increment
-                    requests.forEach(req => {
-                        if (req.requesterEmail === user.email) created++;
-                        if (req.assignedEmail === user.email) assigned++;
-                    });
-
-                    setMyRequests(created);
-                    setAssignedToMe(assigned);
-                    console.log("Updated profile's requests");
+                        setMyRequests(created);
+                        setAssignedToMe(numAssigned);
+                        console.log("Updated profile's requests");
+                    }
                 }
+            } catch (err) {
+                console.error("Failed to load request data:", err);
             }
-        } catch (err) {
-            console.error("Failed to load request data:", err);
-        }
     };
 
     // Listen for login/logout voice commands
