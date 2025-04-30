@@ -36,7 +36,7 @@ current_hand_state = {
 }
 
 # API endpoints
-@app.route('/api/handmotion', methods=['GET'])
+@app.route('/api/handstate', methods=['GET'])
 def hand_state():
     # gets the current hand state
     return jsonify(current_hand_state)

@@ -80,7 +80,7 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
         if (rotationGesture) {
             try {
                 // Calculate absolute heading based on rotation speed
-                const rotationAmount = rotationSpeed * 0.3;
+                const rotationAmount = rotationSpeed * 0.8;
 
                 // Track rotation internally
                 const newHeading = ((map._internalHeading || 0) + rotationAmount) % 360;
