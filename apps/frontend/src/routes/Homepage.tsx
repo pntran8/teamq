@@ -65,14 +65,14 @@ const HomePage = () => {
 
     //ensure that pop-up doesn't appear on homepage again after closing
     useEffect(() => {
-        const closeDisclaimer =localStorage.getItem('disclaimerClosed');
+        const closeDisclaimer =sessionStorage.getItem('disclaimerClosed');
         if(!closeDisclaimer){
             setDisclaimerOpen(true);          //if disclaimer was never closed, open it
         }
     }, []);
 
     const closeDisclaimerHandler = () => {
-        localStorage.setItem('disclaimerClosed', 'true');       //local host should remember that the disclaimer should be closed
+        sessionStorage.setItem('disclaimerClosed', 'true');       //local host should remember that the disclaimer should be closed
         setDisclaimerOpen(false);
     };
 
