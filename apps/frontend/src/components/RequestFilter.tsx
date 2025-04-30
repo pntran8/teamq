@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { Request } from '../routes/RequestDashboard.tsx';
 import { useSpeech } from "./SpeechContext";
+import {useAdminState} from "./IsAdmin.ts";
 
 type RequestFilterProps = {
     requests: Request[];
@@ -17,9 +18,18 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
         serviceRequestType: [] as string[],
         location: [] as string[],
         priority: [] as string[],
+        assignedEmpID: [] as string[],
         startDate: '',
         endDate: ''
     });
+    // Hardcoded employee options from your seed
+    const employeeOptions = [
+        { eid: 'auth0|680bcdcfaeb5b7dc77f99aa6', email: 'staffd25q@gmail.com' },
+        { eid: 'auth0|680bd39daeb5b7dc77f99b04', email: 'john@gmail.com' },
+        { eid: 'auth0|67ff20e134782da8189b4334', email: 'robbie1@gmail.com' },
+        { eid: 'auth0|680bd3c1974c5a13f1a4986b', email: 'wyatt@gmail.com' },
+        { eid: 'auth0|680bd40baeb5b7dc77f99b0d', email: 'bob@gmail.com' },
+    ];
 
     // turn spoken date into properly formatted date string
     function parseSpokenDate(spokenDate: string): string {
@@ -114,6 +124,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
             serviceRequestType: [],
             location: [],
             priority: [],
+            assignedEmpID: [],
             startDate: '',
             endDate: ''
         });
@@ -135,6 +146,12 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
         if (filters.priority.length) {
             filtered = filtered.filter(r => filters.priority.includes(r.priority));
         }
+        if (filters.assignedEmpID.length) {
+            filtered = filtered.filter(r =>
+                r.status === 'Assigned' &&
+                r.employee && filters.assignedEmpID.includes(r.employee.email)
+            );
+        }
         if (filters.startDate) {
             filtered = filtered.filter(r => new Date(r.date) >= new Date(filters.startDate));
         }
@@ -145,9 +162,11 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
         closeFilter();
     };
 
+    const isAdmin = useAdminState();
+
     const renderCheckboxGroup = (label: string, name: string, options: string[], color: string) => (
-        <details id={`filter-${name}`} className="group open:mb-2">
-            <summary className={`cursor-pointer px-2 py-1 rounded-md font-medium`} style={{ backgroundColor: color }}>
+        <details className="group open:mb-2">
+            <summary className="cursor-pointer px-2 py-1 rounded-md font-medium" style={{ backgroundColor: color }}>
                 {label}
             </summary>
             <div className="mt-2 flex flex-col items-start justify-center gap-2">
@@ -169,13 +188,38 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
     );
 
     return (
-        <div className="h-[75vh] flex flex-col justify-between">
-            <div className="text-lg font-bold">Filters</div>
-            <div className="flex flex-col justify-start relative text-sm text-black space-y-4 px-2 h-75 overflow-y-scroll">
+        <div className="max-h-[70vh] flex flex-col">
+            <div className="text-lg font-bold mb-2">Filters</div>
+            <div className="flex-1 overflow-y-auto text-sm text-black space-y-4 px-2 pb-4">
                 {renderCheckboxGroup('Status', 'status', ['Unassigned', 'Assigned', 'Working', 'Done'], '#d3e4e4')}
                 {renderCheckboxGroup('Request Type', 'serviceRequestType', ['Equipment', 'Interpreter', 'Transportation', 'Maintenance'], '#f0e2cc')}
                 {renderCheckboxGroup('Location', 'location', ['Imaging', 'Urgent Care', 'Phlebotomy', 'Pharmacy', 'Specialty', 'Hospital Wards'], '#e0f1e0')}
                 {renderCheckboxGroup('Priority', 'priority', ['Low', 'Medium', 'High', 'Emergency'], '#fce2e2')}
+
+                {isAdmin && (
+                    <details className="group open:mb-2">
+                        <summary className="cursor-pointer px-2 py-1 rounded-md font-medium" style={{ backgroundColor: '#ece2f5' }}>
+                            Assigned Employee
+                        </summary>
+                        <div className="mt-2 flex flex-col items-start justify-center gap-2">
+                            {employeeOptions.map(emp => (
+                                <label key={emp.eid} className="flex items-center gap-2 whitespace-nowrap">
+                                    <input
+                                        className="mt-2"
+                                        type="checkbox"
+                                        name="assignedEmpID"
+                                        value={emp.email}
+                                        checked={filters.assignedEmpID.includes(emp.email)}
+                                        onChange={handleCheckboxChange}
+                                    />
+                                    {emp.email}
+                                </label>
+                            ))}
+                        </div>
+                    </details>
+                )}
+
+                {/* Date Range */}
                 <details id="filter-dateRange" className="group open:mb-2">
                     <summary className="cursor-pointer px-2 py-1 bg-[#dee1f5] rounded-md font-medium">
                         Date Range

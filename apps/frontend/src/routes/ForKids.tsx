@@ -1,4 +1,7 @@
 import React, { useState } from "react";
+import { TbMoodKid } from "react-icons/tb";
+import { GiKidSlide } from "react-icons/gi";
+import { IoGameController } from "react-icons/io5";
 import HomePageHeader from "../components/contact_us_heading.tsx";
 import WongyBird from '../components/Wongy_Bird.tsx';
 import QuizModal from "../components/QuizModal.tsx";
@@ -46,7 +49,7 @@ const ForKids: React.FC = () => {
             <img
                 src={elephantIcon}
                 alt="Decorative icon"
-                className="absolute top-full right-4 mt-2  w-40 h-40  transform -scale-x-100"
+                className="absolute top-full right-1 mt-2  w-70 h-70  transform -scale-x-100"
             />
         </div>
 
@@ -57,7 +60,7 @@ const ForKids: React.FC = () => {
       </p>
 
         {/* game 1: Quiz */}
-      <div className="flex flex-wrap justify-center items-center gap-8 mt-10 bg-[#1D2D24] rounded-xl p-6 w-max mx-auto">
+      <div className="flex flex-wrap justify-center items-center gap-8 mt-10 bg-[#457073] rounded-xl p-6 w-max mx-auto">
           <div
               className="bg-white rounded-xl shadow-md p-8 hover:shadow-lg transition cursor-pointer w-72 h-72 flex flex-col
               items-center justify-center"
@@ -97,12 +100,20 @@ const ForKids: React.FC = () => {
         </div>
       )}
 
-        {/*Quiz Model*/}
+        {/*quiz model*/}
         {showQuiz && <QuizModal onClose={() => setShowQuiz(false)} />}
 
-        {/*Bottom Right Icon*/}
+        {/*bottom right icon*/}
         <div className="absolute bottom-4 left-4 w-40 z-0 pointer-events-none">
-`           <img src={kidIcon} alt="Kids"  className="w-50 h-50"/>
+            <img src={kidIcon} alt="Kids"  className="w-50 h-50"/>
+            {/* additional icons */}
+        </div>
+
+        <div className="absolute top-45 left-20 text-[250px] text-[#6A9091]">
+            <IoGameController />
+        </div>
+        <div className="absolute bottom-2 right-25 text-[300px] text-[#6A9091]">
+          <GiKidSlide />
         </div>
     </div>
   );

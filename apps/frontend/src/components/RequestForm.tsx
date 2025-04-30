@@ -129,7 +129,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             <label className="block text-sm font-medium text-[#1D2D24]">Assign Employee</label>
                             <select
                                 name="assignedEmpID"
-                                value={newRequest.assignedEmpID}
+                                value={!newRequest.assignedEmpID ? "" : newRequest.assignedEmpID}
                                 onChange={handleInputChange}
                                 className="w-full border-[2px] border-black p-2 mt-1 rounded-md bg-white"
                                 required

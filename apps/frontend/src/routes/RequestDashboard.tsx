@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import RequestCard from '../components/RequestCard';
-import RequestForm from '../components/RequestForm';
-import RequestFilter from '../components/RequestFilter';
-import RequestTable from '../components/RequestTable';
+import RequestCard from '../components/RequestCard.tsx';
+import RequestForm from '../components/RequestForm.tsx';
+import RequestFilter from '../components/RequestFilter.tsx';
+import RequestTable from '../components/RequestTable.tsx';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { UserID } from '../components/UserID';
 import { useAdminState } from '../components/IsAdmin';
 import HomePageHeader from '../components/contact_us_heading.tsx';
 import { useSpeech } from "../components/SpeechContext";
+import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid,} from 'recharts';
+
 
 export type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | '';
 
@@ -22,7 +24,11 @@ export type Request = {
     comments: string;
     requesterID: string;
     assignedEmpID: string;
-
+    employee?: {
+        eid: string;
+        email: string;
+        dept: string;
+    };
     EquipmentRequest?: { device: string; quantity: number };
     InterpreterRequest?: { language: string; commMode: string; customLanguage?: string };
     TransportationRequest?: { method: string; numPatients: number };
@@ -39,6 +45,7 @@ const RequestDashboard: React.FC = () => {
     const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
     const [sortKey, setSortKey] = useState<keyof Request | ''>('');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+    const [graphOpen, setGraphOpen] = useState(false);
     const { transcript } = useSpeech();
 
     // turn spoken date into an actual date
@@ -243,28 +250,6 @@ const RequestDashboard: React.FC = () => {
                 console.log('value: ' + value);
 
                 updateSpecialRequestTypeField('InterpreterRequest', 'commMode', value);
-            }
-        }
-        else if (normalized.includes('set language')) {
-            // get value without commas or periods
-            const value = normalized.replace(/.*set language /, '').trim().replace(/[.,]/g, '');
-
-            if (value && !value.includes('set language')) {
-                console.log('set language command running');
-                console.log('value: ' + value);
-
-                updateSpecialRequestTypeField('InterpreterRequest', 'language', value);
-            }
-        }
-        else if (normalized.includes('set method')) {
-            // get value without commas or periods
-            const value = normalized.replace(/.*set method /, '').trim().replace(/[.,]/g, '');
-
-            if (value && !value.includes('set method')) {
-                console.log('set method command running');
-                console.log('value: ' + value);
-
-                updateSpecialRequestTypeField('TransportationRequest', 'method', value);
             }
         }
         else if (normalized.includes('set number of patients')) {
@@ -492,23 +477,6 @@ const RequestDashboard: React.FC = () => {
         }
     }, [userID, isAdmin]);
 
-    const [newRequest, setNewRequest] = useState<Request>({
-        name: '',
-        status: 'Unassigned',
-        priority: '',
-        location: '',
-        date: '',
-        serviceRequestType: '',
-        comments: '',
-        requesterID: userID || '',
-        assignedEmpID: userID || '',
-
-        EquipmentRequest: { device: '', quantity: 0 },
-        InterpreterRequest: { language: '', commMode: '', customLanguage: '' },
-        TransportationRequest: { method: '', numPatients: 0 },
-        MaintenanceRequest: { equipment: '', lastFixed: '' },
-    });
-
     const sortRequests = (reqs: Request[]) => {
         console.log("sorting");
         if (!sortKey) return reqs;
@@ -532,12 +500,13 @@ const RequestDashboard: React.FC = () => {
         comments: '',
         requesterID: userID || '',
         assignedEmpID: userID || '',
-
         EquipmentRequest: { device: '', quantity: 0 },
         InterpreterRequest: { language: '', commMode: '', customLanguage: '' },
         TransportationRequest: { method: '', numPatients: 0 },
         MaintenanceRequest: { equipment: '', lastFixed: '' },
     });
+
+    const [newRequest, setNewRequest] = useState<Request>(getDefaultRequest());
 
     const handleInputChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -548,10 +517,8 @@ const RequestDashboard: React.FC = () => {
             const updatedRequest: Request = { ...prev };
 
             if (name === 'assignedEmpID') {
-                return {
-                    ...prev,
-                    assignedEmpID: value
-                };
+                updatedRequest.assignedEmpID = value;
+                return updatedRequest;
             }
 
             switch (prev.serviceRequestType) {
@@ -597,16 +564,13 @@ const RequestDashboard: React.FC = () => {
                     break;
             }
 
-            console.log("lkjdlkajsdflj: ", {
-                ...prev,
-                [name]: value,
-            })
             return {
                 ...prev,
                 [name]: value,
             };
         });
     };
+
 
     const handleCloseForm = () => {
         setOpen(false);
@@ -620,8 +584,7 @@ const RequestDashboard: React.FC = () => {
 
     const handleSubmitForm = async (e: React.FormEvent) => {
         e.preventDefault();
-
-        const employeeID = newRequest.assignedEmpID ? newRequest.assignedEmpID : userID;
+        const employeeID = newRequest.assignedEmpID || userID;
         const commonFields = {
             name: newRequest.name,
             priority: newRequest.priority,
@@ -649,37 +612,26 @@ const RequestDashboard: React.FC = () => {
                 endpoint += '/api/interpreterRequest';
                 fullForm = {
                     ...commonFields,
-                    language:
-                        newRequest.InterpreterRequest?.language === 'Other'
-                            ? newRequest.InterpreterRequest?.customLanguage
-                            : newRequest.InterpreterRequest?.language,
+                    language: newRequest.InterpreterRequest?.language === 'Other'
+                        ? newRequest.InterpreterRequest?.customLanguage
+                        : newRequest.InterpreterRequest?.language,
                     commMode: newRequest.InterpreterRequest?.commMode,
                 };
                 break;
             case 'Transportation':
                 endpoint += '/api/transportationRequest';
-                fullForm = {
-                    ...commonFields,
-                    method: newRequest.TransportationRequest?.method,
-                    numPatients: newRequest.TransportationRequest?.numPatients,
-                };
+                fullForm = { ...commonFields, ...newRequest.TransportationRequest };
                 break;
             case 'Maintenance':
                 endpoint += '/api/maintenanceRequest';
-                fullForm = {
-                    ...commonFields,
-                    equipment: newRequest.MaintenanceRequest?.equipment,
-                    lastFixed: newRequest.MaintenanceRequest?.lastFixed,
-                };
+                fullForm = { ...commonFields, ...newRequest.MaintenanceRequest };
                 break;
         }
 
         console.log("full form: ", fullForm);
         const response = await fetch(endpoint, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(fullForm),
         });
         console.log("response is: ", response);
@@ -700,38 +652,62 @@ const RequestDashboard: React.FC = () => {
         setOpen(false);
     };
 
-    const deleteCard = (requestID: number) => {
+    const deleteCard = (id: number) => {
         fetch('/api/deleteRequest', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ requestID }),
-        })
-            .then(response => {
-                if (response.ok) {
-                    setRequests(prev => prev.filter(r => r.requestID !== requestID));
-                    setFilteredRequests(prev => prev.filter(r => r.requestID !== requestID));
-                    console.log('Request deleted successfully');
-                }
+            body: JSON.stringify({ requestID: id }),
+        }).then(res => {
+            if (res.ok) {
+                setRequests(prev => prev.filter(r => r.requestID !== id));
+                setFilteredRequests(prev => prev.filter(r => r.requestID !== id));
+            }
             })
             .catch((error) => {
                 console.error('Error deleting card:', error);
-            });
+        });
     };
 
-    const editCard = (request: Request) => {
-        setNewRequest(request);
+    const editCard = (req: Request) => {
+        setNewRequest(req);
         setOpen(true);
     };
 
+    const countNumOfEachStatus = () => {
+        const counts = { Unassigned: 0, Assigned: 0, Working: 0, Done: 0 };
+
+        filteredRequests.forEach((req) => {
+            if (req.status in counts) {
+                counts[req.status as keyof typeof counts]++;
+            }
+        });
+
+        return [
+            { status: 'Unassigned', count: counts.Unassigned },
+            { status: 'Assigned', count: counts.Assigned },
+            { status: 'Working', count: counts.Working },
+            { status: 'Done', count: counts.Done },
+        ];
+    };
+
+    const colors = (status: string) => {
+        switch (status) {
+            case 'Unassigned': return '#6C767DFF';
+            case 'Assigned': return '#006FFFFF';
+            case 'Working': return '#FFCD07FF';
+            case 'Done': return '#28A757FF';
+            default: return '#8884D8FF';
+        }
+    };
+
     return (
-        <div className="min-h-screen p-0 bg-[#D2DDD8] flex flex-col gap-6 overflow-hidden">
-            {/* header */}
+        <div className="h-screen p-0 bg-[#D2DDD8] flex flex-col gap-6 overflow-hidden">
             <div className="py-2 mt-0 pt-0">
                 <HomePageHeader />
             </div>
-            {/* controls */}
-            <div className="flex items-center justify-between px-2">
-                <div className="flex gap-4 items-center">
+
+            <div className="flex items-center justify-between px-2 relative">
+                <div className="flex gap-2 items-center">
                     <div className="relative">
                         <button
                             onClick={() => setFilterOpen(prev => !prev)}
@@ -747,6 +723,37 @@ const RequestDashboard: React.FC = () => {
                                     setFilteredRequests={setFilteredRequests}
                                     closeFilter={() => setFilterOpen(false)}
                                 />
+                            </div>
+                        )}
+                    </div>
+                    <div className="relative">
+                        <button
+                            onClick={() => setGraphOpen(prev => !prev)}
+                            className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition"
+                        >
+                            {graphOpen ? 'Close Graphs' : 'Graphs'}
+                        </button>
+                        {graphOpen && (
+                            <div className="absolute mt-2 z-50 w-80 bg-white rounded-lg shadow-lg p-4">
+                                <div className="h-60 w-full">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart
+                                            data={countNumOfEachStatus()}
+                                            layout="horizontal"
+                                            margin={{ top: 5, right: 5, left: 5, bottom: 5 }}
+                                        >
+                                            <CartesianGrid strokeDasharray="3 3" />
+                                            <XAxis dataKey="status" tick={{ fontSize: 12 }} height={40} interval={0} />
+                                            <YAxis allowDecimals={false} />
+                                            <Tooltip />
+                                            <Bar dataKey="count" name="Status Count" minPointSize={3}>
+                                                {countNumOfEachStatus().map((element, num) => (
+                                                    <Cell key={`cell-${num}`} fill={colors(element.status)} />
+                                                ))}
+                                            </Bar>
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
                             </div>
                         )}
                     </div>
@@ -767,26 +774,27 @@ const RequestDashboard: React.FC = () => {
                     </div>
                 </div>
 
+
                 <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
                     <DialogPrimitive.Trigger className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition">
                         Create New Request
                     </DialogPrimitive.Trigger>
                     <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50" />
-                    <DialogPrimitive.Content className="fixed z-50 inset-0 flex items-center justify-center p-4">
+                    <DialogPrimitive.Content onEscapeKeyDown={handleCloseForm} className="fixed z-50 inset-0 flex items-center justify-center p-4">
                         <RequestForm
                             newRequest={newRequest}
                             handleInputChange={handleInputChange}
                             handleSubmitForm={handleSubmitForm}
                             handleCloseForm={handleCloseForm}
                         />
-                        <DialogPrimitive.Close />
+                        <DialogPrimitive.Close/>
                     </DialogPrimitive.Content>
                 </DialogPrimitive.Root>
             </div>
 
             <div className="px-2 text-2xl font-semibold text-black">Request Dashboard</div>
 
-            <div className="m-2 bg-white rounded-md overflow-y-scroll overflow-x-auto">
+            <div className="m-2 mb-4 bg-white rounded-md overflow-y-scroll overflow-x-auto">
                 {viewMode === 'card' ? (
                     <div className="grid grid-cols-3 gap-4 p-4">
                         {sortRequests(filteredRequests).map((request, index) => (
