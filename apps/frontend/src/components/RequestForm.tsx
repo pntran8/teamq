@@ -263,6 +263,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                     <button
                         type="submit"
                         className="mt-2 bg-[#1D2D24] hover:bg-[#213C2D] text-white p-2 rounded-md transition"
+                        onClick={handleSubmitForm}
                     >
                         Submit Request
                     </button>
