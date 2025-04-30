@@ -1,4 +1,5 @@
 import HomePageHeader from "../components/contact_us_heading.tsx";
+import HomePageFooter from '../components/home-page-footer';
 
 const stack = [
     { name: "PostgreSQL", image: "postgresql.png", description: "Relational Database for reliable data storage", link: "https://www.postgresql.org/" },
@@ -79,6 +80,8 @@ const CreditPage: React.FC = () => {
                     </div>
                 </section>
             </div>
+
+            <HomePageFooter />
         </div>
     );
 };

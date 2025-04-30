@@ -8,6 +8,7 @@ import kidIcon from '../../public/dance_2726292.png';
 import elephantIcon from '../../public/elephant-face-icon.png';
 import {useSpeech} from "../components/SpeechContext";
 import {useEffect} from "react";
+import HomePageFooter from '../components/home-page-footer';
 
 const ForKids: React.FC = () => {
   const [showWongyBird, setShowWongyBird] = useState(false);
@@ -37,7 +38,7 @@ const ForKids: React.FC = () => {
 
 
   return (
-    <div className="min-h-screen bg-[#f4f9f9] px-0 py-0 text-center">
+    <div className="flex flex-col min-h-screen bg-[#f4f9f9] px-0 py-0 text-center justify-between">
         {/* make this container relative so children can be positioned absolutely */}
         <div className="relative inline-block w-full">
             <HomePageHeader />
@@ -101,8 +102,12 @@ const ForKids: React.FC = () => {
         {showQuiz && <QuizModal onClose={() => setShowQuiz(false)} />}
 
         {/*Bottom Right Icon*/}
-        <div className="absolute bottom-4 left-4 w-40 z-0 pointer-events-none">
+        <div className="absolute bottom-13 left-4 w-40 z-0 pointer-events-none">
 `           <img src={kidIcon} alt="Kids"  className="w-50 h-50"/>
+        </div>
+
+        <div className="w-full mt-auto">
+          <HomePageFooter />
         </div>
     </div>
   );
