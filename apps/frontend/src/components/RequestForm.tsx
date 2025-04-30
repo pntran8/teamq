@@ -96,7 +96,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
 
                     {/* Service Request Type */}
                     {renderSelect('Service Request Type', 'serviceRequestType', newRequest.serviceRequestType, [
-                        'Equipment', 'Interpreter', 'Transportation', 'Maintenance'
+                        'Equipment', 'Interpreter', 'Transportation', 'Maintenance', 'Sanitation'
                     ], true, !!newRequest?.requestID)}
 
                     {/* Date */}
@@ -230,6 +230,19 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             </div>
                         </>
                     )}
+
+                    {newRequest.serviceRequestType === 'Sanitation' && (
+                        <>
+                            {renderSelect('Cleaning Type', 'cleaningType', newRequest.SanitationRequest?.cleaningType ?? '', [
+                                'Spillage', 'Bodily Fluid', 'Trash', 'Vacuum',
+                            ], true)}
+                            {renderSelect('Area', 'areaType', newRequest.SanitationRequest?.areaType ?? '', [
+                                'Restroom', 'Bathroom', 'Office', 'Patient Room',
+                            ], true)}
+                        </>
+                    )}
+
+
 
                     {/* Comments */}
                     <div className="md:col-span-2">
