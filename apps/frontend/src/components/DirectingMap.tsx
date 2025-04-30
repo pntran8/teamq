@@ -1143,7 +1143,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 
                 {/* make into an icon of a video that opens to a video popup at the bottom right corner*/}
-                <div className="z-20 fixed bottom-6 right-6">
+                <div className="z-20 fixed bottom-6 right-15">
                     <button
                         className="bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition"
                         onClick={() => setIsVideoOpen(!isVideoOpen)}
