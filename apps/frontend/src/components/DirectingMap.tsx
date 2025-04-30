@@ -1123,11 +1123,11 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                     fullscreenControl: false,
                     zoomControl: true,
                     draggable: true,
-                    mapId: "909abeb1ff74d6d0",
+                    mapId: "de3bcfdbb5cb72f9",
                     gestureHandling: 'cooperative',
                     rotateControl: true,
                     heading: 0,
-                    tilt: 45,
+                    tilt: 0,
                     styles: !showLabels ? [ 
                         {
                             featureType: "all",
