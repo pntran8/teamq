@@ -6,6 +6,8 @@ import { Move, Minus, Loader2 } from 'lucide-react';
 import {
     patriotPlaceParkingLotCoords,
     chestnutHillParkingLotCoords,
+    mainCampEntranceCoords,
+    mainCampParkingLotCoords,
     departmentDestinations,
     departmentEndpoints,
     departmentStartpoints,
@@ -21,7 +23,6 @@ import HomePageHeader from "./contact_us_heading.tsx";
 import HandMotion from "./HandMotion.tsx";
 import {Video} from "lucide-react";
 import {useSpeech} from "./SpeechContext";
-
 
 type MapNode = {
     name: string;
@@ -96,6 +97,12 @@ const EditMap: React.FC = () => {
         if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.30151760769517, lng: -71.12735996210506 }, { lat: 42.30195917126756, lng: -71.12663934239223 }); return null;
     }, []);
 
+    // TODO: change format to match
+    const boundsBM1 = new window.google.maps.LatLngBounds(
+        { lat: 42.333987709303563, lng:-71.10994422785096 }, //south, west => west inc = more left
+        { lat: 42.336875291367275, lng:-71.10404114977173  } //north, east => east inc = more left
+    );
+
     // Store overlay instances keyed by floor ID
     const floorPlanOverlaysRef = useRef<Record<string, any>>({});
 
@@ -166,12 +173,14 @@ const EditMap: React.FC = () => {
         else if(floor === "C1") { floorNum = 1; buildingCode = "CH"; }
         else if(floor === "FK1") { floorNum = 1; buildingCode = "FK"; }
         else if(floor === "BL1") { floorNum = 1; buildingCode = "BL"; }
+        else if(floor === "BM1") { floorNum = 1; buildingCode = "BM"; }
         clearPathPolyline();
         setSelectedNode(null); setNodeForm(null); setConnectingNode(null); setEditMode('none');
         setSelectedFloor(floor);
         if (mapRef.current) {
             if (floor === "C1") mapRef.current.setCenter(chestnutHillParkingLotCoords);
             else if (floor === "FK1" || floor === "BL1") mapRef.current.setCenter(faulknerEntranceCoords);
+            else if (floor === "BM1") mapRef.current.setCenter(mainCampEntranceCoords);
             else mapRef.current.setCenter(patriotPlaceParkingLotCoords);
             mapRef.current.setZoom(19);
         }
@@ -223,6 +232,7 @@ const EditMap: React.FC = () => {
              else if (selectedFloor === 'C1') { building = 'CH'; floor = 1; }
              else if (selectedFloor === 'FK1') { building = 'FK'; floor = 1; }
              else if (selectedFloor === 'BL1') { building = 'BL'; floor = 1; }
+             else if (selectedFloor === 'BM1') { building = 'BM'; floor = 1; }
              if (building && floor) {
                  setNodeForm({ name: '', lat: e.latLng.lat(), lng: e.latLng.lng(), connections: [], building: building, floor: floor });
                  setSelectedNode(null); setConnectingNode(null);
@@ -351,6 +361,7 @@ const EditMap: React.FC = () => {
                 } else if (currentActiveDep === "chestnut" && (floorNumStr === 'one' || floorNumStr === '1')) targetFloor = "C1";
                 else if (currentActiveDep === "faulkner" && (floorNumStr === 'one' || floorNumStr === '1' || floorNumStr === 'main')) targetFloor = "FK1";
                 else if (currentActiveDep === "belkin" && (floorNumStr === 'one' || floorNumStr === '1')) targetFloor = "BL1";
+                else if (currentActiveDep === "main" && (floorNumStr === 'one' || floorNumStr === '1')) targetFloor = "BM1";
             }
 
             if (targetFloor && targetFloor !== selectedFloor) { console.log("Voice switching to floor:", targetFloor); handleFloorClick(targetFloor); }
@@ -375,9 +386,13 @@ const EditMap: React.FC = () => {
         console.log("Initializing RotatedOverlay instances...");
         try {
             floorPlanOverlaysRef.current = {
-                'F1': new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75), 'F3': new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95),
-                'F4': new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53), 'C1': new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5),
-                'FK1': new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5), 'BL1': new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5)
+                'F1': new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75),
+                'F3': new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95),
+                'F4': new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53),
+                'C1': new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5),
+                'FK1': new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5),
+                'BL1': new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef),
+                'BM1': new RotatedOverlay(boundsBM1, "/Brighams-Main.png", 40.5, mapRef)
             };
             console.log("Overlay instances created:", Object.keys(floorPlanOverlaysRef.current));
             if (mapRef.current) {
@@ -485,6 +500,7 @@ const EditMap: React.FC = () => {
       'Chestnut Hill': false,
       'Faulkner': false,
       'Belkin Lab': false,
+        'Main Campus': false
     });
 
     const toggleSidebarGroup = (group: string) => setSidebarGroups(s => ({ ...s, [group]: !s[group] }));
@@ -550,7 +566,7 @@ const EditMap: React.FC = () => {
                             <form onSubmit={handleNodeFormSubmit} className="flex flex-col gap-4">
                                 <label className="flex flex-col gap-1"><span className="font-medium">Name:</span><input type="text" value={nodeForm.name || ''} onChange={e => setNodeForm(f => ({ ...f, name: e.target.value }))} required disabled={!!selectedNode} className="border border-gray-400 rounded-md px-3 py-2 bg-white focus:ring-2 focus:bg-gray-200 disabled:bg-gray-100" aria-label="Node Name"/>{!!selectedNode && <span className="text-xs text-gray-600">Cannot change name.</span>}</label>
                                 <div className="flex gap-4"><label className="flex flex-col gap-1 w-1/2"><span className="font-medium">Latitude:</span><input type="number" step="any" value={nodeForm.lat ?? ''} onChange={e => setNodeForm(f => ({ ...f, lat: parseFloat(e.target.value) || 0 }))} required className="border border-gray-400 rounded-md px-3 py-2 bg-white focus:ring-2 focus:bg-gray-200" aria-label="Node Latitude"/></label><label className="flex flex-col gap-1 w-1/2"><span className="font-medium">Longitude:</span><input type="number" step="any" value={nodeForm.lng ?? ''} onChange={e => setNodeForm(f => ({ ...f, lng: parseFloat(e.target.value) || 0 }))} required className="border border-gray-400 rounded-md px-3 py-2 bg-white focus:ring-2 focus:bg-gray-200" aria-label="Node Longitude"/></label></div>
-                                <div className="flex gap-4"><label className="flex flex-col gap-1 w-1/2"><span className="font-medium">Building:</span><select value={nodeForm.building || ''} onChange={(e) => { const b = e.target.value; let floors = []; if(b==='20P') floors=[1]; else if(b==='22P') floors=[3,4]; else if(b==='CH'||b==='FK'||b==='BL') floors=[1]; setNodeForm(f => ({ ...f, building: b, floor: floors[0] }));}} required className="border border-gray-400 rounded-md px-3 py-2 bg-white focus:ring-2 focus:bg-gray-200 h-[42px]" aria-label="Node Building"><option value="" disabled>Select</option><option value="20P">20 Patriot</option><option value="22P">22 Patriot</option><option value="CH">Chestnut Hill</option><option value="FK">Faulkner</option><option value="BL">Belkin Lab</option></select></label><label className="flex flex-col gap-1 w-1/2"><span className="font-medium">Floor:</span><select value={nodeForm.floor ?? ''} onChange={e => setNodeForm(f => ({ ...f, floor: parseInt(e.target.value,10)||undefined }))} required disabled={!nodeForm.building} className="border border-gray-400 rounded-md px-3 py-2 bg-white focus:ring-2 focus:bg-gray-200 disabled:bg-gray-100 h-[42px]" aria-label="Node Floor"><option value="" disabled>Select</option>{nodeForm.building==='20P'&&<option value={1}>1</option>}{nodeForm.building==='22P'&&(<> <option value={3}>3</option><option value={4}>4</option></>)}{nodeForm.building==='CH'&&<option value={1}>1</option>}{nodeForm.building==='FK'&&<option value={1}>1</option>}{nodeForm.building==='BL'&&<option value={1}>1</option>}</select></label></div>
+                                <div className="flex gap-4"><label className="flex flex-col gap-1 w-1/2"><span className="font-medium">Building:</span><select value={nodeForm.building || ''} onChange={(e) => { const b = e.target.value; let floors = []; if(b==='20P') floors=[1]; else if(b==='22P') floors=[3,4]; else if(b==='CH'||b==='FK'||b==='BL') floors=[1]; else if(b==='BM') floors=[1]; setNodeForm(f => ({ ...f, building: b, floor: floors[0] }));}} required className="border border-gray-400 rounded-md px-3 py-2 bg-white focus:ring-2 focus:bg-gray-200 h-[42px]" aria-label="Node Building"><option value="" disabled>Select</option><option value="20P">20 Patriot</option><option value="22P">22 Patriot</option><option value="CH">Chestnut Hill</option><option value="FK">Faulkner</option><option value="BL">Belkin Lab</option><option value="BM">Main Campus</option></select></label><label className="flex flex-col gap-1 w-1/2"><span className="font-medium">Floor:</span><select value={nodeForm.floor ?? ''} onChange={e => setNodeForm(f => ({ ...f, floor: parseInt(e.target.value,10)||undefined }))} required disabled={!nodeForm.building} className="border border-gray-400 rounded-md px-3 py-2 bg-white focus:ring-2 focus:bg-gray-200 disabled:bg-gray-100 h-[42px]" aria-label="Node Floor"><option value="" disabled>Select</option>{nodeForm.building==='20P'&&<option value={1}>1</option>}{nodeForm.building==='22P'&&(<> <option value={3}>3</option><option value={4}>4</option></>)}{nodeForm.building==='CH'&&<option value={1}>1</option>}{nodeForm.building==='FK'&&<option value={1}>1</option>}{nodeForm.building==='BL'&&<option value={1}>1</option>}{nodeForm.building==='BM' && <option value={1}>1</option>}</select></label></div>
                                 <label className="flex flex-col gap-1"><span className="font-medium">Connections:</span><input type="text" readOnly value={nodeForm.connections?.join(', ') || 'None'} className="border border-gray-300 rounded-md px-3 py-2 bg-gray-100 cursor-not-allowed" aria-label="Node Connections"/><span className="text-xs text-gray-600">Use 'Connect Nodes' mode.</span></label>
                                 <div className="flex gap-3 mt-4"><button type="submit" className="bg-[#1e2d24] hover:bg-[#2f3e35] text-white px-4 py-2 rounded-md">{selectedNode?'Update':'Add'}</button><button type="button" className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md" onClick={()=>{setNodeForm(null); setSelectedNode(null);}}>Cancel</button>{selectedNode&&<button type="button" className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md ml-auto" onClick={handleNodeDelete}>Delete</button>}</div>
                             </form>
@@ -572,8 +588,11 @@ const EditMap: React.FC = () => {
                                   <button onClick={()=>handleFloorClick("C1")} className={`w-full text-sm px-3 py-2 rounded hover:bg-blue-50 ${selectedFloor==='C1'?'bg-gray-200 text-white':''}`}>Floor 1</button>
                                 </SidebarGroup>
                                 <SidebarGroup label="Faulkner" expanded={sidebarGroups['Faulkner']} onToggle={() => toggleSidebarGroup('Faulkner')}>
-                                  <button onClick={()=>handleFloorClick("FK1")} className={`w-full text-sm px-3 py-2 rounded hover:bg-blue-50 ${selectedFloor==='FK1'?'bg-gray-200 text-white':''}`}>Faulkner Main</button>
-                                <button onClick={()=>handleFloorClick("BL1")} className={`w-full text-sm px-3 py-2 rounded hover:bg-gray-200 ${selectedFloor==='BL1'?'bg-gray-200':''}`}>Belkin Labs</button>
+                                  <button onClick={()=>handleFloorClick("FK1")} className={`w-full text-sm px-3 py-2 rounded hover:bg-blue-50 ${selectedFloor==='FK1'?'bg-gray-200 text-white':''}`}>Faulkner Main Floor 1</button>
+                                <button onClick={()=>handleFloorClick("BL1")} className={`w-full text-sm px-3 py-2 rounded hover:bg-gray-200 ${selectedFloor==='BL1'?'bg-gray-200':''}`}>Belkin Labs Floor 1</button>
+                                </SidebarGroup>
+                                <SidebarGroup label="Main Campus" expanded={sidebarGroups['Main Campus']} onToggle={() => toggleSidebarGroup('Main Campus')}>
+                                  <button onClick={()=>handleFloorClick("BM1")} className={`w-full text-sm px-3 py-2 rounded hover:bg-blue-50 ${selectedFloor==='FK1'?'bg-gray-200 text-white':''}`}>Main Campus</button>
                                 </SidebarGroup>
                             </div>
                         )}

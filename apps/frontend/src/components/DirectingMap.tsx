@@ -13,11 +13,13 @@ import type { LatLngLiteral } from 'google.maps';
 import {
     patriotPlaceParkingLotCoords,
     chestnutHillParkingLotCoords,
+    mainCampParkingLotCoords,
     departmentDestinations,
     departmentEndpoints,
     departmentStartpoints,
     locationParkingLots,
-    locations, departmentLocations
+    locations,
+    departmentLocations
 } from './LocationData.ts'
 
 import { CarIcon } from './CarIcon.tsx';
@@ -104,15 +106,19 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         { lat: 42.30195917126756,lng: -71.12663934239223 } //north, east => east inc = more left
     );
 
+    const boundsBM1 = new window.google.maps.LatLngBounds(
+        { lat: 42.333987709303563, lng:-71.10994422785096 }, //south, west => west inc = more left
+        { lat: 42.336875291367275, lng:-71.10404114977173  } //north, east => east inc = more left
+    );
+
     //to add floors pt 1:
-    const [selectedFloor, setSelectedFloor] = useState<string | null>(null);
     const overlayP20Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F3Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F4Ref = useRef<RotatedOverlay | null>(null);
     const overlayC1Ref = useRef<RotatedOverlay | null>(null);
     const overlayF1Ref = useRef<RotatedOverlay | null>(null);
     const overlayB1Ref = useRef<RotatedOverlay | null>(null);
-
+    const overlayBM1Ref = useRef<RotatedOverlay | null>(null);
 
     useEffect(() => {
         overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75, mapRef);
@@ -121,11 +127,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5, mapRef);
         overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5, mapRef);
         overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef);
-
-        /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
-        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
-        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
-        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);*/
+        // TODO change rotation
+        overlayBM1Ref.current = new RotatedOverlay(boundsBM1, "/Brighams-Main.png", 40.5, mapRef);
+        //overlayBM1Ref.current = new RotatedOverlay(boundsBM1, "/Brighams-Main.png", 0, mapRef);
 
         return () => {
             overlayP20Ref.current?.setMap(null);
@@ -134,8 +138,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             overlayC1Ref.current?.setMap(null);
             overlayF1Ref.current?.setMap(null);
             overlayB1Ref.current?.setMap(null);
+            overlayBM1Ref.current?.setMap(null);
         };
     }, []);
+
     function rotateClockwise(mapRef, degrees = 20) {
         if (!mapRef) return;
         const currentHeading = mapRef.getHeading() || 0;
@@ -160,6 +166,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         overlayC1Ref.current,
         overlayF1Ref.current,
         overlayB1Ref.current,
+        overlayBM1Ref.current
     ];
 
     const directionsRendererOptions = useMemo((): google.maps.DirectionsRendererOptions => {
@@ -185,7 +192,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             overlayP22F4Ref.current,
             overlayC1Ref.current,
             overlayF1Ref.current,
-            overlayB1Ref.current
+            overlayB1Ref.current,
+            overlayBM1Ref.current
         ];
 
         console.log("attempting to clear overlays:", overlays);
@@ -234,9 +242,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         clearFloorPlanOverlays();
 
         console.log("Loading floor plans for:", selectedLocation, selectedDepartment);
-
-        console.log("== inside of load floor plan, selected floor: ", selectedFloor);
-
         // switch floors based on what department is selected using departmentLocations to figure out
         // the building and the floor to show
         switch (departmentLocations[selectedDepartment.toLowerCase()][0]) {
@@ -260,14 +265,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 overlayF1Ref.current?.setMap(map);
                 break;
             case "BL":
-                console.log("BL");
                 overlayB1Ref.current?.setMap(map);
+                break;
+            case "BM":
+                console.log("BM");
+                overlayBM1Ref.current?.setMap(map);
                 break;
             default:
                 console.log("Can't find associated building/floor :(");
                 break;
         }
-    }, [selectedLocation, selectedDepartment, clearFloorPlanOverlays]);
+    }, [selectedDepartment, clearFloorPlanOverlays]);
 
     // function: render indoor path (BFS or DFS)
     const renderIndoorPath = useCallback(async (map: google.maps.Map) => {
@@ -285,7 +293,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             destination,
             destinationName
         });
-
 
         try {
             const rawResponse = await fetch('http://localhost:3001/api/mapping', {
@@ -407,32 +414,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         }
     }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline, indoorAlgorithm, selectedDepartment]);
 
-    // useEffect to render overlay
-    useEffect(() => {
-        clearFloorPlanOverlays();
-        const map = mapRef.current;
-        if (!map) return;
-
-        if(selectedFloor === "F1"){
-            console.log("inside load floor plans, selected floor F1 ");
-            clearFloorPlanOverlays();
-            overlayP20Ref.current.setMap(map);
-        } else if (selectedFloor === "F3"){
-            clearFloorPlanOverlays();
-            overlayP22F3Ref.current.setMap(map);
-        } else if (selectedFloor === "F4"){
-            clearFloorPlanOverlays();
-            overlayP22F4Ref.current.setMap(map);
-        } else if (selectedFloor == "C1") {
-            clearFloorPlanOverlays();
-            overlayC1Ref.current.setMap(map);
-        }
-
-        console.log(`Set map for floor: ${selectedFloor}`);
-
-    }, [selectedFloor]);
-
-    // conbined function to update BOTH floor plans and paths... i hope
+    // combined function to update BOTH floor plans and paths... i hope
     const updateMapVisualization = useCallback(() => {
         if (!mapRef.current) {
             console.log("there's no current map");
@@ -450,7 +432,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             clearFloorPlanOverlays();
 
             // THEN update the visualizations
-            mapRef.current.setMapTypeId("539d00dd1c855e49");
+            mapRef.current.setMapTypeId("340d16a36d81c15f");
             updateMapVisualization();
         }
     }, [clearPathPolyline, updateMapVisualization, selectedDepartment, selectedLocation, clearFloorPlanOverlays]);
