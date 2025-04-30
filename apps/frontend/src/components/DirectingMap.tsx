@@ -9,6 +9,7 @@ import RotatedOverlay from './RotatedOverlay.ts';
 type TravelMode = "DRIVING" | "TRANSIT";
 import { useNavigate } from 'react-router-dom';
 import type { LatLngLiteral } from 'google.maps';
+import { GiAnticlockwiseRotation, GiClockwiseRotation } from 'react-icons/gi';
 
 import {
     patriotPlaceParkingLotCoords,
@@ -1061,6 +1062,13 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             navigate('/editmap');
         }
 
+        if (normalized.includes("left")) {
+                rotateCounterclockwise(mapRef.current);
+            }
+            if (normalized.includes("right")) {
+                rotateClockwise(mapRef.current);
+            }
+
     }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes, setShowSettings, setIndoorAlgorithm, navigate, handleOutdoorStepNavigation]);
 
     // the actual html of this freaking long file
@@ -1202,8 +1210,20 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 >
                                     <TransitIcon />
                                 </button>
-                                <button onClick={() => rotateClockwise(mapRef.current)}>Rotate Clockwise</button>
-                                <button onClick={() => rotateCounterclockwise(mapRef.current)}>Rotate Counterclockwise</button>
+                                <div className="flex flex-col items-center bg-[#D0E2E6] hover:bg-[#b8d3d8] transition duration-300 rounded-xl px-3 py-2">
+                                    <button
+                                        onClick={() => rotateClockwise(mapRef.current)}
+                                        className=' text-sm font-bold'>
+                                        Rotate Right</button>
+                                    <GiClockwiseRotation className='font-bold'> </GiClockwiseRotation>
+                                </div>
+                                <div className="flex flex-col items-center bg-[#D0E2E6] hover:bg-[#b8d3d8] transition duration-300 rounded-xl px-3 py-2">
+                                    <button
+                                        onClick={() => rotateCounterclockwise(mapRef.current)}
+                                        className=' text-sm font-bold'>
+                                        Rotate Left</button>
+                                    <GiAnticlockwiseRotation  className='font-bold'> </GiAnticlockwiseRotation>
+                                </div>
                             </div>
 
                             {/* Address Box */}

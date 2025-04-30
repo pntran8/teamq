@@ -24,6 +24,8 @@ const VoiceInput = () => {
         else if (normalized.includes("home")) navigate("/");
         else if (normalized.includes("dashboard") || normalized.includes("request") || normalized.includes("requests")) navigate("/dashboard");
         else if (normalized.includes("admin")) navigate("/AdminPage");
+        else if (normalized.includes("about")) navigate("/about");
+        else if (normalized.includes("credit")) navigate("/credit");
 
             // Stop listening if "stop listening" is said
         if (normalized.includes("stop listening")) {
