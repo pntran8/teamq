@@ -107,8 +107,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     );
 
     const boundsBM1 = new window.google.maps.LatLngBounds(
-        { lat: 42.333987709303563, lng:-71.10994422785096 }, //south, west => west inc = more left
-        { lat: 42.336875291367275, lng:-71.10404114977173  } //north, east => east inc = more left
+        { lat: 42.333987709303563, lng: -71.10994422785096 }, //south, west => west inc = more left
+        { lat: 42.336875291367275, lng: -71.10404114977173  } //north, east => east inc = more left
     );
 
     //to add floors pt 1:
@@ -127,9 +127,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5, mapRef);
         overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5, mapRef);
         overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef);
-        // TODO change rotation
         overlayBM1Ref.current = new RotatedOverlay(boundsBM1, "/Brighams-Main.png", 40.5, mapRef);
-        //overlayBM1Ref.current = new RotatedOverlay(boundsBM1, "/Brighams-Main.png", 0, mapRef);
 
         return () => {
             overlayP20Ref.current?.setMap(null);
@@ -370,7 +368,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
                     // calculate how many arrows are needed based on length of the line
                     const lineLength = google.maps.geometry.spherical.computeLength(line.getPath());
-                    const spacing = 2.5;
+                    const spacing = 5;
                     const arrowCount = Math.floor(lineLength / spacing);
 
                     // calculate animation speed based on length of the line
@@ -398,7 +396,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
                         // only show arrows if zoom is high enough
                         const zoomLevel = map.getZoom();
-                        if (zoomLevel >= 19) {
+                        if (zoomLevel >= 17.5) {
                             line.set("icons", latestIcons);
                         } else {
                             line.set("icons", []);

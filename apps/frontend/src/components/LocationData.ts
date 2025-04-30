@@ -14,10 +14,9 @@ export const belkinParkingLotCoords: google.maps.LatLngLiteral = {
     lng: -71.1275465915831
 };
 
-//TODO
 export const mainCampParkingLotCoords: google.maps.LatLngLiteral = {
-    lat: 42.33584620523358,
-    lng: -71.10718603548314
+    lat: 42.33502858386805,
+    lng: -71.10618504306719
 };
 
 const patriotPlaceF1LeftEntrance: google.maps.LatLngLiteral = {
@@ -56,10 +55,13 @@ export const belkinEntranceCoords: google.maps.LatLngLiteral = {
     lng: -71.12727454922997
 };
 
-//TODO main campus
 export const mainCampEntranceCoords: google.maps.LatLngLiteral = {
-    lat: 42.336104094502396,
-    lng: -71.10720771610707
+    lat: 42.335390,
+    lng: -71.106120,
+    /* old lat long
+    lat: 42.335391,
+    lng: -71.106112
+    */
 };
 
 export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
@@ -84,9 +86,7 @@ export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral 
 
     // main campus
     surgery: mainCampEntranceCoords,
-    family: mainCampEntranceCoords,
-    transformative: mainCampEntranceCoords,
-
+    family: mainCampEntranceCoords
 };
 
 export const departmentStartpoints = {
@@ -109,7 +109,8 @@ export const departmentStartpoints = {
     'belkin': "BL101",
 
     //TODO main camp startpt
-    'surgery': "BM101"
+    'surgery': "BM101",
+    'family': "BM101"
 };
 
 //todo: MAKE SURE THESE ARE THE RIGHT NAMES
@@ -133,7 +134,8 @@ export const departmentEndpoints = {
     'belkin': "BL104",
 
     //TODO main camp end point
-    'surgery': "BM102"
+    'surgery': "BM104",
+    'family': "BM110",
 };
 
 export const departmentLocations = {
@@ -158,7 +160,6 @@ export const departmentLocations = {
     //TODO main camp dep locations (should be BM, 1)
     'surgery': ["BM", 1],
     'family': ["BM", 1],
-    'transformative': ["BM", 1]
 };
 
 export const locationParkingLots: { [key: string]: google.maps.LatLngLiteral } = {
@@ -190,6 +191,6 @@ export const locations = [
     {
         name: 'Main Campus',
         coords: { lat: 42.33640390903969, lng: -71.10728631889413 },
-        departments: ['Surgery', 'Family', 'Transformative']
+        departments: ['Surgery', 'Family']
     }
 ];
