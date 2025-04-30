@@ -1,66 +1,70 @@
 import express, { Request, Response } from "express";
-
 const router = express.Router();
 
 interface MotionResponse {
   result: string;
 }
-
 interface HandStateResponse {
   state: "no_hand" | "open" | "closed";
-  position: {
-    x: number;
-    y: number;
-  };
+  position: { x: number; y: number };
+  twoHands?: boolean;
+  hands?: {
+    type: string;
+    position: { x: number; y: number };
+    closed: boolean;
+  }[];
+  zoomGesture?: boolean;
+  zoomDistance?: number;
+  zoomDirection?: number;
 }
 
-// endpoint to proxy the request to flask
-router.post("/", async (req, res) => {
-  const motion = req.body.motion || "none";
-  console.log("motion is: ", motion);
+// keeps the last state (AND the last zoomDistance)
+let currentHandState: HandStateResponse = {
+  state: "no_hand",
+  position: { x: 0.5, y: 0.5 },
+  zoomDistance: 0,
+};
 
+router.post("/", async (req: Request, res: Response) => {
+  const motion = req.body.motion || "none";
   try {
-    const response = await fetch("http://localhost:5000/api/handmotion", {
+    const r = await fetch("http://localhost:5000/api/handmotion", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ motion }),
     });
-
-    if (!response.ok) {
-      throw new Error(`Flask server responded with status: ${response.status}`);
-    }
-
-    const data = await response.json();
+    if (!r.ok) throw new Error(`Status ${r.status}`);
+    const data = (await r.json()) as MotionResponse;
     res.json(data);
-  } catch (error) {
-    console.error("Error calling Flask backend:", error);
-    res.status(500).json({ error: "Failed to fetch motion result" });
+  } catch (e) {
+    console.error("Flask /handmotion error:", e);
+    res.status(500).json({ error: "Failed to fetch motion" });
   }
 });
 
-// Add an endpoint to get the current hand state
-router.get("/state", async (req, res) => {
+router.get("/state", async (_req, res) => {
   try {
-    const response = await fetch("http://localhost:5000/api/handstate", {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    });
+    const r = await fetch("http://localhost:5000/api/handstate");
+    if (!r.ok) throw new Error(`Status ${r.status}`);
+    const data = (await r.json()) as HandStateResponse;
 
-    if (!response.ok) {
-      throw new Error(`Flask server responded with status: ${response.status}`);
-    }
+    // compute zoomdirection
+    const prev = currentHandState.zoomDistance || 0;
+    const curr = data.zoomDistance || 0;
+    const delta = curr - prev;
+    let dir = 0;
+    if (Math.abs(delta) > 0.02) dir = delta > 0 ? 1 : -1;
 
-    const data = (await response.json()) as HandStateResponse;
-    res.json(data);
-  } catch (error) {
-    console.error("Error getting hand state from Flask:", error);
+    data.zoomDirection = dir;
+    currentHandState = data;
+    res.json(currentHandState);
+  } catch (e) {
+    console.error("Error fetching handstate:", e);
     res.status(500).json({ error: "Failed to fetch hand state" });
   }
 });
 
-// Add a new endpoint to proxy the video stream
-router.get("/video", (req, res) => {
-  // Forward the request to Flask's video feed
+router.get("/video", (_req, res) => {
   res.redirect("http://localhost:5000/video_feed");
 });
 

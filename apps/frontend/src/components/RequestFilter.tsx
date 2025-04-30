@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { Request } from '../routes/RequestDashboard.tsx';
+import { useSpeech } from "./SpeechContext";
 import {useAdminState} from "./IsAdmin.ts";
 
 type RequestFilterProps = {
@@ -10,6 +11,8 @@ type RequestFilterProps = {
 };
 
 const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequests, closeFilter }) => {
+    const { transcript } = useSpeech();
+
     const [filters, setFilters] = useState({
         status: [] as string[],
         serviceRequestType: [] as string[],
@@ -17,9 +20,8 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
         priority: [] as string[],
         assignedEmpID: [] as string[],
         startDate: '',
-        endDate: '',
+        endDate: ''
     });
-
     // Hardcoded employee options from your seed
     const employeeOptions = [
         { eid: 'auth0|680bcdcfaeb5b7dc77f99aa6', email: 'staffd25q@gmail.com' },
@@ -29,6 +31,77 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
         { eid: 'auth0|680bd40baeb5b7dc77f99b0d', email: 'bob@gmail.com' },
         { eid: 'auth0|67face8be4d6d9e8922b462d', email: 'admin25Q@gmail.com ' }
     ];
+
+    // turn spoken date into properly formatted date string
+    function parseSpokenDate(spokenDate: string): string {
+        try {
+            // clean up the spoken date (make lowercase, remove commas and periods, etc)
+            const cleanedDate = spokenDate.toLowerCase().replace(/[.,]/g, '').replace(/\b(\d+)(st|nd|rd|th)\b/g, '$1').trim();
+
+            const timestamp = Date.parse(cleanedDate);
+            const date = new Date(timestamp);
+
+            // if invalid date
+            if (isNaN(date.getTime())) {
+                return '';
+            }
+
+            const year = date.getFullYear();
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            const formattedDate = `${year}-${month}-${day}`;
+            return formattedDate;
+        } catch {
+            return '';
+        }
+    }
+
+    // handle voice commands for date filters
+    useEffect(() => {
+        if (!transcript) return;
+
+        const normalized = transcript.toLowerCase();
+        if (normalized.includes('select start date')) {
+            const value = normalized.replace(/.*select start date /, '').trim();
+            console.log("start date: " + parseSpokenDate(value));
+
+            setFilters(prev => ({
+                ...prev,
+                startDate: parseSpokenDate(value)
+            }));
+            setFilteredRequests(requests);
+        }
+        if (normalized.includes('clear start date')) {
+            const value = normalized.replace(/.*clear start date /, '').trim();
+            console.log("clearing start date: " + parseSpokenDate(value));
+
+            setFilters(prev => ({
+                ...prev,
+                startDate: ''
+            }));
+            setFilteredRequests(requests);
+        }
+        else if (normalized.includes('select end date')) {
+            const value = normalized.replace(/.*select start date /, '').trim();
+            console.log("start date: " + parseSpokenDate(value));
+
+            setFilters(prev => ({
+                ...prev,
+                endDate: parseSpokenDate(value)
+            }));
+            setFilteredRequests(requests);
+        }
+        if (normalized.includes('clear end date')) {
+            const value = normalized.replace(/.*clear end date /, '').trim();
+            console.log("clearing end date: " + parseSpokenDate(value));
+
+            setFilters(prev => ({
+                ...prev,
+                endDate: ''
+            }));
+            setFilteredRequests(requests);
+        }
+    });
 
     const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value, checked } = e.target;
@@ -54,7 +127,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
             priority: [],
             assignedEmpID: [],
             startDate: '',
-            endDate: '',
+            endDate: ''
         });
         setFilteredRequests(requests);
         closeFilter();
@@ -148,7 +221,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
                 )}
 
                 {/* Date Range */}
-                <details className="group open:mb-2">
+                <details id="filter-dateRange" className="group open:mb-2">
                     <summary className="cursor-pointer px-2 py-1 bg-[#dee1f5] rounded-md font-medium">
                         Date Range
                     </summary>
@@ -176,23 +249,22 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
                     </div>
                 </details>
             </div>
-
-            <div className="flex flex-col items-center gap-2 pt-2">
-                <button
-                    type="button"
-                    onClick={applyFilters}
-                    className="bg-[#1D2D24] hover:bg-[#213C2D] text-white px-4 py-2 rounded-md transition text-sm"
-                >
-                    Apply Filters
-                </button>
-                <button
-                    type="button"
-                    onClick={clearFilters}
-                    className="bg-[#e87b80] hover:bg-[#BE6D6F] text-white px-4 py-2 rounded-md transition text-sm"
-                >
-                    Clear Filters
-                </button>
-            </div>
+                <div className="flex flex-col items-center gap-2 pt-2">
+                    <button
+                        type="button"
+                        onClick={applyFilters}
+                        className="bg-[#1D2D24] hover:bg-[#213C2D] text-white px-4 py-2 rounded-md transition text-sm"
+                    >
+                        Apply Filters
+                    </button>
+                    <button
+                        type="button"
+                        onClick={clearFilters}
+                        className="bg-[#e87b80] hover:bg-[#BE6D6F] text-white px-4 py-2 rounded-md transition text-sm"
+                    >
+                        Clear Filters
+                    </button>
+                </div>
         </div>
     );
 };

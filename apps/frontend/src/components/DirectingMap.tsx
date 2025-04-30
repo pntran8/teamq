@@ -969,13 +969,14 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [pathfindingTriggered, setPathfindingTriggered] = useState(false);
     const [ttsTriggered, setTtsTriggered] = useState(false);
 
+    // handle voice commands
     useEffect(() => {
         if (!transcript) return;
 
         const normalized = transcript.toLowerCase().trim();
         console.log("Processing voice command:", normalized);
 
-        //get department and location
+        // get department and location
         if (normalized.includes("chestnut") || normalized.includes("patriot") || normalized.includes("faulkner") || normalized.includes("select") || normalized.includes("department")) {
             handleVoiceCommand(transcript);
         }
@@ -985,29 +986,29 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             handleSubmitPathfinding();
         }
 
-        // Reset flag when user says something else
+        // reset flag when user says something else
         if (!normalized.includes("find route") && !normalized.includes("get directions") && !normalized.includes("indoor")) {
             setPathfindingTriggered(false);
         }
 
-        //submit location route
+        // submit location route
         if (normalized.includes("submit")) {
             handleAddressSubmit(originAddress);
         }
 
-        //close the menu on the left
+        // close the menu on the left
         if (normalized.includes("close menu")) {
             setIsSidebarOpen(false);
         } else if (normalized.includes("open menu")) {
             setIsSidebarOpen(true);
         }
 
-        //clear all routes
+        // clear all routes
         if (normalized.includes("clear route") || normalized.includes("wipe map") || normalized.includes("clean")) {
             clearAllRoutes();
         }
 
-        //close the directions menu
+        // close the directions menu
         if (normalized.includes("close direction")) {
             setShowDirectionsSidebar(false);
         } else if (normalized.includes("open direction")) {
@@ -1049,7 +1050,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (normalized.includes("b") || normalized.includes("breath")) {
             setIndoorAlgorithm('BFS');
         }
-        if (normalized.includes("depth") || normalized.includes("d")) {
+        if (normalized.includes("d") || normalized.includes("depth")) {
             setIndoorAlgorithm('DFS');
         }
         if (normalized.includes("save")) {
@@ -1164,7 +1165,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 
                 {/* make into an icon of a video that opens to a video popup at the bottom right corner*/}
-                <div className="z-20 fixed bottom-6 right-6">
+                <div className="z-20 fixed bottom-6 right-15">
                     <button
                         className="bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition"
                         onClick={() => setIsVideoOpen(!isVideoOpen)}
