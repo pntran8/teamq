@@ -175,7 +175,7 @@ const ProfileSidebar: React.FC = () => {
                             onClick={handleAuthClick}
 
                             className={`${
-                                isAuthenticated ? "bg-[#6A9091] text-white absolute bottom-0 right-0 m-4 w-1/3 hover:bg-[#4e6a6b]" : "bg-[#1E2749] text-[#EBF4F9] hover:bg-slate-950"
+                                isAuthenticated ? "bg-[#293b37] text-white absolute bottom-0 right-0 m-4 w-1/3 hover:bg-[#192421]" : "bg-[#1E2749] text-[#EBF4F9] hover:bg-slate-950"
                             } rounded-full px-6 py-2 transition duration-230 text-base font-bold font-istok-web`}
                         >
                             {isAuthenticated ? "Logout" : "Login"}
