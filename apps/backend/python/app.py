@@ -1,8 +1,10 @@
-# app.py
 from flask import Flask, jsonify, Response
 from flask_cors import CORS
 import cv2, mediapipe as mp, math
 from google.protobuf.json_format import MessageToDict
+
+# open the camera exactly once
+camera = cv2.VideoCapture(0)
 
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": ["http://localhost:3000","http://localhost:3001"]}})
@@ -17,35 +19,10 @@ hand_detector = mp_hands.Hands(
     max_num_hands=2
 )
 
-def is_finger_raised(lms, idx, w, h):
-    if idx == 0:
-        tip_x, base_x = lms[4].x*w, lms[2].x*w
-        return tip_x < base_x - 0.05*w
-    tip_y = lms[8+(idx-1)*4].y*h
-    base_y = lms[6+(idx-1)*4].y*h
-    return tip_y < base_y - 0.1*h
-
-def is_fist_closed(lms, w, h):
-    return all(not is_finger_raised(lms, i, w, h) for i in range(5))
-
-def get_center(lms):
-    try:
-        x = (lms[0].x + lms[9].x)/2
-        y = (lms[0].y + lms[9].y)/2
-        return {"x": x, "y": y}
-    except:
-        return {"x": 0.5, "y": 0.5}
-
-def distance(a,b):
-    try:
-        return math.hypot(a["x"]-b["x"], a["y"]-b["y"])
-    except:
-        return 0
+# … your helper functions (is_finger_raised, is_fist_closed, get_center, distance) …
 
 def process_frame_state():
-    cap = cv2.VideoCapture(0)
-    ok, img = cap.read()
-    cap.release()
+    ok, img = camera.read()
     if not ok:
         return {
             "state":"no_hand","position":{"x":0.5,"y":0.5},
@@ -58,12 +35,8 @@ def process_frame_state():
     res = hand_detector.process(rgb)
 
     state = {
-        "state":"no_hand",
-        "position":{"x":0.5,"y":0.5},
-        "twoHands":False,
-        "hands":[],
-        "zoomGesture":False,
-        "zoomDistance":0
+        "state":"no_hand","position":{"x":0.5,"y":0.5},
+        "twoHands":False,"hands":[],"zoomGesture":False,"zoomDistance":0
     }
 
     if res.multi_hand_landmarks:
@@ -74,7 +47,8 @@ def process_frame_state():
             fist = is_fist_closed(lms.landmark, w, h)
             state["hands"].append({"type":t,"position":c,"closed":fist})
             centers.append(c)
-            if fist: closed += 1
+            if fist:
+                closed += 1
 
         if len(centers) == 1:
             state["state"]    = "closed" if state["hands"][0]["closed"] else "open"
@@ -93,11 +67,10 @@ def handstate():
     return jsonify(process_frame_state())
 
 def gen_frames():
-    cap = cv2.VideoCapture(0)
-    if not cap.isOpened():
+    if not camera.isOpened():
         return
     while True:
-        ok, frame = cap.read()
+        ok, frame = camera.read()
         if not ok:
             break
         frame = cv2.flip(frame,1)
@@ -106,7 +79,6 @@ def gen_frames():
             continue
         yield (b'--frame\r\n'
                b'Content-Type: image/jpeg\r\n\r\n' + buf.tobytes() + b'\r\n')
-    cap.release()
 
 @app.route("/video_feed")
 def video_feed():
