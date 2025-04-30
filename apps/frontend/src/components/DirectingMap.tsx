@@ -9,6 +9,7 @@ import RotatedOverlay from './RotatedOverlay.ts';
 type TravelMode = "DRIVING" | "TRANSIT";
 import { useNavigate } from 'react-router-dom';
 import type { LatLngLiteral } from 'google.maps';
+import { GiAnticlockwiseRotation, GiClockwiseRotation } from 'react-icons/gi';
 
 import {
     patriotPlaceParkingLotCoords,
@@ -949,14 +950,15 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [pathfindingTriggered, setPathfindingTriggered] = useState(false);
     const [ttsTriggered, setTtsTriggered] = useState(false);
 
+    // handle voice commands
     useEffect(() => {
         if (!transcript) return;
 
         const normalized = transcript.toLowerCase().trim();
         console.log("Processing voice command:", normalized);
 
-        //get department and location
-        if (normalized.includes("chestnut") || normalized.includes("patriot") || normalized.includes("faulkner") || normalized.includes("select") || normalized.includes("department")) {
+        // get department and location
+        if (normalized.includes("chestnut") || normalized.includes("patriot") || normalized.includes("faulkner") || normalized.includes("main campus") || normalized.includes("select") || normalized.includes("department")) {
             handleVoiceCommand(transcript);
         }
 
@@ -965,29 +967,29 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             handleSubmitPathfinding();
         }
 
-        // Reset flag when user says something else
+        // reset flag when user says something else
         if (!normalized.includes("find route") && !normalized.includes("get directions") && !normalized.includes("indoor")) {
             setPathfindingTriggered(false);
         }
 
-        //submit location route
+        // submit location route
         if (normalized.includes("submit")) {
             handleAddressSubmit(originAddress);
         }
 
-        //close the menu on the left
+        // close the menu on the left
         if (normalized.includes("close menu")) {
             setIsSidebarOpen(false);
         } else if (normalized.includes("open menu")) {
             setIsSidebarOpen(true);
         }
 
-        //clear all routes
+        // clear all routes
         if (normalized.includes("clear route") || normalized.includes("wipe map") || normalized.includes("clean")) {
             clearAllRoutes();
         }
 
-        //close the directions menu
+        // close the directions menu
         if (normalized.includes("close direction")) {
             setShowDirectionsSidebar(false);
         } else if (normalized.includes("open direction")) {
@@ -1029,7 +1031,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (normalized.includes("b") || normalized.includes("breath")) {
             setIndoorAlgorithm('BFS');
         }
-        if (normalized.includes("depth") || normalized.includes("d")) {
+        if (normalized.includes("d") || normalized.includes("depth")) {
             setIndoorAlgorithm('DFS');
         }
         if (normalized.includes("save")) {
@@ -1039,6 +1041,13 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (normalized.includes("edit map")) {
             navigate('/editmap');
         }
+
+        if (normalized.includes("left")) {
+                rotateCounterclockwise(mapRef.current);
+            }
+            if (normalized.includes("right")) {
+                rotateClockwise(mapRef.current);
+            }
 
     }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes, setShowSettings, setIndoorAlgorithm, navigate, handleOutdoorStepNavigation]);
 
@@ -1144,7 +1153,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 
                 {/* make into an icon of a video that opens to a video popup at the bottom right corner*/}
-                <div className="z-20 fixed bottom-6 right-6">
+                <div className="z-20 fixed bottom-6 right-15">
                     <button
                         className="bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition"
                         onClick={() => setIsVideoOpen(!isVideoOpen)}
@@ -1181,8 +1190,20 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 >
                                     <TransitIcon />
                                 </button>
-                                <button onClick={() => rotateClockwise(mapRef.current)}>Rotate Clockwise</button>
-                                <button onClick={() => rotateCounterclockwise(mapRef.current)}>Rotate Counterclockwise</button>
+                                <div className="flex flex-col items-center bg-[#D0E2E6] hover:bg-[#b8d3d8] transition duration-300 rounded-xl px-3 py-2">
+                                    <button
+                                        onClick={() => rotateClockwise(mapRef.current)}
+                                        className=' text-sm font-bold'>
+                                        Rotate Right</button>
+                                    <GiClockwiseRotation className='font-bold'> </GiClockwiseRotation>
+                                </div>
+                                <div className="flex flex-col items-center bg-[#D0E2E6] hover:bg-[#b8d3d8] transition duration-300 rounded-xl px-3 py-2">
+                                    <button
+                                        onClick={() => rotateCounterclockwise(mapRef.current)}
+                                        className=' text-sm font-bold'>
+                                        Rotate Left</button>
+                                    <GiAnticlockwiseRotation  className='font-bold'> </GiAnticlockwiseRotation>
+                                </div>
                             </div>
 
                             {/* Address Box */}

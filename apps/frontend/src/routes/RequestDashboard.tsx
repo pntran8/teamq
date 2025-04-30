@@ -7,6 +7,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { UserID } from '../components/UserID';
 import { useAdminState } from '../components/IsAdmin';
 import HomePageHeader from '../components/contact_us_heading.tsx';
+import { useSpeech } from "../components/SpeechContext";
 import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid,} from 'recharts';
 
 
@@ -38,26 +39,439 @@ export type Request = {
 const RequestDashboard: React.FC = () => {
     const [requests, setRequests] = useState<Request[]>([]);
     const [filteredRequests, setFilteredRequests] = useState<Request[]>([]);
+    const userID = UserID();
+    const isAdmin = useAdminState();
     const [open, setOpen] = useState(false);
     const [filterOpen, setFilterOpen] = useState(false);
     const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
     const [sortKey, setSortKey] = useState<keyof Request | ''>('');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
     const [graphOpen, setGraphOpen] = useState(false);
+    const { transcript } = useSpeech();
 
-    const userID = UserID();
-    const isAdmin = useAdminState();
+    // turn spoken date into an actual date
+    function parseSpokenDate(spokenDate: string): string {
+        try {
+            console.log("trying to convert " + spokenDate + " to date string");
+
+            // clean up the spoken date (make lowercase, remove commas and periods, etc)
+            const cleanedDate = spokenDate.toLowerCase().replace(/[.,]/g, '').replace(/\b(\d+)(st|nd|rd|th)\b/g, '$1').trim();
+
+            const timestamp = Date.parse(cleanedDate);
+            const date = new Date(timestamp);
+
+            // invalid date
+            if (isNaN(date.getTime())) {
+                return '';
+            }
+
+            return date.toLocaleString();
+        } catch {
+            return '';
+        }
+    }
+
+    // update a text field on the create request form
+    function updateNewRequestField(field: keyof Request, value: string) {
+        setNewRequest(prev => ({
+            ...prev,
+            [field]: value
+        }));
+    }
+
+    // update a dropdown field on the create request form
+    function setDropdownValue(fieldName: keyof Request, value: string) {
+        const select = document.querySelector<HTMLSelectElement>(`select[name="${fieldName}"]`);
+        if (!select) return;
+
+        const spoken = value.toLowerCase();
+
+        for (const option of select.options) {
+            if (option.value.toLowerCase() === spoken) {
+                updateNewRequestField(fieldName, option.value);
+                break;
+            }
+        }
+    }
+
+    // update a field that appears after selecting a type of request
+    function updateSpecialRequestTypeField(requestType: keyof Request, field: string, value: any) {
+        console.log('Running updateSpecialRequestTypeField with', { requestType, field, value });
+
+        // if dropdown, try to match dropdown element by field name
+        const select = document.querySelector<HTMLSelectElement>(`select[name="${field}"]`);
+
+        if (select) {
+            console.log('Detected dropdown for field', field);
+            const spoken = value.toLowerCase();
+
+            for (const option of select.options) {
+                if (option.value.toLowerCase() === spoken) {
+                    setNewRequest(prev => ({
+                        ...prev,
+                        [requestType]: {
+                            ...((prev[requestType] as object) ?? {}),
+                            [field]: option.value
+                        }
+                    }));
+                    return;
+                }
+            }
+
+            console.log('Dropdown option not found for', field, 'with value', value);
+        }
+        else {
+            // text field fallback
+            console.log('Detected text field for field', field);
+            setNewRequest(prev => ({
+                ...prev,
+                [requestType]: {
+                    ...((prev[requestType] as object) ?? {}),
+                    [field]: value
+                }
+            }));
+        }
+    }
+
+    // handle voice commands
+    useEffect(() => {
+        if (!transcript) return;
+
+        const normalized = transcript.toLowerCase();
+        // open create request form
+        if (normalized.includes('create new request')) {
+            setOpen(true);
+        }
+        // commands for form fields:
+        else if (normalized.includes('set full name')) {
+            // get value without commas or periods
+            const value = normalized.replace(/.*set full name /, '').trim().replace(/[.,]/g, '');
+
+            if (value && !value.includes('set full name')) {
+                console.log('set full name command running');
+                console.log('value: ' + value);
+
+                updateNewRequestField('name', value);
+            }
+        }
+        else if (normalized.includes('set location')) {
+            // get value without commas or periods
+            const value = normalized.replace(/.*set location /, '').trim().replace(/[.,]/g, '');
+
+            if (value && !value.includes('set location')) {
+                console.log('set location command running');
+                console.log('value: ' + value);
+
+                setDropdownValue('location', value);
+            }
+        }
+        else if (normalized.includes('set service request type')) {
+            // get value without commas or periods
+            const value = normalized.replace(/.*set service request type /, '').trim().replace(/[.,]/g, '');
+
+            if (value && !value.includes('set service request type')) {
+                console.log('set service request type command running');
+                console.log('value: ' + value);
+
+                setDropdownValue('serviceRequestType', value);
+            }
+        }
+        else if (normalized.includes('set date')) {
+            // get value without commas or periods
+            const value = normalized.replace(/.*set date /, '').trim().replace(/[.,]/g, '');
+
+            if (value && !value.includes('set date')) {
+                console.log('set date command running');
+                console.log('value: ' + parseSpokenDate(value));
+
+                updateNewRequestField('date', parseSpokenDate(value));
+            }
+        }
+        else if (normalized.includes('set priority')) {
+            // get value without commas or periods
+            const value = normalized.replace(/.*set priority /, '').trim().replace(/[.,]/g, '');
+
+            if (value && !value.includes('set priority')) {
+                console.log('set priority command running');
+                console.log('value: ' + value);
+
+                setDropdownValue('priority', value);
+            }
+        }
+        else if (normalized.includes('set status')) {
+            // get value without commas or periods
+            const value = normalized.replace(/.*set status /, '').trim().replace(/[.,]/g, '');
+
+            if (value && !value.includes('set status')) {
+                console.log('set status command running');
+                console.log('value: ' + value);
+
+                setDropdownValue('status', value);
+            }
+        }
+        else if (normalized.includes('set device')) {
+            // get value without commas or periods
+            const value = normalized.replace(/.*set device /, '').trim().replace(/[.,]/g, '');
+
+            if (value && !value.includes('set device')) {
+                console.log('set device command running');
+                console.log('value: ' + value);
+
+                updateSpecialRequestTypeField('EquipmentRequest', 'device', value);
+            }
+        }
+        else if (normalized.includes('set quantity')) {
+            // get value without commas or periods
+            const value = normalized.replace(/.*set quantity /, '').trim().replace(/[.,]/g, '');
+
+            if (value && !value.includes('set quantity')) {
+                console.log('set quantity command running');
+                console.log('value: ' + value);
+
+                updateSpecialRequestTypeField('EquipmentRequest', 'quantity', Number(value));
+            }
+        }
+        else if (normalized.includes('set language')) {
+            // get value without commas or periods
+            const value = normalized.replace(/.*set language /, '').trim().replace(/[.,]/g, '');
+
+            if (value && !value.includes('set language')) {
+                console.log('set language command running');
+                console.log('value: ' + value);
+
+                updateSpecialRequestTypeField('InterpreterRequest', 'language', value);
+            }
+        }
+        else if (normalized.includes('set preferred communication mode')) {
+            // get value without commas or periods
+            const value = normalized.replace(/.*set preferred communication mode /, '').trim().replace(/[.,]/g, '');
+
+            if (value && !value.includes('set preferred communication mode')) {
+                console.log('set preferred communication mode command running');
+                console.log('value: ' + value);
+
+                updateSpecialRequestTypeField('InterpreterRequest', 'commMode', value);
+            }
+        }
+        else if (normalized.includes('set number of patients')) {
+            // get value without commas or periods
+            const value = normalized.replace(/.*set number of patients /, '').trim().replace(/[.,]/g, '');
+
+            if (value && !value.includes('set number of patients')) {
+                console.log('set number of patients command running');
+                console.log('value: ' + value);
+
+                updateSpecialRequestTypeField('TransportationRequest', 'numPatients', Number(value));
+            }
+        }
+        else if (normalized.includes('set broken item')) {
+            // get value without commas or periods
+            const value = normalized.replace(/.*set broken item /, '').trim().replace(/[.,]/g, '');
+
+            if (value && !value.includes('set broken item')) {
+                console.log('set broken item command running');
+                console.log('value: ' + value);
+
+                updateSpecialRequestTypeField('MaintenanceRequest', 'equipment', value);
+            }
+        }
+        else if (normalized.includes('set last fixed')) {
+            // get value without commas or periods
+            const value = normalized.replace(/.*set broken item /, '').trim().replace(/[.,]/g, '');
+
+            if (value && !value.includes('set broken item')) {
+                console.log('set broken item command running');
+                console.log('value: ' + parseSpokenDate(value));
+
+                updateSpecialRequestTypeField('MaintenanceRequest', 'lastFixed', parseSpokenDate(value));
+            }
+        }
+        else if (normalized.includes('set comments')) {
+            const value = normalized.replace(/.*set comments /, '').trim();
+
+            if (value && !value.includes('set comments')) {
+                console.log('set comments command running');
+                console.log('value: ' + value);
+
+                updateNewRequestField('comments', value);
+            }
+        }
+        // commands for pressing form buttons:
+        else if (normalized.includes('cancel')) {
+            setOpen(false);
+        }
+        else if (normalized.includes('submit request')) {
+            if (open) {
+                handleSubmitForm(new Event('submit') as unknown as React.FormEvent<HTMLFormElement>);
+            }
+        }
+        // commands for opening filters tab and changing filters:
+        else if (normalized.includes('open filters')) {
+            setFilterOpen(true);
+        }
+        else if (normalized.includes('open status')) {
+            document.getElementById('filter-status')?.setAttribute('open', '');
+        }
+        else if (normalized.includes('close status')) {
+            document.getElementById('filter-status')?.removeAttribute('open');
+        }
+        else if (normalized.includes('open request type')) {
+            document.getElementById('filter-serviceRequestType')?.setAttribute('open', '');
+        }
+        else if (normalized.includes('close request type')) {
+            document.getElementById('filter-serviceRequestType')?.removeAttribute('open');
+        }
+        else if (normalized.includes('open location')) {
+            document.getElementById('filter-location')?.setAttribute('open', '');
+        }
+        else if (normalized.includes('close location')) {
+            document.getElementById('filter-location')?.removeAttribute('open');
+        }
+        else if (normalized.includes('open priority')) {
+            document.getElementById('filter-priority')?.setAttribute('open', '');
+        }
+        else if (normalized.includes('close priority')) {
+            document.getElementById('filter-priority')?.removeAttribute('open');
+        }
+        else if (normalized.includes('open date range')) {
+            document.getElementById('filter-dateRange')?.setAttribute('open', '');
+        }
+        else if (normalized.includes('close date range')) {
+            document.getElementById('filter-dateRange')?.removeAttribute('open');
+        }
+        // command for selecting/deselecting options under the dropdowns on the filters tab
+        else if (normalized.includes('select')) {
+            if (normalized.includes('deselect')) {
+                // get value without commas or periods
+                const value = normalized.replace(/.*deselect /, '').trim().replace(/[.,]/g, '');
+
+                // if they're trying to deselect something other than the start or end date
+                if (!value.includes('start date') && !value.includes('end date')) {
+                    const inputs = document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+                    for (const input of inputs) {
+                        if (input.value.toLowerCase() === value.toLowerCase()) {
+                            if (input.checked) {
+                                input.click();
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            else {
+                // get value without commas or periods
+                const value = normalized.replace(/.*select /, '').trim().replace(/[.,]/g, '');
+
+                // if they're trying to select something other than the start or end date
+                if (!value.includes('start date') && !value.includes('end date')) {
+                    const inputs = document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+                    for (const input of inputs) {
+                        if (input.value.toLowerCase() === value.toLowerCase()) {
+                            if (!input.checked) {
+                                input.click();
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        else if (normalized.includes('apply filters')) {
+            const buttons = document.querySelectorAll('button');
+            for (const button of buttons) {
+                if (button.textContent?.toLowerCase().includes('apply filters')) {
+                    button.click();
+                    break;
+                }
+            }
+        }
+        else if (normalized.includes('clear filters')) {
+            const buttons = document.querySelectorAll('button');
+            for (const button of buttons) {
+                if (button.textContent?.toLowerCase().includes('clear filters')) {
+                    button.click();
+                    break;
+                }
+            }
+        }
+        else if (normalized.includes('close filters')) {
+            setFilterOpen(false);
+        }
+        // commands for changing dashboard view:
+        else if (normalized.includes('card view')) {
+            setViewMode('card')
+        }
+        else if (normalized.includes('table view')) {
+            setViewMode('table')
+        }
+        else if (normalized.includes('sort name ascending')) {
+            setSortKey('name');
+            setSortOrder('asc');
+        }
+        else if (normalized.includes('sort name descending')) {
+            setSortKey('name');
+            setSortOrder('desc');
+        }
+        else if (normalized.includes('sort date ascending')) {
+            setSortKey('date');
+            setSortOrder('asc');
+        }
+        else if (normalized.includes('sort date descending')) {
+            setSortKey('date');
+            setSortOrder('desc');
+        }
+        else if (normalized.includes('sort location ascending')) {
+            setSortKey('location');
+            setSortOrder('asc');
+        }
+        else if (normalized.includes('sort location descending')) {
+            setSortKey('location');
+            setSortOrder('desc');
+        }
+        else if (normalized.includes('sort type ascending')) {
+            setSortKey('serviceRequestType');
+            setSortOrder('asc');
+        }
+        else if (normalized.includes('sort type descending')) {
+            setSortKey('serviceRequestType');
+            setSortOrder('desc');
+        }
+        else if (normalized.includes('sort status ascending')) {
+            setSortKey('status');
+            setSortOrder('asc');
+        }
+        else if (normalized.includes('sort status descending')) {
+            setSortKey('status');
+            setSortOrder('desc');
+        }
+        else if (normalized.includes('sort priority ascending')) {
+            setSortKey('priority');
+            setSortOrder('asc');
+        }
+        else if (normalized.includes('sort priority descending')) {
+            setSortKey('priority');
+            setSortOrder('desc');
+        }
+    }, [transcript]);
 
     useEffect(() => {
         if (isAdmin !== null) {
             const fetchRequests = async () => {
-                const res = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (Array.isArray(data)) {
-                        setRequests(data);
-                        setFilteredRequests(data);
+                try {
+                    const res = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data)) {
+                            setRequests(data);
+                            setFilteredRequests(data);
+                        } else {
+                            console.warn('Unexpected response:', data);
+                        }
+                    } else {
+                        console.error('Fetch failed');
                     }
+                } catch (err) {
+                    console.error('Fetch error:', err);
                 }
             };
             fetchRequests();
@@ -65,6 +479,7 @@ const RequestDashboard: React.FC = () => {
     }, [userID, isAdmin]);
 
     const sortRequests = (reqs: Request[]) => {
+        console.log("sorting");
         if (!sortKey) return reqs;
         return [...reqs].sort((a, b) => {
             const aValue = a[sortKey];
@@ -169,9 +584,14 @@ const RequestDashboard: React.FC = () => {
 
 
     const handleCloseForm = () => {
-        setNewRequest(getDefaultRequest());
         setOpen(false);
-    }
+    };
+
+    useEffect(() => {
+        if (!open) {
+            setNewRequest(getDefaultRequest());
+        }
+    }, [open]);
 
     const handleSubmitForm = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -183,7 +603,7 @@ const RequestDashboard: React.FC = () => {
             status: newRequest.status,
             date: newRequest.date,
             comments: newRequest.comments,
-            employeeID,
+            employeeID: employeeID,
             ...(newRequest.requestID && { requestID: newRequest.requestID }),
         };
 
@@ -193,7 +613,11 @@ const RequestDashboard: React.FC = () => {
         switch (newRequest.serviceRequestType) {
             case 'Equipment':
                 endpoint += '/api/equipmentRequest';
-                fullForm = { ...commonFields, ...newRequest.EquipmentRequest };
+                fullForm = {
+                    ...commonFields,
+                    device: newRequest.EquipmentRequest?.device,
+                    quantity: newRequest.EquipmentRequest?.quantity,
+                };
                 break;
             case 'Interpreter':
                 endpoint += '/api/interpreterRequest';
@@ -219,22 +643,28 @@ const RequestDashboard: React.FC = () => {
                 break;
         }
 
+        console.log("full form: ", fullForm);
         const response = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(fullForm),
         });
+        console.log("response is: ", response);
 
         if (response.ok) {
-            const res = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`);
-            if (res.ok) {
-                const updated = await res.json();
-                setRequests(updated);
-                setFilteredRequests(updated);
+            const serviceRes = await fetch(`/api/serviceRequest?isAdmin=${isAdmin}&eid=${userID}`, {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json' },
+            });
+            if (serviceRes.ok) {
+                const updatedRequests= await serviceRes.json();
+                setRequests(updatedRequests);
+                setFilteredRequests(updatedRequests);
             }
         }
 
-        handleCloseForm();
+        setNewRequest(getDefaultRequest());
+        setOpen(false);
     };
 
     const deleteCard = (id: number) => {
@@ -247,6 +677,9 @@ const RequestDashboard: React.FC = () => {
                 setRequests(prev => prev.filter(r => r.requestID !== id));
                 setFilteredRequests(prev => prev.filter(r => r.requestID !== id));
             }
+            })
+            .catch((error) => {
+                console.error('Error deleting card:', error);
         });
     };
 
@@ -297,9 +730,8 @@ const RequestDashboard: React.FC = () => {
                         >
                             {filterOpen ? 'Close Filters' : 'Filter'}
                         </button>
-
                         {filterOpen && (
-                            <div className="absolute mt-2 z-50 w-64 max-h-[80vh] overflow-y-auto bg-white rounded-lg shadow-lg p-4">
+                            <div className="absolute mt-2 z-50 w-64 bg-white rounded-lg shadow-lg p-4">
                                 <RequestFilter
                                     requests={requests}
                                     filteredRequests={filteredRequests}
@@ -341,18 +773,20 @@ const RequestDashboard: React.FC = () => {
                         )}
                     </div>
 
-                    <button
-                        onClick={() => setViewMode('card')}
-                        className={`px-4 py-2 rounded-md ${viewMode === 'card' ? 'bg-[#6d9396]' : 'bg-[#1D2D24]'} text-white`}
-                    >
-                        Card View
-                    </button>
-                    <button
-                        onClick={() => setViewMode('table')}
-                        className={`px-4 py-2 rounded-md ${viewMode === 'table' ? 'bg-[#6d9396]' : 'bg-[#1D2D24]'} text-white`}
-                    >
-                        Table View
-                    </button>
+                    <div className="flex gap-2">
+                        <button
+                            onClick={() => setViewMode('card')}
+                            className={`px-4 py-2 rounded-md ${viewMode === 'card' ? 'bg-[#6d9396] text-white' : 'bg-[#1D2D24] text-white'}`}
+                        >
+                            Card View
+                        </button>
+                        <button
+                            onClick={() => setViewMode('table')}
+                            className={`px-4 py-2 rounded-md ${viewMode === 'table' ? 'bg-[#6d9396] text-white' : 'bg-[#1D2D24] text-white'}`}
+                        >
+                            Table View
+                        </button>
+                    </div>
                 </div>
 
 

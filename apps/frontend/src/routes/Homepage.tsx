@@ -12,6 +12,7 @@ import HandMotion from "../components/HandMotion.tsx";
 import Disclaimer from "../components/Disclaimer.tsx";
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import RequestForm from "../components/RequestForm.tsx";
+import {useSpeech} from "../components/SpeechContext";
 
 const HomePage = () => {
     const {isAuthenticated, user, isLoading} = useAuth0();
@@ -53,12 +54,6 @@ const HomePage = () => {
 
 
     const handleGotoDirectory = () => navigate('/directory');
-
-
-    const [tutorialOpen, setTutorialOpen] = useState(false);
-    const handleCloseTutorial = () => {
-        setTutorialOpen(false);
-    }
 
     //set state of pop-up to false
     const [disclaimerOpen, setDisclaimerOpen] = useState(false);
@@ -115,17 +110,7 @@ const HomePage = () => {
                     </div>
                 </div>
 
-                <HomePageFooter setOpen={setTutorialOpen}/>
-                <div className="flex items-center justify-center px-2 relative">
-                <DialogPrimitive.Root open={tutorialOpen} onOpenChange={handleCloseTutorial}>
-                    <DialogPrimitive.Overlay className="w-screen h-screen fixed inset-0 z-50 bg-black/50" />
-                    <DialogPrimitive.Content onEscapeKeyDown={handleCloseTutorial} className="w-screen h-screen fixed z-50 inset-0 flex items-center justify-center p-4">
-                        <div className="w-100 h-100 bg-[#D2DDD8] rounded-md flex items-center justify-center">
-
-                        </div>
-                    </DialogPrimitive.Content>
-                </DialogPrimitive.Root>
-            </div>
+                <HomePageFooter/>
             </div>
         </>
     );

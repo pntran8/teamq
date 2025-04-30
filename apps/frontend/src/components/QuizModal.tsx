@@ -114,6 +114,7 @@ interface QuizModalProps {
     onClose: () => void;
 }
 
+// TODO: (voiceover) close when incorrect, and close and move on when it's correct
 const QuizModal: React.FC<QuizModalProps> = ({onClose}) => {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [showWrong, setShowWrong] = useState(false);
