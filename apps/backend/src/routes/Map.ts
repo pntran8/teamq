@@ -6,6 +6,8 @@ import { AStarStrategy } from "../pathfinding/AStar.ts";
 import { PathfindingStrategy } from "../pathfinding/PathfindingStrategy.ts";
 import { Point } from "../pathfinding/Point.ts";
 import { Graph } from "../pathfinding/Graph.ts";
+import { Direction } from "../pathfinding/PathfindingStrategy.ts";
+
 const router: Router = express.Router();
 
 // Map of available strategies
@@ -69,10 +71,36 @@ router.post("/", async function (req: Request, res: Response) {
 
     const startPoint = newGraph.findPoint(req.body.startName);
     const endPoint = newGraph.findPoint(req.body.destName);
-    const graphArr = strategy.findPath(newGraph, startPoint, endPoint);
-    const directions = strategy.getDirections(graphArr);
+    const graphArrFull = strategy.findPath(newGraph, startPoint, endPoint);
+    const fullDirections = strategy.getDirections(graphArrFull);
 
-    //console.log("graph arr is: ", graphArr);
+    const graphArr: Point[] = [];
+    const directions: string[] = [];
+
+    let lastStraight: boolean = false;
+
+    for (let i = 0; i < graphArrFull.length; i++) {
+      console.log("Current Direction: ", fullDirections[i]);
+      if (lastStraight) {
+        if (fullDirections[i] !== Direction.STRAIGHT) {
+          graphArr.push(graphArrFull[i]);
+          directions.push(fullDirections[i]);
+
+          lastStraight = false;
+        }
+      } else {
+        graphArr.push(graphArrFull[i]);
+        directions.push(fullDirections[i]);
+
+        if (fullDirections[i] === Direction.STRAIGHT) {
+          lastStraight = true;
+        }
+      }
+    }
+
+    console.log("graph arr is: ", graphArr);
+    console.log("original array is: ", graphArrFull);
+
     res.status(200).json({ graphArr, directions });
   } catch (error) {
     console.error("Error fetching requests:", error);

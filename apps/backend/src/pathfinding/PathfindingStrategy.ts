@@ -34,11 +34,7 @@ export abstract class PathfindingStrategy {
       currentPoint = points[count];
       nextPoint = points[count + 1];
 
-      directions.push(
-        this.findDirection(prevPoint, currentPoint, nextPoint) +
-          " at " +
-          currentPoint.getName(),
-      );
+      directions.push(this.findDirection(prevPoint, currentPoint, nextPoint));
 
       count++;
     }
@@ -58,14 +54,16 @@ export abstract class PathfindingStrategy {
     const angleRad = Math.atan2(determinant, dotProd);
     const angle = (angleRad * 180) / Math.PI;
 
+    /*
     console.log(
-      "Angle between ",
-      prev.getName(),
-      curr.getName(),
-      next.getName(),
-      ": ",
-      angle,
+        "Angle between ",
+        prev.getName(),
+        curr.getName(),
+        next.getName(),
+        ": ",
+        angle,
     );
+    */
 
     if (angle > 170 || angle < -170) return Direction.STRAIGHT;
     return angle > 0 ? Direction.LEFT : Direction.RIGHT;

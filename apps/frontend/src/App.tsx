@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import HomePage from './routes/Homepage.tsx';
+import AboutUs from './routes/AboutUs.tsx';
 import DirectoryPage from './routes/directory-page.tsx';
 import MedicalDeviceRequestForm from './routes/MedicalRequestForm.tsx';
 import SubmittedRequests from './routes/SubmittedRequest.tsx';
@@ -126,6 +127,7 @@ const App: () => void = () => {
                         <Route path="/ContactUs" element={<ContactUs />} />
                         <Route path="/ForKids" element={<ForKids />} />
                         <Route path="/dashboard" element={<RequestDashboard/>} />
+                    <Route path="/about" element={<AboutUs />} />
                     </Routes>
                 </Router>
             </Auth0Provider>

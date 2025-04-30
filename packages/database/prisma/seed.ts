@@ -4,6 +4,72 @@ const prisma = new PrismaClient()
 async function main() {
     await prisma.nodes.deleteMany({})
 
+    const staff = await prisma.employee.upsert({
+        where: { eid: '680bcdcfaeb5b7dc77f99aa6' },
+        update: {
+            email: 'staffd25q@gmail.com',
+            dept: 'Phlebotomy',
+        },
+        create: {
+            eid: '680bcdcfaeb5b7dc77f99aa6',
+            email: 'staffd25q@gmail.com',
+            dept: 'Phlebotomy',
+        },
+    });
+
+    const john = await prisma.employee.upsert({
+        where: { eid: '680bd39daeb5b7dc77f99b04' },
+        update: {
+            email: 'john@gmail.com',
+            dept: 'Specialty',
+        },
+        create: {
+            eid: '680bd39daeb5b7dc77f99b04',
+            email: 'john@gmail.com',
+            dept: 'Specialty',
+        },
+    });
+
+    const robbie = await prisma.employee.upsert({
+        where: { eid: '67ff20e134782da8189b4334' },
+        update: {
+            email: 'robbie1@gmail.com',
+            dept: 'Imaging',
+        },
+        create: {
+            eid: '67ff20e134782da8189b4334',
+            email: 'robbie1@gmail.com',
+            dept: 'Imaging',
+        },
+    });
+
+    const wyatt = await prisma.employee.upsert({
+        where: { eid: '680bd3c1974c5a13f1a4986b' },
+        update: {
+            email: 'wyatt@gmail.com',
+            dept: 'Cardiology',
+        },
+        create: {
+            eid: '680bd3c1974c5a13f1a4986b',
+            email: 'wyatt@gmail.com',
+            dept: 'Cardiology',
+        },
+    });
+
+    const bob = await prisma.employee.upsert({
+        where: { eid: '680bd40baeb5b7dc77f99b0d' },
+        update: {
+            email: 'bob@gmail.com',
+            dept: 'Pediatrics',
+        },
+        create: {
+            eid: '680bd40baeb5b7dc77f99b0d',
+            email: 'bob@gmail.com',
+            dept: 'Pediatrics',
+        },
+    });
+
+
     // 20 (right) patriot place floor 1 nodes
     const RP101 = await prisma.nodes.create({
         data: {

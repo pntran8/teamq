@@ -27,7 +27,6 @@ interface HandMotionProps {
 }
 
 const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
-    // Initialize the ref correctly
     const videoRef = useRef<HTMLImageElement>(null);
     const [isStreaming, setIsStreaming] = useState(false);
     const { transcript } = useSpeech();
@@ -45,7 +44,6 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
     const lastZoomDistanceRef = useRef(0);
     const zoomSensitivityRef = useRef(0.8); // adjust this value to change zoom sensitivity
 
-    // Move the stream start to useEffect to ensure DOM is ready
     useEffect(() => {
         if (isStreaming && videoRef.current) {
             const streamUrl = `http://localhost:5000/video_feed?${new Date().getTime()}`;
@@ -70,6 +68,7 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                             x: isFinite(data.position.x) ? data.position.x : 0.5,
                             y: isFinite(data.position.y) ? data.position.y : 0.5
                         },
+
                         // make sure other properties are valid
                         twoHands: !!data.twoHands,
                         hands: Array.isArray(data.hands) ? data.hands : [],
@@ -92,46 +91,33 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
         return () => clearInterval(intervalId);
     }, [isStreaming]);
 
-    // Handle map interactions based on hand state
+    // handles map interactions based on hand state
     useEffect(() => {
         if (!mapRef?.current || !isStreaming) return;
 
         const map = mapRef.current;
         const { state, position, twoHands, zoomGesture, zoomDistance, zoomDirection } = handState;
 
-        // Handle zoom gesture (two closed hands)
+        // handles zoom gesture (two closed hands)
         if (twoHands && zoomGesture) {
-            // Initialize zoom tracking if not already zooming
+            // initializes zoom tracking if not already zooming
             if (!isZoomingRef.current) {
                 isZoomingRef.current = true;
                 lastZoomDistanceRef.current = zoomDistance;
-                console.log("Start zoom gesture");
+                console.log("start zoom gesture ZOOOOOMMMMMMMMM");
             } else {
-                // Apply zoom based on hand movement
+                // applies zoom based on hand movement
                 console.log("zoom directio: ", zoomDirection);
                 console.log("zoom distance: ", zoomDistance);
                 console.log("zoom dist - last zoom dist ref curr: ", (zoomDistance - lastZoomDistanceRef.current));
                 if (zoomDirection && Math.abs(zoomDistance - lastZoomDistanceRef.current) > 0) {
                     try {
-                        // Get current zoom level
+                        // gets current zoom level
                         const currentZoom = map.getZoom();
 
-                        // Calculate new zoom based on direction and sensitivity
-                        /*const zoomChange = zoomDirection * zoomSensitivityRef.current;
-                        const newZoom = currentZoom + zoomChange;*/
-
-                        /*const zoomChange = zoomDirection * zoomSensitivityRef.current;
-                        const newZoom = Math.round(currentZoom + zoomChange); // round to integer
-
-                        // Apply the zoom if it's within reasonable bounds
-                        if (newZoom >= 1 && newZoom <= 22) {
-                            console.log(`Zooming to level: ${newZoom}`);
-                            map.setZoom(newZoom);
-                        }
-
-                        // Update last zoom distance
-                        lastZoomDistanceRef.current = zoomDistance;*/
-
+                        // gets the zoom change (zoom sensitivity scaled by the zoom direction) (so zoom in vs out but to what degree of zoom)
+                        // applies that to make a new zoom
+                        // since this is a useeffect it's does it every time your hands change
                         const zoomChange = zoomDirection * zoomSensitivityRef.current;
                         const newZoom = Math.round(currentZoom + zoomChange);
                         if (newZoom !== currentZoom) {
@@ -141,75 +127,74 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                         } else {
                             console.log("Zoom skipped due to same zoom level");
                         }
-
                     } catch (error) {
                         console.error("Error during map zoom:", error);
                     }
                 }
             }
 
-            // If we're zooming, don't process dragging
+            // if we're zooming, don't process dragging
             return;
         } else if (isZoomingRef.current) {
-            // End zoom gesture
+            // ends zoom gesture
             isZoomingRef.current = false;
             console.log("End zoom gesture");
         }
 
-        // Handle single hand dragging (when not zooming)
+        // handle single hand dragging (when NOT zooming)
         if (!twoHands) {
-            // Validate position coordinates
+            // valid hand pos
             if (!isFinite(position.x) || !isFinite(position.y)) {
-                console.log("Invalid hand position coordinates detected, skipping map update");
+                console.log("Nooooo hands not in valid position :((((");
                 return;
             }
 
-            // Handle map dragging based on hand state
+            // handles map dragging based on hand state
             if (state === "closed" && !isMapDraggingRef.current) {
-                // Start dragging
+                // starts dragging
                 isMapDraggingRef.current = true;
                 lastPositionRef.current = { ...position };
-                console.log("Start map drag");
+                console.log("========STARTED MAP DRAGGING");
             }
             else if (state === "closed" && isMapDraggingRef.current) {
-                // Continue dragging - with more robust handling
+                // continues dragging
                 try {
                     const currentX = position.x || 0.5;
                     const currentY = position.y || 0.5;
                     const lastX = lastPositionRef.current.x || 0.5;
                     const lastY = lastPositionRef.current.y || 0.5;
 
-                    // Ensure all values are finite numbers
+                    // makes sure all values are valid nums
                     if (!isFinite(currentX) || !isFinite(currentY) ||
                         !isFinite(lastX) || !isFinite(lastY)) {
-                        console.log("Skipping map update due to invalid coordinates");
+                        console.log("invalid coords for hand zooming");
                         return;
                     }
 
-                    // Calculate delta with sensitivity adjustment
+                    // calculates sensitivity adjustment (margin of err ts)
                     const deltaX = (currentX - lastX) * 800;
                     const deltaY = (currentY - lastY) * 800;
 
-                    // Apply limits to prevent erratic movements
+                    // applies limits to prevent weird movements
                     const limitedDeltaX = Math.max(-50, Math.min(50, deltaX));
                     const limitedDeltaY = Math.max(-50, Math.min(50, deltaY));
 
-                    // Only move if delta is significant but not too large
+                    // ONLY move if delta is significant but not too large
                     if ((Math.abs(limitedDeltaX) > 0.5 || Math.abs(limitedDeltaY) > 0.5) &&
                         map && typeof map.panBy === 'function') {
 
-                        // Apply the movement
+                        // applies the movement
                         map.panBy(-limitedDeltaX, -limitedDeltaY);
                     }
 
-                    // Update the last position
+                    // updates the last position
                     lastPositionRef.current = { x: currentX, y: currentY };
                 } catch (error) {
                     console.error("Error during map panning:", error);
                 }
             }
             else if (state === "open" && isMapDraggingRef.current) {
-                // Stop dragging
+                // stop dragging
                 isMapDraggingRef.current = false;
                 console.log("Stop map drag");
             }
@@ -242,6 +227,12 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
             stopStream();
         }
     }, [transcript]);
+
+    // TODO pass in the stuff from editmap
+    // 1. on a left closed + index raised, make a Circle at the center
+    // 2. on a left closed + index and middle raised, move the left fist to move the node (modify the dragging function so that instead of dragging the map, it drags the node
+    // 2.5 on a left index raised + right closed, move the map
+    // 3. on a left closed + index, middle, and ring raised, set the node to that location and stop associating with that node
 
     return (
         <div className="p-2 w-80">
