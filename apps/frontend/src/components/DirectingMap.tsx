@@ -2,8 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import {
     GoogleMap,
     DirectionsService,
-    DirectionsRenderer,
-    TransitLayer
+    TransitLayer,
 } from '@react-google-maps/api';
 import AddressInputBox from "./AddressInputBox.tsx";
 import RotatedOverlay from './RotatedOverlay.ts';
@@ -73,6 +72,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [showLabels, setShowLabels] = useState<boolean>(true);
     const [showFullAddress, setShowFullAddress] = useState<boolean>(false);
     const [currentLocationCoords, setCurrentLocationCoords] = useState<google.maps.LatLngLiteral | null>(null);
+
+
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -304,6 +305,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             setIndoorDirections(content.directions || []);
 
             const coords = [];
+            const distances = [];
+            const directions = content.directions;
+
             if (content && content.graphArr && content.graphArr.length > 0) {
                 for (let i = 0; i < content.graphArr.length; i++) {
                     coords.push({
@@ -311,6 +315,19 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                         lng: content.graphArr[i].y
                     });
                 }
+
+                for (let i = 0; i < coords.length - 1; i++) {
+                    distances.push(Math.round(google.maps.geometry.spherical.computeDistanceBetween(coords[i], coords[i+1])));
+                    if(directions[i] === "Continue Straight"){
+                        directions[i] += " for " + distances[i] + " meters";
+                    } else {
+                        directions[i] += " and Continue for " + distances[i] + " meters";
+                    }
+                }
+
+                directions.pop();
+
+                console.log(directions);
 
                 console.log("Set of coordinates" + coords);
 
