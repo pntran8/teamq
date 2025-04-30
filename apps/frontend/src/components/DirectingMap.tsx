@@ -136,6 +136,16 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             overlayB1Ref.current?.setMap(null);
         };
     }, []);
+    function rotateClockwise(mapRef, degrees = 20) {
+        if (!mapRef) return;
+        const currentHeading = mapRef.getHeading() || 0;
+        mapRef.setHeading(currentHeading - degrees); // Negative for clockwise rotation
+    }
+    function rotateCounterclockwise(mapRef, degrees = 20) {
+        if (!mapRef) return;
+        const currentHeading = mapRef.getHeading() || 0;
+        mapRef.setHeading(currentHeading + degrees); // Positive for counterclockwise rotation
+    }
 
     // new state to track if we're ready to submit path finding
     const [readyToSubmit, setReadyToSubmit] = useState<boolean>(false);
@@ -1191,6 +1201,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 >
                                     <TransitIcon />
                                 </button>
+                                <button onClick={() => rotateClockwise(mapRef.current)}>Rotate Clockwise</button>
+                                <button onClick={() => rotateCounterclockwise(mapRef.current)}>Rotate Counterclockwise</button>
                             </div>
 
                             {/* Address Box */}
