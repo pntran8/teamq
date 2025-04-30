@@ -2,13 +2,13 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import {
     GoogleMap,
     DirectionsService,
-    DirectionsRenderer,
-    TransitLayer
+    TransitLayer,
 } from '@react-google-maps/api';
 import AddressInputBox from "./AddressInputBox.tsx";
 import RotatedOverlay from './RotatedOverlay.ts';
 type TravelMode = "DRIVING" | "TRANSIT";
 import { useNavigate } from 'react-router-dom';
+import type { LatLngLiteral } from 'google.maps';
 
 import {
     patriotPlaceParkingLotCoords,
@@ -19,13 +19,6 @@ import {
     locationParkingLots,
     locations, departmentLocations
 } from './LocationData.ts'
-
-interface HandMotionData {
-    gesture: 'none' | 'open' | 'closed' | 'transition';
-    position: [number, number];
-    movement: [number, number];
-    stableFrames: number;
-}
 
 import { CarIcon } from './CarIcon.tsx';
 import { TransitIcon } from './TransitIcon.tsx';
@@ -56,7 +49,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const requestTimeoutRef = useRef<number | null>(null);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [expandedLocations, setExpandedLocations] = useState<string[]>([]);
-    const [startPoint, setStartPoint] = useState<string | null>(null);
+    const [startPoint, setStartPoint] = useState<string | LatLngLiteral | null>(null);
     const [originAddress, setOriginAddress] = useState<string | null>(null);
     const [selectedDepartment, setSelectedDepartment] = useState<string>('');
     const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
@@ -75,8 +68,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [selectedRouteIndex, setSelectedRouteIndex] = useState<number>(0);
     const [ttsIsSpeaking, setTtsIsSpeaking] = useState<boolean>(false);
     const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
-    const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'satellite'>('roadmap'); 
+    const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'satellite' | 'hybrid'>('roadmap'); //TODO need to change if want to rotate
     const [showLabels, setShowLabels] = useState<boolean>(true);
+    const [showFullAddress, setShowFullAddress] = useState<boolean>(false);
+    const [currentLocationCoords, setCurrentLocationCoords] = useState<google.maps.LatLngLiteral | null>(null);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -120,12 +115,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
 
     useEffect(() => {
-        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75);
-        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95);
-        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53);
-        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5);
-        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5);
-        overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5);
+        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75, mapRef);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95, mapRef);
+        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53, mapRef);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5, mapRef);
+        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5, mapRef);
+        overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef);
 
         /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
@@ -141,6 +136,16 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             overlayB1Ref.current?.setMap(null);
         };
     }, []);
+    function rotateClockwise(mapRef, degrees = 20) {
+        if (!mapRef) return;
+        const currentHeading = mapRef.getHeading() || 0;
+        mapRef.setHeading(currentHeading - degrees); // Negative for clockwise rotation
+    }
+    function rotateCounterclockwise(mapRef, degrees = 20) {
+        if (!mapRef) return;
+        const currentHeading = mapRef.getHeading() || 0;
+        mapRef.setHeading(currentHeading + degrees); // Positive for counterclockwise rotation
+    }
 
     // new state to track if we're ready to submit path finding
     const [readyToSubmit, setReadyToSubmit] = useState<boolean>(false);
@@ -308,6 +313,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             setIndoorDirections(content.directions || []);
 
             const coords = [];
+            const distances = [];
+            const directions = content.directions;
+
             if (content && content.graphArr && content.graphArr.length > 0) {
                 for (let i = 0; i < content.graphArr.length; i++) {
                     coords.push({
@@ -315,6 +323,18 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                         lng: content.graphArr[i].y
                     });
                 }
+
+                for (let i = 0; i < coords.length - 1; i++) {
+                    const distance = google.maps.geometry.spherical.computeDistanceBetween(coords[i], coords[i + 1]);
+                    const roundedDistance = Math.round(distance);
+                    distances.push(roundedDistance);
+
+                    directions[i] += ` for ${roundedDistance}m`;
+                }
+
+                directions.pop();
+
+                console.log(directions);
 
                 console.log("Set of coordinates" + coords);
 
@@ -490,28 +510,19 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             return false;
         }
 
-/*
-        console.log("+++++ lastrequestref: ", lastRequestRef.current);
-*/
-
         const lastRequest = lastRequestRef.current;
         const currentWaypointsString = JSON.stringify(waypoints);
         const lastWaypointsString = JSON.stringify(lastRequest?.waypoints || []);
 
-/*
-        console.log("+++++ !lastRequest :", !lastRequest);
-        console.log("+++++ lastRequest.startPoint !== startPoint :", lastRequest?.startPoint !== startPoint);
-        console.log("+++++ lastRequest.travelMode !== travelMode :", lastRequest?.travelMode !== travelMode);
-        console.log("+++++ lastRequest.destination.lat !== destination.lat :", lastRequest?.destination?.lat !== destination.lat);
-        console.log("+++++ lastRequest.destination.lng !== destination.lng :", lastRequest?.destination?.lng !== destination.lng);
-        console.log("+++++ currentWaypointsString !== lastWaypointsString :", currentWaypointsString !== lastWaypointsString);
-*/
+        const startPointString = typeof startPoint === 'string' ? startPoint : JSON.stringify(startPoint);
+        const lastStartPointString = typeof lastRequest?.startPoint === 'string' ? lastRequest?.startPoint : JSON.stringify(lastRequest?.startPoint);
 
         const sameDestination =
             lastRequestRef.current &&
             lastRequestRef.current.destination.lat === destination.lat &&
             lastRequestRef.current.destination.lng === destination.lng &&
             lastRequestRef.current.travelMode === travelMode &&
+            lastStartPointString === startPointString &&
             JSON.stringify(lastRequestRef.current.waypoints || []) === JSON.stringify(waypoints);
 
         if (sameDestination) {
@@ -523,6 +534,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             lastRequest.travelMode !== travelMode ||
             lastRequest.destination.lat !== destination.lat ||
             lastRequest.destination.lng !== destination.lng ||
+            lastStartPointString !== startPointString ||
             currentWaypointsString !== lastWaypointsString;
 
         console.log(`shouldFetchDirections: Needs fetch? ${needsFetch}`);
@@ -604,6 +616,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         setOriginAddress(newAddress);
     }, []);
 
+    /**
+     * Handles address submission. If 'Current Location' and showFullAddress is off, use LatLngLiteral for startPoint.
+     * @param {string} currentAddressValue
+     */
     const handleAddressSubmit = useCallback((currentAddressValue: string) => {
         console.log("--- handleAddressSubmit Start ---");
         console.log("Current address value:", currentAddressValue);
@@ -617,67 +633,58 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             return;
         }
 
-        if (trimmedAddress === startPoint) {
+        if (trimmedAddress === 'Current Location' && currentLocationCoords) {
+            setStartPoint(currentLocationCoords);
+            setOriginAddress('Current Location');
+        } else if (
+            (typeof startPoint === 'string' && trimmedAddress === startPoint) ||
+            (typeof startPoint === 'object' && trimmedAddress === 'Current Location')
+        ) {
             console.log("Start point already set to this address. No change.");
-             console.log("--- handleAddressSubmit End ---");
+            console.log("--- handleAddressSubmit End ---");
             return;
+        } else {
+            setStartPoint(trimmedAddress);
+            setOriginAddress(trimmedAddress);
         }
 
-        console.log("Confirming NEW startPoint as:", trimmedAddress);
-        //console.log("Confirming NEW startPoint as:", trimmedAddress);
-        /*const [lat, lng] = startPoint.split(',').map(Number);
-        const startLatLng = { lat, lng };
-        const directionBounds = new google.maps.LatLngBounds();
-        directionBounds.extend(startLatLng);
-        directionBounds.extend(destination);
-        mapRef.current.fitBounds(directionBounds);*/
-        
         if (directionsRendererRef.current) {
-             console.log("Clearing previous DirectionsRenderer instance from map.");
-             directionsRendererRef.current.setMap(null);
+            console.log("Clearing previous DirectionsRenderer instance from map.");
+            directionsRendererRef.current.setMap(null);
         }
         setDirectionsResponse(null);
-        console.log("Setting routesCleared = true");
         setRoutesCleared(true);
 
-        console.log("Setting startPoint state to:", trimmedAddress);
-        setStartPoint(trimmedAddress);
-        setDirectionsResponse(null);
-        //console.log("Setting routesCleared = true");
-        setRoutesCleared(true); 
-
-        //console.log("Setting startPoint state to:", trimmedAddress);
-        setStartPoint(trimmedAddress); 
-
         if (destination) {
-            console.log("Destination exists. routesCleared = false. Allow fetch.");
-            const geocoder = new google.maps.Geocoder();
-            geocoder.geocode({ address: trimmedAddress }, (results, status) => {
-                if (status === "OK" && results[0]) {
-                    const startLatLng = results[0].geometry.location;
-
-                    const directionBounds = new google.maps.LatLngBounds();
-                    directionBounds.extend(startLatLng);
-                    directionBounds.extend(destination);
-                    mapRef.current?.fitBounds(directionBounds);
-                    mapRef.current.setZoom(); //THIS IS ON PURPOSE, KEEP IT
-
-                    setRoutesCleared(false);
-                } else {
-                    console.error("Geocoding failed for startPoint:", status);
-                }
-            });
-            /*const directionBounds = new google.maps.LatLngBounds();
-            directionBounds.extend(startPoint);
-            directionBounds.extend(destination);
-            mapRef.current.fitBounds(directionBounds);*/
-            setRoutesCleared(false);
+            if (trimmedAddress === 'Current Location' && currentLocationCoords) {
+                const startLatLng = currentLocationCoords;
+                const directionBounds = new google.maps.LatLngBounds();
+                directionBounds.extend(startLatLng);
+                directionBounds.extend(destination);
+                mapRef.current?.fitBounds(directionBounds);
+                mapRef.current?.setZoom();
+                setRoutesCleared(false);
+            } else {
+                const geocoder = new google.maps.Geocoder();
+                geocoder.geocode({ address: trimmedAddress }, (results, status) => {
+                    if (status === "OK" && results[0]) {
+                        const startLatLng = results[0].geometry.location;
+                        const directionBounds = new google.maps.LatLngBounds();
+                        directionBounds.extend(startLatLng);
+                        directionBounds.extend(destination);
+                        mapRef.current?.fitBounds(directionBounds);
+                        mapRef.current?.setZoom();
+                        setRoutesCleared(false);
+                    } else {
+                        console.error("Geocoding failed for startPoint:", status);
+                    }
+                });
+                setRoutesCleared(false);
+            }
         } else {
             console.log("No destination selected yet. routesCleared=true. Fetching disabled.");
         }
-         //console.log("--- handleAddressSubmit End ---");
-
-    }, [startPoint, destination]);
+    }, [startPoint, destination, currentLocationCoords]);
 
 
     const handleDepartmentSelect = useCallback((departmentName: string, locationName: string) => {
@@ -786,13 +793,18 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (savedShowLabels !== null) {
             setShowLabels(savedShowLabels === 'true');
         }
+        const savedShowFullAddress = localStorage.getItem('defaultShowFullAddress');
+        if (savedShowFullAddress !== null) {
+            setShowFullAddress(savedShowFullAddress === 'true');
+        }
     }, []);
 
     // user save settings
     const handleSaveSettings = () => {
         localStorage.setItem('defaultIndoorAlgorithm', indoorAlgorithm);
-        localStorage.setItem('defaultMapType', mapTypeId); 
-        localStorage.setItem('defaultShowLabels', String(showLabels)); 
+        localStorage.setItem('defaultMapType', mapTypeId);
+        localStorage.setItem('defaultShowLabels', String(showLabels));
+        localStorage.setItem('defaultShowFullAddress', String(showFullAddress));
         setShowSettings(false);
     };
 
@@ -1008,11 +1020,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             setTravelMode('TRANSIT');
         }
 
-        if ((normalized.includes("pause") || normalized.includes("stop playing") || normalized.includes("play")) && !ttsTriggered) {
+        /*if ((normalized.includes("pause") || normalized.includes("stop playing") || normalized.includes("play")) && !ttsTriggered) {
             setTtsTriggered(true);
         }
         if (!normalized.includes("pause") && !normalized.includes("play")) {
             setTtsTriggered(false);
+        }*/
+        if(normalized.includes("next step")) {
+            handleOutdoorStepNavigation("next");
+        }
+        if(normalized.includes("previous step")) {
+            handleOutdoorStepNavigation("prev");
         }
 
         if (normalized.includes("open") && normalized.includes("video")) {
@@ -1042,7 +1060,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             navigate('/editmap');
         }
 
-    }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes, setShowSettings, setIndoorAlgorithm, navigate]);
+    }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes, setShowSettings, setIndoorAlgorithm, navigate, handleOutdoorStepNavigation]);
 
     // the actual html of this freaking long file
     return (
@@ -1095,6 +1113,14 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             </label>
                         </div>
                     </div>
+                    {/* Show Full Address on Current Location */}
+                    <div className="mb-6">
+                        <label className="block text-sm font-semibold mb-2 text-[#669295]">Current Location Display:</label>
+                        <div className="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="showFullAddress" checked={showFullAddress} onChange={() => setShowFullAddress(v => !v)} />
+                            <span htmlFor="showFullAddress">Show Full Address on Current Location</span>
+                        </div>
+                    </div>
                     <button onClick={handleSaveSettings} className="w-full bg-[#669295] hover:bg-[#507875] text-white font-medium py-2 px-4 rounded-md transition-colors">Save</button>
                 </div>
             )}
@@ -1115,13 +1141,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 onUnmount={onUnmount}
                 mapContainerStyle={{ width: '100%', height: '90%' }}
                 options={{
-                    mapTypeId: mapTypeId, 
+                    mapTypeId: mapTypeId,
                     streetViewControl: false,
                     mapTypeControl: false,
                     fullscreenControl: false,
                     zoomControl: true,
                     draggable: true,
+                    mapId: "de3bcfdbb5cb72f9",
                     gestureHandling: 'cooperative',
+                    rotateControl: true,
+                    heading: 0,
+                    tilt: 0,
                     styles: !showLabels ? [ 
                         {
                             featureType: "all",
@@ -1171,6 +1201,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 >
                                     <TransitIcon />
                                 </button>
+                                <button onClick={() => rotateClockwise(mapRef.current)}>Rotate Clockwise</button>
+                                <button onClick={() => rotateCounterclockwise(mapRef.current)}>Rotate Counterclockwise</button>
                             </div>
 
                             {/* Address Box */}
@@ -1180,6 +1212,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                     isLoaded={isLoaded}
                                     addressValue={originAddress ?? ''}
                                     onAddressChange={handleOriginAddressChange}
+                                    showFullAddress={showFullAddress}
+                                    onCoordsObtained={setCurrentLocationCoords}
                                 />
                             </div>
 
@@ -1281,19 +1315,19 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
                     console.log(`DirectionsService check: startPoint=${!!startPoint}, destination=${!!destination}, shouldFetchDirections=${shouldFetchDirections()}, RESULT=${shouldRenderService}`);
 
-
                     if (shouldRenderService) {
+                        const startKey = typeof startPoint === 'string' ? startPoint : `${startPoint.lat},${startPoint.lng}`;
                         return (
                             <DirectionsService
-                                key={`${startPoint}-${destination?.lat}-${destination?.lng}-${travelMode}-${JSON.stringify(waypoints)}`} 
-                                options={{ 
+                                key={`${startKey}-${destination?.lat}-${destination?.lng}-${travelMode}-${JSON.stringify(waypoints)}`}
+                                options={{
                                     destination: destination,
                                     origin: startPoint,
                                     travelMode: travelMode as google.maps.TravelMode,
                                     waypoints: waypoints,
                                     optimizeWaypoints: travelMode === 'DRIVING',
                                 }}
-                                callback={directionsCallback} 
+                                callback={directionsCallback}
                             />
                         );
                     }

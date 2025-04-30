@@ -72,7 +72,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
 
 
     return (
-        <div className="bg-[#D0E2E6] p-6 rounded-lg max-w-xl w-full max-h-[85vh] overflow-y-auto shadow-lg">
+            <div className="bg-[#D0E2E6] p-6 rounded-lg max-w-xl w-full max-h-[85vh] overflow-y-auto shadow-lg">
             <h2 className="text-2xl font-semibold text-black mb-6">Create New Request</h2>
             <form onSubmit={handleSubmitForm}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -96,7 +96,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
 
                     {/* Service Request Type */}
                     {renderSelect('Service Request Type', 'serviceRequestType', newRequest.serviceRequestType, [
-                        'Equipment', 'Interpreter', 'Transportation', 'Maintenance'
+                        'Equipment', 'Interpreter', 'Transportation', 'Maintenance', 'Sanitation'
                     ], true, !!newRequest?.requestID)}
 
                     {/* Date */}
@@ -129,7 +129,7 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             <label className="block text-sm font-medium text-[#1D2D24]">Assign Employee</label>
                             <select
                                 name="assignedEmpID"
-                                value={newRequest.assignedEmpID}
+                                value={!newRequest.assignedEmpID ? "" : newRequest.assignedEmpID}
                                 onChange={handleInputChange}
                                 className="w-full border-[2px] border-black p-2 mt-1 rounded-md bg-white"
                                 required
@@ -230,6 +230,19 @@ const RequestForm: React.FC<RequestFormProps> = ({
                             </div>
                         </>
                     )}
+
+                    {newRequest.serviceRequestType === 'Sanitation' && (
+                        <>
+                            {renderSelect('Cleaning Type', 'cleaningType', newRequest.SanitationRequest?.cleaningType ?? '', [
+                                'Spillage', 'Bodily Fluid', 'Trash', 'Vacuum',
+                            ], true)}
+                            {renderSelect('Area', 'areaType', newRequest.SanitationRequest?.areaType ?? '', [
+                                'Restroom', 'Bathroom', 'Office', 'Patient Room',
+                            ], true)}
+                        </>
+                    )}
+
+
 
                     {/* Comments */}
                     <div className="md:col-span-2">

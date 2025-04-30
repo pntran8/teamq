@@ -10,6 +10,8 @@ import { UserID } from '../components/UserID';
 import { LuTriangleAlert } from "react-icons/lu";
 import HandMotion from "../components/HandMotion.tsx";
 import Disclaimer from "../components/Disclaimer.tsx";
+import * as DialogPrimitive from '@radix-ui/react-dialog'
+import RequestForm from "../components/RequestForm.tsx";
 
 const HomePage = () => {
     const {isAuthenticated, user, isLoading} = useAuth0();
@@ -52,66 +54,68 @@ const HomePage = () => {
 
     const handleGotoDirectory = () => navigate('/directory');
 
+
+    const [tutorialOpen, setTutorialOpen] = useState(false);
+    const handleCloseTutorial = () => {
+        setTutorialOpen(false);
+    }
+
     //set state of pop-up to false
-    const [open, setOpen] = useState(false);
+    const [disclaimerOpen, setDisclaimerOpen] = useState(false);
 
     //ensure that pop-up doesn't appear on homepage again after closing
     useEffect(() => {
         const closeDisclaimer =localStorage.getItem('disclaimerClosed');
         if(!closeDisclaimer){
-            setOpen(true);          //if disclaimer was never closed, open it
+            setDisclaimerOpen(true);          //if disclaimer was never closed, open it
         }
     }, []);
 
     const closeDisclaimerHandler = () => {
         localStorage.setItem('disclaimerClosed', 'true');       //local host should remember that the disclaimer should be closed
-        setOpen(false);
+        setDisclaimerOpen(false);
     };
 
-
-
     return (
-        <div className="min-h-screen font-pt-serif animated-bg flex flex-col">
-            <HomePageHeader />
+        <>
+            <div className="min-h-screen font-pt-serif animated-bg flex flex-col overflow-hidden">
+                <HomePageHeader />
 
+                <div className="relative flex-grow overflow-hidden rounded-2xl shadow-lg mt-0 mx-10 mb-10 z-10">
+                    {/* background image with gradient overlay */}
+                    <div className="absolute inset-0 z-0">
+                        <div className="relative w-full h-full rounded-xl overflow-hidden">
+                            <GoogleMap3D />
+                            <div className="absolute inset-0 bg-linear-100 from-[#406464]/95 via-[#9BB8B9]/90 to-transparent z-10 pointer-events-none rounded-xl" />
+                        </div>
+                    </div>
 
-            <div className="relative flex-grow overflow-hidden rounded-2xl shadow-lg mt-0 mx-10 mb-10 z-10">
+                    {/* content */}
+                    <div className="mt-20 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
 
+                        <Disclaimer open={disclaimerOpen} onClose={closeDisclaimerHandler}>
+                        </Disclaimer>
 
-                {/* background image with gradient overlay */}
-                <div className="absolute inset-0 z-0">
-                    <div className="relative w-full h-full rounded-xl overflow-hidden">
-                        <GoogleMap3D />
-                        <div className="absolute inset-0 bg-linear-100 from-[#406464]/95 via-[#9BB8B9]/90 to-transparent z-10 pointer-events-none rounded-xl" />
+                        <h1 className="text-white text-6xl md:text-4xl text-center font-istok-web mb-5 leading-snug drop-shadow-lg animate-fade-in">
+                            Welcome to the <br />
+                            Brigham and Women’s <br />
+                            Hospital Home Page
+                        </h1>
+                        <p className="text-white text-md font-istok-web px-30 w-full mt-10 animate-fade-in">
+                            <strong>Lost? Click here</strong>
+                        </p>
+                        <button
+                            className="mx-15 mt-1 flex items-center bg-[#121E14] text-white text-lg font-istok-web py-1 px-8 rounded-full shadow hover:bg-[#6A9091] transition animate-slide-in-left"
+                            onClick={handleGotoDirectory}
+                        >
+                            View Directories
+                            <span className="ml-2 text-2xl">→</span>
+                        </button>
                     </div>
                 </div>
-
-                {/* content */}
-                <div className="mt-20 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
-
-                    <Disclaimer open={open} onClose={closeDisclaimerHandler}>
-                    </Disclaimer>
-
-                    <h1 className="text-white text-6xl md:text-4xl text-center font-istok-web mb-5 leading-snug drop-shadow-lg animate-fade-in">
-                        Welcome to the <br />
-                        Brigham and Women’s <br />
-                        Hospital Home Page
-                    </h1>
-                    <p className="text-white text-md font-istok-web px-30 w-full mt-10 animate-fade-in">
-                        <strong>Lost? Click here</strong>
-                    </p>
-                    <button
-                        className="mx-15 mt-1 flex items-center bg-[#121E14] text-white text-lg font-istok-web py-1 px-8 rounded-full shadow hover:bg-[#6A9091] transition animate-slide-in-left"
-                        onClick={handleGotoDirectory}
-                    >
-                        View Directories
-                        <span className="ml-2 text-2xl">→</span>
-                    </button>
-                </div>
+                <HomePageFooter setOpen={setTutorialOpen}/>
             </div>
-
-            <HomePageFooter />
-        </div>
+        </>
     );
 };
 

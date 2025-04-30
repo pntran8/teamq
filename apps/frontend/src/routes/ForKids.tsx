@@ -1,4 +1,7 @@
 import React, { useState } from "react";
+import { TbMoodKid } from "react-icons/tb";
+import { GiKidSlide } from "react-icons/gi";
+import { IoGameController } from "react-icons/io5";
 import HomePageHeader from "../components/contact_us_heading.tsx";
 import WongyBird from '../components/Wongy_Bird.tsx';
 import QuizModal from "../components/QuizModal.tsx";
@@ -8,7 +11,6 @@ import kidIcon from '../../public/dance_2726292.png';
 import elephantIcon from '../../public/elephant-face-icon.png';
 import {useSpeech} from "../components/SpeechContext";
 import {useEffect} from "react";
-import HomePageFooter from '../components/home-page-footer';
 
 const ForKids: React.FC = () => {
   const [showWongyBird, setShowWongyBird] = useState(false);
@@ -38,7 +40,7 @@ const ForKids: React.FC = () => {
 
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#f4f9f9] px-0 py-0 text-center justify-between">
+    <div className="min-h-screen bg-[#f4f9f9] px-0 py-0 text-center">
         {/* make this container relative so children can be positioned absolutely */}
         <div className="relative inline-block w-full">
             <HomePageHeader />
@@ -47,12 +49,12 @@ const ForKids: React.FC = () => {
             <img
                 src={elephantIcon}
                 alt="Decorative icon"
-                className="absolute top-full right-4 mt-2  w-40 h-40  transform -scale-x-100"
+                className="absolute top-full right-1 mt-2  w-70 h-70  transform -scale-x-100"
             />
         </div>
 
         {/* intro */}
-      <h1 className="text-4xl font-bold text-[#457073] mb-6 mt-8">Fun and Games for Kids</h1>
+      <h1 className="text-4xl font-bold text-[#1c3d5a] mb-6 mt-8">Fun and Games for Kids</h1>
       <p className="text-lg text-gray-700 mb-10 max-w-2xl mx-auto">
         Visiting the hospital can be scary—but it doesn’t have to be! Here are some fun games to help make your visit more enjoyable.
       </p>
@@ -98,16 +100,20 @@ const ForKids: React.FC = () => {
         </div>
       )}
 
-        {/*Quiz Model*/}
+        {/*quiz model*/}
         {showQuiz && <QuizModal onClose={() => setShowQuiz(false)} />}
 
-        {/*Bottom Right Icon*/}
-        <div className="absolute bottom-13 left-4 w-40 z-0 pointer-events-none">
-`           <img src={kidIcon} alt="Kids"  className="w-50 h-50"/>
+        {/*bottom right icon*/}
+        <div className="absolute bottom-4 left-4 w-40 z-0 pointer-events-none">
+            <img src={kidIcon} alt="Kids"  className="w-50 h-50"/>
+            {/* additional icons */}
         </div>
 
-        <div className="w-full mt-auto">
-          <HomePageFooter />
+        <div className="absolute top-45 left-20 text-[250px] text-[#6A9091]">
+            <IoGameController />
+        </div>
+        <div className="absolute bottom-2 right-25 text-[300px] text-[#6A9091]">
+          <GiKidSlide />
         </div>
     </div>
   );
