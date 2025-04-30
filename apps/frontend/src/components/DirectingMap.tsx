@@ -73,8 +73,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [showFullAddress, setShowFullAddress] = useState<boolean>(false);
     const [currentLocationCoords, setCurrentLocationCoords] = useState<google.maps.LatLngLiteral | null>(null);
 
-
-
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
         { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
@@ -117,12 +115,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
 
     useEffect(() => {
-        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75);
-        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95);
-        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53);
-        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5);
-        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5);
-        overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5);
+        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75, mapRef);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95, mapRef);
+        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53, mapRef);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5, mapRef);
+        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5, mapRef);
+        overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef);
 
         /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
@@ -317,12 +315,11 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 }
 
                 for (let i = 0; i < coords.length - 1; i++) {
-                    distances.push(Math.round(google.maps.geometry.spherical.computeDistanceBetween(coords[i], coords[i+1])));
-                    if(directions[i] === "Continue Straight"){
-                        directions[i] += " for " + distances[i] + " meters";
-                    } else {
-                        directions[i] += " and Continue for " + distances[i] + " meters";
-                    }
+                    const distance = google.maps.geometry.spherical.computeDistanceBetween(coords[i], coords[i + 1]);
+                    const roundedDistance = Math.round(distance);
+                    distances.push(roundedDistance);
+
+                    directions[i] += ` for ${roundedDistance}m`;
                 }
 
                 directions.pop();
