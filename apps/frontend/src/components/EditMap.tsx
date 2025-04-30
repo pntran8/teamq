@@ -99,8 +99,9 @@ const EditMap: React.FC = () => {
 
     // TODO: change format to match
     const boundsBM1 = new window.google.maps.LatLngBounds(
-        { lat: 42.333987709303563, lng:-71.10994422785096 }, //south, west => west inc = more left
-        { lat: 42.336875291367275, lng:-71.10404114977173  } //north, east => east inc = more left
+        //          + east and - west by 0.00000002
+        { lat: 42.333987709303563, lng: -71.10994420785096 }, //south, west => west inc = more left
+        { lat: 42.336875291367275, lng: -71.10404116977173  } //north, east => east inc = more left
     );
 
     // Store overlay instances keyed by floor ID

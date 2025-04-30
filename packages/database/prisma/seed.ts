@@ -524,8 +524,8 @@ async function main() {
     const BM101 = await prisma.nodes.create({
         data: {
             name: 'BM101',
-            lat: 42.33533045549275,
-            lng: -71.10606300255701,
+            lat: 42.335390,
+            lng: -71.106120,
             connections: ["BM102"],
             building: "BM",
             floor: 1
@@ -614,8 +614,8 @@ async function main() {
     const BM110 = await prisma.nodes.create({
         data: {
             name: 'BM110',
-            lat: 42.33584516106527,
-            lng: -71.1078651773713,
+            lat: 42.33585542940397,
+            lng: -71.10784991716221,
             connections: ["BM109"],
             building: "BM",
             floor: 1
