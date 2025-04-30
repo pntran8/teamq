@@ -25,70 +25,61 @@ export function createRotatedOverlayClass(): any {
     }
 
         onAdd() {
-            const outerDiv = document.createElement("div");
-            outerDiv.style.position = "absolute";
-            outerDiv.style.overflow = "visible"; // very important
+            const div = document.createElement("div");
+            div.style.borderStyle = "none";
+            div.style.borderWidth = "0px";
+            div.style.position = "absolute";
 
             const rotationWrapper = document.createElement("div");
             rotationWrapper.style.position = "absolute";
-            rotationWrapper.style.top = "50%";
-            rotationWrapper.style.left = "50%";
+            rotationWrapper.style.transform = `rotate(${this.rotation}deg)`;
             rotationWrapper.style.transformOrigin = "center center";
-            rotationWrapper.style.willChange = "transform";
 
             const img = document.createElement("img");
             img.src = this.imageSrc;
             img.style.width = "100%";
             img.style.height = "100%";
-            img.style.objectFit = "contain";
-            img.style.transform = "translate(-50%, -50%)";
             img.style.position = "absolute";
-            img.style.top = "50%";
-            img.style.left = "50%";
 
             rotationWrapper.appendChild(img);
-            outerDiv.appendChild(rotationWrapper);
-
-            this.div = outerDiv;
-            this.img = img;
+            div.appendChild(rotationWrapper);
+            this.div = div;
             this.rotationWrapper = rotationWrapper;
 
             const panes = this.getPanes();
-            panes?.overlayLayer.appendChild(outerDiv);
+            if (panes) {
+                panes.overlayLayer.appendChild(div);
+            }
         }
 
         draw(): void {
-            if (!this.div || !this.rotationWrapper) return;
-
             const overlayProjection = this.getProjection();
-            const sw = overlayProjection.fromLatLngToDivPixel(this.bounds.getSouthWest());
-            const ne = overlayProjection.fromLatLngToDivPixel(this.bounds.getNorthEast());
+            const sw = overlayProjection.fromLatLngToDivPixel(this.bounds.getSouthWest()) as google.maps.Point;
+            const ne = overlayProjection.fromLatLngToDivPixel(this.bounds.getNorthEast()) as google.maps.Point;
 
-            const width = ne.x - sw.x;
-            const height = sw.y - ne.y;
+            if (this.div) {
+                const width = Math.abs(ne.x - sw.x);
+                const height = Math.abs(sw.y - ne.y);
 
-            // Outer div is axis-aligned to map
-            this.div.style.left = `${sw.x}px`;
-            this.div.style.top = `${ne.y}px`;
-            this.div.style.width = `${width}px`;
-            this.div.style.height = `${height}px`;
+                this.div.style.left = `${sw.x}px`;
+                this.div.style.top = `${ne.y}px`;
+                this.div.style.width = `${width}px`;
+                this.div.style.height = `${height}px`;
 
-            // Inner wrapper is centered and rotated
-            const heading = this.map?.getHeading?.() || 0;
-            const correctedRotation = this.rotation - heading;
-
-            this.rotationWrapper.style.width = `${width}px`;
-            this.rotationWrapper.style.height = `${height}px`;
-            this.rotationWrapper.style.transform = `translate(-50%, -50%) rotate(${correctedRotation}deg)`;
+                if (this.rotationWrapper) {
+                    this.rotationWrapper.style.width = `${width}px`;
+                    this.rotationWrapper.style.height = `${height}px`;
+                }
+            }
+            const mapHeading = this.map.getHeading() || 0;
+            this.rotationWrapper.style.transform = `rotate(${this.rotation - mapHeading}deg)`;
         }
 
         onRemove() {
-            if (this.div?.parentNode) {
-                this.div.parentNode.removeChild(this.div);
+            if (this.div) {
+                (this.div.parentNode as HTMLElement).removeChild(this.div);
+                this.div = null;
             }
-            this.div = null;
-            this.img = null;
-            this.rotationWrapper = null;
         }
     }
 }
