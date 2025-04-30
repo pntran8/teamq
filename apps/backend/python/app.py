@@ -173,6 +173,89 @@ def calculate_distance(pos1, pos2):
     except (KeyError, TypeError):
         return 0
 
+
+def detect_rotation_gesture(landmarks, img_w, img_h):
+    """
+    Detects when only index and middle fingers are raised and calculates rotation angles.
+
+    Args:
+        landmarks: Hand landmarks from mediapipe
+        img_w, img_h: Image dimensions
+
+    Returns:
+        Dictionary containing:
+        - is_rotation_gesture: Boolean indicating if only index and middle fingers are raised
+        - rotation_angle: Angle in degrees (clockwise +, counterclockwise -)
+        - rotation_speed: Estimated rotation speed based on finger position
+    """
+    # Check if only index and middle fingers are raised
+    fingers_raised = [
+        is_finger_raised(landmarks, 0, img_w, img_h),  # Thumb
+        is_finger_raised(landmarks, 1, img_w, img_h),  # Index
+        is_finger_raised(landmarks, 2, img_w, img_h),  # Middle
+        is_finger_raised(landmarks, 3, img_w, img_h),  # Ring
+        is_finger_raised(landmarks, 4, img_w, img_h)   # Pinky
+    ]
+
+    # Check if only index and middle fingers are raised (True for index and middle, False for others)
+    is_rotation_gesture = (fingers_raised == [False, True, True, False, False])
+
+    if not is_rotation_gesture:
+        return {
+            "is_rotation_gesture": False,
+            "rotation_angle": 0,
+            "rotation_speed": 0
+        }
+
+    # Get landmark positions for calculations
+    wrist = landmarks[0]          # Wrist landmark
+    index_tip = landmarks[8]      # Index fingertip
+    middle_tip = landmarks[12]    # Middle fingertip
+    palm_center = landmarks[9]    # Middle finger MCP (base)
+
+    # Calculate vectors
+    # Vector from palm center to middle of fingertips
+    fingertips_center_x = (index_tip.x + middle_tip.x) / 2
+    fingertips_center_y = (index_tip.y + middle_tip.y) / 2
+
+    # Calculate angle from palm center to fingertips center
+    dx = fingertips_center_x - palm_center.x
+    dy = fingertips_center_y - palm_center.y
+
+    # Calculate angle in radians and convert to degrees
+    import math
+    angle_rad = math.atan2(dy, dx)
+    angle_deg = math.degrees(angle_rad)
+
+    # Normalize angle to 0-360 range
+    if angle_deg < 0:
+        angle_deg += 360
+
+    # Calculate a reference angle (vertical is 0°)
+    reference_angle = 90  # Consider right direction (horizontal) as 0°
+    adjusted_angle = (angle_deg - reference_angle) % 360
+
+    # Calculate distance between fingertips as a measure of rotation intensity/speed
+    distance = math.sqrt((index_tip.x - middle_tip.x)**2 + (index_tip.y - middle_tip.y)**2)
+
+    # Map rotation angle to clockwise/counterclockwise
+    # Normalize to -180 to +180 range
+    if adjusted_angle > 180:
+        adjusted_angle -= 360
+
+    # Scale rotation speed based on finger spread and angle
+    rotation_speed = distance * 100  # Adjust multiplier as needed for sensitivity
+
+    # If angle is in left hemisphere, make rotation counterclockwise (negative)
+    if -180 <= adjusted_angle < 0:
+        rotation_speed = -rotation_speed
+
+    return {
+        "is_rotation_gesture": True,
+        "rotation_angle": adjusted_angle,
+        "rotation_speed": rotation_speed
+    }
+
 def generate_frames():
     global current_hand_state
     cap = cv2.VideoCapture(0)
@@ -180,9 +263,10 @@ def generate_frames():
     if not cap.isOpened():
         return jsonify({"error": "Could not open webcam"})
 
-    # tracking zoom gesture
+    # gestures
     last_hand_distance = 0
     is_zooming = False
+    rotation_gesture_active = False
 
     while True:
         success, img = cap.read()
@@ -204,6 +288,9 @@ def generate_frames():
         current_hand_state["twoHands"] = False
         current_hand_state["hands"] = []
         current_hand_state["zoomGesture"] = False
+        current_hand_state["rotationGesture"] = False
+        current_hand_state["rotationAngle"] = 0
+        current_hand_state["rotationSpeed"] = 0
 
         if results.multi_hand_landmarks:
             num_hands = len(results.multi_hand_landmarks)
@@ -226,12 +313,16 @@ def generate_frames():
 
                 # gets hand center position
                 hand_center = get_hand_center_position(handLms.landmark)
+                rotation_data = detect_rotation_gesture(handLms.landmark, w, h)
 
                 # stires information about this hand
                 hand_info = {
                     "type": hand_type,
                     "position": hand_center,
-                    "closed": is_fist_closed(handLms.landmark, w, h)
+                    "closed": is_fist_closed(handLms.landmark, w, h),
+                    "is_rotation_gesture": rotation_data["is_rotation_gesture"],
+                    "rotation_angle": rotation_data["rotation_angle"],
+                    "rotation_speed": rotation_data["rotation_speed"]
                 }
 
                 current_hand_state["hands"].append(hand_info)
@@ -239,6 +330,20 @@ def generate_frames():
 
                 if hand_info["closed"]:
                     closed_hands += 1
+
+                if rotation_data["is_rotation_gesture"]:
+                    current_hand_state["rotationGesture"] = True
+                    current_hand_state["rotationAngle"] = rotation_data["rotation_angle"]
+                    current_hand_state["rotationSpeed"] = rotation_data["rotation_speed"]
+
+                    # Visualize rotation on the video feed (optional)
+                    if rotation_data["is_rotation_gesture"]:
+                        rotation_text = f"Rotation: {rotation_data['rotation_angle']:.1f}°"
+                        speed_text = f"Speed: {rotation_data['rotation_speed']:.1f}"
+                        cv2.putText(img, rotation_text, (10, h - 110),
+                                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
+                        cv2.putText(img, speed_text, (10, h - 140),
+                                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
 
                 # detects if the hand is a closed fist
                 if is_fist_closed(handLms.landmark, w, h):
@@ -254,7 +359,6 @@ def generate_frames():
 
                     if raised_fingers:
                         label = f"{hand_type}: {', '.join(raised_fingers)} Raised"
-                        # TODO for the node editing stuff, add something here that indicates which finger is raised and triggers and action. Thinking about left closed fist and right index up to make a node on the screen? Then you can move around the node with 2 fingers and set it with 3 fingers
                     else:
                         # just catching other errors
                         label = f"{hand_type} Hand (Uncategorized)"
@@ -344,7 +448,6 @@ def generate_frames():
         frame = buffer.tobytes()
         yield (b'--frame\r\n'
                b'Content-Type: image/jpeg\r\n\r\n' + frame + b'\r\n')
-
 
 @app.route('/video_feed')
 def video_feed():

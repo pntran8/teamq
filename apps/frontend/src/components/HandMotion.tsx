@@ -20,6 +20,9 @@ interface HandState {
     zoomGesture: boolean;
     zoomDistance: number;
     zoomDirection?: number;
+    rotationGesture: boolean;
+    rotationAngle: number;
+    rotationSpeed: number;
 }
 
 interface HandMotionProps {
@@ -36,7 +39,10 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
         twoHands: false,
         hands: [],
         zoomGesture: false,
-        zoomDistance: 0
+        zoomDistance: 0,
+        rotationGesture: false,
+        rotationAngle: 0,
+        rotationSpeed: 0
     });
     const isMapDraggingRef = useRef(false);
     const lastPositionRef = useRef({ x: 0.5, y: 0.5 });
@@ -51,6 +57,43 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
             videoRef.current.src = streamUrl;
         }
     }, [isStreaming]);
+
+    /**
+     * function rotateClockwise(map, degrees = 20) {
+     *         if (!map) return;
+     *         const currentHeading = map.getHeading() || 0;
+     *         map.setHeading(currentHeading - degrees); // Negative for clockwise rotation
+     *     }
+     *     function rotateCounterclockwise(map, degrees = 20) {
+     *         if (!map) return;
+     *         const currentHeading = map.getHeading() || 0;
+     *         map.setHeading(currentHeading + degrees); // Positive for counterclockwise rotation
+     *     }
+     */
+
+    useEffect(() => {
+        if (!mapRef?.current || !isStreaming) return;
+
+        const map = mapRef.current;
+        const { rotationGesture, rotationSpeed } = handState;
+
+        if (rotationGesture) {
+            try {
+                // Calculate absolute heading based on rotation speed
+                const rotationAmount = rotationSpeed * 0.3;
+
+                // Track rotation internally
+                const newHeading = ((map._internalHeading || 0) + rotationAmount) % 360;
+                map._internalHeading = newHeading;
+
+                // Apply absolute heading
+                map.setHeading(newHeading);
+                console.log(`Setting absolute heading: ${newHeading}`);
+            } catch (error) {
+                console.error("Error during map rotation:", error);
+            }
+        }
+    }, [handState.rotationGesture, handState.rotationSpeed, mapRef, isStreaming]);
 
     // hand state updates
     useEffect(() => {
@@ -228,12 +271,6 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
         }
     }, [transcript]);
 
-    // TODO pass in the stuff from editmap
-    // 1. on a left closed + index raised, make a Circle at the center
-    // 2. on a left closed + index and middle raised, move the left fist to move the node (modify the dragging function so that instead of dragging the map, it drags the node
-    // 2.5 on a left index raised + right closed, move the map
-    // 3. on a left closed + index, middle, and ring raised, set the node to that location and stop associating with that node
-
     return (
         <div className="p-2 w-80">
             <div className="flex justify-between items-center mb-2">
@@ -275,6 +312,7 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                         <ul className="list-disc pl-5 mt-1">
                             <li className="mb-1">Close fist to drag map</li>
                             <li>Two closed fists to zoom (move hands apart/together)</li>
+                            <li>Hold up index and middle fingers to rotate map</li>
                         </ul>
 
                         <div className="mt-2">

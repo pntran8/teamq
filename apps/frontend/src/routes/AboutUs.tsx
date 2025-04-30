@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import HomePageHeader from "../components/contact_us_heading.tsx";
 
 const teamMembers = [
-  { name: "Phuong Tran", position: "Lead Software Engineer", photo: "/Pfps/Tran.png" },
+  { name: "Phuong Tran", position: "Lead Software Engineer", photo: "/Pfps/Tran.jpg" },
   { name: "Sidharth Atluri (Sid)", position: "Frontend Assistant Lead", photo: "/Pfps/Sid.jpeg" },
   { name: "Abhi Chillara", position: "Co-backend Assistant Lead", photo: "/Pfps/Abhi.jpg" },
   { name: "Robert Galpern-Levin (Robbie)", position: "Co-backend Assistant Lead", photo: "/Pfps/Robbie.png" },

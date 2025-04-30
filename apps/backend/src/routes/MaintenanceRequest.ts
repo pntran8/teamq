@@ -64,8 +64,8 @@ router.post("/", async (req: Request, res: Response) => {
 
     res.status(200).json(result);
   } catch (error) {
-    console.error("Maintenance Request operation failed.", error);
-    res.status(400).send("Maintenance Request operation failed.");
+    console.error("Maintenance Request failed.", error);
+    res.status(400).send("Maintenance Request failed.");
   }
 });
 

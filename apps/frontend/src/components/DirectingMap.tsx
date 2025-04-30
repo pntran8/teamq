@@ -2,8 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import {
     GoogleMap,
     DirectionsService,
-    DirectionsRenderer,
-    TransitLayer
+    TransitLayer,
 } from '@react-google-maps/api';
 import AddressInputBox from "./AddressInputBox.tsx";
 import RotatedOverlay from './RotatedOverlay.ts';
@@ -20,13 +19,6 @@ import {
     locationParkingLots,
     locations, departmentLocations
 } from './LocationData.ts'
-
-interface HandMotionData {
-    gesture: 'none' | 'open' | 'closed' | 'transition';
-    position: [number, number];
-    movement: [number, number];
-    stableFrames: number;
-}
 
 import { CarIcon } from './CarIcon.tsx';
 import { TransitIcon } from './TransitIcon.tsx';
@@ -76,10 +68,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [selectedRouteIndex, setSelectedRouteIndex] = useState<number>(0);
     const [ttsIsSpeaking, setTtsIsSpeaking] = useState<boolean>(false);
     const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
-    const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'satellite'>('roadmap'); 
+    const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'satellite' | 'hybrid'>('roadmap'); //TODO need to change if want to rotate
     const [showLabels, setShowLabels] = useState<boolean>(true);
     const [showFullAddress, setShowFullAddress] = useState<boolean>(false);
     const [currentLocationCoords, setCurrentLocationCoords] = useState<google.maps.LatLngLiteral | null>(null);
+
+
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -311,6 +305,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             setIndoorDirections(content.directions || []);
 
             const coords = [];
+            const distances = [];
+            const directions = content.directions;
+
             if (content && content.graphArr && content.graphArr.length > 0) {
                 for (let i = 0; i < content.graphArr.length; i++) {
                     coords.push({
@@ -318,6 +315,19 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                         lng: content.graphArr[i].y
                     });
                 }
+
+                for (let i = 0; i < coords.length - 1; i++) {
+                    distances.push(Math.round(google.maps.geometry.spherical.computeDistanceBetween(coords[i], coords[i+1])));
+                    if(directions[i] === "Continue Straight"){
+                        directions[i] += " for " + distances[i] + " meters";
+                    } else {
+                        directions[i] += " and Continue for " + distances[i] + " meters";
+                    }
+                }
+
+                directions.pop();
+
+                console.log(directions);
 
                 console.log("Set of coordinates" + coords);
 
@@ -1124,13 +1134,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 onUnmount={onUnmount}
                 mapContainerStyle={{ width: '100%', height: '90%' }}
                 options={{
-                    mapTypeId: mapTypeId, 
+                    mapTypeId: mapTypeId,
                     streetViewControl: false,
                     mapTypeControl: false,
                     fullscreenControl: false,
                     zoomControl: true,
                     draggable: true,
+                    mapId: "de3bcfdbb5cb72f9",
                     gestureHandling: 'cooperative',
+                    rotateControl: true,
+                    heading: 0,
+                    tilt: 0,
                     styles: !showLabels ? [ 
                         {
                             featureType: "all",
