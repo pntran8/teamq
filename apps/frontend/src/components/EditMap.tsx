@@ -347,19 +347,27 @@ const EditMap: React.FC = () => {
         console.log("Handling voice command:", normalized);
         let targetLocation: string | null = null;
 
-        if (/\b(patriot)\b/.test(normalized)) targetLocation = "patriot";
-        if (/\b(patriot)\b/.test(normalized)) targetLocation = "patriot";
+        if (/\b(20\s*patriot|twenty\s*patriot|patriot\s*20)\b/.test(normalized)) targetLocation = "20patriot";
+        else if (/\b(22\s*patriot|twenty[-\s]*two\s*patriot|patriot\s*22)\b/.test(normalized)) targetLocation = "22patriot";
         else if (/\b(chestnut|just not)\b/.test(normalized)) targetLocation = "chestnut";
         else if (/\b(faulkner|falconer)\b/.test(normalized)) targetLocation = "faulkner";
         else if (/\b(belkin)\b/.test(normalized)) targetLocation = "belkin";
+        else if (/\b(main)\b/.test(normalized)) targetLocation = "main";
 
         if (targetLocation) {
-            setActiveDep(targetLocation); console.log("Set activeDep:", targetLocation);
+            setActiveDep(targetLocation);
+            console.log("Set activeDep:", targetLocation);
             let coordsToCenter: google.maps.LatLngLiteral | undefined;
-            if (targetLocation === "patriot") coordsToCenter = patriotPlaceParkingLotCoords;
+            if (targetLocation.includes("20")) coordsToCenter = patriotPlaceParkingLotCoords;
+            else if (targetLocation.includes("22")) coordsToCenter = patriotPlaceParkingLotCoords;
             else if (targetLocation === "chestnut") coordsToCenter = chestnutHillParkingLotCoords;
             else if (targetLocation === "faulkner" || targetLocation === "belkin") coordsToCenter = faulknerEntranceCoords;
-            if (coordsToCenter && mapRef.current) { mapRef.current.setCenter(coordsToCenter); mapRef.current.setZoom(17); }
+            else if (targetLocation === "main") coordsToCenter = mainCampEntranceCoords;
+
+            if (coordsToCenter && mapRef.current) {
+                mapRef.current.setCenter(coordsToCenter);
+                mapRef.current.setZoom(17);
+            }
         }
 
         const currentActiveDep = activeDep || targetLocation;
@@ -369,19 +377,33 @@ const EditMap: React.FC = () => {
             const floorNumMatch = normalized.match(/\b(one|1|three|3|four|4|main)\b/);
             if (floorNumMatch) {
                 const floorNumStr = floorNumMatch[0];
-                if (currentActiveDep === "patriot") {
-                    if (floorNumStr === 'one' || floorNumStr === '1') targetFloor = "F1";
-                    else if (floorNumStr === 'three' || floorNumStr === '3') targetFloor = "F3";
-                    else if (floorNumStr === 'four' || floorNumStr === '4') targetFloor = "F4";
-                } else if (currentActiveDep === "chestnut" && (floorNumStr === 'one' || floorNumStr === '1')) targetFloor = "C1";
-                else if (currentActiveDep === "faulkner" && (floorNumStr === 'one' || floorNumStr === '1' || floorNumStr === 'main')) targetFloor = "FK1";
-                else if (currentActiveDep === "belkin" && (floorNumStr === 'one' || floorNumStr === '1')) targetFloor = "BL1";
-                else if (currentActiveDep === "main" && (floorNumStr === 'one' || floorNumStr === '1')) targetFloor = "BM1";
+
+                if (currentActiveDep === "20patriot") {
+                    if (floorNumStr === 'one' || floorNumStr === '1') targetFloor = "20P1";
+                } else if (currentActiveDep === "22patriot") {
+                    if (floorNumStr === 'one' || floorNumStr === '1') targetFloor = "22P1";
+                    else if (floorNumStr === 'three' || floorNumStr === '3') targetFloor = "22P3";
+                    else if (floorNumStr === 'four' || floorNumStr === '4') targetFloor = "22P4";
+                } else if (currentActiveDep === "chestnut" && (floorNumStr === 'one' || floorNumStr === '1')) {
+                    targetFloor = "C1";
+                } else if (currentActiveDep === "faulkner" && (floorNumStr === 'one' || floorNumStr === '1' || floorNumStr === 'main')) {
+                    targetFloor = "FK1";
+                } else if (currentActiveDep === "belkin" && (floorNumStr === 'one' || floorNumStr === '1')) {
+                    targetFloor = "BL1";
+                } else if (currentActiveDep === "main" && (floorNumStr === 'one' || floorNumStr === '1')) {
+                    targetFloor = "BM1";
+                }
             }
 
-            if (targetFloor && targetFloor !== selectedFloor) { console.log("Voice switching to floor:", targetFloor); handleFloorClick(targetFloor); }
-            else if (targetFloor) { console.log("Voice requested current floor:", targetFloor); }
-        } else { console.log("No location context for floor command."); }
+            if (targetFloor && targetFloor !== selectedFloor) {
+                console.log("Voice switching to floor:", targetFloor);
+                handleFloorClick(targetFloor);
+            } else if (targetFloor) {
+                console.log("Voice requested current floor:", targetFloor);
+            }
+        } else {
+            console.log("No location context for floor command.");
+        }
     }, [activeDep, selectedFloor, handleFloorClick]);
 
     let voiceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
