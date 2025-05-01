@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSpeech } from "./SpeechContext";
+import { io } from "socket.io-client";
 
 interface HandPosition {
     x: number;
@@ -10,6 +11,9 @@ interface HandInfo {
     type: string;
     position: HandPosition;
     closed: boolean;
+    is_rotation_gesture?: boolean;
+    rotation_angle?: number;
+    rotation_speed?: number;
 }
 
 interface HandState {
@@ -23,6 +27,7 @@ interface HandState {
     rotationGesture: boolean;
     rotationAngle: number;
     rotationSpeed: number;
+    image?: string; // Base64 encoded image from WebSocket
 }
 
 interface HandMotionProps {
@@ -33,6 +38,7 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
     const videoRef = useRef<HTMLImageElement>(null);
     const [isStreaming, setIsStreaming] = useState(false);
     const { transcript } = useSpeech();
+    const socketRef = useRef<any>(null);
     const [handState, setHandState] = useState<HandState>({
         state: "no_hand",
         position: { x: 0.5, y: 0.5 },
@@ -49,28 +55,69 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
     const isZoomingRef = useRef(false);
     const lastZoomDistanceRef = useRef(0);
     const zoomSensitivityRef = useRef(0.8); // adjust this value to change zoom sensitivity
+    const [fps, setFps] = useState(0);
 
+    // Setup WebSocket connection
     useEffect(() => {
-        if (isStreaming && videoRef.current) {
-            const streamUrl = `http://localhost:5000/video_feed?${new Date().getTime()}`;
-            console.log("Setting video source to:", streamUrl);
-            videoRef.current.src = streamUrl;
+        if (isStreaming && !socketRef.current) {
+            // Connect to our Express server which relays to Flask
+            socketRef.current = io('http://localhost:3001');
+
+            socketRef.current.on('connect', () => {
+                console.log('WebSocket connected to server');
+                socketRef.current.emit('start_tracking');
+            });
+
+            socketRef.current.on('hand_state_update', (data: HandState) => {
+                console.log('Received hand state update:', data);
+
+                // If we get an image, update the video ref
+                if (data.image && videoRef.current) {
+                    videoRef.current.src = data.image;
+                }
+
+                // Update state with validation
+                const validData = {
+                    ...data,
+                    position: {
+                        x: isFinite(data.position.x) ? data.position.x : 0.5,
+                        y: isFinite(data.position.y) ? data.position.y : 0.5
+                    },
+                    twoHands: !!data.twoHands,
+                    hands: Array.isArray(data.hands) ? data.hands : [],
+                    zoomGesture: !!data.zoomGesture,
+                    zoomDistance: isFinite(data.zoomDistance) ? data.zoomDistance : 0,
+                    zoomDirection: typeof data.zoomDirection === 'number' && isFinite(data.zoomDirection)
+                        ? data.zoomDirection
+                        : 0,
+                    rotationGesture: !!data.rotationGesture,
+                    rotationAngle: isFinite(data.rotationAngle) ? data.rotationAngle : 0,
+                    rotationSpeed: isFinite(data.rotationSpeed) ? data.rotationSpeed : 0
+                };
+
+                setHandState(validData);
+                if (data.fps) setFps(data.fps);
+            });
+
+            socketRef.current.on('error', (error: any) => {
+                console.error('WebSocket error:', error);
+            });
+
+            socketRef.current.on('disconnect', () => {
+                console.log('WebSocket disconnected');
+            });
         }
+
+        return () => {
+            if (socketRef.current) {
+                socketRef.current.emit('stop_tracking');
+                socketRef.current.disconnect();
+                socketRef.current = null;
+            }
+        };
     }, [isStreaming]);
 
-    /**
-     * function rotateClockwise(map, degrees = 20) {
-     *         if (!map) return;
-     *         const currentHeading = map.getHeading() || 0;
-     *         map.setHeading(currentHeading - degrees); // Negative for clockwise rotation
-     *     }
-     *     function rotateCounterclockwise(map, degrees = 20) {
-     *         if (!map) return;
-     *         const currentHeading = map.getHeading() || 0;
-     *         map.setHeading(currentHeading + degrees); // Positive for counterclockwise rotation
-     *     }
-     */
-
+    // Handles map rotation based on hand state
     useEffect(() => {
         if (!mapRef?.current || !isStreaming) return;
 
@@ -95,72 +142,32 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
         }
     }, [handState.rotationGesture, handState.rotationSpeed, mapRef, isStreaming]);
 
-    // hand state updates
-    useEffect(() => {
-        if (!isStreaming) return;
-
-        const pollHandState = async () => {
-            try {
-                const response = await fetch('/api/handmotion/state');
-                if (response.ok) {
-                    const data = await response.json() as HandState;
-                    // Validate position data before updating state
-                    const validData = {
-                        ...data,
-                        position: {
-                            x: isFinite(data.position.x) ? data.position.x : 0.5,
-                            y: isFinite(data.position.y) ? data.position.y : 0.5
-                        },
-
-                        // make sure other properties are valid
-                        twoHands: !!data.twoHands,
-                        hands: Array.isArray(data.hands) ? data.hands : [],
-                        zoomGesture: !!data.zoomGesture,
-                        zoomDistance: isFinite(data.zoomDistance) ? data.zoomDistance : 0,
-                        zoomDirection: typeof data.zoomDirection === 'number' && isFinite(data.zoomDirection)
-                            ? data.zoomDirection
-                            : 0
-                        //zoomDirection: isFinite(data.zoomDirection) ? data.zoomDirection : 0
-                    };
-                    console.log("data.zoomDirection is: ", data.zoomDirection);
-                    setHandState(validData);
-                }
-            } catch (error) {
-                console.error('Error polling hand state:', error);
-            }
-        };
-
-        const intervalId = setInterval(pollHandState, 100);
-        return () => clearInterval(intervalId);
-    }, [isStreaming]);
-
-    // handles map interactions based on hand state
+    // Handles map interactions based on hand state
     useEffect(() => {
         if (!mapRef?.current || !isStreaming) return;
 
         const map = mapRef.current;
         const { state, position, twoHands, zoomGesture, zoomDistance, zoomDirection } = handState;
 
-        // handles zoom gesture (two closed hands)
+        // Handles zoom gesture (two closed hands)
         if (twoHands && zoomGesture) {
-            // initializes zoom tracking if not already zooming
+            // Initializes zoom tracking if not already zooming
             if (!isZoomingRef.current) {
                 isZoomingRef.current = true;
                 lastZoomDistanceRef.current = zoomDistance;
-                console.log("start zoom gesture ZOOOOOMMMMMMMMM");
+                console.log("Start zoom gesture ZOOOOOMMMMMMMMM");
             } else {
-                // applies zoom based on hand movement
-                console.log("zoom directio: ", zoomDirection);
-                console.log("zoom distance: ", zoomDistance);
-                console.log("zoom dist - last zoom dist ref curr: ", (zoomDistance - lastZoomDistanceRef.current));
+                // Applies zoom based on hand movement
+                console.log("Zoom direction:", zoomDirection);
+                console.log("Zoom distance:", zoomDistance);
+                console.log("Zoom dist - last zoom dist:", (zoomDistance - lastZoomDistanceRef.current));
+
                 if (zoomDirection && Math.abs(zoomDistance - lastZoomDistanceRef.current) > 0) {
                     try {
-                        // gets current zoom level
+                        // Gets current zoom level
                         const currentZoom = map.getZoom();
 
-                        // gets the zoom change (zoom sensitivity scaled by the zoom direction) (so zoom in vs out but to what degree of zoom)
-                        // applies that to make a new zoom
-                        // since this is a useeffect it's does it every time your hands change
+                        // Gets the zoom change and applies it
                         const zoomChange = zoomDirection * zoomSensitivityRef.current;
                         const newZoom = Math.round(currentZoom + zoomChange);
                         if (newZoom !== currentZoom) {
@@ -176,49 +183,49 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                 }
             }
 
-            // if we're zooming, don't process dragging
+            // If we're zooming, don't process dragging
             return;
         } else if (isZoomingRef.current) {
-            // ends zoom gesture
+            // Ends zoom gesture
             isZoomingRef.current = false;
             console.log("End zoom gesture");
         }
 
-        // handle single hand dragging (when NOT zooming)
+        // Handle single hand dragging (when NOT zooming)
         if (!twoHands) {
-            // valid hand pos
+            // Valid hand pos
             if (!isFinite(position.x) || !isFinite(position.y)) {
-                console.log("Nooooo hands not in valid position :((((");
+                console.log("No hands in valid position");
                 return;
             }
 
-            // handles map dragging based on hand state
+            // Handles map dragging based on hand state
             if (state === "closed" && !isMapDraggingRef.current) {
-                // starts dragging
+                // Starts dragging
                 isMapDraggingRef.current = true;
                 lastPositionRef.current = { ...position };
-                console.log("========STARTED MAP DRAGGING");
+                console.log("STARTED MAP DRAGGING");
             }
             else if (state === "closed" && isMapDraggingRef.current) {
-                // continues dragging
+                // Continues dragging
                 try {
                     const currentX = position.x || 0.5;
                     const currentY = position.y || 0.5;
                     const lastX = lastPositionRef.current.x || 0.5;
                     const lastY = lastPositionRef.current.y || 0.5;
 
-                    // makes sure all values are valid nums
+                    // Makes sure all values are valid nums
                     if (!isFinite(currentX) || !isFinite(currentY) ||
                         !isFinite(lastX) || !isFinite(lastY)) {
-                        console.log("invalid coords for hand zooming");
+                        console.log("Invalid coords for hand dragging");
                         return;
                     }
 
-                    // calculates sensitivity adjustment (margin of err ts)
+                    // Calculates sensitivity adjustment (margin of err ts)
                     const deltaX = (currentX - lastX) * 800;
                     const deltaY = (currentY - lastY) * 800;
 
-                    // applies limits to prevent weird movements
+                    // Applies limits to prevent weird movements
                     const limitedDeltaX = Math.max(-50, Math.min(50, deltaX));
                     const limitedDeltaY = Math.max(-50, Math.min(50, deltaY));
 
@@ -226,18 +233,18 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                     if ((Math.abs(limitedDeltaX) > 0.5 || Math.abs(limitedDeltaY) > 0.5) &&
                         map && typeof map.panBy === 'function') {
 
-                        // applies the movement
+                        // Applies the movement
                         map.panBy(-limitedDeltaX, -limitedDeltaY);
                     }
 
-                    // updates the last position
+                    // Updates the last position
                     lastPositionRef.current = { x: currentX, y: currentY };
                 } catch (error) {
                     console.error("Error during map panning:", error);
                 }
             }
             else if (state === "open" && isMapDraggingRef.current) {
-                // stop dragging
+                // Stop dragging
                 isMapDraggingRef.current = false;
                 console.log("Stop map drag");
             }
@@ -246,7 +253,6 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
 
     const startStream = () => {
         console.log("Start stream clicked");
-        console.log("Video ref exists:", videoRef.current !== null);
         setIsStreaming(true);
     };
 
@@ -254,6 +260,11 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
         setIsStreaming(false);
         isMapDraggingRef.current = false;
         isZoomingRef.current = false;
+        if (socketRef.current) {
+            socketRef.current.emit('stop_tracking');
+            socketRef.current.disconnect();
+            socketRef.current = null;
+        }
         if (videoRef.current) {
             videoRef.current.src = '';
         }
@@ -322,8 +333,16 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                                     {handState.zoomGesture ? "Zooming" : "Two hands detected"}
                                 </div>
                             )}
+                            {handState.rotationGesture && (
+                                <div className="text-blue-600 font-bold">
+                                    Rotating ({Math.round(handState.rotationSpeed)})
+                                </div>
+                            )}
                             {isMapDraggingRef.current && (
                                 <div className="text-green-600 font-bold">Dragging Map</div>
+                            )}
+                            {fps > 0 && (
+                                <div className="text-gray-500 text-xs mt-1">FPS: {fps}</div>
                             )}
                         </div>
                     </div>
