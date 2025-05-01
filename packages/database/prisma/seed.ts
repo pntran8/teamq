@@ -290,6 +290,58 @@ async function main() {
         }
     });
 
+    // 22 (left) patriot place floor 1 nodes
+    const LP101 = await prisma.nodes.create({
+        data: {
+            name: 'LP101',
+            lat: 42.09257254793583,
+            lng: -71.26648736208078,
+            connections: ["LP102"],
+            building: "22P",
+            floor: 1
+        }
+    });
+    const LP102 = await prisma.nodes.create({
+        data: {
+            name: 'LP102',
+            lat: 42.0926083996821,
+            lng: -71.26657915239753,
+            connections: ["LP101", "LP103"],
+            building: "22P",
+            floor: 1
+        }
+    });
+    const LP103 = await prisma.nodes.create({
+        data: {
+            name: 'LP103',
+            lat: 42.09263211246895,
+            lng: -71.26666821069813,
+            connections: ["LP102", "LP104"],
+            building: "22P",
+            floor: 1
+        }
+    });
+    const LP104 = await prisma.nodes.create({
+        data: {
+            name: 'LP104',
+            lat: 42.09257837257729,
+            lng: -71.26673325426674,
+            connections: ["LP103", "LP105"],
+            building: "22P",
+            floor: 1
+        }
+    });
+    const LP105 = await prisma.nodes.create({
+        data: {
+            name: 'LP105',
+            lat: 42.09259066359814,
+            lng: -71.26675506582397,
+            connections: ["LP104"],
+            building: "22P",
+            floor: 1
+        }
+    });
+
     // 22 (left) patriot place floor 3 nodes
     const LP301 = await prisma.nodes.create({
         data: {

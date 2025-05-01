@@ -58,10 +58,6 @@ export const belkinEntranceCoords: google.maps.LatLngLiteral = {
 export const mainCampEntranceCoords: google.maps.LatLngLiteral = {
     lat: 42.335390,
     lng: -71.106120,
-    /* old lat long
-    lat: 42.335391,
-    lng: -71.106112
-    */
 };
 
 export const departmentDestinations: { [key: string]: google.maps.LatLngLiteral } = {
@@ -93,6 +89,7 @@ export const departmentStartpoints = {
     // Patriot Place startpoints
     'imaging': "RP101",
     'urgent': "RP101",
+    // TODO: change start node
     'phlebotomy': "LP401",
     'pharmacy': "RP101",
     'specialty': "RP101",
