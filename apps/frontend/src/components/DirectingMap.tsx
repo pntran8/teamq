@@ -77,7 +77,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [currentLocationCoords, setCurrentLocationCoords] = useState<google.maps.LatLngLiteral | null>(null);
     // for switching between floors for phlebotomy or wards at 22 patriot place
     const [selectedFloor, setSelectedFloor] = useState<number>(1);
-    const [needFloors, setNeedFloors] = useState<boolean>(false);
+    const [needFloors, setNeedFloors] = useState(false);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -123,7 +123,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     //to add floors pt 1:
     const overlayP20Ref = useRef<RotatedOverlay | null>(null);
-    // added this:
     const overlayP22F1Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F3Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F4Ref = useRef<RotatedOverlay | null>(null);
@@ -134,7 +133,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     useEffect(() => {
         overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75, mapRef);
-        // added this:
         overlayP22F1Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor1.png", -52.95, mapRef);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor3.png", -52.95, mapRef);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53, mapRef);
@@ -145,7 +143,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         return () => {
             overlayP20Ref.current?.setMap(null);
-            // added this:
             overlayP22F1Ref.current?.setMap(null);
             overlayP22F3Ref.current?.setMap(null);
             overlayP22F4Ref.current?.setMap(null);
@@ -175,7 +172,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const floorPlanOverlaysRef = useRef<RotatedOverlay[]>([]);
     floorPlanOverlaysRef.current = [
         overlayP20Ref.current,
-        // added this:
         overlayP22F1Ref.current,
         overlayP22F3Ref.current,
         overlayP22F4Ref.current,
@@ -267,8 +263,19 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 overlayP20Ref.current?.setMap(map);
                 break;
             case "22P":
-                // added this:
-                overlayP22F1Ref.current?.setMap(map);
+                if (selectedFloor === 1) {
+                    overlayP22F1Ref.current?.setMap(map);
+                }
+                else if (selectedFloor === 3) {
+                    overlayP22F3Ref.current?.setMap(map);
+                }
+                else if (selectedFloor === 4) {
+                    overlayP22F4Ref.current?.setMap(map);
+                }
+                else {
+                    console.log("22 patriot selected floor does not have values 1, 3, or 4");
+                    overlayP22F1Ref.current?.setMap(map);
+                }
                 break;
             case "CH":
                 overlayC1Ref.current?.setMap(map);
@@ -287,17 +294,22 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 console.log("Can't find associated building/floor :(");
                 break;
         }
-    }, [selectedDepartment, clearFloorPlanOverlays]);
+    }, [selectedDepartment, clearFloorPlanOverlays, selectedFloor]);
+
+    // update map visualization when selectedFloor changes
+    useEffect(() => {
+        if (needFloors && selectedDepartment && selectedFloor && mapRef.current) {
+            clearPathPolyline();
+            clearFloorPlanOverlays();
+            updateMapVisualization();
+        }
+    }, [needFloors, selectedFloor, selectedDepartment]);
 
     // function: render indoor path (BFS or DFS)
     const renderIndoorPath = useCallback(async (map: google.maps.Map) => {
-        console.log("render indoor path running");
         let pathStart = departmentStartpoints[selectedDepartment.toLowerCase()];
         let pathEnd = departmentEndpoints[selectedDepartment.toLowerCase()];
         let floor = departmentLocations[selectedDepartment.toLowerCase()][1];
-        console.log("pathStart initially " + pathStart);
-        console.log("pathEnd initially " + pathEnd);
-        console.log("floor initially " + floor);
 
         if (!destination || !destinationName) {
             console.log(`Missing data for ${indoorAlgorithm} path rendering`);
@@ -307,7 +319,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         map.setCenter(destination);
         map.setZoom(19);
 
-        clearPathPolyline();
         console.log(`Rendering ${indoorAlgorithm} path with data:`, {
             parkingLotWaypoint,
             destination,
@@ -315,15 +326,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         });
 
         // sets correct start and end nodes and floor for pathfinding if floor 1 is selected for phlebotomy or wards
-        if (needFloors && selectedFloor === 1) {
-            console.log("need floors and selected floor is 1");
-            console.log("trying to set path start, end, and floor");
-            pathStart = "LP101";
-            pathEnd = "LP105";
-            floor = 1;
-            console.log("pathStart is now " + pathStart);
-            console.log("pathEnd is now " + pathEnd);
-            console.log("floor is now " + floor);
+        if (needFloors) {
+            if (selectedFloor === 3) {
+                pathStart = "LP301";
+                pathEnd = "LP304";
+                floor = 3;
+            }
+            else if (selectedFloor === 4) {
+                pathStart = "LP401";
+                pathEnd = "LP403";
+                floor = 4;
+            }
         }
 
         try {
@@ -376,6 +389,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 console.log(directions);
 
                 console.log("Set of coordinates" + coords);
+
+                clearPathPolyline();
 
                 // create the indoor pathfinding line
                 const linePath = new google.maps.Polyline({
@@ -444,7 +459,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             console.error(`Error fetching or rendering ${indoorAlgorithm} path:`, error);
             setIndoorDirections([]);
         }
-    }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline, indoorAlgorithm, selectedDepartment]);
+    }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline, indoorAlgorithm, selectedDepartment, needFloors, selectedFloor]);
 
     // combined function to update BOTH floor plans and paths... i hope
     const updateMapVisualization = useCallback(() => {
@@ -470,8 +485,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
             // set true for floors
             if(selectedDepartment.toLowerCase() === "phlebotomy" || selectedDepartment.toLowerCase() === "wards"){
+                console.log("setting need floors to true");
                 setNeedFloors(true);
             } else {
+                console.log("setting need floors to false");
                 setNeedFloors(false);
             }
         }
@@ -761,24 +778,24 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (newDestination) {
             console.log("[[[[[[ new dest: ", newDestination);
             setDestination(newDestination);
-           setDestinationName(newEndpointCode);
-           setSelectedDepartment(deptLower);
-           setSelectedLocation(locationName);
-           if(newParkingLot) setParkingLotWaypoint(newParkingLot);
+            setDestinationName(newEndpointCode);
+            setSelectedDepartment(deptLower);
+            setSelectedLocation(locationName);
+            if(newParkingLot) setParkingLotWaypoint(newParkingLot);
 
-           console.log("Destination set:", newDestination, "Endpoint:", newEndpointCode);
-           if (mapRef.current) {
+            console.log("Destination set:", newDestination, "Endpoint:", newEndpointCode);
+            if (mapRef.current) {
                 //mapRef.current.setCenter(newDestination);
                 //mapRef.current.setZoom(19);
             }
-           setReadyToSubmit(true);
+            setReadyToSubmit(true);
 
-           if (startPoint) {
-               console.log("Start point exists, allowing route fetch new destination.");
-               setRoutesCleared(false);
-           } else {
-               console.log("Start point not set yet, route fetching disabled.");
-           }
+            if (startPoint) {
+                console.log("Start point exists, allowing route fetch new destination.");
+                setRoutesCleared(false);
+            } else {
+                console.log("Start point not set yet, route fetching disabled.");
+            }
         } else {
             const location = locations.find(loc => loc.name === locationName);
             if (location) {
@@ -1303,26 +1320,14 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             {/* Show indoor pathfinding */}
                             {readyToSubmit && (
                                 <>
-                                    <button
-                                        onClick={handleSubmitPathfinding}
-                                        className="w-full bg-[#669295] hover:bg-[#D7E4E1] text-white font-medium py-2 px-4 rounded-md transition-colors"
-                                    >
-                                        Show Indoor Pathfinding
-                                    </button>
-
                                     {/* Floor 1 and 3/4 toggle for phlebotomy and wards */}
-                                    {needFloors && (selectedDepartment === "phlebotomy" || selectedDepartment === "wards") && (
+                                    {needFloors && (
                                         <div className="flex gap-2 mt-2">
                                             <button
                                                 className="flex-1 bg-[#669295] text-white px-3 py-2 rounded hover:bg-[#507875] transition"
                                                 onClick={() => {
                                                     console.log("setting selected floor to 1");
                                                     setSelectedFloor(1);
-                                                    console.log("selected floor is " + selectedFloor);
-                                                    clearPathPolyline();
-                                                    clearFloorPlanOverlays();
-                                                    overlayP20Ref.current?.setMap(mapRef.current); // Floor 1
-                                                    updateMapVisualization();
                                                 }}
                                             >
                                                 Floor 1
@@ -1332,19 +1337,11 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                                 onClick={() => {
                                                     clearFloorPlanOverlays();
                                                     if (selectedDepartment === "phlebotomy") {
-                                                        clearPathPolyline();
-                                                        clearFloorPlanOverlays();
                                                         console.log("setting selected floor to 4");
                                                         setSelectedFloor(4);
-                                                        console.log("selected floor is " + selectedFloor);
-                                                        updateMapVisualization();
                                                     } else if (selectedDepartment === "wards") {
-                                                        clearPathPolyline();
-                                                        clearFloorPlanOverlays();
                                                         console.log("setting selected floor to 3");
                                                         setSelectedFloor(3);
-                                                        console.log("selected floor is " + selectedFloor);
-                                                        updateMapVisualization();
                                                     }
                                                 }}
                                             >
@@ -1352,6 +1349,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                             </button>
                                         </div>
                                     )}
+                                    <button
+                                        onClick={handleSubmitPathfinding}
+                                        className="w-full bg-[#669295] hover:bg-[#D7E4E1] text-white font-medium py-2 px-4 rounded-md transition-colors"
+                                    >
+                                        Show Indoor Pathfinding
+                                    </button>
                                 </>
                             )}
 
