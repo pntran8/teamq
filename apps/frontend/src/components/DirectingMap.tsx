@@ -75,10 +75,19 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [showLabels, setShowLabels] = useState<boolean>(true);
     const [showFullAddress, setShowFullAddress] = useState<boolean>(false);
     const [currentLocationCoords, setCurrentLocationCoords] = useState<google.maps.LatLngLiteral | null>(null);
+    // for switching between floors for phlebotomy or wards at 22 patriot place
+    const [selectedFloor, setSelectedFloor] = useState<number>(1);
+    const [needFloors, setNeedFloors] = useState<boolean>(false);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
         { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
+    );
+
+    // added this:
+    const boundsP22F1 = new window.google.maps.LatLngBounds(
+        { lat: 42.092309, lng: -71.267419 }, //south, west => west inc = more left
+        { lat: 42.092912, lng: -71.266224 } //north, east => east inc = more left
     );
 
     const boundsP22F3 = new window.google.maps.LatLngBounds(
@@ -114,6 +123,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     //to add floors pt 1:
     const overlayP20Ref = useRef<RotatedOverlay | null>(null);
+    // added this:
+    const overlayP22F1Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F3Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F4Ref = useRef<RotatedOverlay | null>(null);
     const overlayC1Ref = useRef<RotatedOverlay | null>(null);
@@ -123,7 +134,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     useEffect(() => {
         overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75, mapRef);
-        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95, mapRef);
+        // added this:
+        overlayP22F1Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor1.png", -52.95, mapRef);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor3.png", -52.95, mapRef);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53, mapRef);
         overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5, mapRef);
         overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5, mapRef);
@@ -132,6 +145,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         return () => {
             overlayP20Ref.current?.setMap(null);
+            // added this:
+            overlayP22F1Ref.current?.setMap(null);
             overlayP22F3Ref.current?.setMap(null);
             overlayP22F4Ref.current?.setMap(null);
             overlayC1Ref.current?.setMap(null);
@@ -160,6 +175,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const floorPlanOverlaysRef = useRef<RotatedOverlay[]>([]);
     floorPlanOverlaysRef.current = [
         overlayP20Ref.current,
+        // added this:
+        overlayP22F1Ref.current,
         overlayP22F3Ref.current,
         overlayP22F4Ref.current,
         overlayC1Ref.current,
@@ -187,6 +204,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const clearFloorPlanOverlays = useCallback(() => {
         const overlays = [
             overlayP20Ref.current,
+            // added this:
+            overlayP22F1Ref.current,
             overlayP22F3Ref.current,
             overlayP22F4Ref.current,
             overlayC1Ref.current,
@@ -248,14 +267,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 overlayP20Ref.current?.setMap(map);
                 break;
             case "22P":
-                switch(departmentLocations[selectedDepartment.toLowerCase()][1]) {
-                    case 3:
-                        overlayP22F3Ref.current?.setMap(map);
-                        break;
-                    case 4:
-                        overlayP22F4Ref.current?.setMap(map);
-                        break;
-                }
+                // added this:
+                overlayP22F1Ref.current?.setMap(map);
                 break;
             case "CH":
                 overlayC1Ref.current?.setMap(map);
@@ -278,6 +291,14 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     // function: render indoor path (BFS or DFS)
     const renderIndoorPath = useCallback(async (map: google.maps.Map) => {
+        console.log("render indoor path running");
+        let pathStart = departmentStartpoints[selectedDepartment.toLowerCase()];
+        let pathEnd = departmentEndpoints[selectedDepartment.toLowerCase()];
+        let floor = departmentLocations[selectedDepartment.toLowerCase()][1];
+        console.log("pathStart initially " + pathStart);
+        console.log("pathEnd initially " + pathEnd);
+        console.log("floor initially " + floor);
+
         if (!destination || !destinationName) {
             console.log(`Missing data for ${indoorAlgorithm} path rendering`);
             return;
@@ -293,6 +314,18 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             destinationName
         });
 
+        // sets correct start and end nodes and floor for pathfinding if floor 1 is selected for phlebotomy or wards
+        if (needFloors && selectedFloor === 1) {
+            console.log("need floors and selected floor is 1");
+            console.log("trying to set path start, end, and floor");
+            pathStart = "LP101";
+            pathEnd = "LP105";
+            floor = 1;
+            console.log("pathStart is now " + pathStart);
+            console.log("pathEnd is now " + pathEnd);
+            console.log("floor is now " + floor);
+        }
+
         try {
             const rawResponse = await fetch('http://localhost:3001/api/mapping', {
                 method: 'POST',
@@ -302,10 +335,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 },
                 body: JSON.stringify({
                     returnType: "graphNodes",
-                    startName: departmentStartpoints[selectedDepartment.toLowerCase()],
-                    destName: departmentEndpoints[selectedDepartment.toLowerCase()],
+                    startName: pathStart,
+                    destName: pathEnd,
                     building: departmentLocations[selectedDepartment.toLowerCase()][0],
-                    floor: departmentLocations[selectedDepartment.toLowerCase()][1],
+                    floor: floor,
                     algorithm: indoorAlgorithm
                 })
             });
@@ -425,6 +458,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     }, [loadFloorPlans, renderIndoorPath]);
 
     const handleSubmitPathfinding = useCallback(() => {
+        console.log("show indoor pathfinding clicked");
         if (mapRef.current && selectedDepartment && selectedLocation) {
             // call to clear any existing paths first
             clearPathPolyline();
@@ -433,6 +467,13 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             // THEN update the visualizations
             mapRef.current.setMapTypeId("340d16a36d81c15f");
             updateMapVisualization();
+
+            // set true for floors
+            if(selectedDepartment.toLowerCase() === "phlebotomy" || selectedDepartment.toLowerCase() === "wards"){
+                setNeedFloors(true);
+            } else {
+                setNeedFloors(false);
+            }
         }
     }, [clearPathPolyline, updateMapVisualization, selectedDepartment, selectedLocation, clearFloorPlanOverlays]);
 
@@ -1259,14 +1300,59 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 ))}
                             </div>
 
-                            {/* Submit button for pathfinding */}
+                            {/* Show indoor pathfinding */}
                             {readyToSubmit && (
-                                <button
-                                    onClick={handleSubmitPathfinding}
-                                    className="w-full bg-[#669295] hover:bg-[#D7E4E1] text-white font-medium py-2 px-4 rounded-md transition-colors"
-                                >
-                                    Show Indoor Pathfinding
-                                </button>
+                                <>
+                                    <button
+                                        onClick={handleSubmitPathfinding}
+                                        className="w-full bg-[#669295] hover:bg-[#D7E4E1] text-white font-medium py-2 px-4 rounded-md transition-colors"
+                                    >
+                                        Show Indoor Pathfinding
+                                    </button>
+
+                                    {/* Floor 1 and 3/4 toggle for phlebotomy and wards */}
+                                    {needFloors && (selectedDepartment === "phlebotomy" || selectedDepartment === "wards") && (
+                                        <div className="flex gap-2 mt-2">
+                                            <button
+                                                className="flex-1 bg-[#669295] text-white px-3 py-2 rounded hover:bg-[#507875] transition"
+                                                onClick={() => {
+                                                    console.log("setting selected floor to 1");
+                                                    setSelectedFloor(1);
+                                                    console.log("selected floor is " + selectedFloor);
+                                                    clearPathPolyline();
+                                                    clearFloorPlanOverlays();
+                                                    overlayP20Ref.current?.setMap(mapRef.current); // Floor 1
+                                                    updateMapVisualization();
+                                                }}
+                                            >
+                                                Floor 1
+                                            </button>
+                                            <button
+                                                className="flex-1 bg-[#669295] text-white px-3 py-2 rounded hover:bg-[#507875] transition"
+                                                onClick={() => {
+                                                    clearFloorPlanOverlays();
+                                                    if (selectedDepartment === "phlebotomy") {
+                                                        clearPathPolyline();
+                                                        clearFloorPlanOverlays();
+                                                        console.log("setting selected floor to 4");
+                                                        setSelectedFloor(4);
+                                                        console.log("selected floor is " + selectedFloor);
+                                                        updateMapVisualization();
+                                                    } else if (selectedDepartment === "wards") {
+                                                        clearPathPolyline();
+                                                        clearFloorPlanOverlays();
+                                                        console.log("setting selected floor to 3");
+                                                        setSelectedFloor(3);
+                                                        console.log("selected floor is " + selectedFloor);
+                                                        updateMapVisualization();
+                                                    }
+                                                }}
+                                            >
+                                                {selectedDepartment === "phlebotomy" ? "Floor 4" : "Floor 3"}
+                                            </button>
+                                        </div>
+                                    )}
+                                </>
                             )}
 
                             {/* Clear routes */}
