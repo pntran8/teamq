@@ -9,23 +9,19 @@ import RotatedOverlay from './RotatedOverlay.ts';
 type TravelMode = "DRIVING" | "TRANSIT";
 import { useNavigate } from 'react-router-dom';
 import type { LatLngLiteral } from 'google.maps';
+import { GiAnticlockwiseRotation, GiClockwiseRotation } from 'react-icons/gi';
 
 import {
     patriotPlaceParkingLotCoords,
     chestnutHillParkingLotCoords,
+    mainCampParkingLotCoords,
     departmentDestinations,
     departmentEndpoints,
     departmentStartpoints,
     locationParkingLots,
-    locations, departmentLocations
+    locations,
+    departmentLocations
 } from './LocationData.ts'
-
-interface HandMotionData {
-    gesture: 'none' | 'open' | 'closed' | 'transition';
-    position: [number, number];
-    movement: [number, number];
-    stableFrames: number;
-}
 
 import { CarIcon } from './CarIcon.tsx';
 import { TransitIcon } from './TransitIcon.tsx';
@@ -75,12 +71,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [selectedRouteIndex, setSelectedRouteIndex] = useState<number>(0);
     const [ttsIsSpeaking, setTtsIsSpeaking] = useState<boolean>(false);
     const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
-    const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'satellite'>('roadmap'); 
+    const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'satellite' | 'hybrid'>('roadmap'); //TODO need to change if want to rotate
     const [showLabels, setShowLabels] = useState<boolean>(true);
     const [showFullAddress, setShowFullAddress] = useState<boolean>(false);
     const [currentLocationCoords, setCurrentLocationCoords] = useState<google.maps.LatLngLiteral | null>(null);
-
-
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
@@ -113,28 +107,28 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         { lat: 42.30195917126756,lng: -71.12663934239223 } //north, east => east inc = more left
     );
 
+    const boundsBM1 = new window.google.maps.LatLngBounds(
+        { lat: 42.333987709303563, lng: -71.10994422785096 }, //south, west => west inc = more left
+        { lat: 42.336875291367275, lng: -71.10404114977173  } //north, east => east inc = more left
+    );
+
     //to add floors pt 1:
-    const [selectedFloor, setSelectedFloor] = useState<string | null>(null);
     const overlayP20Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F3Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F4Ref = useRef<RotatedOverlay | null>(null);
     const overlayC1Ref = useRef<RotatedOverlay | null>(null);
     const overlayF1Ref = useRef<RotatedOverlay | null>(null);
     const overlayB1Ref = useRef<RotatedOverlay | null>(null);
-
+    const overlayBM1Ref = useRef<RotatedOverlay | null>(null);
 
     useEffect(() => {
-        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75);
-        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95);
-        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53);
-        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5);
-        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5);
-        overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5);
-
-        /*overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-FLOOR1-TRANSPARENT.png", -18.75);
-        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-FLOOR3-BASIC-1-TRANSPARENT.png", -52.95);
-        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-FLOOR4-TRANSPARENT.png", -53);
-        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/CHESTNUT_HILL_TRANSPARENT.png", -184.5);*/
+        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75, mapRef);
+        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Placed-Floor3.png", -52.95, mapRef);
+        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53, mapRef);
+        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5, mapRef);
+        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5, mapRef);
+        overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef);
+        overlayBM1Ref.current = new RotatedOverlay(boundsBM1, "/Brighams-Main.png", 40.5, mapRef);
 
         return () => {
             overlayP20Ref.current?.setMap(null);
@@ -143,8 +137,20 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             overlayC1Ref.current?.setMap(null);
             overlayF1Ref.current?.setMap(null);
             overlayB1Ref.current?.setMap(null);
+            overlayBM1Ref.current?.setMap(null);
         };
     }, []);
+
+    function rotateClockwise(mapRef, degrees = 20) {
+        if (!mapRef) return;
+        const currentHeading = mapRef.getHeading() || 0;
+        mapRef.setHeading(currentHeading - degrees); // Negative for clockwise rotation
+    }
+    function rotateCounterclockwise(mapRef, degrees = 20) {
+        if (!mapRef) return;
+        const currentHeading = mapRef.getHeading() || 0;
+        mapRef.setHeading(currentHeading + degrees); // Positive for counterclockwise rotation
+    }
 
     // new state to track if we're ready to submit path finding
     const [readyToSubmit, setReadyToSubmit] = useState<boolean>(false);
@@ -159,6 +165,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         overlayC1Ref.current,
         overlayF1Ref.current,
         overlayB1Ref.current,
+        overlayBM1Ref.current
     ];
 
     const directionsRendererOptions = useMemo((): google.maps.DirectionsRendererOptions => {
@@ -184,7 +191,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             overlayP22F4Ref.current,
             overlayC1Ref.current,
             overlayF1Ref.current,
-            overlayB1Ref.current
+            overlayB1Ref.current,
+            overlayBM1Ref.current
         ];
 
         console.log("attempting to clear overlays:", overlays);
@@ -233,9 +241,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         clearFloorPlanOverlays();
 
         console.log("Loading floor plans for:", selectedLocation, selectedDepartment);
-
-        console.log("== inside of load floor plan, selected floor: ", selectedFloor);
-
         // switch floors based on what department is selected using departmentLocations to figure out
         // the building and the floor to show
         switch (departmentLocations[selectedDepartment.toLowerCase()][0]) {
@@ -259,14 +264,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 overlayF1Ref.current?.setMap(map);
                 break;
             case "BL":
-                console.log("BL");
                 overlayB1Ref.current?.setMap(map);
+                break;
+            case "BM":
+                console.log("BM");
+                overlayBM1Ref.current?.setMap(map);
                 break;
             default:
                 console.log("Can't find associated building/floor :(");
                 break;
         }
-    }, [selectedLocation, selectedDepartment, clearFloorPlanOverlays]);
+    }, [selectedDepartment, clearFloorPlanOverlays]);
 
     // function: render indoor path (BFS or DFS)
     const renderIndoorPath = useCallback(async (map: google.maps.Map) => {
@@ -284,7 +292,6 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             destination,
             destinationName
         });
-
 
         try {
             const rawResponse = await fetch('http://localhost:3001/api/mapping', {
@@ -324,12 +331,11 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 }
 
                 for (let i = 0; i < coords.length - 1; i++) {
-                    distances.push(Math.round(google.maps.geometry.spherical.computeDistanceBetween(coords[i], coords[i+1])));
-                    if(directions[i] === "Continue Straight"){
-                        directions[i] += " for " + distances[i] + " meters";
-                    } else {
-                        directions[i] += " and Continue for " + distances[i] + " meters";
-                    }
+                    const distance = google.maps.geometry.spherical.computeDistanceBetween(coords[i], coords[i + 1]);
+                    const roundedDistance = Math.round(distance);
+                    distances.push(roundedDistance);
+
+                    directions[i] += ` for ${roundedDistance}m`;
                 }
 
                 directions.pop();
@@ -363,7 +369,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
                     // calculate how many arrows are needed based on length of the line
                     const lineLength = google.maps.geometry.spherical.computeLength(line.getPath());
-                    const spacing = 2.5;
+                    const spacing = 5;
                     const arrowCount = Math.floor(lineLength / spacing);
 
                     // calculate animation speed based on length of the line
@@ -391,7 +397,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
                         // only show arrows if zoom is high enough
                         const zoomLevel = map.getZoom();
-                        if (zoomLevel >= 19) {
+                        if (zoomLevel >= 17.5) {
                             line.set("icons", latestIcons);
                         } else {
                             line.set("icons", []);
@@ -407,32 +413,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         }
     }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline, indoorAlgorithm, selectedDepartment]);
 
-    // useEffect to render overlay
-    useEffect(() => {
-        clearFloorPlanOverlays();
-        const map = mapRef.current;
-        if (!map) return;
-
-        if(selectedFloor === "F1"){
-            console.log("inside load floor plans, selected floor F1 ");
-            clearFloorPlanOverlays();
-            overlayP20Ref.current.setMap(map);
-        } else if (selectedFloor === "F3"){
-            clearFloorPlanOverlays();
-            overlayP22F3Ref.current.setMap(map);
-        } else if (selectedFloor === "F4"){
-            clearFloorPlanOverlays();
-            overlayP22F4Ref.current.setMap(map);
-        } else if (selectedFloor == "C1") {
-            clearFloorPlanOverlays();
-            overlayC1Ref.current.setMap(map);
-        }
-
-        console.log(`Set map for floor: ${selectedFloor}`);
-
-    }, [selectedFloor]);
-
-    // conbined function to update BOTH floor plans and paths... i hope
+    // combined function to update BOTH floor plans and paths... i hope
     const updateMapVisualization = useCallback(() => {
         if (!mapRef.current) {
             console.log("there's no current map");
@@ -450,7 +431,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             clearFloorPlanOverlays();
 
             // THEN update the visualizations
-            mapRef.current.setMapTypeId("539d00dd1c855e49");
+            mapRef.current.setMapTypeId("340d16a36d81c15f");
             updateMapVisualization();
         }
     }, [clearPathPolyline, updateMapVisualization, selectedDepartment, selectedLocation, clearFloorPlanOverlays]);
@@ -969,14 +950,15 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [pathfindingTriggered, setPathfindingTriggered] = useState(false);
     const [ttsTriggered, setTtsTriggered] = useState(false);
 
+    // handle voice commands
     useEffect(() => {
         if (!transcript) return;
 
         const normalized = transcript.toLowerCase().trim();
         console.log("Processing voice command:", normalized);
 
-        //get department and location
-        if (normalized.includes("chestnut") || normalized.includes("patriot") || normalized.includes("faulkner") || normalized.includes("select") || normalized.includes("department")) {
+        // get department and location
+        if (normalized.includes("chestnut") || normalized.includes("patriot") || normalized.includes("faulkner") || normalized.includes("main campus") || normalized.includes("select") || normalized.includes("department")) {
             handleVoiceCommand(transcript);
         }
 
@@ -985,29 +967,29 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             handleSubmitPathfinding();
         }
 
-        // Reset flag when user says something else
+        // reset flag when user says something else
         if (!normalized.includes("find route") && !normalized.includes("get directions") && !normalized.includes("indoor")) {
             setPathfindingTriggered(false);
         }
 
-        //submit location route
+        // submit location route
         if (normalized.includes("submit")) {
             handleAddressSubmit(originAddress);
         }
 
-        //close the menu on the left
+        // close the menu on the left
         if (normalized.includes("close menu")) {
             setIsSidebarOpen(false);
         } else if (normalized.includes("open menu")) {
             setIsSidebarOpen(true);
         }
 
-        //clear all routes
+        // clear all routes
         if (normalized.includes("clear route") || normalized.includes("wipe map") || normalized.includes("clean")) {
             clearAllRoutes();
         }
 
-        //close the directions menu
+        // close the directions menu
         if (normalized.includes("close direction")) {
             setShowDirectionsSidebar(false);
         } else if (normalized.includes("open direction")) {
@@ -1049,7 +1031,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (normalized.includes("b") || normalized.includes("breath")) {
             setIndoorAlgorithm('BFS');
         }
-        if (normalized.includes("depth") || normalized.includes("d")) {
+        if (normalized.includes("d") || normalized.includes("depth")) {
             setIndoorAlgorithm('DFS');
         }
         if (normalized.includes("save")) {
@@ -1059,6 +1041,13 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (normalized.includes("edit map")) {
             navigate('/editmap');
         }
+
+        if (normalized.includes("left")) {
+                rotateCounterclockwise(mapRef.current);
+            }
+            if (normalized.includes("right")) {
+                rotateClockwise(mapRef.current);
+            }
 
     }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes, setShowSettings, setIndoorAlgorithm, navigate, handleOutdoorStepNavigation]);
 
@@ -1141,13 +1130,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 onUnmount={onUnmount}
                 mapContainerStyle={{ width: '100%', height: '90%' }}
                 options={{
-                    mapTypeId: mapTypeId, 
+                    mapTypeId: mapTypeId,
                     streetViewControl: false,
                     mapTypeControl: false,
                     fullscreenControl: false,
                     zoomControl: true,
                     draggable: true,
+                    mapId: "de3bcfdbb5cb72f9",
                     gestureHandling: 'cooperative',
+                    rotateControl: true,
+                    heading: 0,
+                    tilt: 0,
                     styles: !showLabels ? [ 
                         {
                             featureType: "all",
@@ -1160,7 +1153,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 {travelMode === 'TRANSIT' && <TransitLayer />}
 
                 {/* make into an icon of a video that opens to a video popup at the bottom right corner*/}
-                <div className="z-20 fixed bottom-6 right-6">
+                <div className="z-20 fixed bottom-6 right-15">
                     <button
                         className="bg-white rounded-full p-3 shadow-lg hover:bg-gray-100 transition"
                         onClick={() => setIsVideoOpen(!isVideoOpen)}
@@ -1197,6 +1190,20 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 >
                                     <TransitIcon />
                                 </button>
+                                <div className="flex flex-col items-center bg-[#D0E2E6] hover:bg-[#b8d3d8] transition duration-300 rounded-xl px-3 py-2">
+                                    <button
+                                        onClick={() => rotateClockwise(mapRef.current)}
+                                        className=' text-sm font-bold'>
+                                        Rotate Right</button>
+                                    <GiClockwiseRotation className='font-bold'> </GiClockwiseRotation>
+                                </div>
+                                <div className="flex flex-col items-center bg-[#D0E2E6] hover:bg-[#b8d3d8] transition duration-300 rounded-xl px-3 py-2">
+                                    <button
+                                        onClick={() => rotateCounterclockwise(mapRef.current)}
+                                        className=' text-sm font-bold'>
+                                        Rotate Left</button>
+                                    <GiAnticlockwiseRotation  className='font-bold'> </GiAnticlockwiseRotation>
+                                </div>
                             </div>
 
                             {/* Address Box */}

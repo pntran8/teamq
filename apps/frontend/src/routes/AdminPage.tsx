@@ -129,12 +129,7 @@ const AdminPage: React.FC = () => {
                                 >
                                     View Messages <FiMessageCircle size={16} />
                                 </button>
-                                <button
-                                    onClick={() => navigate('/')}
-                                    className="bg-black text-white py-2 px-4 rounded-full mt-4 hover:bg-gray-800"
-                                >
-                                    Back
-                                </button>
+
                                 {successMessage && <p className="mt-3 text-green-400 font-semibold text-sm">{successMessage}</p>}
 
                                 {csvData.length > 0 && (

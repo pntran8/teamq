@@ -69,6 +69,104 @@ async function main() {
         },
     });
 
+    // After creating staff, john, robbie, wyatt, bob
+
+    await prisma.serviceRequest.create({
+        data: {
+            name: 'Staff',
+            priority: 'High',
+            location: 'Phlebotomy',
+            status: 'Unassigned',
+            date: new Date('2025-03-15T00:00:00Z'),
+            comments: '',
+            employeeID: staff.eid,
+            serviceRequestType: 'Equipment',
+            EquipmentRequest: {
+                create: {
+                    device: 'Crutches',
+                    quantity: 2,
+                }
+            }
+        }
+    });
+
+    await prisma.serviceRequest.create({
+        data: {
+            name: 'John',
+            priority: 'Medium',
+            location: 'Urgent Care',
+            status: 'Unassigned',
+            date: new Date('2025-05-22T00:00:00Z'),
+            comments: '',
+            employeeID: john.eid,
+            serviceRequestType: 'Interpreter',
+            InterpreterRequest: {
+                create: {
+                    language: 'Spanish',
+                    commMode: 'Speaking',
+                }
+            }
+        }
+    });
+
+    await prisma.serviceRequest.create({
+        data: {
+            name: 'Robbie',
+            priority: 'Emergency',
+            location: 'Imaging',
+            status: 'Unassigned',
+            date: new Date('2025-07-08T00:00:00Z'),
+            comments: '',
+            employeeID: robbie.eid,
+            serviceRequestType: 'Transportation',
+            TransportationRequest: {
+                create: {
+                    method: 'Helicopter',
+                    numPatients: 1,
+                }
+            }
+        }
+    });
+
+    await prisma.serviceRequest.create({
+        data: {
+            name: 'Wyatt',
+            priority: 'Low',
+            location: 'Pharmacy',
+            status: 'Unassigned',
+            date: new Date('2025-09-17T00:00:00Z'),
+            comments: '',
+            employeeID: wyatt.eid,
+            serviceRequestType: 'Maintenance',
+            MaintenanceRequest: {
+                create: {
+                    equipment: 'Plumbing',
+                    lastFixed: new Date('2022-01-01T00:00:00Z'),
+                }
+            }
+        }
+    });
+
+    await prisma.serviceRequest.create({
+        data: {
+            name: 'Bob',
+            priority: 'Medium',
+            location: 'Hospital Wards',
+            status: 'Unassigned',
+            date: new Date('2025-11-30T00:00:00Z'),
+            comments: 'Need beds',
+            employeeID: bob.eid,
+            serviceRequestType: 'Equipment',
+            EquipmentRequest: {
+                create: {
+                    device: 'Bed',
+                    quantity: 5,
+                }
+            }
+        }
+    });
+
+
 
     // 20 (right) patriot place floor 1 nodes
     const RP101 = await prisma.nodes.create({
@@ -418,6 +516,108 @@ async function main() {
             lng: -71.12718288077652,
             connections: ["BL103"],
             building: "BL",
+            floor: 1
+        }
+    });
+
+    //main campus
+    const BM101 = await prisma.nodes.create({
+        data: {
+            name: 'BM101',
+            lat: 42.335390,
+            lng: -71.106120,
+            connections: ["BM102"],
+            building: "BM",
+            floor: 1
+        }
+    });
+    const BM102 = await prisma.nodes.create({
+        data: {
+            name: 'BM102',
+            lat: 42.33552030176575,
+            lng: -71.10602032293693,
+            connections: ["BM101", "BM103"],
+            building: "BM",
+            floor: 1
+        }
+    });
+    const BM103 = await prisma.nodes.create({
+        data: {
+            name: 'BM103',
+            lat: 42.33558374895639,
+            lng: -71.10594991495029,
+            connections: ["BM102", "BM104"],
+            building: "BM",
+            floor: 1
+        }
+    });
+    const BM104 = await prisma.nodes.create({
+        data: {
+            name: 'BM104',
+            lat: 42.33562836022395,
+            lng: -71.10601093520538,
+            connections: ["BM103", "BM105"],
+            building: "BM",
+            floor: 1
+        }
+    });
+    const BM105 = await prisma.nodes.create({
+        data: {
+            name: 'BM105',
+            lat: 42.33566579772206,
+            lng: -71.10613661907189,
+            connections: ["BM104", "BM106"],
+            building: "BM",
+            floor: 1
+        }
+    });
+    const BM106 = await prisma.nodes.create({
+        data: {
+            name: 'BM106',
+            lat: 42.33569950397207,
+            lng: -71.10624650171836,
+            connections: ["BM105", "BM107"],
+            building: "BM",
+            floor: 1
+        }
+    });
+    const BM107 = await prisma.nodes.create({
+        data: {
+            name: 'BM107',
+            lat: 42.33554193518437,
+            lng: -71.10642897924528,
+            connections: ["BM106", "BM108"],
+            building: "BM",
+            floor: 1
+        }
+    });
+    const BM108 = await prisma.nodes.create({
+        data: {
+            name: 'BM108',
+            lat: 42.33612914267184,
+            lng: -71.1073658866743,
+            connections: ["BM107", "BM109"],
+            building: "BM",
+            floor: 1
+        }
+    });
+    const BM109 = await prisma.nodes.create({
+        data: {
+            name: 'BM109',
+            lat: 42.33582154826964,
+            lng: -71.10775377364612,
+            connections: ["BM108", "BM110"],
+            building: "BM",
+            floor: 1
+        }
+    });
+    const BM110 = await prisma.nodes.create({
+        data: {
+            name: 'BM110',
+            lat: 42.33585542940397,
+            lng: -71.10784991716221,
+            connections: ["BM109"],
+            building: "BM",
             floor: 1
         }
     });
