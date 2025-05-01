@@ -238,6 +238,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         setDestination(null);
         setSelectedDepartment('');
         setSelectedLocation(null);
+        setSelectedFloor(1);
+        setNeedFloors(false);
         setParkingLotWaypoint(null);
         setDestinationName('');
         setOriginAddress(null);
