@@ -172,13 +172,9 @@ const EditMap: React.FC = () => {
         let floorNum: number | undefined; let buildingCode: string | undefined;
         console.log("Floor clicked:", floor);
         if (floor === "20P1") { floorNum = 1; buildingCode = "20P"; }
-        // added this:
         else if(floor === "22P1") { floorNum = 1; buildingCode = "22P"; }
-        /*if (floor === "F1") { floorNum = 1; buildingCode = "20P"; }*/
         else if(floor === "22P3") { floorNum = 3; buildingCode = "22P"; }
-        /*else if(floor === "F3") { floorNum = 3; buildingCode = "22P"; }*/
         else if(floor === "22P4") { floorNum = 4; buildingCode = "22P"; }
-        /*else if(floor === "F4") { floorNum = 4; buildingCode = "22P"; }*/
         else if(floor === "C1") { floorNum = 1; buildingCode = "CH"; }
         else if(floor === "FK1") { floorNum = 1; buildingCode = "FK"; }
         else if(floor === "BL1") { floorNum = 1; buildingCode = "BL"; }
@@ -236,13 +232,9 @@ const EditMap: React.FC = () => {
              console.log("Opening new node form.");
              let building = ''; let floor = 0;
              if (selectedFloor === '20P1') { building = '20P'; floor = 1; }
-             // added this:
-             else if (selectedFloor === '22P1') { building = '22P'; floor = 3; }
-             /*if (selectedFloor === 'F1') { building = '20P'; floor = 1; }*/
+             else if (selectedFloor === '22P1') { building = '22P'; floor = 1; }
              else if (selectedFloor === '22P3') { building = '22P'; floor = 3; }
-             /*else if (selectedFloor === 'F3') { building = '22P'; floor = 3; }*/
              else if (selectedFloor === '22P4') { building = '22P'; floor = 4; }
-             /*else if (selectedFloor === 'F4') { building = '22P'; floor = 4; }*/
              else if (selectedFloor === 'C1') { building = 'CH'; floor = 1; }
              else if (selectedFloor === 'FK1') { building = 'FK'; floor = 1; }
              else if (selectedFloor === 'BL1') { building = 'BL'; floor = 1; }
@@ -424,13 +416,9 @@ const EditMap: React.FC = () => {
         try {
             floorPlanOverlaysRef.current = {
                 '20P1': new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75),
-                // added this:
                 '22P1': new RotatedOverlay(boundsP22F1, "/22-Patriot-Place-Floor1.png", -52.95),
-                // 'F1': new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75),
                 '22P3': new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor3.png", -52.95),
-                // 'F3': new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor3.png", -52.95),
                 '22P4': new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53),
-                // 'F4': new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53),
                 'C1': new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5),
                 'FK1': new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5),
                 'BL1': new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef),
@@ -507,11 +495,11 @@ const EditMap: React.FC = () => {
      * Removes all previous circles and creates new ones for current nodes.
      */
     useEffect(() => {
-        // Remove all previous circles
+        // remove all previous circles
         circleRefs.current.forEach(circle => circle.setMap(null));
         circleRefs.current = [];
         if (!mapRef.current) return;
-        // Add new circles for each node
+        // add new circles for each node
         nodes.forEach(node => {
             const circle = new window.google.maps.Circle({
                 map: mapRef.current!,
@@ -531,6 +519,28 @@ const EditMap: React.FC = () => {
             circleRefs.current.push(circle);
         });
     }, [nodes, mapRef.current, selectedNode, connectingNode, isAdmin, editMode, handleNodeClick, handleNodeDragEnd]);
+
+    // render visual of node when node creation form is open
+    useEffect(() => {
+        // only show a temp circle if we're adding a new node
+        if (!mapRef.current || !nodeForm || nodeForm.name || !nodeForm.lat || !nodeForm.lng) return;
+
+        const tempCircle = new google.maps.Circle({
+            map: mapRef.current,
+            center: { lat: nodeForm.lat, lng: nodeForm.lng },
+            radius: 0.6,
+            strokeColor: '#5555FF',
+            strokeWeight: 2,
+            fillColor: '#AAAADD',
+            fillOpacity: 0.7,
+            zIndex: 3
+        });
+
+        // remove circle when node form closes
+        return () => {
+            tempCircle.setMap(null);
+        };
+    }, [nodeForm]);
 
     useEffect(() => {
         console.log('Current nodes:', nodes.map(n => n.name));
@@ -601,27 +611,11 @@ const EditMap: React.FC = () => {
                          </div>
                     )}
 
-                    {/* Render current node being created */}
-                    {nodeForm && nodeForm.lat !== undefined && nodeForm.lng !== undefined && (
-                        <Circle
-                            key={`${nodeForm.lat}-${nodeForm.lng}`} // 🔑 force re-render
-                            center={{ lat: nodeForm.lat, lng: nodeForm.lng }}
-                            radius={0.6}
-                            options={{
-                                strokeColor: "#0000FF",
-                                strokeOpacity: 1.0,
-                                strokeWeight: 2,
-                                fillColor: "#AAAAFF",
-                                fillOpacity: 0.8,
-                                zIndex: 999,
-                            }}
-                        />
-                    )}
-
                     {/* Node creation form */}
                     {nodeForm && (
-                        <div className="absolute top-1/2 right-6 transform -translate-y-1/2 z-50 max-w-[90vw] bg-[#d0e0e4] rounded-lg shadow-xl p-6 w-[360px] max-h-[90vh] overflow-y-auto">
-                        <h2 className="text-xl font-semibold mb-4">{selectedNode ? `Edit Node: ${selectedNode.name}` : 'Add New Node'}</h2>
+                        <div className="absolute top-6 right-6 z-50 w-[360px] max-w-[90vw] bg-[#d0e0e4] shadow-xl rounded-lg overflow-hidden">
+                            <div className="p-6 max-h-[75vh] overflow-y-auto">
+                            <h2 className="text-xl font-semibold mb-4">{selectedNode ? `Edit Node: ${selectedNode.name}` : 'Add New Node'}</h2>
                             <form onSubmit={handleNodeFormSubmit} className="flex flex-col gap-4">
                                 <label className="flex flex-col gap-1"><span className="font-medium">Name:</span><input type="text" value={nodeForm.name || ''} onChange={e => setNodeForm(f => ({ ...f, name: e.target.value }))} required disabled={!!selectedNode} className="border border-gray-400 rounded-md px-3 py-2 bg-white focus:ring-2 focus:bg-gray-200 disabled:bg-gray-100" aria-label="Node Name"/>{!!selectedNode && <span className="text-xs text-gray-600">Cannot change name.</span>}</label>
                                 <div className="flex gap-4"><label className="flex flex-col gap-1 w-1/2"><span className="font-medium">Latitude:</span><input type="number" step="any" value={nodeForm.lat ?? ''} onChange={e => setNodeForm(f => ({ ...f, lat: parseFloat(e.target.value) || 0 }))} required className="border border-gray-400 rounded-md px-3 py-2 bg-white focus:ring-2 focus:bg-gray-200" aria-label="Node Latitude"/></label><label className="flex flex-col gap-1 w-1/2"><span className="font-medium">Longitude:</span><input type="number" step="any" value={nodeForm.lng ?? ''} onChange={e => setNodeForm(f => ({ ...f, lng: parseFloat(e.target.value) || 0 }))} required className="border border-gray-400 rounded-md px-3 py-2 bg-white focus:ring-2 focus:bg-gray-200" aria-label="Node Longitude"/></label></div>
@@ -629,6 +623,7 @@ const EditMap: React.FC = () => {
                                 <label className="flex flex-col gap-1"><span className="font-medium">Connections:</span><input type="text" readOnly value={nodeForm.connections?.join(', ') || 'None'} className="border border-gray-300 rounded-md px-3 py-2 bg-gray-100 cursor-not-allowed" aria-label="Node Connections"/><span className="text-xs text-gray-600">Use 'Connect Nodes' mode.</span></label>
                                 <div className="flex gap-3 mt-4"><button type="submit" className="bg-[#1e2d24] hover:bg-[#2f3e35] text-white px-4 py-2 rounded-md">{selectedNode?'Update':'Add'}</button><button type="button" className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md" onClick={()=>{setNodeForm(null); setSelectedNode(null);}}>Cancel</button>{selectedNode&&<button type="button" className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md ml-auto" onClick={handleNodeDelete}>Delete</button>}</div>
                             </form>
+                        </div>
                         </div>
                     )}
 
