@@ -125,7 +125,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     //to add floors pt 1:
     const overlayP20Ref = useRef<RotatedOverlay | null>(null);
     // added this:
-    const overlayP22F1Ref = useRef<RotatedOverlay | null>(null);
+    //const overlayP22F1Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F3Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F4Ref = useRef<RotatedOverlay | null>(null);
     const overlayC1Ref = useRef<RotatedOverlay | null>(null);
@@ -136,6 +136,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     // changed
     //const overlayBM1Ref = useRef<GroundOverlay | null>(null);
+    const overlayP22F1Ref = new google.maps.GroundOverlay(
+        "/22-Patriot-Place-Floor1.png",
+        boundsP22F1
+    );
     const overlayB1Ref = new google.maps.GroundOverlay(
         "/BelkinLab.png",
         boundsB1
@@ -152,7 +156,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     useEffect(() => {
         overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75, mapRef);
         // added this:
-        overlayP22F1Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor1.png", -52.95, mapRef);
+        //overlayP22F1Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor1.png", -52.95, mapRef);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor3.png", -52.95, mapRef);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53, mapRef);
         overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5, mapRef);
@@ -165,7 +169,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         return () => {
             overlayP20Ref.current?.setMap(null);
             // added this:
-            overlayP22F1Ref.current?.setMap(null);
+            overlayP22F1Ref.setMap(null);
             overlayP22F3Ref.current?.setMap(null);
             overlayP22F4Ref.current?.setMap(null);
             overlayC1Ref.current?.setMap(null);
@@ -195,7 +199,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     floorPlanOverlaysRef.current = [
         overlayP20Ref.current,
         // added this:
-        overlayP22F1Ref.current,
+        overlayP22F1Ref,
         overlayP22F3Ref.current,
         overlayP22F4Ref.current,
         overlayC1Ref.current,
@@ -224,7 +228,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         const overlays = [
             overlayP20Ref.current,
             // added this:
-            overlayP22F1Ref.current,
+            overlayP22F1Ref,
             overlayP22F3Ref.current,
             overlayP22F4Ref.current,
             overlayC1Ref.current,
@@ -287,7 +291,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 break;
             case "22P":
                 // added this:
-                overlayP22F1Ref.current?.setMap(map);
+                overlayP22F1Ref.setMap(map);
                 break;
             case "CH":
                 overlayC1Ref.current?.setMap(map);
