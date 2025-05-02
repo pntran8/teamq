@@ -784,8 +784,8 @@ const RequestDashboard: React.FC = () => {
                                     setStatsOpen(false);
                                 }
                             }}
+                            className={`px-4 py-2 rounded-md bg-[#1D2D24] text-white hover:bg-[#6d9396] transition ${filterOpen ? 'bg-[#6d9396]' : ''}`}
 
-                            className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition"
                         >
                             {filterOpen ? 'Close Filters' : 'Filter'}
                         </button>
@@ -810,14 +810,15 @@ const RequestDashboard: React.FC = () => {
                                 }
                             }}
 
-                            className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition"
+                            className={`px-4 py-2 rounded-md bg-[#1D2D24] text-white hover:bg-[#6d9396] transition ${graphOpen ? 'bg-[#6d9396]' : ''}`}
+
                         >
                             {graphOpen ? 'Close Graphs' : 'Graphs'}
                         </button>
                         {graphOpen && (
                             <div className="absolute mt-2 z-50 w-[75rem] bg-white rounded-lg shadow-lg p-4 flex gap-4">
                                 <div className="h-60 w-1/3">
-                                    //Bar chart status graph
+                                    <h3 className="text-center text-md font-semibold mb-2 text-[#1D2D24]">Request Status</h3>
                                     <ResponsiveContainer width="100%" height="100%">
                                         <BarChart
                                             data={statusStatsData}
@@ -839,6 +840,7 @@ const RequestDashboard: React.FC = () => {
 
                                 <div className="h-60 w-1/3">
                                     <ResponsiveContainer width="100%" height="100%">
+                                        <h3 className="text-center text-md font-semibold mb-2 text-[#1D2D24]">Request Type</h3>
                                         <PieChart>
                                             <Tooltip />
                                             <Pie
@@ -856,9 +858,9 @@ const RequestDashboard: React.FC = () => {
                                         </PieChart>
                                     </ResponsiveContainer>
                                 </div>
-
                                 <div className="h-60 w-1/3">
                                     <ResponsiveContainer width="100%" height="100%">
+                                        <h3 className="text-center text-md font-semibold mb-2 text-[#1D2D24]">Request Timeline</h3>
                                         <LineChart data={dateStatsData}
                                             margin={{ top: 5, right: 5, left: 5, bottom: 5 }}
                                         >
@@ -891,7 +893,8 @@ const RequestDashboard: React.FC = () => {
                                 }
                             }}
 
-                            className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition"
+                            className={`px-4 py-2 rounded-md bg-[#1D2D24] text-white hover:bg-[#6d9396] transition ${statsOpen ? 'bg-[#6d9396]' : ''}`}
+
                         >
                             {statsOpen ? 'Close Stats' : 'Stats'}
                         </button>
