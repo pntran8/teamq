@@ -11,6 +11,7 @@ import {
 } from "@material-tailwind/react";
 import {string} from "prop-types";
 import { useSpeech } from "../components/SpeechContext";
+import { PiArrowClockwiseBold } from "react-icons/pi";
 
 interface messageData {
     name: string;
@@ -190,7 +191,11 @@ const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
                                 </div>
                             </CardBody>
                         </Card>
+
+
                     </div>
+
+
                 </div>
             </div>
 
