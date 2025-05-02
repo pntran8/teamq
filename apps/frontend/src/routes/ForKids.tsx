@@ -39,7 +39,7 @@ const ForKids: React.FC = () => {
     }, [transcript]);
 
     return (
-        <div className="flex flex-col min-h-screen bg-[#f4f9f9] relative">
+        <div className="h-screen flex flex-col bg-[#f4f9f9] relative overflow-hidden">
             {/* Header section */}
             <div className="relative w-full">
                 <HomePageHeader />
@@ -52,7 +52,7 @@ const ForKids: React.FC = () => {
             </div>
 
             {/* Main content */}
-            <main className="flex-grow flex flex-col items-center px-4 pb-20">
+            <main className="flex-1 flex flex-col items-center px-4">
                 {/* intro */}
                 <h1 className="text-4xl font-bold text-[#1c3d5a] mb-6 mt-8">Fun and Games for Kids</h1>
                 <p className="text-lg text-gray-700 mb-10 max-w-2xl mx-auto">
@@ -63,7 +63,7 @@ const ForKids: React.FC = () => {
                 <div className="flex flex-wrap justify-center items-center gap-8 mt-10 bg-[#457073] rounded-xl p-4 w-max mx-auto">
                     {/* game 1: Quiz */}
                     <div
-                        className="bg-white rounded-xl shadow-md p-8 hover:shadow-lg transition cursor-pointer w-[45%] h-[40%] flex flex-col items-center justify-center"
+                        className="bg-white rounded-xl shadow-md p-8 hover:shadow-lg transition cursor-pointer w-[45%] h-52 flex flex-col items-center justify-center"
                         onClick={() => setShowQuiz(true)}
                     >
                         <img src={quizIcon} alt="Quiz" className="w-16 h-16 mb-4" />
@@ -84,20 +84,20 @@ const ForKids: React.FC = () => {
             </main>
 
             {/* Decorative images */}
-            <div className="absolute bottom-17 left-4 w-40 z-0 pointer-events-none">
+            <div className="absolute bottom-30 left-4 w-40 z-0 pointer-events-none">
                 <img src={kidIcon} alt="Kids" className="w-50 h-50" />
             </div>
 
-            <div className="absolute top-45 left-20 text-[250px] text-[#6A9091] z-0">
+            <div className="absolute top-31 left-20 text-[210px] text-[#6A9091] z-0">
                 <IoGameController />
             </div>
 
-            <div className="absolute bottom-20 right-25 text-[300px] text-[#6A9091] z-0">
+            <div className="absolute bottom-23 right-25 text-[250px] text-[#6A9091] z-0">
                 <GiKidSlide />
             </div>
 
-            {/* Footer */}
-            <div className="mt-auto z-10">
+            {/* Footer - position at the bottom without causing overflow */}
+            <div className="w-full z-10">
                 <HomePageFooter />
             </div>
 
