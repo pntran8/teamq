@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {useSpeech} from "./SpeechContext";
+import { MdOutlineRecordVoiceOver } from "react-icons/md";
 
 const tutorialPages = [
     // Page 1
@@ -135,6 +136,7 @@ const VoiceTutorialDialog: React.FC<{ tutorialOpen: boolean; handleCloseTutorial
             <DialogPrimitive.Overlay className="w-screen h-screen fixed inset-0 z-50 bg-black/50" />
             <DialogPrimitive.Content className="w-screen h-screen fixed z-50 inset-0 flex items-center justify-center p-4">
                 <div className="w-100 h-100 bg-[#D2DDD8] rounded-md p-5 overflow-y-auto flex flex-col justify-between">
+
                     <div>
                         <button
                             onClick={handleCloseTutorial}
@@ -142,11 +144,13 @@ const VoiceTutorialDialog: React.FC<{ tutorialOpen: boolean; handleCloseTutorial
                         >
                             ✖
                         </button>
+
                         <h1 className="text-2xl font-extrabold text-gray-800 mb-4 text-center">
                             -- Voice Command Tutorial --
                         </h1>
+
                         <p className="text-gray-700 text-sm mb-6 text-center">
-                            Say any of the following commands to quickly navigate through the app:
+                            Use the voice commands below to navigate through the different sections of the app:
                         </p>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

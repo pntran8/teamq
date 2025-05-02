@@ -9,6 +9,7 @@ import { useAdminState } from '../components/IsAdmin';
 import HomePageHeader from '../components/contact_us_heading.tsx';
 import { useSpeech } from "../components/SpeechContext";
 import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid,} from 'recharts';
+import HomePageFooter from '../components/home-page-footer';
 
 
 export type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | 'Sanitation' | '';
@@ -834,6 +835,10 @@ const RequestDashboard: React.FC = () => {
                     />
                 )}
             </div>
+
+            <footer className="mt-auto">
+                <HomePageFooter />
+            </footer>
         </div>
     );
 };

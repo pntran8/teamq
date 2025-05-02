@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import HomePageHeader from "../components/contact_us_heading.tsx";
+import HomePageFooter from '../components/home-page-footer';
 import { useNavigate } from 'react-router-dom';
 import "@fontsource/poppins";
 import { FaMapMarkerAlt, FaPhoneAlt } from "react-icons/fa";
@@ -199,8 +200,8 @@ const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
                 </div>
             </div>
 
-            <footer className="flex bg-[#669295] text-white text-left pt-2 mt-0 font-Istok-Web">
-                © 2025 Brigham and Women's Hospital
+            <footer className="mt-auto">
+                <HomePageFooter />
             </footer>
         </div>
     );
