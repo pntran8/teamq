@@ -850,6 +850,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         localStorage.setItem('defaultMapType', mapTypeId);
         localStorage.setItem('defaultShowLabels', String(showLabels));
         localStorage.setItem('defaultShowFullAddress', String(showFullAddress));
+        localStorage.setItem('restartTTSOnVolumeChange', String(restartTTSOnVolumeChange));
         setShowSettings(false);
     };
 
@@ -859,6 +860,24 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         return steps.map(step => step.instructions);
     }
 
+    /**
+     * Volume for text-to-speech (0.0 = mute, 1.0 = max).
+     * @type {number}
+     */
+    const [ttsVolume, setTtsVolume] = useState<number>(() => {
+        const saved = localStorage.getItem('ttsVolume');
+        return saved ? parseFloat(saved) : 1.0;
+    });
+    
+    /**
+     * Whether changing TTS volume mid-speech should restart the current step at the new volume.
+     * @type {boolean}
+    */
+    const [restartTTSOnVolumeChange, setRestartTTSOnVolumeChange] = useState<boolean>(() => {
+        const saved = localStorage.getItem('restartTTSOnVolumeChange');
+        return saved ? saved === 'true' : false;
+    });
+
     const speakText = useCallback((text: string, onEndCallback?: () => void) => {
         if (!('speechSynthesis' in window) || !text) return;
 
@@ -866,6 +885,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         const plainText = stripHtml(text);
         const utterance = new window.SpeechSynthesisUtterance(plainText);
+        utterance.volume = ttsVolume; 
         utteranceRef.current = utterance;
 
         utterance.onstart = () => {
@@ -885,7 +905,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         };
 
         window.speechSynthesis.speak(utterance);
-    }, []);
+    }, [ttsVolume]);
 
     const stopSpeaking = useCallback(() => {
         if ('speechSynthesis' in window) {
@@ -1173,6 +1193,23 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             <input type="checkbox" id="showFullAddress" checked={showFullAddress} onChange={() => setShowFullAddress(v => !v)} />
                             <span htmlFor="showFullAddress">Show Full Address on Current Location</span>
                         </div>
+                    </div>
+                    {/* TTS Restart on Volume Change Setting */}
+                    <div className="mb-6">
+                        <label className="block text-sm font-semibold mb-2 text-[#669295]">TTS Volume Change Behavior:</label>
+                        <div className="flex items-center gap-2 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                id="restartTTSOnVolumeChange"
+                                checked={restartTTSOnVolumeChange}
+                                onChange={e => {
+                                    setRestartTTSOnVolumeChange(e.target.checked);
+                                    localStorage.setItem('restartTTSOnVolumeChange', e.target.checked.toString());
+                                }}
+                            />
+                            <span htmlFor="restartTTSOnVolumeChange" className="text-sm text-[#669295]">Restart speech at new volume</span>
+                        </div>
+                        <span className="text-xs text-[#669295]">When enabled, changing the TTS volume while speech is playing will immediately restart the current step at the new volume.</span>
                     </div>
                     <button onClick={handleSaveSettings} className="w-full bg-[#669295] hover:bg-[#507875] text-white font-medium py-2 px-4 rounded-md transition-colors">Save</button>
                 </div>
@@ -1498,7 +1535,39 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 ×
                             </button>
                         </div>
-
+                        {/* TTS Volume Slider */}
+                        <div className="flex items-center gap-2 mt-2 mb-2">
+                            <label htmlFor="tts-volume" className="text-sm text-[#669295] font-medium">TTS Volume</label>
+                            <input
+                                id="tts-volume"
+                                type="range"
+                                min={0}
+                                max={1}
+                                step={0.01}
+                                value={ttsVolume}
+                                onChange={e => {
+                                    /**
+                                     * Handles TTS volume change. If enabled in settings and TTS is currently speaking, restarts the current step at the new volume.
+                                     * @param {React.ChangeEvent<HTMLInputElement>} e
+                                     */
+                                    const v = parseFloat(e.target.value);
+                                    setTtsVolume(v);
+                                    localStorage.setItem('ttsVolume', v.toString());
+                                    if (restartTTSOnVolumeChange && ttsIsSpeaking) {
+                                        stopSpeaking();
+                                        if (showDirectionsSidebar) {
+                                            if (currentOutdoorStepIndex >= 0 && outdoorSteps.length > 0) {
+                                                speakText(outdoorSteps[currentOutdoorStepIndex]);
+                                            } else if (currentIndoorStepIndex >= 0 && indoorDirections.length > 0) {
+                                                speakText(indoorDirections[currentIndoorStepIndex]);
+                                            }
+                                        }
+                                    }
+                                }}
+                                className="w-24 accent-[#669295]"
+                            />
+                            <span className="text-xs text-[#669295]">{Math.round(ttsVolume * 100)}%</span>
+                        </div>
                         <div className="flex-grow overflow-y-auto space-y-4 pr-2 pb-4">
                             {directionsResponse && (
                                 <div>
