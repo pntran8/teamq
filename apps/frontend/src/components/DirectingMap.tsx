@@ -3,6 +3,7 @@ import {
     GoogleMap,
     DirectionsService,
     TransitLayer,
+    GroundOverlay
 } from '@react-google-maps/api';
 import AddressInputBox from "./AddressInputBox.tsx";
 import RotatedOverlay from './RotatedOverlay.ts';
@@ -117,7 +118,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     );
 
     const boundsBM1 = new window.google.maps.LatLngBounds(
-        { lat: 42.333987709303563, lng: -71.10994422785096 }, //south, west => west inc = more left
+        { lat: 42.334987709303563, lng: -71.10994422785096 }, //south, west => west inc = more left
         { lat: 42.336875291367275, lng: -71.10404114977173  } //north, east => east inc = more left
     );
 
@@ -130,7 +131,15 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const overlayC1Ref = useRef<RotatedOverlay | null>(null);
     const overlayF1Ref = useRef<RotatedOverlay | null>(null);
     const overlayB1Ref = useRef<RotatedOverlay | null>(null);
-    const overlayBM1Ref = useRef<RotatedOverlay | null>(null);
+    // og
+    //const overlayBM1Ref = useRef<RotatedOverlay | null>(null);
+
+    // changed
+    //const overlayBM1Ref = useRef<GroundOverlay | null>(null);
+    const overlayBM1Ref = new google.maps.GroundOverlay(
+        "/Brighams-Main.png",
+        boundsBM1
+    );
 
     useEffect(() => {
         overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75, mapRef);
@@ -141,7 +150,9 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5, mapRef);
         overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5, mapRef);
         overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef);
-        overlayBM1Ref.current = new RotatedOverlay(boundsBM1, "/Brighams-Main.png", 40.5, mapRef);
+        //overlayBM1Ref.current = new RotatedOverlay(boundsBM1, "/Brighams-Main.png", 40.5, mapRef);
+
+        //overlayBM1Ref.current = new GroundOverlay("/Brighams-Main.png", boundsBM1);
 
         return () => {
             overlayP20Ref.current?.setMap(null);
@@ -152,7 +163,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             overlayC1Ref.current?.setMap(null);
             overlayF1Ref.current?.setMap(null);
             overlayB1Ref.current?.setMap(null);
-            overlayBM1Ref.current?.setMap(null);
+            //overlayBM1Ref.current?.setMap(null);
+            overlayBM1Ref.setMap(null);
         };
     }, []);
 
@@ -182,7 +194,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         overlayC1Ref.current,
         overlayF1Ref.current,
         overlayB1Ref.current,
-        overlayBM1Ref.current
+        //overlayBM1Ref.current
+        overlayBM1Ref
     ];
 
     const directionsRendererOptions = useMemo((): google.maps.DirectionsRendererOptions => {
@@ -211,7 +224,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             overlayC1Ref.current,
             overlayF1Ref.current,
             overlayB1Ref.current,
-            overlayBM1Ref.current
+            //overlayBM1Ref.current
         ];
 
         console.log("attempting to clear overlays:", overlays);
@@ -281,7 +294,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 break;
             case "BM":
                 console.log("BM");
-                overlayBM1Ref.current?.setMap(map);
+                overlayBM1Ref.setMap(map);
                 break;
             default:
                 console.log("Can't find associated building/floor :(");
@@ -1171,7 +1184,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 onUnmount={onUnmount}
                 mapContainerStyle={{ width: '100%', height: '90%' }}
                 options={{
-                    mapTypeId: mapTypeId,
+                    mapTypeId: google.maps.MapTypeId.ROADMAP,
                     streetViewControl: false,
                     mapTypeControl: false,
                     fullscreenControl: false,
