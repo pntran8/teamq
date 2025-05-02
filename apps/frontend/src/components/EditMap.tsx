@@ -583,7 +583,6 @@ const EditMap: React.FC = () => {
                         )}
                     </div>
 
-                    {nodeForm && <div className="absolute inset-0 z-40 backdrop-blur-sm bg-black/20 pointer-events-none" />}
                     {selectedNode && !nodeForm && editMode !== 'connect' && (
                          <div className="absolute left-1/2 top-20 z-50 bg-white border border-gray-300 rounded shadow-lg p-4 max-w-xs" style={{ transform: 'translateX(-50%)' }}>
                             <h3 className="font-bold text-lg mb-2">Node: {selectedNode.name}</h3>
@@ -602,9 +601,27 @@ const EditMap: React.FC = () => {
                          </div>
                     )}
 
+                    {/* Render current node being created */}
+                    {nodeForm && nodeForm.lat !== undefined && nodeForm.lng !== undefined && (
+                        <Circle
+                            key={`${nodeForm.lat}-${nodeForm.lng}`} // 🔑 force re-render
+                            center={{ lat: nodeForm.lat, lng: nodeForm.lng }}
+                            radius={0.6}
+                            options={{
+                                strokeColor: "#0000FF",
+                                strokeOpacity: 1.0,
+                                strokeWeight: 2,
+                                fillColor: "#AAAAFF",
+                                fillOpacity: 0.8,
+                                zIndex: 999,
+                            }}
+                        />
+                    )}
+
+                    {/* Node creation form */}
                     {nodeForm && (
-                        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 bg-[#d0e0e4] rounded-lg shadow-xl p-6 w-[90%] max-w-lg max-h-[90vh] overflow-y-auto">
-                            <h2 className="text-xl font-semibold mb-4">{selectedNode ? `Edit Node: ${selectedNode.name}` : 'Add New Node'}</h2>
+                        <div className="absolute top-1/2 right-6 transform -translate-y-1/2 z-50 max-w-[90vw] bg-[#d0e0e4] rounded-lg shadow-xl p-6 w-[360px] max-h-[90vh] overflow-y-auto">
+                        <h2 className="text-xl font-semibold mb-4">{selectedNode ? `Edit Node: ${selectedNode.name}` : 'Add New Node'}</h2>
                             <form onSubmit={handleNodeFormSubmit} className="flex flex-col gap-4">
                                 <label className="flex flex-col gap-1"><span className="font-medium">Name:</span><input type="text" value={nodeForm.name || ''} onChange={e => setNodeForm(f => ({ ...f, name: e.target.value }))} required disabled={!!selectedNode} className="border border-gray-400 rounded-md px-3 py-2 bg-white focus:ring-2 focus:bg-gray-200 disabled:bg-gray-100" aria-label="Node Name"/>{!!selectedNode && <span className="text-xs text-gray-600">Cannot change name.</span>}</label>
                                 <div className="flex gap-4"><label className="flex flex-col gap-1 w-1/2"><span className="font-medium">Latitude:</span><input type="number" step="any" value={nodeForm.lat ?? ''} onChange={e => setNodeForm(f => ({ ...f, lat: parseFloat(e.target.value) || 0 }))} required className="border border-gray-400 rounded-md px-3 py-2 bg-white focus:ring-2 focus:bg-gray-200" aria-label="Node Latitude"/></label><label className="flex flex-col gap-1 w-1/2"><span className="font-medium">Longitude:</span><input type="number" step="any" value={nodeForm.lng ?? ''} onChange={e => setNodeForm(f => ({ ...f, lng: parseFloat(e.target.value) || 0 }))} required className="border border-gray-400 rounded-md px-3 py-2 bg-white focus:ring-2 focus:bg-gray-200" aria-label="Node Longitude"/></label></div>
