@@ -114,7 +114,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     const boundsB1 = new window.google.maps.LatLngBounds(
         { lat: 42.30151760769517, lng: -71.12735996210506 }, //south, west => west inc = more left
-        { lat: 42.30195917126756,lng: -71.12663934239223 } //north, east => east inc = more left
+        { lat: 42.30197917126756,lng: -71.12667634239223 } //north, east => east inc = more left
     );
 
     const boundsBM1 = new window.google.maps.LatLngBounds(
@@ -129,13 +129,21 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const overlayP22F3Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F4Ref = useRef<RotatedOverlay | null>(null);
     const overlayC1Ref = useRef<RotatedOverlay | null>(null);
-    const overlayF1Ref = useRef<RotatedOverlay | null>(null);
-    const overlayB1Ref = useRef<RotatedOverlay | null>(null);
+    //const overlayF1Ref = useRef<RotatedOverlay | null>(null);
+    //const overlayB1Ref = useRef<RotatedOverlay | null>(null);
     // og
     //const overlayBM1Ref = useRef<RotatedOverlay | null>(null);
 
     // changed
     //const overlayBM1Ref = useRef<GroundOverlay | null>(null);
+    const overlayB1Ref = new google.maps.GroundOverlay(
+        "/BelkinLab.png",
+        boundsB1
+    );
+    const overlayF1Ref = new google.maps.GroundOverlay(
+        "/Revised_Faulkner_Parking_Lots.png",
+        boundsF1
+    );
     const overlayBM1Ref = new google.maps.GroundOverlay(
         "/Brighams-Main.png",
         boundsBM1
@@ -148,8 +156,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor3.png", -52.95, mapRef);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53, mapRef);
         overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5, mapRef);
-        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5, mapRef);
-        overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef);
+        //overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5, mapRef);
+        //overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef);
         //overlayBM1Ref.current = new RotatedOverlay(boundsBM1, "/Brighams-Main.png", 40.5, mapRef);
 
         //overlayBM1Ref.current = new GroundOverlay("/Brighams-Main.png", boundsBM1);
@@ -161,9 +169,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             overlayP22F3Ref.current?.setMap(null);
             overlayP22F4Ref.current?.setMap(null);
             overlayC1Ref.current?.setMap(null);
-            overlayF1Ref.current?.setMap(null);
-            overlayB1Ref.current?.setMap(null);
-            //overlayBM1Ref.current?.setMap(null);
+            overlayF1Ref.setMap(null);
+            overlayB1Ref.setMap(null);
             overlayBM1Ref.setMap(null);
         };
     }, []);
@@ -192,9 +199,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         overlayP22F3Ref.current,
         overlayP22F4Ref.current,
         overlayC1Ref.current,
-        overlayF1Ref.current,
-        overlayB1Ref.current,
-        //overlayBM1Ref.current
+        overlayF1Ref,
+        overlayB1Ref,
         overlayBM1Ref
     ];
 
@@ -222,8 +228,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             overlayP22F3Ref.current,
             overlayP22F4Ref.current,
             overlayC1Ref.current,
-            overlayF1Ref.current,
-            overlayB1Ref.current,
+            overlayF1Ref,
+            overlayB1Ref,
             //overlayBM1Ref.current
         ];
 
@@ -287,10 +293,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 overlayC1Ref.current?.setMap(map);
                 break;
             case "FK":
-                overlayF1Ref.current?.setMap(map);
+                overlayF1Ref.setMap(map);
                 break;
             case "BL":
-                overlayB1Ref.current?.setMap(map);
+                overlayB1Ref.setMap(map);
                 break;
             case "BM":
                 console.log("BM");
