@@ -8,7 +8,8 @@ import { UserID } from '../components/UserID';
 import { useAdminState } from '../components/IsAdmin';
 import HomePageHeader from '../components/contact_us_heading.tsx';
 import { useSpeech } from "../components/SpeechContext";
-import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid,} from 'recharts';
+import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid, PieChart, Pie, LineChart, Line} from 'recharts';
+
 
 
 export type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | 'Sanitation' | '';
@@ -48,6 +49,8 @@ const RequestDashboard: React.FC = () => {
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
     const [graphOpen, setGraphOpen] = useState(false);
     const { transcript } = useSpeech();
+    const [statsOpen, setStatsOpen] = useState(false);
+
 
     // turn spoken date into an actual date
     function parseSpokenDate(spokenDate: string): string {
@@ -688,7 +691,8 @@ const RequestDashboard: React.FC = () => {
         setOpen(true);
     };
 
-    const countNumOfEachStatus = () => {
+    //Get data for status bar graph
+    const statusStats = () => {
         const counts = { Unassigned: 0, Assigned: 0, Working: 0, Done: 0 };
 
         filteredRequests.forEach((req) => {
@@ -705,7 +709,40 @@ const RequestDashboard: React.FC = () => {
         ];
     };
 
-    const colors = (status: string) => {
+    //Get data for the service type statistics
+    const serviceTypeStats = () => {
+        const typeCounts: Record<string, number> = {};
+
+        filteredRequests.forEach((req) => {
+            const type = req.serviceRequestType || 'Unknown';
+            typeCounts[type] = (typeCounts[type] || 0) + 1;
+        });
+
+        return Object.entries(typeCounts).map(([type, count]) => ({
+            type,
+            count,
+        }));
+    };
+
+    //Gets data for the date statistics
+    const dateStats = () => {
+        const counts: Record<string, number> = {};
+
+        filteredRequests.forEach(req => {
+            if (req.date) {
+                const date = new Date(req.date).toLocaleDateString();
+                counts[date] = (counts[date] || 0) + 1;
+            }
+        });
+
+        // Convert to array and sort by date
+        return Object.entries(counts)
+            .map(([date, count]) => ({ date, count }))
+            .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    };
+
+
+    const barGraphColor = (status: string) => {
         switch (status) {
             case 'Unassigned': return '#6C767DFF';
             case 'Assigned': return '#006FFFFF';
@@ -714,6 +751,21 @@ const RequestDashboard: React.FC = () => {
             default: return '#8884D8FF';
         }
     };
+
+    const pieChartColor = (type: string) => {
+        switch (type) {
+            case 'Equipment': return '#848BD8FF';
+            case 'Interpreter': return '#82CA9DFF';
+            case 'Transportation': return '#FFC658FF';
+            case 'Maintenance': return '#FF7F50FF';
+            case 'Sanitation': return '#A4DE6CFF';
+            default: return '#D0ED57FF';
+        }
+    };
+
+    const statusStatsData = statusStats();
+    const serviceTypeStatsData = serviceTypeStats();
+    const dateStatsData = dateStats();
 
     return (
         <div className="h-screen p-0 bg-[#D2DDD8] flex flex-col gap-6 overflow-hidden">
@@ -725,7 +777,14 @@ const RequestDashboard: React.FC = () => {
                 <div className="flex gap-2 items-center">
                     <div className="relative">
                         <button
-                            onClick={() => setFilterOpen(prev => !prev)}
+                            onClick={() => {
+                                setFilterOpen(prev => !prev);
+                                if (!filterOpen) {//Close other pop ups
+                                    setGraphOpen(false);
+                                    setStatsOpen(false);
+                                }
+                            }}
+
                             className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition"
                         >
                             {filterOpen ? 'Close Filters' : 'Filter'}
@@ -743,17 +802,25 @@ const RequestDashboard: React.FC = () => {
                     </div>
                     <div className="relative">
                         <button
-                            onClick={() => setGraphOpen(prev => !prev)}
+                            onClick={() => {
+                                setGraphOpen(prev => !prev);
+                                if (!graphOpen) {  //Close other pop ups
+                                    setFilterOpen(false);
+                                    setStatsOpen(false);
+                                }
+                            }}
+
                             className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition"
                         >
                             {graphOpen ? 'Close Graphs' : 'Graphs'}
                         </button>
                         {graphOpen && (
-                            <div className="absolute mt-2 z-50 w-80 bg-white rounded-lg shadow-lg p-4">
-                                <div className="h-60 w-full">
+                            <div className="absolute mt-2 z-50 w-[75rem] bg-white rounded-lg shadow-lg p-4 flex gap-4">
+                                <div className="h-60 w-1/3">
+                                    //Bar chart status graph
                                     <ResponsiveContainer width="100%" height="100%">
                                         <BarChart
-                                            data={countNumOfEachStatus()}
+                                            data={statusStatsData}
                                             layout="horizontal"
                                             margin={{ top: 5, right: 5, left: 5, bottom: 5 }}
                                         >
@@ -762,16 +829,125 @@ const RequestDashboard: React.FC = () => {
                                             <YAxis allowDecimals={false} />
                                             <Tooltip />
                                             <Bar dataKey="count" name="Status Count" minPointSize={3}>
-                                                {countNumOfEachStatus().map((element, num) => (
-                                                    <Cell key={`cell-${num}`} fill={colors(element.status)} />
+                                                {statusStatsData.map((element, num) => (
+                                                    <Cell key={`cell-${num}`} fill={barGraphColor(element.status)} />
                                                 ))}
                                             </Bar>
                                         </BarChart>
                                     </ResponsiveContainer>
                                 </div>
+
+                                <div className="h-60 w-1/3">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <PieChart>
+                                            <Tooltip />
+                                            <Pie
+                                                data={serviceTypeStatsData}
+                                                dataKey="count"
+                                                nameKey="type"
+                                                outerRadius={80}
+                                                fill="#8884d8"
+                                                label={(entry) => entry.type}
+                                            >
+                                                {serviceTypeStatsData.map((element, num) => (
+                                                    <Cell key={`cell-${num}`} fill={pieChartColor(element.type)} />
+                                                ))}
+                                            </Pie>
+                                        </PieChart>
+                                    </ResponsiveContainer>
+                                </div>
+
+                                <div className="h-60 w-1/3">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <LineChart data={dateStatsData}
+                                            margin={{ top: 5, right: 5, left: 5, bottom: 5 }}
+                                        >
+                                            <CartesianGrid strokeDasharray="3 3" />
+                                            <XAxis dataKey="date" tick={{ fontSize: 10 }} angle={-45} textAnchor="end" height={60} />
+                                            <YAxis allowDecimals={false} />
+                                            <Tooltip />
+                                            <Line
+                                                type="monotone"
+                                                dataKey="count"
+                                                stroke="#8884d8"
+                                                strokeWidth={3}
+                                                activeDot={{ r: 8 }}
+                                            />
+
+                                        </LineChart>
+                                    </ResponsiveContainer>
+                                </div>
                             </div>
+
                         )}
                     </div>
+                    <div className="relative">
+                        <button
+                            onClick={() => {
+                                setStatsOpen(prev => !prev);
+                                if (!statsOpen) {  //Close other pop ups
+                                    setFilterOpen(false);
+                                    setGraphOpen(false);
+                                }
+                            }}
+
+                            className="px-4 py-2 bg-[#1D2D24] text-white rounded-md hover:bg-[#213C2D] transition"
+                        >
+                            {statsOpen ? 'Close Stats' : 'Stats'}
+                        </button>
+                        {statsOpen && (
+                            <div className="absolute mt-2 z-50 w-[45rem] bg-white rounded-lg shadow-lg p-6">
+                                <h2 className="text-xl font-bold mb-4 text-center text-[#1D2D24]">📊 Service Request Stats</h2>
+
+                                <div className="grid grid-cols-3 gap-4 text-sm">
+                                    <div className="bg-[#f5f5f5] rounded-lg p-4 border border-gray-300">
+                                        <h3 className="text-lg font-semibold mb-2 text-[#1D2D24] underline underline-offset-4">Priority</h3>
+                                        <ul className="space-y-1">
+                                            {['Low', 'Medium', 'High', 'Emergency'].map((priority) => {
+                                                const count = filteredRequests.filter(req => req.priority === priority).length;
+                                                return (
+                                                    <li key={priority} className="flex justify-between">
+                                                        <span>{priority}</span>
+                                                        <span className="font-bold">{count}</span>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    </div>
+                                    <div className="bg-[#f5f5f5] rounded-lg p-4 border border-gray-300">
+                                        <h3 className="text-lg font-semibold mb-2 text-[#1D2D24] underline underline-offset-4">Type</h3>
+                                        <ul className="space-y-1">
+                                            {['Equipment', 'Interpreter', 'Transportation', 'Maintenance', 'Sanitation'].map((type) => {
+                                                const count = filteredRequests.filter(req => req.serviceRequestType === type).length;
+                                                return (
+                                                    <li key={type} className="flex justify-between">
+                                                        <span>{type}</span>
+                                                        <span className="font-bold">{count}</span>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    </div>
+                                    <div className="bg-[#f5f5f5] rounded-lg p-4 border border-gray-300">
+                                        <h3 className="text-lg font-semibold mb-2 text-[#1D2D24] underline underline-offset-4">Status</h3>
+                                        <ul className="space-y-1">
+                                            {['Unassigned', 'Assigned', 'Working', 'Done'].map((status) => {
+                                                const count = filteredRequests.filter(req => req.status === status).length;
+                                                return (
+                                                    <li key={status} className="flex justify-between">
+                                                        <span>{status}</span>
+                                                        <span className="font-bold">{count}</span>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                    </div>
+
 
                     <div className="flex gap-2">
                         <button

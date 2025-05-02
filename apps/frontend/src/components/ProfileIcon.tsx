@@ -14,14 +14,19 @@ import { FaIdCard } from "react-icons/fa";
 import { TbClipboardList } from "react-icons/tb";
 import { MdAssignmentTurnedIn } from "react-icons/md";
 import { FaArrowRight } from "react-icons/fa";
+import {UserID} from "./UserID.tsx";
+import {useAdminState} from "./IsAdmin.ts";
 
 const ProfileSidebar: React.FC = () => {
     const { isAuthenticated, user, loginWithRedirect, logout } = useAuth0();
     const [open, setOpen] = React.useState(false);
     const navigate = useNavigate();
-    // to track request statistics
+
+    // For request statistics
     const [myRequests, setMyRequests] = useState(0);
     const [assignedToMe, setAssignedToMe] = useState(0);
+    const userID = UserID();
+    const isAdmin = useAdminState();
 
 
     const { transcript } = useSpeech();
@@ -40,41 +45,26 @@ const ProfileSidebar: React.FC = () => {
         }
     };
 
-    // fetch request data when sidebar opens, user is authenticated
     useEffect(() => {
         if (open && isAuthenticated && user) {
             fetchRequestData();
         }
     }, [open, isAuthenticated, user]);
 
-        const fetchRequestData = async () => {
-            if (!user || !user.email) return;
+    const fetchRequestData = async () => {
+        if (!userID) return;
 
-            try {
-                // use the email as identifier
-                const response = await fetch(`/api/serviceRequest?email=${user.email}`);
+        try {
+            const requestData = await fetch(`http://localhost:3000/api/assigned?userID=${userID}&isAdmin=${isAdmin}`);
 
-                if (response.ok) {
-                    const requests = await response.json();
-                    console.log("Requests received:", requests);
-                    if (Array.isArray(requests)) {
-                        // Count my requests created and assigned to me
-                        let created = 0;
-                        let numAssigned = 0;
-
-                        //increment
-                        requests.forEach(req => {
-                            if (req.employee.email === user.email) created++;
-                        });
-
-                        setMyRequests(created);
-                        setAssignedToMe(numAssigned);
-                        console.log("Updated profile's requests");
-                    }
-                }
-            } catch (err) {
-                console.error("Failed to load request data:", err);
+            if (requestData.ok) {
+                const info = await requestData.json();
+                setMyRequests(info.totalRequests);
+                setAssignedToMe(info.assignedRequests);
             }
+        } catch (err) {
+            console.error("Failed to get request statistics:", err);
+        }
     };
 
     // Listen for login/logout voice commands
@@ -151,11 +141,11 @@ const ProfileSidebar: React.FC = () => {
                                     <div className="flex flex-col gap-2">
                                         <div className="flex flex-row gap-2 items-center ">
                                             <TbClipboardList className="text-lg text-[#6A9091]" />
-                                            <p><strong>My Requests:</strong> {myRequests}</p>
+                                            <p><strong>{isAdmin ? "Total Requests" : "My Requests"}:</strong> {myRequests}</p>
                                         </div>
                                         <div className="flex flex-row gap-2 items-center">
                                             <MdAssignmentTurnedIn className="text-lg text-[#6A9091]" />
-                                            <p><strong>Assigned to Me:</strong> {assignedToMe}</p>
+                                            <p><strong>{isAdmin ? "Total Assigned Requests" : "Assigned to Me"}:</strong> {assignedToMe}</p>
                                         </div>
                                     </div>
 
