@@ -17119,6 +17119,7 @@ __metadata:
     react-slick: "npm:^0.30.3"
     react-speech-recognition: "npm:^4.0.0"
     react-tabs: "npm:^6.1.0"
+    recharts: "npm:^2.15.3"
     slick-carousel: "npm:^1.8.1"
     tailwind-merge: "npm:^3.2.0"
     tailwindcss: "npm:^4.1.4"

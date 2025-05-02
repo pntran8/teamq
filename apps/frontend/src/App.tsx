@@ -19,6 +19,7 @@ import Logout from './routes/Logout.tsx';
 import EditMap from './components/EditMap.tsx';
 import { SpeechProvider } from "./components/SpeechContext";
 import CreditPage from "./routes/CreditPage.tsx";
+import NotFound from "./components/NotFound";
 
 interface FormData {
     name: string;
@@ -130,6 +131,7 @@ const App: () => void = () => {
                         <Route path="/dashboard" element={<RequestDashboard/>} />
                         <Route path="/about" element={<AboutUs />} />
                         <Route path="/credit" element={<CreditPage />} />
+                        <Route path="*" element={<NotFound />} />
                     </Routes>
                 </Router>
             </Auth0Provider>
