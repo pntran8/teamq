@@ -60,7 +60,7 @@ const ForKids: React.FC = () => {
                 </p>
 
                 {/* games container */}
-                <div className="flex flex-wrap justify-center items-center gap-8 mt-10 bg-[#457073] rounded-xl p-4 w-max mx-auto">
+                <div className="flex flex-wrap justify-center items-center gap-8 mt-7 bg-[#457073] rounded-xl p-4 w-max mx-auto">
                     {/* game 1: Quiz */}
                     <div
                         className="bg-white rounded-xl shadow-md p-8 hover:shadow-lg transition cursor-pointer w-[45%] h-52 flex flex-col items-center justify-center"

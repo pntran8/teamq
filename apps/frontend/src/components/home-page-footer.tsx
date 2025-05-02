@@ -26,21 +26,21 @@ const HomePageFooter:React.FC/*</!*HomePageFooterProps*!/> */= (/*{setOpen}*/) =
                 tutorialOpen={tutorialOpen}
                 handleCloseTutorial={() => setTutorialOpen(false)}
             />
-            <div className="bottom-0 bg-[#6D9396] h-14 text-white font-istok-web flex items-center justify-between px-6 text-sm font-semibold">
-                <h4 className="font-bold">© 2025 Brigham and Women's Hospital</h4>
+            <div className="bottom-0 bg-[#6D9396] h-14 text-white font-istok-web flex items-center justify-between px-6 text-sm font-normal">
+                <h4 className="font-[530]">© 2025 Brigham and Women's Hospital</h4>
                 <div className="flex items-center justify-end gap-4">
-                    <Link to="/about" className="hover:underline">
-                        About Us
-                    </Link>
                     <button
                         type="button"
-                        className="hover:underline"
+                        className="hover:underline text-[#111550] font-semibold"
                         onClick={() => setTutorialOpen(true)}
                     >
                         Tutorial
                     </button>
                     <Link to="/credit" className="hover:underline">
                         Credit
+                    </Link>
+                    <Link to="/about" className="hover:underline">
+                        About Us
                     </Link>
                 </div>
             </div>
