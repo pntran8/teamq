@@ -22,8 +22,8 @@ router.get("/", async (req: Request, res: Response) => {
 
     res.status(200).json(serviceRequests);
   } catch (error) {
-    console.error("Error fetching service requests:", error);
-    res.status(500).json({ error: "Failed to fetch service requests" });
+    console.error("Error getting service requests:", error);
+    res.status(400).json({ error: "Service Requests Failed" });
   }
 });
 
