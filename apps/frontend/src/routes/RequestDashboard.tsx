@@ -8,8 +8,8 @@ import { UserID } from '../components/UserID';
 import { useAdminState } from '../components/IsAdmin';
 import HomePageHeader from '../components/contact_us_heading.tsx';
 import { useSpeech } from "../components/SpeechContext";
-import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid, PieChart, Pie, LineChart, Line} from 'recharts';
-
+import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid,} from 'recharts';
+import HomePageFooter from '../components/home-page-footer';
 
 
 export type RequestType = 'Equipment' | 'Interpreter' | 'Transportation' | 'Maintenance' | 'Sanitation' | '';
@@ -691,8 +691,7 @@ const RequestDashboard: React.FC = () => {
         setOpen(true);
     };
 
-    //Get data for status bar graph
-    const statusStats = () => {
+    const countNumOfEachStatus = () => {
         const counts = { Unassigned: 0, Assigned: 0, Working: 0, Done: 0 };
 
         filteredRequests.forEach((req) => {
@@ -1013,6 +1012,10 @@ const RequestDashboard: React.FC = () => {
                     />
                 )}
             </div>
+
+            <footer className="mt-auto">
+                <HomePageFooter />
+            </footer>
         </div>
     );
 };
