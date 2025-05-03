@@ -97,8 +97,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     );
 
     const boundsP22F4 = new window.google.maps.LatLngBounds(
-        { lat: 42.092365, lng: -71.267394 }, //south, west => west inc = more left
-        { lat: 42.092928, lng: -71.266349 } //north, east => east inc = more left
+        { lat: 42.09221457819484, lng: -71.26746288493532 }, //south, west => west inc = more left
+        { lat: 42.09307492721580, lng: -71.26648265374571 } //north, east => east inc = more left
     );
 
     // to add floors pt 2:
