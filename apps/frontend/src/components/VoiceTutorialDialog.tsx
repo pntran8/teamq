@@ -96,10 +96,16 @@ const VoiceTutorialDialog: React.FC<{ tutorialOpen: boolean; handleCloseTutorial
         const normalized = transcript.toLowerCase();
         if (normalized.includes("next") && !isLast) {
             setPageIndex((prev) => prev + 1);
-        } else if (normalized.includes("back") && !isFirst) {
+        } else if ((normalized.includes("back") || normalized.includes("previous")) && !isFirst) {
             setPageIndex((prev) => prev - 1);
+        } else if (normalized.includes("start") || normalized.includes("beginning")) {
+            setPageIndex(0);
+        } else if (normalized.includes("end")) {
+            setPageIndex(tutorialPages.length - 1);
+        } else if (normalized.includes("close")) {
+            handleCloseTutorial();
         }
-    }, [transcript, isFirst, isLast]);
+    }, [transcript, isFirst, isLast, handleCloseTutorial]);
 
     return (
         <DialogPrimitive.Root open={tutorialOpen} onOpenChange={handleCloseTutorial}>
@@ -118,9 +124,23 @@ const VoiceTutorialDialog: React.FC<{ tutorialOpen: boolean; handleCloseTutorial
                             Voice Command Tutorial
                         </h1>
 
-                        <p className="text-gray-600 text-sm text-center mb-4">
-                            Page {pageIndex + 1} of {tutorialPages.length}
-                        </p>
+                        <div className="relative h-8 flex justify-center items-center ">
+                            <div className="relative w-full max-w-xs h-1 bg-gray-200 rounded-full overflow-hidden">
+                                <div className="absolute inset-0 flex">
+                                    {tutorialPages.map((_, idx) => (
+                                        <div key={idx} className="flex-1" />
+                                    ))}
+                                </div>
+
+                                <div
+                                    className="absolute h-full bg-[#1F3D36] rounded-full transition-all duration-300 ease-out"
+                                    style={{
+                                        width: `${100 / tutorialPages.length}%`,
+                                        left: `${(pageIndex * 100) / tutorialPages.length}%`
+                                    }}
+                                />
+                            </div>
+                        </div>
 
                         <div className="flex flex-col gap-4 items-center">
                             {tutorialPages[pageIndex].map((card, index) => (
