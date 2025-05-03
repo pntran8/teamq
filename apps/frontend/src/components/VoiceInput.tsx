@@ -1,10 +1,13 @@
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState, useCallback} from "react";
 import { useNavigate } from "react-router-dom";
 import { useSpeech } from "./SpeechContext";
 import useSpeechToText from "./useSpeechToText";
 import {Mic, MicOff} from "lucide-react";
 import { Button } from "./ui/Button.tsx";
 
+function stripHtml(html: string): string {
+    return html.replace(/<[^>]+>/g, '');
+}
 
 const VoiceInput = () => {
     const navigate = useNavigate();

@@ -57,12 +57,13 @@ const HomePage = () => {
 
     //set state of pop-up to false
     const [disclaimerOpen, setDisclaimerOpen] = useState(false);
+    const [voicePromptOpen, setVoicePromptOpen] = useState(false);
 
     //ensure that pop-up doesn't appear on homepage again after closing
     useEffect(() => {
         const closeDisclaimer =sessionStorage.getItem('disclaimerClosed');
         if(!closeDisclaimer){
-            setDisclaimerOpen(true);          //if disclaimer was never closed, open it
+            setDisclaimerOpen(true); //if disclaimer was never closed, open it
         }
     }, []);
 
