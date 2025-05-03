@@ -3,16 +3,16 @@ import HomePageHeader from "../components/contact_us_heading.tsx";
 import HomePageFooter from '../components/home-page-footer';
 
 const teamMembers = [
-  { name: "Phuong Tran", position: "Lead Software Engineer", photo: "/Pfps/Tran.jpg" },
-  { name: "Sidharth Atluri (Sid)", position: "Frontend Assistant Lead", photo: "/Pfps/Sid.jpeg" },
-  { name: "Abhi Chillara", position: "Co-backend Assistant Lead", photo: "/Pfps/Abhi.jpg" },
-  { name: "Robert Galpern-Levin (Robbie)", position: "Co-backend Assistant Lead", photo: "/Pfps/Robbie.png" },
-  { name: "Nicholas Kutschke (Nick)", position: "Frontend and Feature Engineer", photo: "/Pfps/Nick.png" },
-  { name: "Cole Lentini", position: "Algorithms and Feature Engineer & Documentation Analyst", photo: "/Pfps/Cole.jpg" },
-  { name: "Felicia Moua", position: "Frontend Engineer & Product Owner", photo: "/Pfps/Felicia.png" },
-  { name: "Michael Napoleone (Mike)", position: "Frontend Engineer & Project Manager", photo: "/Pfps/Mike.jpg" },
-  { name: "An Phan", position: "Algorithms and Features", photo: "/Pfps/An.png" },
-  { name: "Xin Yu Wu (Cindy)", position: "Frontend Engineer & SCRUM Master", photo: "/Pfps/Cindy.png" },
+  { name: "Phuong Tran", position: "Lead Software Engineer", photo: "/Pfps/Tran.jpg", quotes: ["Do you ever feel..."] },
+  { name: "Sidharth Atluri (Sid)", position: "Frontend Assistant Lead", photo: "/Pfps/Sid.jpeg", quotes: ["like a plastic bag..."] },
+  { name: "Abhi Chillara", position: "Co-backend Assistant Lead", photo: "/Pfps/Abhi.jpg", quotes: ["Drifting through the wind..."] },
+  { name: "Robert Galpern-Levin (Robbie)", position: "Co-backend Assistant Lead", photo: "/Pfps/Robbie.png", quotes: ["Wanting to start again..."] },
+  { name: "Nicholas Kutschke (Nick)", position: "Frontend and Feature Engineer", photo: "/Pfps/Nick.png", quotes: ["Do you ever feel..."] },
+  { name: "Cole Lentini", position: "Algorithms and Feature Engineer & Documentation Analyst", photo: "/Pfps/Cole.jpg", quotes: ["feel so paper thin..."] },
+  { name: "Felicia Moua", position: "Frontend Engineer & Product Owner", photo: "/Pfps/Felicia.png", quotes: ["Like a house of cards..."] },
+  { name: "Michael Napoleone (Mike)", position: "Frontend Engineer & Project Manager", photo: "/Pfps/Mike.jpg", quotes: ["One blow from caving in..."] },
+  { name: "An Phan", position: "Algorithms and Features", photo: "/Pfps/An.png", quotes: ["Do you ever feel..."] },
+  { name: "Xin Yu Wu (Cindy)", position: "Frontend Engineer & SCRUM Master", photo: "/Pfps/Cindy.png", quotes: ["already buried deep."] },
 ];
 
 // AboutUs page displaying in carousel layout
@@ -78,6 +78,9 @@ const AboutUs: React.FC = () => {
                   <div className="flex flex-col items-center justify-center text-center min-h-18">
                     <h2 className="text-lg font-bold">{member.name}</h2>
                     <p className="text-sm text-gray-500">{member.position}</p>
+                    {member.quotes && (
+                      <p className="mt-2 italic text-xs text-gray-600">"{member.quotes[0]}"</p>
+                    )}
                   </div>
                 </div>
             ))}
