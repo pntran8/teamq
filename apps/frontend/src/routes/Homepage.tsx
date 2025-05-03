@@ -110,8 +110,11 @@ const HomePage = () => {
                     </div>
                 </div>
 
-                <HomePageFooter/>
+                <div className="mt-auto">
+                    <HomePageFooter/>
+                </div>
             </div>
+
         </>
     );
 };

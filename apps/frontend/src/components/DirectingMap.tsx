@@ -296,6 +296,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         setDestination(null);
         setSelectedDepartment('');
         setSelectedLocation(null);
+        setSelectedFloor(1);
+        setNeedFloors(false);
         setParkingLotWaypoint(null);
         setDestinationName('');
         setOriginAddress(null);
@@ -323,6 +325,19 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             case "22P":
                 // added this:
                 overlayP22F1Ref.setMap(mapRef.current);
+                if (selectedFloor === 1) {
+                    overlayP22F1Ref.current?.setMap(map);
+                }
+                else if (selectedFloor === 3) {
+                    overlayP22F3Ref.current?.setMap(map);
+                }
+                else if (selectedFloor === 4) {
+                    overlayP22F4Ref.current?.setMap(map);
+                }
+                else {
+                    console.log("22 patriot selected floor does not have values 1, 3, or 4");
+                    overlayP22F1Ref.current?.setMap(map);
+                }
                 break;
             case "CH":
                 overlayC1Ref.setMap(mapRef.current);
@@ -341,7 +356,16 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 console.log("Can't find associated building/floor :(");
                 break;
         }
-    }, [selectedDepartment, clearFloorPlanOverlays]);
+    }, [selectedDepartment, clearFloorPlanOverlays, selectedFloor]);
+
+    // update map visualization when selectedFloor changes
+    useEffect(() => {
+        if (needFloors && selectedDepartment && selectedFloor && mapRef.current) {
+            clearPathPolyline();
+            clearFloorPlanOverlays();
+            updateMapVisualization();
+        }
+    }, [needFloors, selectedFloor, selectedDepartment]);
 
     // function: render indoor path (BFS or DFS)
     const renderIndoorPath = useCallback(async (map: google.maps.Map) => {
@@ -365,10 +389,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         });
 
         // sets correct start and end nodes and floor for pathfinding if floor 1 is selected for phlebotomy or wards
-        if (needFloors && selectedFloor === 1) {
-            pathStart = "LP101";
-            pathEnd = "LP105";
-            floor = 1;
+        if (needFloors) {
+            if (selectedFloor === 3) {
+                pathStart = "LP301";
+                pathEnd = "LP304";
+                floor = 3;
+            }
+            else if (selectedFloor === 4) {
+                pathStart = "LP401";
+                pathEnd = "LP403";
+                floor = 4;
+            }
         }
 
         try {
@@ -421,6 +452,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 console.log(directions);
 
                 console.log("Set of coordinates" + coords);
+
+                clearPathPolyline();
 
                 // create the indoor pathfinding line
                 const linePath = new google.maps.Polyline({
@@ -489,7 +522,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             console.error(`Error fetching or rendering ${indoorAlgorithm} path:`, error);
             setIndoorDirections([]);
         }
-    }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline, indoorAlgorithm, selectedDepartment]);
+    }, [destination, parkingLotWaypoint, destinationName, selectedLocation, clearPathPolyline, indoorAlgorithm, selectedDepartment, needFloors, selectedFloor]);
 
     // combined function to update BOTH floor plans and paths... i hope
     const updateMapVisualization = useCallback(() => {
@@ -806,24 +839,24 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (newDestination) {
             console.log("[[[[[[ new dest: ", newDestination);
             setDestination(newDestination);
-           setDestinationName(newEndpointCode);
-           setSelectedDepartment(deptLower);
-           setSelectedLocation(locationName);
-           if(newParkingLot) setParkingLotWaypoint(newParkingLot);
+            setDestinationName(newEndpointCode);
+            setSelectedDepartment(deptLower);
+            setSelectedLocation(locationName);
+            if(newParkingLot) setParkingLotWaypoint(newParkingLot);
 
-           console.log("Destination set:", newDestination, "Endpoint:", newEndpointCode);
-           if (mapRef.current) {
+            console.log("Destination set:", newDestination, "Endpoint:", newEndpointCode);
+            if (mapRef.current) {
                 //mapRef.current.setCenter(newDestination);
                 //mapRef.current.setZoom(19);
             }
-           setReadyToSubmit(true);
+            setReadyToSubmit(true);
 
-           if (startPoint) {
-               console.log("Start point exists, allowing route fetch new destination.");
-               setRoutesCleared(false);
-           } else {
-               console.log("Start point not set yet, route fetching disabled.");
-           }
+            if (startPoint) {
+                console.log("Start point exists, allowing route fetch new destination.");
+                setRoutesCleared(false);
+            } else {
+                console.log("Start point not set yet, route fetching disabled.");
+            }
         } else {
             const location = locations.find(loc => loc.name === locationName);
             if (location) {
@@ -872,6 +905,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         localStorage.setItem('defaultMapType', mapTypeId);
         localStorage.setItem('defaultShowLabels', String(showLabels));
         localStorage.setItem('defaultShowFullAddress', String(showFullAddress));
+        localStorage.setItem('restartTTSOnVolumeChange', String(restartTTSOnVolumeChange));
         setShowSettings(false);
     };
 
@@ -881,6 +915,24 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         return steps.map(step => step.instructions);
     }
 
+    /**
+     * Volume for text-to-speech (0.0 = mute, 1.0 = max).
+     * @type {number}
+     */
+    const [ttsVolume, setTtsVolume] = useState<number>(() => {
+        const saved = localStorage.getItem('ttsVolume');
+        return saved ? parseFloat(saved) : 1.0;
+    });
+
+    /**
+     * Whether changing TTS volume mid-speech should restart the current step at the new volume.
+     * @type {boolean}
+    */
+    const [restartTTSOnVolumeChange, setRestartTTSOnVolumeChange] = useState<boolean>(() => {
+        const saved = localStorage.getItem('restartTTSOnVolumeChange');
+        return saved ? saved === 'true' : false;
+    });
+
     const speakText = useCallback((text: string, onEndCallback?: () => void) => {
         if (!('speechSynthesis' in window) || !text) return;
 
@@ -888,6 +940,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         const plainText = stripHtml(text);
         const utterance = new window.SpeechSynthesisUtterance(plainText);
+        utterance.volume = ttsVolume;
         utteranceRef.current = utterance;
 
         utterance.onstart = () => {
@@ -907,7 +960,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         };
 
         window.speechSynthesis.speak(utterance);
-    }, []);
+    }, [ttsVolume]);
 
     const stopSpeaking = useCallback(() => {
         if ('speechSynthesis' in window) {
@@ -1196,6 +1249,23 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             <span htmlFor="showFullAddress">Show Full Address on Current Location</span>
                         </div>
                     </div>
+                    {/* TTS Restart on Volume Change Setting */}
+                    <div className="mb-6">
+                        <label className="block text-sm font-semibold mb-2 text-[#669295]">TTS Volume Change Behavior:</label>
+                        <div className="flex items-center gap-2 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                id="restartTTSOnVolumeChange"
+                                checked={restartTTSOnVolumeChange}
+                                onChange={e => {
+                                    setRestartTTSOnVolumeChange(e.target.checked);
+                                    localStorage.setItem('restartTTSOnVolumeChange', e.target.checked.toString());
+                                }}
+                            />
+                            <span htmlFor="restartTTSOnVolumeChange" className="text-sm text-[#669295]">Restart speech at new volume</span>
+                        </div>
+                        <span className="text-xs text-[#669295]">When enabled, changing the TTS volume while speech is playing will immediately restart the current step at the new volume.</span>
+                    </div>
                     <button onClick={handleSaveSettings} className="w-full bg-[#669295] hover:bg-[#507875] text-white font-medium py-2 px-4 rounded-md transition-colors">Save</button>
                 </div>
             )}
@@ -1348,26 +1418,14 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             {/* Show indoor pathfinding */}
                             {readyToSubmit && (
                                 <>
-                                    <button
-                                        onClick={handleSubmitPathfinding}
-                                        className="w-full bg-[#669295] hover:bg-[#D7E4E1] text-white font-medium py-2 px-4 rounded-md transition-colors"
-                                    >
-                                        Show Indoor Pathfinding
-                                    </button>
-
                                     {/* Floor 1 and 3/4 toggle for phlebotomy and wards */}
-                                    {needFloors && (selectedDepartment === "phlebotomy" || selectedDepartment === "wards") && (
+                                    {needFloors && (
                                         <div className="flex gap-2 mt-2">
                                             <button
                                                 className="flex-1 bg-[#669295] text-white px-3 py-2 rounded hover:bg-[#507875] transition"
                                                 onClick={() => {
                                                     console.log("setting selected floor to 1");
                                                     setSelectedFloor(1);
-                                                    console.log("selected floor is " + selectedFloor);
-                                                    clearPathPolyline();
-                                                    clearFloorPlanOverlays();
-                                                    overlayP20Ref.setMap(mapRef.current); // Floor 1
-                                                    updateMapVisualization();
                                                 }}
                                             >
                                                 Floor 1
@@ -1377,19 +1435,11 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                                 onClick={() => {
                                                     clearFloorPlanOverlays();
                                                     if (selectedDepartment === "phlebotomy") {
-                                                        clearPathPolyline();
-                                                        clearFloorPlanOverlays();
                                                         console.log("setting selected floor to 4");
                                                         setSelectedFloor(4);
-                                                        console.log("selected floor is " + selectedFloor);
-                                                        updateMapVisualization();
                                                     } else if (selectedDepartment === "wards") {
-                                                        clearPathPolyline();
-                                                        clearFloorPlanOverlays();
                                                         console.log("setting selected floor to 3");
                                                         setSelectedFloor(3);
-                                                        console.log("selected floor is " + selectedFloor);
-                                                        updateMapVisualization();
                                                     }
                                                 }}
                                             >
@@ -1397,6 +1447,12 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                             </button>
                                         </div>
                                     )}
+                                    <button
+                                        onClick={handleSubmitPathfinding}
+                                        className="w-full bg-[#669295] hover:bg-[#D7E4E1] text-white font-medium py-2 px-4 rounded-md transition-colors"
+                                    >
+                                        Show Indoor Pathfinding
+                                    </button>
                                 </>
                             )}
 
@@ -1520,7 +1576,39 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 ×
                             </button>
                         </div>
-
+                        {/* TTS Volume Slider */}
+                        <div className="flex items-center gap-2 mt-2 mb-2">
+                            <label htmlFor="tts-volume" className="text-sm text-[#669295] font-medium">TTS Volume</label>
+                            <input
+                                id="tts-volume"
+                                type="range"
+                                min={0}
+                                max={1}
+                                step={0.01}
+                                value={ttsVolume}
+                                onChange={e => {
+                                    /**
+                                     * Handles TTS volume change. If enabled in settings and TTS is currently speaking, restarts the current step at the new volume.
+                                     * @param {React.ChangeEvent<HTMLInputElement>} e
+                                     */
+                                    const v = parseFloat(e.target.value);
+                                    setTtsVolume(v);
+                                    localStorage.setItem('ttsVolume', v.toString());
+                                    if (restartTTSOnVolumeChange && ttsIsSpeaking) {
+                                        stopSpeaking();
+                                        if (showDirectionsSidebar) {
+                                            if (currentOutdoorStepIndex >= 0 && outdoorSteps.length > 0) {
+                                                speakText(outdoorSteps[currentOutdoorStepIndex]);
+                                            } else if (currentIndoorStepIndex >= 0 && indoorDirections.length > 0) {
+                                                speakText(indoorDirections[currentIndoorStepIndex]);
+                                            }
+                                        }
+                                    }
+                                }}
+                                className="w-24 accent-[#669295]"
+                            />
+                            <span className="text-xs text-[#669295]">{Math.round(ttsVolume * 100)}%</span>
+                        </div>
                         <div className="flex-grow overflow-y-auto space-y-4 pr-2 pb-4">
                             {directionsResponse && (
                                 <div>
