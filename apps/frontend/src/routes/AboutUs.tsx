@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import HomePageHeader from "../components/contact_us_heading.tsx";
 import HomePageFooter from '../components/home-page-footer';
+import {useSpeech} from "../components/SpeechContext";
 
 const teamMembers = [
   { name: "Phuong Tran", position: "Lead Software Engineer", photo: "/Pfps/Tran.jpg" },
@@ -18,6 +19,7 @@ const teamMembers = [
 // AboutUs page displaying in carousel layout
 const AboutUs: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const { transcript } = useSpeech();
 
   // function to navigate to the previous team member
   const handlePrev = () => {
@@ -35,6 +37,19 @@ const AboutUs: React.FC = () => {
     teamMembers[currentIndex],
     teamMembers[(currentIndex + 1) % teamMembers.length],
   ];
+
+  useEffect(() => {
+    if (!transcript) return;
+
+    const normalized = transcript.toLowerCase();
+    if (normalized.includes('next')) {
+      handleNext();
+    }
+    if (normalized.includes('back')) {
+      handlePrev();
+    }
+
+  }, [transcript]);
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#d2ddd7" }}>
@@ -95,7 +110,7 @@ const AboutUs: React.FC = () => {
       {/* AboutUs page department & course information */}
       <div className="flex w-full mb-0">
         {/* Left column */}
-        <div className="w-1/2 flex flex-col items-center justify-center p-4">
+        <div className="w-1/2 flex flex-col items-center justify-center p-3">
           <h2 className="text-lg font-bold mb-2 text-center">WPI Computer Science Department</h2>
           <div className="text-sm text-center space-y-1 text-gray-500">
             <p>CS3733-D25 Software Engineering</p>
@@ -105,13 +120,13 @@ const AboutUs: React.FC = () => {
         </div>
 
         {/* Right column */}
-        <div className="w-1/2 flex flex-col items-center justify-center p-4">
+        <div className="w-1/2 flex flex-col items-center justify-center p-3">
           <h2 className="text-lg font-bold mb-2 text-center">Special Thanks</h2>
           <div className="text-xs text-center">
             <p className="mt-2 text-gray-500">
               Thank you to Brigham and Women’s Hospital and their representative, Andrew Shinn.
             </p>
-            <p className="text-gray-500 mt-4 px-2">
+            <p className="text-gray-500 mt-2 px-2">
               The Brigham & Women’s Hospital maps and data used in this application are copyrighted
               and provided for the sole use of educational purposes.
             </p>

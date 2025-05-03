@@ -8,7 +8,20 @@ import { UserID } from '../components/UserID';
 import { useAdminState } from '../components/IsAdmin';
 import HomePageHeader from '../components/contact_us_heading.tsx';
 import { useSpeech } from "../components/SpeechContext";
-import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid,} from 'recharts';
+import {
+    BarChart,
+    Bar,
+    XAxis,
+    YAxis,
+    Tooltip,
+    ResponsiveContainer,
+    Cell,
+    CartesianGrid,
+    PieChart,
+    Pie,
+    Line,
+    LineChart
+} from 'recharts';
 import HomePageFooter from '../components/home-page-footer';
 
 
@@ -762,7 +775,7 @@ const RequestDashboard: React.FC = () => {
         }
     };
 
-    const statusStatsData = statusStats();
+    const statusStatsData = countNumOfEachStatus();
     const serviceTypeStatsData = serviceTypeStats();
     const dateStatsData = dateStats();
 

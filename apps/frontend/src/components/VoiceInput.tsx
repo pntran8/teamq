@@ -68,7 +68,7 @@ const VoiceInput = () => {
             <div
                 ref={transcriptRef}
                 onScroll={handleScroll}
-                className="voice-transcript-scroll flex flex-col w-24 leading-tight fixed top-[2%] right-[33%] z-50 bg-black rounded-3xl px-5 py-3 max-h-16 relative overflow-y-auto">
+                className="voice-transcript-scroll flex flex-col w-24 leading-tight fixed top-[2%] right-[33%] z-50 shadow-md rounded-xs px-5 py-3 h-13 relative overflow-y-auto outline-1 outline-white">
                 <span className="text-xs text-amber-50 break-words ">
                     {transcript}
                 </span>
