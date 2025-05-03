@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import HomePageHeader from "../components/contact_us_heading.tsx";
+import HomePageFooter from '../components/home-page-footer';
 
 const teamMembers = [
   { name: "Phuong Tran", position: "Lead Software Engineer", photo: "/Pfps/Tran.jpg" },
@@ -74,7 +75,7 @@ const AboutUs: React.FC = () => {
                   </div>
 
                   {/* Fix card heights here */}
-                  <div className="flex flex-col items-center justify-center text-center min-h-20">
+                  <div className="flex flex-col items-center justify-center text-center min-h-18">
                     <h2 className="text-lg font-bold">{member.name}</h2>
                     <p className="text-sm text-gray-500">{member.position}</p>
                   </div>
@@ -92,9 +93,9 @@ const AboutUs: React.FC = () => {
       </div>
 
       {/* AboutUs page department & course information */}
-      <div className="flex w-full mb-5">
+      <div className="flex w-full mb-0">
         {/* Left column */}
-        <div className="w-1/2 flex flex-col items-center justify-center p-6">
+        <div className="w-1/2 flex flex-col items-center justify-center p-4">
           <h2 className="text-lg font-bold mb-2 text-center">WPI Computer Science Department</h2>
           <div className="text-sm text-center space-y-1 text-gray-500">
             <p>CS3733-D25 Software Engineering</p>
@@ -104,7 +105,7 @@ const AboutUs: React.FC = () => {
         </div>
 
         {/* Right column */}
-        <div className="w-1/2 flex flex-col items-center justify-center p-6">
+        <div className="w-1/2 flex flex-col items-center justify-center p-4">
           <h2 className="text-lg font-bold mb-2 text-center">Special Thanks</h2>
           <div className="text-xs text-center">
             <p className="mt-2 text-gray-500">
@@ -117,6 +118,10 @@ const AboutUs: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <footer className="mt-auto">
+        <HomePageFooter />
+      </footer>
 
     </div>
   );
