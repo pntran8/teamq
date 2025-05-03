@@ -13,6 +13,7 @@ import Disclaimer from "../components/Disclaimer.tsx";
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import RequestForm from "../components/RequestForm.tsx";
 import {useSpeech} from "../components/SpeechContext";
+import { TypeAnimation } from 'react-type-animation';
 
 const HomePage = () => {
     const {isAuthenticated, user, isLoading} = useAuth0();
@@ -97,6 +98,8 @@ const HomePage = () => {
                             Brigham and Women’s <br />
                             Hospital Home Page
                         </h1>
+
+
                         <p className="text-white text-md font-istok-web px-30 w-full mt-10 animate-fade-in">
                             <strong>Lost? Click here</strong>
                         </p>

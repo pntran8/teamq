@@ -15743,6 +15743,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-type-animation@npm:^3.2.0":
+  version: 3.2.0
+  resolution: "react-type-animation@npm:3.2.0"
+  peerDependencies:
+    prop-types: ^15.5.4
+    react: ">= 15.0.0"
+    react-dom: ">= 15.0.0"
+  checksum: 10c0/bb8c114d9b3c81c4babe4b88ebb8b31c1e0fd7ffb39e5dce12ad20728717d3f9ba2e190e987790dc1ee95f869a909e03fd6551f1e548254e947b841c9c5ee619
+  languageName: node
+  linkType: hard
+
 "react@npm:18.2.0":
   version: 18.2.0
   resolution: "react@npm:18.2.0"
@@ -17119,6 +17130,7 @@ __metadata:
     react-slick: "npm:^0.30.3"
     react-speech-recognition: "npm:^4.0.0"
     react-tabs: "npm:^6.1.0"
+    react-type-animation: "npm:^3.2.0"
     slick-carousel: "npm:^1.8.1"
     tailwind-merge: "npm:^3.2.0"
     tailwindcss: "npm:^4.1.4"

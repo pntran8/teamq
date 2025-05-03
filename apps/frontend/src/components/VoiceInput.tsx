@@ -1,9 +1,10 @@
-import {useEffect, useState} from "react";
+import {useEffect, useState, useRef} from "react";
 import { useNavigate } from "react-router-dom";
 import { useSpeech } from "./SpeechContext";
 import useSpeechToText from "./useSpeechToText";
 import {Mic, MicOff} from "lucide-react";
 import { Button } from "./ui/Button.tsx";
+
 
 
 const VoiceInput = () => {
@@ -15,7 +16,13 @@ const VoiceInput = () => {
         stopListening,
     } = useSpeech();
 
+    const transcriptRef = useRef<HTMLDivElement>(null);
+    const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
+
     useEffect(() => {
+        if (shouldAutoScroll && transcriptRef.current) {
+            transcriptRef.current.scrollTop = transcriptRef.current.scrollHeight;
+        }
         const normalized = transcript.toLowerCase();
 
         if (normalized.includes("main map") || normalized.includes("directory") || normalized.includes("directories")) navigate("/directory");
@@ -36,7 +43,15 @@ const VoiceInput = () => {
         if (normalized.includes("refresh") || normalized.includes("reload") || normalized.includes("destruct")) {
             window.location.reload();
         }
-    }, [transcript, isListening, stopListening, navigate]);
+    }, [transcript, isListening, stopListening, navigate, shouldAutoScroll]);
+
+    const handleScroll = () => {
+        const el = transcriptRef.current;
+        if (!el) return;
+
+        const isAtBottom = el.scrollHeight - el.scrollTop <= el.clientHeight + 10;
+        setShouldAutoScroll(isAtBottom);
+    };
 
     const startStopListening = () => {
         if (isListening) {
@@ -49,9 +64,12 @@ const VoiceInput = () => {
     };
 
     return (
-        <div className="flex items-center space-x-2">
-            <div className="flex flex-col w-24 leading-tight fixed top-[3%] right-[8%] z-50">
-                <span className="text-sm text-gray-600 break-words">
+        <div className="flex items-center -space-x-3">
+            <div
+                ref={transcriptRef}
+                onScroll={handleScroll}
+                className="voice-transcript-scroll flex flex-col w-24 leading-tight fixed top-[2%] right-[33%] z-50 bg-black rounded-3xl px-5 py-3 max-h-16 relative overflow-y-auto">
+                <span className="text-xs text-amber-50 break-words ">
                     {transcript}
                 </span>
             </div>

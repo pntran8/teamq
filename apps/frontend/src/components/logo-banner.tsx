@@ -14,8 +14,8 @@ const LogoBanner = () => {
 
 
                 {/* Profile icon section (right-aligned) */}
-                <div className="flex items-center space-x-4 ">
-                    <div className="relative w-7"> {/* Fixed width for VoiceInput */}
+                <div className="flex items-center space-x-4 gap-2">
+                    <div className="relative max-w-xs"> {/* Fixed width for VoiceInput */}
                         <VoiceInput />
                     </div>
                     <ProfileIcon />
