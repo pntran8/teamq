@@ -15,6 +15,8 @@ echo "POSTGRES_URL: ${POSTGRES_URL}"
 # Push schema to DB
 yarn workspace database push
 
+# Seed schema to DB
+yarn workspace database seed
 
 
 # Start the backend server in the background
