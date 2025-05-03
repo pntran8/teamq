@@ -214,7 +214,7 @@ const EditMap: React.FC = () => {
         if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.09214300888186, lng: -71.26748324982132 }, { lat: 42.09314538922885, lng: -71.26632540998219 }); return null;
     }, []);
     const boundsP22F3 = useMemo(() => {
-        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.09230637819484, lng: -71.26697477393532 }, { lat: 42.09315672721580, lng: -71.26599254274571 }); return null;
+        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.09221457819484, lng: -71.26746288493532 }, { lat: 42.09307492721580, lng: -71.26648265374571 }); return null;
     }, []);
     const boundsP22F4 = useMemo(() => {
         if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.092365, lng: -71.267394 }, { lat: 42.092928, lng: -71.266349 }); return null;

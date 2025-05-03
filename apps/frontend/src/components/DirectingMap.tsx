@@ -87,13 +87,13 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     // added this:
     const boundsP22F1 = new window.google.maps.LatLngBounds(
-        { lat: 42.092309, lng: -71.267419 }, //south, west => west inc = more left
-        { lat: 42.092912, lng: -71.266224 } //north, east => east inc = more left
+        { lat: 42.09214300888186, lng: -71.26748324982132 }, //south, west => west inc = more left
+        { lat: 42.09314538922885, lng: -71.26632540998219 } //north, east => east inc = more left
     );
 
     const boundsP22F3 = new window.google.maps.LatLngBounds(
-        { lat: 42.092309, lng: -71.267419 }, //south, west => west inc = more left
-        { lat: 42.092912, lng: -71.266224 } //north, east => east inc = more left
+        { lat: 42.09221457819484, lng: -71.26746288493532 }, //south, west => west inc = more left
+        { lat: 42.09307492721580, lng: -71.26648265374571 } //north, east => east inc = more left
     );
 
     const boundsP22F4 = new window.google.maps.LatLngBounds(
