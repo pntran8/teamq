@@ -315,7 +315,7 @@ def generate_frames():
                 hand_center = get_hand_center_position(handLms.landmark)
                 rotation_data = detect_rotation_gesture(handLms.landmark, w, h)
 
-                # stires information about this hand
+                # stores information about this hand
                 hand_info = {
                     "type": hand_type,
                     "position": hand_center,

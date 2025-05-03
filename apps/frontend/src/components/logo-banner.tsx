@@ -6,7 +6,7 @@ import VoiceInput from "./VoiceInput.tsx";
 const LogoBanner = () => {
     return (
         <div className="bg-home-header w-full">
-            <div className="flex items-center justify-between h-15 max-w-screen-xl mx-auto w-full px-6 min-w-0">
+            <div className="flex items-center justify-between h-15 max-w-screen-xl mx-auto w-full px-1 min-w-0">
                 {/* Logo links to homepage */}
                 <Link to="/">
                     <img src="/Group_3.svg" alt="logo" className="h-6.5 cursor-pointer" />
@@ -14,8 +14,9 @@ const LogoBanner = () => {
 
 
                 {/* Profile icon section (right-aligned) */}
-                <div className="flex items-center space-x-4">
-                    <div className="relative w-12"> {/* Fixed width for VoiceInput */}
+                <div className="flex items-center space-x-4 gap-2">
+                    <div className="relative max-w-xs"> {/* Fixed width for VoiceInput */}
+                        {/*<p>Voice Log</p>*/}
                         <VoiceInput />
                     </div>
                     <ProfileIcon />

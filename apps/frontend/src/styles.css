@@ -110,3 +110,22 @@
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
 }
+
+.voice-transcript-scroll::-webkit-scrollbar {
+    width: 4px; /* Smaller scrollbar width */
+}
+
+.voice-transcript-scroll::-webkit-scrollbar-track {
+    background: #E9F6F8;
+}
+
+.voice-transcript-scroll::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.4);
+    border-radius: 8px;
+}
+
+/* Firefox support */
+.voice-transcript-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+}
