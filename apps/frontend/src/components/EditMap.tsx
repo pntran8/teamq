@@ -208,7 +208,7 @@ const EditMap: React.FC = () => {
 
     // Define bounds for the different floor plans
     const boundsP20 = useMemo(() => {
-        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.09217933408322, lng: -71.26742582687753 }, { lat: 42.09309861950525, lng: -71.26546773508177 }); return null;
+        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.09245212439786, lng: -71.26662358280322 }, { lat: 42.09310400000000, lng: -71.26548900000000 }); return null;
     }, []);
     const boundsP22F1 = useMemo(() => {
         if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.09214300888186, lng: -71.26748324982132 }, { lat: 42.09314538922885, lng: -71.26632540998219 }); return null;
@@ -223,18 +223,14 @@ const EditMap: React.FC = () => {
         if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.32562946950591, lng: -71.15021988935038 }, { lat: 42.32630200929424, lng: -71.14908894557641 }); return null;
     }, []);
     const boundsF1 = useMemo(() => {
-        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.30100054541764, lng: -71.1293784033095 }, { lat: 42.30202831277502, lng: -71.12717088873736 }); return null;
+        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.30062012738529 , lng: -71.12944155090007 }, { lat: 42.30240356138956, lng: -71.12718738940112 }); return null;
     }, []);
     const boundsB1 = useMemo(() => {
-        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.30151760769517, lng: -71.12735996210506 }, { lat: 42.30195917126756, lng: -71.12663934239223 }); return null;
+        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.30151760769517, lng: -71.12730894137488 }, { lat: 42.30199407151308, lng: -71.12660992286197 }); return null;
     }, []);
-
-    // TODO: change format to match
-    const boundsBM1 = new window.google.maps.LatLngBounds(
-        //          + east and - west by 0.00000002
-        { lat: 42.333987709303563, lng: -71.10994420785096 }, //south, west => west inc = more left
-        { lat: 42.336875291367275, lng: -71.10404116977173  } //north, east => east inc = more left
-    );
+    const boundsBM1 = useMemo(() => {
+        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.33410768441741, lng: -71.10960885718813 }, { lat: 42.33695239771842, lng: -71.10373488787783 }); return null;
+    }, []);
 
     // Store overlay instances keyed by floor ID
     const floorPlanOverlaysRef = useRef<Record<string, any>>({});

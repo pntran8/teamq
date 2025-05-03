@@ -81,8 +81,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [needFloors, setNeedFloors] = useState<boolean>(false);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
-        { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
-        { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
+        { lat: 42.09245212439786, lng: -71.26662358280322 }, //south, west => west inc = more left
+        { lat: 42.09310400000000, lng: -71.26548900000000 } //north, east => east inc = more left
     );
 
     // added this:
@@ -101,25 +101,24 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         { lat: 42.09307492721580, lng: -71.26648265374571 } //north, east => east inc = more left
     );
 
-    // to add floors pt 2:
     const boundsC1 = new window.google.maps.LatLngBounds(
-        { lat: 42.325591243466434, lng: -71.15019104709803 }, //south, west => west inc = more left
-        { lat: 42.32627613443433, lng: -71.14905509794758 } //north, east => east inc = more left
+        { lat: 42.32562946950591, lng: -71.15021988935038 }, //south, west => west inc = more left
+        { lat: 42.32630200929424, lng: -71.14908894557641 } //north, east => east inc = more left
     );
 
     const boundsF1 = new window.google.maps.LatLngBounds(
-        { lat: 42.30100054541764, lng: -71.1293784033095 }, //south, west => west inc = more left
-        { lat: 42.30202831277502, lng: -71.12717088873736 } //north, east => east inc = more left
+        { lat: 42.30062012738529 , lng: -71.12944155090007 }, //south, west => west inc = more left
+        { lat: 42.30240356138956, lng: -71.12718738940112 } //north, east => east inc = more left
     );
 
     const boundsB1 = new window.google.maps.LatLngBounds(
-        { lat: 42.30151760769517, lng: -71.12735996210506 }, //south, west => west inc = more left
-        { lat: 42.30197917126756,lng: -71.12667634239223 } //north, east => east inc = more left
+        { lat: 42.30151760769517, lng: -71.12730894137488 }, //south, west => west inc = more left
+        { lat: 42.30199407151308, lng: -71.12660992286197 } //north, east => east inc = more left
     );
 
     const boundsBM1 = new window.google.maps.LatLngBounds(
-        { lat: 42.334987709303563, lng: -71.10994422785096 }, //south, west => west inc = more left
-        { lat: 42.336875291367275, lng: -71.10404114977173  } //north, east => east inc = more left
+        { lat: 42.33410768441741, lng: -71.10960885718813 }, //south, west => west inc = more left
+        { lat: 42.33695239771842, lng: -71.10373488787783 } //north, east => east inc = more left
     );
 
     let overlayP20Ref = new google.maps.GroundOverlay(
@@ -326,17 +325,17 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 // added this:
                 overlayP22F1Ref.setMap(mapRef.current);
                 if (selectedFloor === 1) {
-                    overlayP22F1Ref.current?.setMap(map);
+                    overlayP22F1Ref.setMap(map);
                 }
                 else if (selectedFloor === 3) {
-                    overlayP22F3Ref.current?.setMap(map);
+                    overlayP22F3Ref.setMap(map);
                 }
                 else if (selectedFloor === 4) {
-                    overlayP22F4Ref.current?.setMap(map);
+                    overlayP22F4Ref.setMap(map);
                 }
                 else {
                     console.log("22 patriot selected floor does not have values 1, 3, or 4");
-                    overlayP22F1Ref.current?.setMap(map);
+                    overlayP22F1Ref.setMap(map);
                 }
                 break;
             case "CH":
@@ -397,7 +396,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             }
             else if (selectedFloor === 4) {
                 pathStart = "LP401";
-                pathEnd = "LP403";
+                pathEnd = "LP404";
                 floor = 4;
             }
         }
