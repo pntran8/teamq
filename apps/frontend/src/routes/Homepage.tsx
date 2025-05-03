@@ -43,6 +43,7 @@ const HomePage = () => {
     const [disclaimerOpen, setDisclaimerOpen] = useState(false);
     const [ttsPromptOpen, setTtsPromptOpen] = useState(false);
     const [showRepeatHint, setShowRepeatHint] = useState(false);
+    const [inRepeatMode, setInRepeatMode] = useState(false);
 
     const homepageSpeech =
         "Welcome to the Brigham and Women's Hospital Home Page. " +
@@ -61,11 +62,18 @@ const HomePage = () => {
     const closeDisclaimerHandler = () => {
         sessionStorage.setItem('disclaimerClosed', 'true');
         setDisclaimerOpen(false);
-        setTtsPromptOpen(true);
+
+        // starts reading the homepage automatically
+        speakText(homepageSpeech, () => {
+            setShowRepeatHint(true);
+            setInRepeatMode(true);
+            setSuppressNavigation(true);
+            startListening(); // enable voice input for "repeat"
+        });
     };
 
     useEffect(() => {
-        if (!isListening || !transcript) return;
+        if (!isListening || !transcript || !inRepeatMode) return;
 
         const normalized = transcript.trim().toLowerCase();
         if (normalized.includes("repeat")) {
@@ -77,7 +85,7 @@ const HomePage = () => {
                 startListening();
             });
         }
-    }, [transcript]);
+    }, [transcript, isListening, inRepeatMode]);
 
     useEffect(() => {
         if (!showRepeatHint) return;
