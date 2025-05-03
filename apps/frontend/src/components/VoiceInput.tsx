@@ -27,7 +27,7 @@ const VoiceInput = () => {
         else if (normalized.includes("about")) navigate("/about");
         else if (normalized.includes("credit")) navigate("/credit");
 
-            // Stop listening if "stop listening" is said
+        // Stop listening if "stop listening" is said
         if (normalized.includes("stop listening")) {
             console.log("SHOULD STOP?????");
             stopListening();
@@ -50,7 +50,7 @@ const VoiceInput = () => {
 
     return (
         <div className="flex items-center space-x-2">
-            <div className="flex flex-col w-24 leading-tight">
+            <div className="flex flex-col w-24 leading-tight fixed top-[6%] right-[8%] z-50">
                 <span className="text-sm text-gray-600 break-words">
                     {transcript}
                 </span>
