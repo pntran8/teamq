@@ -3,6 +3,7 @@ import {
     GoogleMap,
     DirectionsService,
     TransitLayer,
+    GroundOverlay
 } from '@react-google-maps/api';
 import AddressInputBox from "./AddressInputBox.tsx";
 import RotatedOverlay from './RotatedOverlay.ts';
@@ -113,46 +114,68 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     const boundsB1 = new window.google.maps.LatLngBounds(
         { lat: 42.30151760769517, lng: -71.12735996210506 }, //south, west => west inc = more left
-        { lat: 42.30195917126756,lng: -71.12663934239223 } //north, east => east inc = more left
+        { lat: 42.30197917126756,lng: -71.12667634239223 } //north, east => east inc = more left
     );
 
     const boundsBM1 = new window.google.maps.LatLngBounds(
-        { lat: 42.333987709303563, lng: -71.10994422785096 }, //south, west => west inc = more left
+        { lat: 42.334987709303563, lng: -71.10994422785096 }, //south, west => west inc = more left
         { lat: 42.336875291367275, lng: -71.10404114977173  } //north, east => east inc = more left
     );
 
     //to add floors pt 1:
     const overlayP20Ref = useRef<RotatedOverlay | null>(null);
     // added this:
-    const overlayP22F1Ref = useRef<RotatedOverlay | null>(null);
+    //const overlayP22F1Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F3Ref = useRef<RotatedOverlay | null>(null);
     const overlayP22F4Ref = useRef<RotatedOverlay | null>(null);
     const overlayC1Ref = useRef<RotatedOverlay | null>(null);
-    const overlayF1Ref = useRef<RotatedOverlay | null>(null);
-    const overlayB1Ref = useRef<RotatedOverlay | null>(null);
-    const overlayBM1Ref = useRef<RotatedOverlay | null>(null);
+    //const overlayF1Ref = useRef<RotatedOverlay | null>(null);
+    //const overlayB1Ref = useRef<RotatedOverlay | null>(null);
+    // og
+    //const overlayBM1Ref = useRef<RotatedOverlay | null>(null);
+
+    // changed
+    //const overlayBM1Ref = useRef<GroundOverlay | null>(null);
+    const overlayP22F1Ref = new google.maps.GroundOverlay(
+        "/22-Patriot-Place-Floor1.png",
+        boundsP22F1
+    );
+    const overlayB1Ref = new google.maps.GroundOverlay(
+        "/BelkinLab.png",
+        boundsB1
+    );
+    const overlayF1Ref = new google.maps.GroundOverlay(
+        "/Revised_Faulkner_Parking_Lots.png",
+        boundsF1
+    );
+    const overlayBM1Ref = new google.maps.GroundOverlay(
+        "/Brighams-Main.png",
+        boundsBM1
+    );
 
     useEffect(() => {
         overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75, mapRef);
         // added this:
-        overlayP22F1Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor1.png", -52.95, mapRef);
+        //overlayP22F1Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor1.png", -52.95, mapRef);
         overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor3.png", -52.95, mapRef);
         overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53, mapRef);
         overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5, mapRef);
-        overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5, mapRef);
-        overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef);
-        overlayBM1Ref.current = new RotatedOverlay(boundsBM1, "/Brighams-Main.png", 40.5, mapRef);
+        //overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5, mapRef);
+        //overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef);
+        //overlayBM1Ref.current = new RotatedOverlay(boundsBM1, "/Brighams-Main.png", 40.5, mapRef);
+
+        //overlayBM1Ref.current = new GroundOverlay("/Brighams-Main.png", boundsBM1);
 
         return () => {
             overlayP20Ref.current?.setMap(null);
             // added this:
-            overlayP22F1Ref.current?.setMap(null);
+            overlayP22F1Ref.setMap(null);
             overlayP22F3Ref.current?.setMap(null);
             overlayP22F4Ref.current?.setMap(null);
             overlayC1Ref.current?.setMap(null);
-            overlayF1Ref.current?.setMap(null);
-            overlayB1Ref.current?.setMap(null);
-            overlayBM1Ref.current?.setMap(null);
+            overlayF1Ref.setMap(null);
+            overlayB1Ref.setMap(null);
+            overlayBM1Ref.setMap(null);
         };
     }, []);
 
@@ -176,13 +199,13 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     floorPlanOverlaysRef.current = [
         overlayP20Ref.current,
         // added this:
-        overlayP22F1Ref.current,
+        overlayP22F1Ref,
         overlayP22F3Ref.current,
         overlayP22F4Ref.current,
         overlayC1Ref.current,
-        overlayF1Ref.current,
-        overlayB1Ref.current,
-        overlayBM1Ref.current
+        overlayF1Ref,
+        overlayB1Ref,
+        overlayBM1Ref
     ];
 
     const directionsRendererOptions = useMemo((): google.maps.DirectionsRendererOptions => {
@@ -205,13 +228,13 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         const overlays = [
             overlayP20Ref.current,
             // added this:
-            overlayP22F1Ref.current,
+            overlayP22F1Ref,
             overlayP22F3Ref.current,
             overlayP22F4Ref.current,
             overlayC1Ref.current,
-            overlayF1Ref.current,
-            overlayB1Ref.current,
-            overlayBM1Ref.current
+            overlayF1Ref,
+            overlayB1Ref,
+            //overlayBM1Ref.current
         ];
 
         console.log("attempting to clear overlays:", overlays);
@@ -268,20 +291,20 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 break;
             case "22P":
                 // added this:
-                overlayP22F1Ref.current?.setMap(map);
+                overlayP22F1Ref.setMap(map);
                 break;
             case "CH":
                 overlayC1Ref.current?.setMap(map);
                 break;
             case "FK":
-                overlayF1Ref.current?.setMap(map);
+                overlayF1Ref.setMap(map);
                 break;
             case "BL":
-                overlayB1Ref.current?.setMap(map);
+                overlayB1Ref.setMap(map);
                 break;
             case "BM":
                 console.log("BM");
-                overlayBM1Ref.current?.setMap(map);
+                overlayBM1Ref.setMap(map);
                 break;
             default:
                 console.log("Can't find associated building/floor :(");
@@ -827,6 +850,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         localStorage.setItem('defaultMapType', mapTypeId);
         localStorage.setItem('defaultShowLabels', String(showLabels));
         localStorage.setItem('defaultShowFullAddress', String(showFullAddress));
+        localStorage.setItem('restartTTSOnVolumeChange', String(restartTTSOnVolumeChange));
         setShowSettings(false);
     };
 
@@ -836,6 +860,24 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         return steps.map(step => step.instructions);
     }
 
+    /**
+     * Volume for text-to-speech (0.0 = mute, 1.0 = max).
+     * @type {number}
+     */
+    const [ttsVolume, setTtsVolume] = useState<number>(() => {
+        const saved = localStorage.getItem('ttsVolume');
+        return saved ? parseFloat(saved) : 1.0;
+    });
+    
+    /**
+     * Whether changing TTS volume mid-speech should restart the current step at the new volume.
+     * @type {boolean}
+    */
+    const [restartTTSOnVolumeChange, setRestartTTSOnVolumeChange] = useState<boolean>(() => {
+        const saved = localStorage.getItem('restartTTSOnVolumeChange');
+        return saved ? saved === 'true' : false;
+    });
+
     const speakText = useCallback((text: string, onEndCallback?: () => void) => {
         if (!('speechSynthesis' in window) || !text) return;
 
@@ -843,6 +885,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         const plainText = stripHtml(text);
         const utterance = new window.SpeechSynthesisUtterance(plainText);
+        utterance.volume = ttsVolume; 
         utteranceRef.current = utterance;
 
         utterance.onstart = () => {
@@ -862,7 +905,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         };
 
         window.speechSynthesis.speak(utterance);
-    }, []);
+    }, [ttsVolume]);
 
     const stopSpeaking = useCallback(() => {
         if ('speechSynthesis' in window) {
@@ -1151,6 +1194,23 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                             <span htmlFor="showFullAddress">Show Full Address on Current Location</span>
                         </div>
                     </div>
+                    {/* TTS Restart on Volume Change Setting */}
+                    <div className="mb-6">
+                        <label className="block text-sm font-semibold mb-2 text-[#669295]">TTS Volume Change Behavior:</label>
+                        <div className="flex items-center gap-2 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                id="restartTTSOnVolumeChange"
+                                checked={restartTTSOnVolumeChange}
+                                onChange={e => {
+                                    setRestartTTSOnVolumeChange(e.target.checked);
+                                    localStorage.setItem('restartTTSOnVolumeChange', e.target.checked.toString());
+                                }}
+                            />
+                            <span htmlFor="restartTTSOnVolumeChange" className="text-sm text-[#669295]">Restart speech at new volume</span>
+                        </div>
+                        <span className="text-xs text-[#669295]">When enabled, changing the TTS volume while speech is playing will immediately restart the current step at the new volume.</span>
+                    </div>
                     <button onClick={handleSaveSettings} className="w-full bg-[#669295] hover:bg-[#507875] text-white font-medium py-2 px-4 rounded-md transition-colors">Save</button>
                 </div>
             )}
@@ -1171,7 +1231,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 onUnmount={onUnmount}
                 mapContainerStyle={{ width: '100%', height: '90%' }}
                 options={{
-                    mapTypeId: mapTypeId,
+                    mapTypeId: google.maps.MapTypeId.ROADMAP,
                     streetViewControl: false,
                     mapTypeControl: false,
                     fullscreenControl: false,
@@ -1475,7 +1535,39 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 ×
                             </button>
                         </div>
-
+                        {/* TTS Volume Slider */}
+                        <div className="flex items-center gap-2 mt-2 mb-2">
+                            <label htmlFor="tts-volume" className="text-sm text-[#669295] font-medium">TTS Volume</label>
+                            <input
+                                id="tts-volume"
+                                type="range"
+                                min={0}
+                                max={1}
+                                step={0.01}
+                                value={ttsVolume}
+                                onChange={e => {
+                                    /**
+                                     * Handles TTS volume change. If enabled in settings and TTS is currently speaking, restarts the current step at the new volume.
+                                     * @param {React.ChangeEvent<HTMLInputElement>} e
+                                     */
+                                    const v = parseFloat(e.target.value);
+                                    setTtsVolume(v);
+                                    localStorage.setItem('ttsVolume', v.toString());
+                                    if (restartTTSOnVolumeChange && ttsIsSpeaking) {
+                                        stopSpeaking();
+                                        if (showDirectionsSidebar) {
+                                            if (currentOutdoorStepIndex >= 0 && outdoorSteps.length > 0) {
+                                                speakText(outdoorSteps[currentOutdoorStepIndex]);
+                                            } else if (currentIndoorStepIndex >= 0 && indoorDirections.length > 0) {
+                                                speakText(indoorDirections[currentIndoorStepIndex]);
+                                            }
+                                        }
+                                    }
+                                }}
+                                className="w-24 accent-[#669295]"
+                            />
+                            <span className="text-xs text-[#669295]">{Math.round(ttsVolume * 100)}%</span>
+                        </div>
                         <div className="flex-grow overflow-y-auto space-y-4 pr-2 pb-4">
                             {directionsResponse && (
                                 <div>
