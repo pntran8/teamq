@@ -31,7 +31,7 @@ const HomePageFooter:React.FC/*</!*HomePageFooterProps*!/> */= (/*{setOpen}*/) =
                 <div className="flex items-center justify-end gap-4">
                     <button
                         type="button"
-                        className="hover:underline text-[#111550] font-semibold"
+                        className="hover:underline text-[#FFFFFF]"
                         onClick={() => setTutorialOpen(true)}
                     >
                         Tutorial
