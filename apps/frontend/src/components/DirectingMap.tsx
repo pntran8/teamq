@@ -1311,19 +1311,19 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                                 >
                                     <TransitIcon />
                                 </button>
-                                <div className="flex flex-col items-center bg-[#D0E2E6] hover:bg-[#b8d3d8] transition duration-300 rounded-xl px-2 py-2">
-                                    <button
-                                        onClick={() => rotateClockwise(mapRef.current)}
-                                        className=' text-sm font-bold'>
-                                        Rotate Right</button>
-                                    <GiClockwiseRotation className='font-bold'> </GiClockwiseRotation>
-                                </div>
                                 <div className="flex flex-col items-center bg-[#D0E2E6] hover:bg-[#b8d3d8] transition duration-300 rounded-xl px-3 py-2">
                                     <button
                                         onClick={() => rotateCounterclockwise(mapRef.current)}
                                         className=' text-sm font-bold'>
                                         Rotate Left</button>
                                     <GiAnticlockwiseRotation  className='font-bold'> </GiAnticlockwiseRotation>
+                                </div>
+                                <div className="flex flex-col items-center bg-[#D0E2E6] hover:bg-[#b8d3d8] transition duration-300 rounded-xl px-2 py-2">
+                                    <button
+                                        onClick={() => rotateClockwise(mapRef.current)}
+                                        className=' text-sm font-bold'>
+                                        Rotate Right</button>
+                                    <GiClockwiseRotation className='font-bold'> </GiClockwiseRotation>
                                 </div>
                             </div>
 
