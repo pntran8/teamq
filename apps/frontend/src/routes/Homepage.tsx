@@ -18,6 +18,7 @@ const HomePage = () => {
     const {isAuthenticated, user, isLoading} = useAuth0();
     const navigate = useNavigate();
     const userID = UserID();
+    const { startListening } = useSpeech();
 
     const onLoad = async () => {
         const hasVisited = localStorage.getItem('hasVisited');
@@ -58,6 +59,7 @@ const HomePage = () => {
     //set state of pop-up to false
     const [disclaimerOpen, setDisclaimerOpen] = useState(false);
     const [voicePromptOpen, setVoicePromptOpen] = useState(false);
+    const [micPermissionPopup, setMicPermissionPopup] = useState(true);
 
     //ensure that pop-up doesn't appear on homepage again after closing
     useEffect(() => {
@@ -92,6 +94,72 @@ const HomePage = () => {
 
                         <Disclaimer open={disclaimerOpen} onClose={closeDisclaimerHandler}>
                         </Disclaimer>
+
+                        {micPermissionPopup && (
+                            <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl p-6 shadow-lg max-w-md text-center z-50">
+                                <p className="text-lg font-semibold mb-4">
+                                    Allow microphone access for voice navigation?
+                                </p>
+                                <div className="flex justify-center gap-4">
+                                    <button
+                                        onClick={() => {
+                                            setMicPermissionPopup(false);
+                                            setDisclaimerOpen(false);
+                                            setVoicePromptOpen(true);
+                                            startListening();
+                                            setTimeout(() => stopListening(), 20000); // Auto-stop after 20s
+                                        }}
+                                        className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+                                    >
+                                        Yes
+                                    </button>
+                                    <button
+                                        onClick={() => setMicPermissionPopup(false)}
+                                        className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+                                    >
+                                        No
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {voicePromptOpen && (
+                            <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50">
+                                <div className="bg-[#D2DDD7] rounded-xl px-4 py-6 md:px-8 md:py-8 shadow-2xl max-w-2xl w-[85vw] md:w-full mx-auto text-center space-y-6 md:space-y-8">
+                                    <h2 className="text-xl md:text-2xl font-bold text-gray-800">Voice Command Tutorial</h2>
+                                    <p className="text-sm md:text-md text-gray-600">
+                                        Use your voice to navigate through the app. For example:
+                                    </p>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-10 text-left">
+                                        <div className="bg-[#f7f9f8] rounded-lg p-6 shadow-sm">
+                                            <h3 className="font-semibold text-lg text-[#1e3d3d] mb-3">View the Map</h3>
+                                            <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
+                                                <li>Say “main map” to open the 3D hospital map</li>
+                                                <li>Say “directory” or “directories” to view departments</li>
+                                            </ul>
+                                        </div>
+
+                                        <div className="bg-[#f7f9f8] rounded-lg p-6 shadow-sm">
+                                            <h3 className="font-semibold text-lg text-[#1e3d3d] mb-3">Contact Staff</h3>
+                                            <p className="text-sm text-gray-700">
+                                                Say “contact” to visit the staff contact page
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex justify-center">
+                                        <button
+                                            onClick={() => setVoicePromptOpen(false)}
+                                            className="bg-[#1e3d3d] text-white px-6 py-2 md:px-8 md:py-3 rounded-full shadow hover:bg-[#295959] transition"
+                                        >
+                                            Got It
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
 
                         <h1 className="text-white text-6xl md:text-4xl text-center font-istok-web mb-5 leading-snug drop-shadow-lg animate-fade-in">
                             Welcome to the <br />

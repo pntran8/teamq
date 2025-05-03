@@ -8,7 +8,6 @@ import { Button } from "./ui/Button.tsx";
 function stripHtml(html: string): string {
     return html.replace(/<[^>]+>/g, '');
 }
-
 const VoiceInput = () => {
     const navigate = useNavigate();
     const {
