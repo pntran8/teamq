@@ -8,7 +8,7 @@ const teamMembers = [
   { name: "Robert Galpern-Levin (Robbie)", position: "Co-backend Assistant Lead", photo: "/Pfps/Robbie.png" },
   { name: "Nicholas Kutschke (Nick)", position: "Frontend and Feature Engineer", photo: "/Pfps/Nick.png" },
   { name: "Cole Lentini", position: "Algorithms and Feature Engineer & Documentation Analyst", photo: "/Pfps/Cole.jpg" },
-  { name: "Felicia Moua", position: "Frontend Engineer & Product Owner", photo: "/Pfps/Felicia.png" },
+  { name: "Felicia Moua", position: "Frontend Engineer & Product Owner", photo: "/Pfps/Felicia.png", quotes: ["ui? what about u and i."] },
   { name: "Michael Napoleone (Mike)", position: "Frontend Engineer & Project Manager", photo: "/Pfps/Mike.jpg" },
   { name: "An Phan", position: "Algorithms and Features", photo: "/Pfps/An.png" },
   { name: "Xin Yu Wu (Cindy)", position: "Frontend Engineer & SCRUM Master", photo: "/Pfps/Cindy.png" },
@@ -77,6 +77,9 @@ const AboutUs: React.FC = () => {
                   <div className="flex flex-col items-center justify-center text-center min-h-20">
                     <h2 className="text-lg font-bold">{member.name}</h2>
                     <p className="text-sm text-gray-500">{member.position}</p>
+                    {member.quotes && (
+                      <p className="mt-2 italic text-xs text-gray-600">"{member.quotes[0]}"</p>
+                    )}
                   </div>
                 </div>
             ))}
