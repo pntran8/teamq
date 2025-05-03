@@ -208,7 +208,7 @@ const EditMap: React.FC = () => {
 
     // Define bounds for the different floor plans
     const boundsP20 = useMemo(() => {
-        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.092543, lng: -71.266610 }, { lat: 42.093138, lng: -71.265487 }); return null;
+        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.09245969019829, lng: -71.26663809351422 }, { lat: 42.09309861950525, lng: -71.26546773508177 }); return null;
     }, []);
     const boundsP22F1 = useMemo(() => {
         if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.092309, lng: -71.267419 }, { lat: 42.092912, lng: -71.266224 }); return null;
