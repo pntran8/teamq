@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { GoogleMap, Circle } from '@react-google-maps/api';
+import { GoogleMap, Circle, GroundOverlay } from '@react-google-maps/api';
 import { useNavigate } from 'react-router-dom';
 import { Move, Minus, Loader2 } from 'lucide-react';
 
@@ -77,6 +77,7 @@ const EditMap: React.FC = () => {
     const pathPolylineRef = useRef<google.maps.Polyline[]>([]);
     const circleRefs = useRef<google.maps.Circle[]>([]);
 
+
     // Define bounds for the different floor plans
     const boundsP20 = useMemo(() => {
         if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.092543, lng: -71.266610 }, { lat: 42.093138, lng: -71.265487 }); return null;
@@ -91,7 +92,7 @@ const EditMap: React.FC = () => {
         if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.092365, lng: -71.267394 }, { lat: 42.092928, lng: -71.266349 }); return null;
     }, []);
     const boundsC1 = useMemo(() => {
-        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.325591243466434, lng: -71.15019104709803 }, { lat: 42.32627613443433, lng: -71.14905509794758 }); return null;
+        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.32562946950591, lng: -71.15021988935038 }, { lat: 42.326314229644154, lng: -71.14907696215825 }); return null;
     }, []);
     const boundsF1 = useMemo(() => {
         if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.30100054541764, lng: -71.1293784033095 }, { lat: 42.30202831277502, lng: -71.12717088873736 }); return null;
@@ -401,18 +402,15 @@ const EditMap: React.FC = () => {
         console.log("Initializing RotatedOverlay instances...");
         try {
             floorPlanOverlaysRef.current = {
-                '20P1': new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75),
+                '20P1': new google.maps.GroundOverlay("/20-PatriotsPlace-Floor1.png", boundsP20, { clickable: false }),
                 // added this:
-                '22P1': new RotatedOverlay(boundsP22F1, "/22-Patriot-Place-Floor1.png", -52.95),
-                // 'F1': new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75),
-                '22P3': new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor3.png", -52.95),
-                // 'F3': new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor3.png", -52.95),
-                '22P4': new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53),
-                // 'F4': new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53),
-                'C1': new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5),
-                'FK1': new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5),
-                'BL1': new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef),
-                'BM1': new RotatedOverlay(boundsBM1, "/Brighams-Main.png", 40.5, mapRef)
+                '22P1': new google.maps.GroundOverlay("/22-Patriot-Place-Floor1.png", boundsP22F1, { clickable: false }),
+                '22P3': new google.maps.GroundOverlay("/22-Patriot-Place-Floor3.png", boundsP22F3, { clickable: false }),
+                '22P4': new google.maps.GroundOverlay("/22-Patriot-Place-Floor4.png", boundsP22F4, { clickable: false }),
+                'C1': new google.maps.GroundOverlay("/Chestnut-Revised.png", boundsC1, { clickable: false }),
+                'FK1': new google.maps.GroundOverlay("/Revised_Faulkner_Parking_Lots.png", boundsF1, { clickable: false }),
+                'BL1': new google.maps.GroundOverlay("/BelkinLab.png", boundsB1, { clickable: false }),
+                'BM1': new google.maps.GroundOverlay("/Brighams-Main.png", boundsBM1, { clickable: false })
             };
             console.log("Overlay instances created:", Object.keys(floorPlanOverlaysRef.current));
             if (mapRef.current) {
