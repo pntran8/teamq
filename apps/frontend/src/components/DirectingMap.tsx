@@ -72,13 +72,14 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [selectedRouteIndex, setSelectedRouteIndex] = useState<number>(0);
     const [ttsIsSpeaking, setTtsIsSpeaking] = useState<boolean>(false);
     const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
-    const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'satellite' | 'hybrid'>('roadmap'); //TODO need to change if want to rotate
+    const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'satellite' | 'hybrid'>('roadmap');
     const [showLabels, setShowLabels] = useState<boolean>(true);
     const [showFullAddress, setShowFullAddress] = useState<boolean>(false);
     const [currentLocationCoords, setCurrentLocationCoords] = useState<google.maps.LatLngLiteral | null>(null);
     // for switching between floors for phlebotomy or wards at 22 patriot place
     const [selectedFloor, setSelectedFloor] = useState<number>(1);
     const [needFloors, setNeedFloors] = useState<boolean>(false);
+    const [actualRot, setRotation] = useState(0);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
         { lat: 42.09245212439786, lng: -71.26662358280322 }, //south, west => west inc = more left
@@ -209,15 +210,24 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         };
     }, []);
 
+    useEffect(() => {
+        if (mapRef.current && typeof mapRef.current.setHeading === 'function') {
+            mapRef.current.setHeading(actualRot);
+        }
+    }, [actualRot, mapRef]);
+
     function rotateClockwise(mapRef, degrees = 20) {
         if (!mapRef) return;
         const currentHeading = mapRef.getHeading() || 0;
-        mapRef.setHeading(currentHeading - degrees); // Negative for clockwise rotation
+        const newHeading = currentHeading - degrees;
+        setRotation(newHeading);
     }
+
     function rotateCounterclockwise(mapRef, degrees = 20) {
         if (!mapRef) return;
         const currentHeading = mapRef.getHeading() || 0;
-        mapRef.setHeading(currentHeading + degrees); // Positive for counterclockwise rotation
+        const newHeading = currentHeading + degrees;
+        setRotation(newHeading);
     }
 
     // new state to track if we're ready to submit path finding
@@ -1285,7 +1295,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 onUnmount={onUnmount}
                 mapContainerStyle={{ width: '100%', height: '90%' }}
                 options={{
-                    mapTypeId: google.maps.MapTypeId.ROADMAP,
+                    mapTypeId: mapTypeId,
                     streetViewControl: false,
                     mapTypeControl: false,
                     fullscreenControl: false,
