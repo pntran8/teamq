@@ -93,11 +93,11 @@ const HomePage = () => {
 
         if (normalized.includes("yes") || normalized.includes("yeah")) {
             sessionStorage.setItem('voiceConsent', 'true');
-            setTranscript('');
+            //setTranscript('');
         } else if (normalized.includes("no")) {
             sessionStorage.setItem('voiceConsent', 'false');
             stopListening();
-            setTranscript('');
+            //setTranscript('');
             setShowMicTooltip(true);
             navigate("/"); // ensures user stays on homepage
         }
