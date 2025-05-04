@@ -229,7 +229,7 @@ const EditMap: React.FC = () => {
         if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.30151760769517, lng: -71.12730894137488 }, { lat: 42.30199407151308, lng: -71.12660992286197 }); return null;
     }, []);
     const boundsBM1 = useMemo(() => {
-        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.33410768441741, lng: -71.10960885718813 }, { lat: 42.33695239771842, lng: -71.10373488787783 }); return null;
+        if (window.google) return new window.google.maps.LatLngBounds({ lat: 42.33411768441741, lng: -71.10961885718813 }, { lat: 42.33696239771842, lng: -71.10374488787783 }); return null;
     }, []);
 
     // Store overlay instances keyed by floor ID
