@@ -127,7 +127,7 @@ export const departmentEndpoints = {
     'radiology': "FK105",
 
     // belkin
-    'belkin': "BL104",
+    'belkin': "BL103",
 
     //TODO main camp end point
     'surgery': "BM104",

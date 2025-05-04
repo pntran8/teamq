@@ -78,98 +78,131 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     const [currentLocationCoords, setCurrentLocationCoords] = useState<google.maps.LatLngLiteral | null>(null);
     // for switching between floors for phlebotomy or wards at 22 patriot place
     const [selectedFloor, setSelectedFloor] = useState<number>(1);
-    const [needFloors, setNeedFloors] = useState(false);
+    const [needFloors, setNeedFloors] = useState<boolean>(false);
 
     const boundsP20 = new window.google.maps.LatLngBounds(
-        { lat: 42.092543, lng: -71.266610 }, //south, west => west inc = more left
-        { lat: 42.093138, lng: -71.265487 } //north, east => east inc = more left
+        { lat: 42.09245212439786, lng: -71.26662358280322 }, //south, west => west inc = more left
+        { lat: 42.09310400000000, lng: -71.26548900000000 } //north, east => east inc = more left
     );
 
     // added this:
     const boundsP22F1 = new window.google.maps.LatLngBounds(
-        { lat: 42.092309, lng: -71.267419 }, //south, west => west inc = more left
-        { lat: 42.092912, lng: -71.266224 } //north, east => east inc = more left
+        { lat: 42.09214300888186, lng: -71.26748324982132 }, //south, west => west inc = more left
+        { lat: 42.09314538922885, lng: -71.26632540998219 } //north, east => east inc = more left
     );
 
     const boundsP22F3 = new window.google.maps.LatLngBounds(
-        { lat: 42.092309, lng: -71.267419 }, //south, west => west inc = more left
-        { lat: 42.092912, lng: -71.266224 } //north, east => east inc = more left
+        { lat: 42.09221457819484, lng: -71.26746288493532 }, //south, west => west inc = more left
+        { lat: 42.09307492721580, lng: -71.26648265374571 } //north, east => east inc = more left
     );
 
     const boundsP22F4 = new window.google.maps.LatLngBounds(
-        { lat: 42.092365, lng: -71.267394 }, //south, west => west inc = more left
-        { lat: 42.092928, lng: -71.266349 } //north, east => east inc = more left
+        { lat: 42.09221457819484, lng: -71.26746288493532 }, //south, west => west inc = more left
+        { lat: 42.09307492721580, lng: -71.26648265374571 } //north, east => east inc = more left
     );
 
-    // to add floors pt 2:
     const boundsC1 = new window.google.maps.LatLngBounds(
-        { lat: 42.325591243466434, lng: -71.15019104709803 }, //south, west => west inc = more left
-        { lat: 42.32627613443433, lng: -71.14905509794758 } //north, east => east inc = more left
+        { lat: 42.32562946950591, lng: -71.15021988935038 }, //south, west => west inc = more left
+        { lat: 42.32630200929424, lng: -71.14908894557641 } //north, east => east inc = more left
     );
 
     const boundsF1 = new window.google.maps.LatLngBounds(
-        { lat: 42.30100054541764, lng: -71.1293784033095 }, //south, west => west inc = more left
-        { lat: 42.30202831277502, lng: -71.12717088873736 } //north, east => east inc = more left
+        { lat: 42.30062012738529 , lng: -71.12944155090007 }, //south, west => west inc = more left
+        { lat: 42.30240356138956, lng: -71.12718738940112 } //north, east => east inc = more left
     );
 
     const boundsB1 = new window.google.maps.LatLngBounds(
-        { lat: 42.30151760769517, lng: -71.12735996210506 }, //south, west => west inc = more left
-        { lat: 42.30197917126756,lng: -71.12667634239223 } //north, east => east inc = more left
+        { lat: 42.30151760769517, lng: -71.12730894137488 }, //south, west => west inc = more left
+        { lat: 42.30199407151308, lng: -71.12660992286197 } //north, east => east inc = more left
     );
 
     const boundsBM1 = new window.google.maps.LatLngBounds(
-        { lat: 42.334987709303563, lng: -71.10994422785096 }, //south, west => west inc = more left
-        { lat: 42.336875291367275, lng: -71.10404114977173  } //north, east => east inc = more left
+        { lat: 42.33410768441741, lng: -71.10960885718813 }, //south, west => west inc = more left
+        { lat: 42.33695239771842, lng: -71.10373488787783 } //north, east => east inc = more left
     );
 
-    //to add floors pt 1:
-    const overlayP20Ref = useRef<RotatedOverlay | null>(null);
-    //const overlayP22F1Ref = useRef<RotatedOverlay | null>(null);
-    const overlayP22F3Ref = useRef<RotatedOverlay | null>(null);
-    const overlayP22F4Ref = useRef<RotatedOverlay | null>(null);
-    const overlayC1Ref = useRef<RotatedOverlay | null>(null);
-    //const overlayF1Ref = useRef<RotatedOverlay | null>(null);
-    //const overlayB1Ref = useRef<RotatedOverlay | null>(null);
-    // og
-    //const overlayBM1Ref = useRef<RotatedOverlay | null>(null);
-
-    // changed
-    //const overlayBM1Ref = useRef<GroundOverlay | null>(null);
-    const overlayP22F1Ref = new google.maps.GroundOverlay(
+    let overlayP20Ref = new google.maps.GroundOverlay(
+        "/20-Patriot-Place-Floor1.png",
+        boundsP20
+    );
+    let overlayP22F1Ref = new google.maps.GroundOverlay(
         "/22-Patriot-Place-Floor1.png",
         boundsP22F1
     );
-    const overlayB1Ref = new google.maps.GroundOverlay(
-        "/BelkinLab.png",
-        boundsB1
+    let overlayP22F3Ref = new google.maps.GroundOverlay(
+        "/22-Patriot-Place-Floor3.png",
+        boundsP22F3
     );
-    const overlayF1Ref = new google.maps.GroundOverlay(
+    let overlayP22F4Ref = new google.maps.GroundOverlay(
+        "/22-Patriot-Place-Floor4.png",
+        boundsP22F4
+    );
+    let overlayC1Ref = new google.maps.GroundOverlay(
+        "/Chestnut-Revised.png",
+        boundsC1
+    );
+    let overlayF1Ref = new google.maps.GroundOverlay(
         "/Revised_Faulkner_Parking_Lots.png",
         boundsF1
     );
-    const overlayBM1Ref = new google.maps.GroundOverlay(
+    let overlayB1Ref = new google.maps.GroundOverlay(
+        "/BelkinLab.png",
+        boundsB1
+    );
+    let overlayBM1Ref = new google.maps.GroundOverlay(
         "/Brighams-Main.png",
         boundsBM1
     );
 
     useEffect(() => {
-        overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75, mapRef);
-        overlayP22F1Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor1.png", -52.95, mapRef);
-        overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor3.png", -52.95, mapRef);
-        overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53, mapRef);
-        overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5, mapRef);
+        //overlayP20Ref.current = new RotatedOverlay(boundsP20, "/20-PatriotsPlace-Floor1.png", -18.75, mapRef);
+        //overlayP22F1Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor1.png", -52.95, mapRef);
+        //overlayP22F3Ref.current = new RotatedOverlay(boundsP22F3, "/22-Patriot-Place-Floor3.png", -52.95, mapRef);
+        //overlayP22F4Ref.current = new RotatedOverlay(boundsP22F4, "/22-Patriot-Place-Floor4.png", -53, mapRef);
+        //overlayC1Ref.current = new RotatedOverlay(boundsC1, "/Chestnut-Revised.png", -184.5, mapRef);
         //overlayF1Ref.current = new RotatedOverlay(boundsF1, "/Revised_Faulkner_Parking_Lots.png", -235.5, mapRef);
         //overlayB1Ref.current = new RotatedOverlay(boundsB1, "/BelkinLab.png", -235.5, mapRef);
         //overlayBM1Ref.current = new RotatedOverlay(boundsBM1, "/Brighams-Main.png", 40.5, mapRef);
-
-        //overlayBM1Ref.current = new GroundOverlay("/Brighams-Main.png", boundsBM1);
+        overlayP20Ref = new google.maps.GroundOverlay(
+            "/20-Patriot-Place-Floor1.png",
+            boundsP20
+        );
+        overlayP22F1Ref = new google.maps.GroundOverlay(
+            "/22-Patriot-Place-Floor1.png",
+            boundsP22F1
+        );
+        overlayP22F3Ref = new google.maps.GroundOverlay(
+            "/22-Patriot-Place-Floor3.png",
+            boundsP22F3
+        );
+        overlayP22F4Ref = new google.maps.GroundOverlay(
+            "/22-Patriot-Place-Floor4.png",
+            boundsP22F4
+        );
+        overlayC1Ref = new google.maps.GroundOverlay(
+            "/Chestnut-Revised.png",
+            boundsC1
+        );
+        overlayF1Ref = new google.maps.GroundOverlay(
+            "/Revised_Faulkner_Parking_Lots.png",
+            boundsF1
+        );
+        overlayB1Ref = new google.maps.GroundOverlay(
+            "/BelkinLab.png",
+            boundsB1
+        );
+        overlayBM1Ref = new google.maps.GroundOverlay(
+            "/Brighams-Main.png",
+            boundsBM1
+        );
 
         return () => {
-            overlayP20Ref.current?.setMap(null);
-            overlayP22F1Ref.current?.setMap(null);
-            overlayP22F3Ref.current?.setMap(null);
-            overlayP22F4Ref.current?.setMap(null);
-            overlayC1Ref.current?.setMap(null);
+            overlayP20Ref.setMap(null);
+            // added this:
+            overlayP22F1Ref.setMap(null);
+            overlayP22F3Ref.setMap(null);
+            overlayP22F4Ref.setMap(null);
+            overlayC1Ref.setMap(null);
             overlayF1Ref.setMap(null);
             overlayB1Ref.setMap(null);
             overlayBM1Ref.setMap(null);
@@ -192,13 +225,14 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
     // references for overlays and paths
     const pathPolylineRef = useRef<google.maps.Polyline | null>(null);
-    const floorPlanOverlaysRef = useRef<RotatedOverlay[]>([]);
+    const floorPlanOverlaysRef = useRef<GroundOverlay[]>([]);
     floorPlanOverlaysRef.current = [
-        overlayP20Ref.current,
-        overlayP22F1Ref.current,
-        overlayP22F3Ref.current,
-        overlayP22F4Ref.current,
-        overlayC1Ref.current,
+        overlayP20Ref,
+        // added this:
+        overlayP22F1Ref,
+        overlayP22F3Ref,
+        overlayP22F4Ref,
+        overlayC1Ref,
         overlayF1Ref,
         overlayB1Ref,
         overlayBM1Ref
@@ -222,15 +256,15 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
     // clear existing floor plan overlays
     const clearFloorPlanOverlays = useCallback(() => {
         const overlays = [
-            overlayP20Ref.current,
+            overlayP20Ref,
             // added this:
             overlayP22F1Ref,
-            overlayP22F3Ref.current,
-            overlayP22F4Ref.current,
-            overlayC1Ref.current,
+            overlayP22F3Ref,
+            overlayP22F4Ref,
+            overlayC1Ref,
             overlayF1Ref,
             overlayB1Ref,
-            //overlayBM1Ref.current
+            overlayBM1Ref
         ];
 
         console.log("attempting to clear overlays:", overlays);
@@ -285,35 +319,37 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         // the building and the floor to show
         switch (departmentLocations[selectedDepartment.toLowerCase()][0]) {
             case "20P":
-                overlayP20Ref.current?.setMap(map);
+                overlayP20Ref.setMap(mapRef.current);
                 break;
             case "22P":
+                // added this:
+                overlayP22F1Ref.setMap(mapRef.current);
                 if (selectedFloor === 1) {
-                    overlayP22F1Ref.current?.setMap(map);
+                    overlayP22F1Ref.setMap(map);
                 }
                 else if (selectedFloor === 3) {
-                    overlayP22F3Ref.current?.setMap(map);
+                    overlayP22F3Ref.setMap(map);
                 }
                 else if (selectedFloor === 4) {
-                    overlayP22F4Ref.current?.setMap(map);
+                    overlayP22F4Ref.setMap(map);
                 }
                 else {
                     console.log("22 patriot selected floor does not have values 1, 3, or 4");
-                    overlayP22F1Ref.current?.setMap(map);
+                    overlayP22F1Ref.setMap(map);
                 }
                 break;
             case "CH":
-                overlayC1Ref.current?.setMap(map);
+                overlayC1Ref.setMap(mapRef.current);
                 break;
             case "FK":
-                overlayF1Ref.setMap(map);
+                overlayF1Ref.setMap(mapRef.current);
                 break;
             case "BL":
-                overlayB1Ref.setMap(map);
+                overlayB1Ref.setMap(mapRef.current);
                 break;
             case "BM":
                 console.log("BM");
-                overlayBM1Ref.setMap(map);
+                overlayBM1Ref.setMap(mapRef.current);
                 break;
             default:
                 console.log("Can't find associated building/floor :(");
@@ -360,7 +396,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
             }
             else if (selectedFloor === 4) {
                 pathStart = "LP401";
-                pathEnd = "LP403";
+                pathEnd = "LP404";
                 floor = 4;
             }
         }
@@ -511,10 +547,8 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
             // set true for floors
             if(selectedDepartment.toLowerCase() === "phlebotomy" || selectedDepartment.toLowerCase() === "wards"){
-                console.log("setting need floors to true");
                 setNeedFloors(true);
             } else {
-                console.log("setting need floors to false");
                 setNeedFloors(false);
             }
         }
@@ -552,10 +586,10 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
 
         clearPathPolyline();
 
-        overlayP20Ref.current?.setMap(null);
-        overlayP22F3Ref.current?.setMap(null);
-        overlayP22F4Ref.current?.setMap(null);
-        overlayC1Ref.current?.setMap(null);
+        overlayP20Ref.setMap(null);
+        overlayP22F3Ref.setMap(null);
+        overlayP22F4Ref.setMap(null);
+        overlayC1Ref.setMap(null);
 
         mapRef.current = null;
     }, [clearPathPolyline]);
@@ -1251,7 +1285,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 onUnmount={onUnmount}
                 mapContainerStyle={{ width: '100%', height: '90%' }}
                 options={{
-                    mapTypeId: mapTypeId,
+                    mapTypeId: google.maps.MapTypeId.ROADMAP,
                     streetViewControl: false,
                     mapTypeControl: false,
                     fullscreenControl: false,
