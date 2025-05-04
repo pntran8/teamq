@@ -18,6 +18,8 @@ const VoiceInput = () => {
     } = useSpeech();
 
     useEffect(() => {
+        if (sessionStorage.getItem("voiceConsent") !== "true") return;
+
         const normalized = transcript.toLowerCase();
 
         if (normalized.includes("main map") || normalized.includes("directory") || normalized.includes("directories")) navigate("/directory");
@@ -29,9 +31,7 @@ const VoiceInput = () => {
         else if (normalized.includes("about")) navigate("/about");
         else if (normalized.includes("credit")) navigate("/credit");
 
-            // Stop listening if "stop listening" is said
         if (normalized.includes("stop listening")) {
-            console.log("SHOULD STOP?????");
             stopListening();
         }
 

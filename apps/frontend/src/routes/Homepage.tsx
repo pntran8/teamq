@@ -1,32 +1,35 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import HomePageHeader from '../components/home-page-header';
 import HomePageFooter from '../components/home-page-footer';
-import { useAuth0 } from "@auth0/auth0-react";
+import { useAuth0 } from '@auth0/auth0-react';
+import '@fontsource/pt-serif';
+import '@fontsource/istok-web';
 import GoogleMap3D from '../components/GoogleMap3D';
 import { UserID } from '../components/UserID';
-import Disclaimer from "../components/Disclaimer.tsx";
-import { useSpeech } from "../components/SpeechContext";
-import HandMotion from '../components/HandMotion';
+import Disclaimer from '../components/Disclaimer.tsx';
+import { useSpeech } from '../components/SpeechContext';
+import RequestForm from '../components/RequestForm.tsx';
 
+// Helper for TTS prompt
+const speakText = (text: string, onEnd?: () => void) => {
+    const synth = window.speechSynthesis;
+    const utterance = new SpeechSynthesisUtterance(text);
+    if (onEnd) utterance.onend = onEnd;
+    synth.speak(utterance);
+};
 
 const HomePage = () => {
     const { isAuthenticated, user, isLoading } = useAuth0();
     const navigate = useNavigate();
     const userID = UserID();
 
-    const {
-        startListening,
-        stopListening,
-        isListening,
-        transcript
-    } = useSpeech();
+    const { transcript, isListening, startListening, stopListening, setTranscript } = useSpeech();
 
     const [disclaimerOpen, setDisclaimerOpen] = useState(false);
-    const [voicePromptOpen, setVoicePromptOpen] = useState(false);
-    const [handMotionEnabled, setHandMotionEnabled] = useState(false);
-    const mapRef = useRef(null);
+    const [showMicTooltip, setShowMicTooltip] = useState(false);
 
+    // API call to create employee once per visit
     const onLoad = async () => {
         const hasVisited = localStorage.getItem('hasVisited');
         if (isAuthenticated) {
@@ -36,11 +39,13 @@ const HomePage = () => {
                 body: JSON.stringify({
                     eid: userID,
                     dept: user["https://brighamsandwomens.com/department"],
-                    email: user?.email
-                })
+                    email: user?.email,
+                }),
             });
             localStorage.setItem('hasVisited', 'true');
-        } else {
+        }
+
+        if (!isAuthenticated) {
             localStorage.removeItem('hasVisited');
         }
     };
@@ -51,94 +56,60 @@ const HomePage = () => {
         }
     }, [isLoading, isAuthenticated]);
 
+    // Show disclaimer on first session
     useEffect(() => {
-        const disclaimerClosed = sessionStorage.getItem('disclaimerClosed');
-        if (!disclaimerClosed) {
+        const closeDisclaimer = sessionStorage.getItem('disclaimerClosed');
+        if (!closeDisclaimer) {
             setDisclaimerOpen(true);
         }
-
-        const voicePref = sessionStorage.getItem('voicePref');
-        if (voicePref === 'yes') {
-            startListening();
-        } else if (voicePref === 'hand') {
-            stopListening();
-            setHandMotionEnabled(true);
-        }
     }, []);
-
-    useEffect(() => {
-        const voicePref = sessionStorage.getItem('voicePref');
-        if (voicePref) return;
-
-        const lowerTranscript = transcript.toLowerCase();
-
-        if (lowerTranscript.includes("voice") || lowerTranscript.includes("yes")) {
-            handleVoicePromptResponse("yes");
-        } else if (lowerTranscript.includes("hand")) {
-            handleVoicePromptResponse("hand");
-        } else if (lowerTranscript.includes("no")) {
-            handleVoicePromptResponse("no");
-        }
-    }, [transcript]);
-
-    useEffect(() => {
-        const voicePref = sessionStorage.getItem('voicePref');
-        if (voicePref === 'yes' && !isListening) {
-            startListening();
-        }
-    }, [isListening]);
-
-    const handleVoicePromptResponse = (answer: string) => {
-        sessionStorage.setItem('voicePref', answer);
-        setVoicePromptOpen(false);
-
-        if (answer === 'yes') {
-            const utterance = new SpeechSynthesisUtterance("Voice input enabled.");
-            utterance.lang = 'en-US';
-            utterance.rate = 1;
-            utterance.onend = () => {
-                startListening();
-            };
-            window.speechSynthesis.speak(utterance);
-        } else {
-            stopListening();
-
-            if (answer === 'hand') {
-                const utterance = new SpeechSynthesisUtterance("Hand motion enabled.");
-                utterance.lang = 'en-US';
-                utterance.rate = 1;
-                utterance.onend = () => {
-                    setHandMotionEnabled(true);
-                };
-                window.speechSynthesis.speak(utterance);
-            } else {
-                const utterance = new SpeechSynthesisUtterance("Voice input disabled.");
-                utterance.lang = 'en-US';
-                utterance.rate = 1;
-                window.speechSynthesis.speak(utterance);
-            }
-        }
-    };
 
     const closeDisclaimerHandler = () => {
         sessionStorage.setItem('disclaimerClosed', 'true');
         setDisclaimerOpen(false);
-
-        setTimeout(() => {
-            window.speechSynthesis.cancel();
-            const prompt = new SpeechSynthesisUtterance(
-                "Welcome to the unofficial Brigham and Women's Hospital website." +
-                "Would you like to use voice input or hand motion?"
-            );
-            prompt.lang = 'en-US';
-            prompt.rate = 1;
-            prompt.voice = speechSynthesis.getVoices().find(v => v.lang === 'en-US') || null;
-
-            window.speechSynthesis.speak(prompt);
-            startListening();
-            setVoicePromptOpen(true);
-        }, 300);
     };
+
+    // After closing disclaimer, prompt with TTS + mic
+    useEffect(() => {
+        if (
+            !disclaimerOpen &&
+            sessionStorage.getItem('voiceConsent') === null &&
+            sessionStorage.getItem('voicePrompted') === null
+        ) {
+            speakText(
+                "Welcome to the Brigham and Women's Hospital website. Would you like to continue using voice input?",
+                () => {
+                    sessionStorage.setItem('voicePrompted', 'true');
+                    startListening();
+                }
+            );
+        }
+    }, [disclaimerOpen]);
+
+    // handles response to voice prompt
+    useEffect(() => {
+        const normalized = transcript.toLowerCase();
+        if (!isListening || sessionStorage.getItem('voiceConsent') !== null) return;
+
+        if (normalized.includes("yes") || normalized.includes("yeah")) {
+            sessionStorage.setItem('voiceConsent', 'true');
+            setTranscript('');
+        } else if (normalized.includes("no")) {
+            sessionStorage.setItem('voiceConsent', 'false');
+            stopListening();
+            setTranscript('');
+            setShowMicTooltip(true);
+            navigate("/"); // ensures user stays on homepage
+        }
+    }, [transcript]);
+
+    // tooltip auto-hide after 5s
+    useEffect(() => {
+        if (showMicTooltip) {
+            const timer = setTimeout(() => setShowMicTooltip(false), 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [showMicTooltip]);
 
     const handleGotoDirectory = () => navigate('/directory');
 
@@ -146,10 +117,16 @@ const HomePage = () => {
         <div className="min-h-screen font-pt-serif animated-bg flex flex-col overflow-hidden">
             <HomePageHeader />
 
+            {showMicTooltip && (
+                <div className="absolute top-2 right-4 bg-black text-white px-4 py-2 rounded shadow-lg z-50 animate-pulse">
+                    Click mic to enable voice input again
+                </div>
+            )}
+
             <div className="relative flex-grow overflow-hidden rounded-2xl shadow-lg mt-0 mx-10 mb-10 z-10">
                 <div className="absolute inset-0 z-0">
                     <div className="relative w-full h-full rounded-xl overflow-hidden">
-                        <GoogleMap3D mapRef={mapRef} />
+                        <GoogleMap3D />
                         <div className="absolute inset-0 bg-linear-100 from-[#406464]/95 via-[#9BB8B9]/90 to-transparent z-10 pointer-events-none rounded-xl" />
                     </div>
                 </div>
@@ -162,6 +139,7 @@ const HomePage = () => {
                         Brigham and Women’s <br />
                         Hospital Home Page
                     </h1>
+
                     <p className="text-white text-md font-istok-web px-30 w-full mt-10 animate-fade-in">
                         <strong>Lost? Click here</strong>
                     </p>
@@ -176,23 +154,6 @@ const HomePage = () => {
             </div>
 
             <HomePageFooter />
-
-            {handMotionEnabled && (
-                <div className="fixed bottom-6 right-10 z-50 w-[400px] bg-white rounded-xl shadow-2xl border border-gray-200">
-                    <div className="flex items-center justify-between px-4 py-2 bg-gray-50 border-b border-gray-200 rounded-t-xl">
-                        <button
-                            onClick={() => setHandMotionEnabled(false)}
-                            className="text-gray-400 hover:text-red-500 text-lg leading-none"
-                            aria-label="Close hand motion"
-                        >
-                            ×
-                        </button>
-                    </div>
-                    <div className="p-4">
-                        <HandMotion mapRef={mapRef} />
-                    </div>
-                </div>
-            )}
         </div>
     );
 };
