@@ -7,6 +7,7 @@ import { PathfindingStrategy } from "../pathfinding/PathfindingStrategy.ts";
 import { Point } from "../pathfinding/Point.ts";
 import { Graph } from "../pathfinding/Graph.ts";
 import { Direction } from "../pathfinding/PathfindingStrategy.ts";
+import PrismaClient from "../bin/prisma-client";
 
 const router: Router = express.Router();
 
@@ -26,22 +27,16 @@ router.post("/", async function (req: Request, res: Response) {
   try {
     const { algorithm = "BFS" } = req.body;
     const newGraph = new Graph();
-    const response = await fetch(
-      `http://localhost:3001/api/nodes?building=${req.body.building}&floor=${req.body.floor}`,
-      {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
+    const floor = parseInt(req.query.floor as string);
+    const building = req.query.building as string;
+
+    const data = await PrismaClient.nodes.findMany({
+      where: {
+        floor: isNaN(floor) ? undefined : floor,
+        building,
       },
-    );
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    const data = await response.json();
+      orderBy: { name: "asc" },
+    });
     console.log("data is: ", data);
 
     // create the nodes

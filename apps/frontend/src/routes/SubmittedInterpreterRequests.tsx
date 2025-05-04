@@ -32,8 +32,8 @@ const SubmittedInterpreterRequests: React.FC = () => {
         const fetchData = async () => {
             try {
                 const [interpreterRes, employeeRes] = await Promise.all([
-                    fetch("http://localhost:3001/api/interpreter"),
-                    fetch("http://localhost:3001/api/employee")
+                    fetch("/api/interpreter"),
+                    fetch("/api/employee")
                 ]);
 
                 const interpreterData: InterpreterFormData[] = await interpreterRes.json();

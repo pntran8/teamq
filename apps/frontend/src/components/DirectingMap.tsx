@@ -327,7 +327,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         }
 
         try {
-            const rawResponse = await fetch('http://localhost:3001/api/mapping', {
+            const rawResponse = await fetch('/api/mapping', {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',

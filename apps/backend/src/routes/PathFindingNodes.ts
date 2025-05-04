@@ -27,7 +27,8 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
 });
 
 /**
- * @route POST /api/nodes
+ * @route POST /
+ * api/nodes
  * @desc Create a new node
  * @access Admin
  */

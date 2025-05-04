@@ -126,7 +126,7 @@ const EditMap: React.FC = () => {
         setNodes([]);
         console.log("Fetching nodes for floor:", floor, "building:", building);
         try {
-            const res = await fetch(`http://localhost:3001/api/nodes?floor=${floor}&building=${building}`, { headers: { Accept: "application/json", "Content-Type": "application/json" } });
+            const res = await fetch(`/api/nodes?floor=${floor}&building=${building}`, { headers: { Accept: "application/json", "Content-Type": "application/json" } });
             if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
             const data = await res.json();
             console.log("Fetched node data:", data.length);

@@ -8,22 +8,13 @@ interface HandStateResponse {
   state: "no_hand" | "open" | "closed";
   position: { x: number; y: number };
   twoHands?: boolean;
-  hands?: {
-    type: string;
-    position: { x: number; y: number };
-    closed: boolean;
-  }[];
+  hands?: { type: string; position: { x: number; y: number }; closed: boolean }[];
   zoomGesture?: boolean;
   zoomDistance?: number;
-  zoomDirection?: number;
+  rotationGesture?: boolean;
+  rotationAngle?: number;
+  rotationSpeed?: number;
 }
-
-// keeps the last state (AND the last zoomDistance)
-let currentHandState: HandStateResponse = {
-  state: "no_hand",
-  position: { x: 0.5, y: 0.5 },
-  zoomDistance: 0,
-};
 
 router.post("/", async (req: Request, res: Response) => {
   const motion = req.body.motion || "none";
@@ -47,19 +38,9 @@ router.get("/state", async (_req, res) => {
     const r = await fetch("http://localhost:5000/api/handstate");
     if (!r.ok) throw new Error(`Status ${r.status}`);
     const data = (await r.json()) as HandStateResponse;
-
-    // compute zoomdirection
-    const prev = currentHandState.zoomDistance || 0;
-    const curr = data.zoomDistance || 0;
-    const delta = curr - prev;
-    let dir = 0;
-    if (Math.abs(delta) > 0.02) dir = delta > 0 ? 1 : -1;
-
-    data.zoomDirection = dir;
-    currentHandState = data;
-    res.json(currentHandState);
+    res.json(data);
   } catch (e) {
-    console.error("Error fetching handstate:", e);
+    console.error("Error fetching hand state:", e);
     res.status(500).json({ error: "Failed to fetch hand state" });
   }
 });

@@ -48,7 +48,7 @@ const AdminPage: React.FC = () => {
             setShowConfetti(true);
             setTimeout(() => setShowConfetti(false), 3000);
 
-            fetch('http://localhost:3001/api/directory', {
+            fetch('/api/directory', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(parsedCSV),
@@ -73,7 +73,7 @@ const AdminPage: React.FC = () => {
     });
 
     const handleExport = () => {
-        fetch('http://localhost:3001/api/directory')
+        fetch('/api/directory')
             .then((res) => res.blob())
             .then((blob) => {
                 const url = URL.createObjectURL(blob);

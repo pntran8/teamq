@@ -25,7 +25,7 @@ const HomePage = () => {
         console.log("hasVisited", hasVisited);
         if (isAuthenticated) {
             // Make the API call to create employee
-            await fetch('http://localhost:3001/api/employee', {
+            await fetch('/api/employee', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

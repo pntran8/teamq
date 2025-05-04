@@ -607,7 +607,7 @@ const RequestDashboard: React.FC = () => {
             ...(newRequest.requestID && { requestID: newRequest.requestID }),
         };
 
-        let endpoint = 'http://localhost:3001';
+        let endpoint = '';
         let fullForm: Record<string, unknown> = {};
 
         switch (newRequest.serviceRequestType) {
