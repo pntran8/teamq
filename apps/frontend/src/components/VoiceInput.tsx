@@ -1,12 +1,13 @@
-import {useEffect, useState, useRef} from "react";
+import {useEffect, useRef, useState, useCallback} from "react";
 import { useNavigate } from "react-router-dom";
 import { useSpeech } from "./SpeechContext";
 import useSpeechToText from "./useSpeechToText";
 import {Mic, MicOff} from "lucide-react";
 import { Button } from "./ui/Button.tsx";
 
-
-
+function stripHtml(html: string): string {
+    return html.replace(/<[^>]+>/g, '');
+}
 const VoiceInput = () => {
     const navigate = useNavigate();
     const {
@@ -20,6 +21,8 @@ const VoiceInput = () => {
     const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
 
     useEffect(() => {
+        if (sessionStorage.getItem("voiceConsent") !== "true") return;
+
         if (shouldAutoScroll && transcriptRef.current) {
             transcriptRef.current.scrollTop = transcriptRef.current.scrollHeight;
         }
@@ -34,7 +37,7 @@ const VoiceInput = () => {
         else if (normalized.includes("about")) navigate("/about");
         else if (normalized.includes("credit")) navigate("/credit");
 
-        // Stop listening if "stop listening" is said
+            // Stop listening if "stop listening" is said
         if (normalized.includes("stop listening")) {
             console.log("SHOULD STOP?????");
             stopListening();
