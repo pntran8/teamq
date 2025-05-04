@@ -27,9 +27,10 @@ interface HandState {
 
 interface HandMotionProps {
     mapRef?: React.RefObject<any>; // map ref from DirectingMap
+    scrollableRef?: React.RefObject<any>;
 }
 
-const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
+const HandMotion: React.FC<HandMotionProps> = ({ mapRef, scrollableRef }) => {
     const videoRef = useRef<HTMLImageElement>(null);
     const [isStreaming, setIsStreaming] = useState(false);
     const { transcript } = useSpeech();
@@ -50,6 +51,8 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
     const lastZoomDistanceRef = useRef(0);
     const zoomSensitivityRef = useRef(0.8); // adjust this value to change zoom sensitivity
     const [rotation, setRotation] = useState(0);
+    const scrollSpeedMultiplier = useRef(1/800); //scroll speed
+    const isPageScrollingRef = useRef(false);
 
     useEffect(() => {
         if (isStreaming && videoRef.current) {
@@ -83,6 +86,43 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
             }
         }
     }, [handState.rotationGesture, handState.rotationSpeed, mapRef, isStreaming]);
+
+    // Handle page scrolling
+    useEffect(() => {
+        if (!isStreaming) return;
+
+        const scrollContainer = scrollableRef?.current || window;
+        const { state, position } = handState;
+
+        if (state === "closed" && !isMapDraggingRef.current) {
+            if (!isPageScrollingRef.current) {
+                isPageScrollingRef.current = true;
+                lastPositionRef.current = { ...position };
+            } else {
+                const deltaX = (position.x - lastPositionRef.current.x) * scrollSpeedMultiplier.current;
+                const deltaY = (position.y - lastPositionRef.current.y) * scrollSpeedMultiplier.current;
+
+                if (Math.abs(deltaX) > 1 || Math.abs(deltaY) > 1) {
+                    if (scrollableRef?.current) {
+                        scrollableRef.current.scrollBy({
+                            left: -deltaX,
+                            top: -deltaY,
+                            behavior: 'auto'
+                        });
+                    } else {
+                        window.scrollBy({
+                            left: -deltaX,
+                            top: -deltaY,
+                            behavior: 'auto'
+                        });
+                    }
+                    lastPositionRef.current = { ...position };
+                }
+            }
+        } else {
+            isPageScrollingRef.current = false;
+        }
+    }, [handState, scrollableRef, isStreaming]);
 
     // hand state updates
     useEffect(() => {
@@ -295,7 +335,7 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                     </div>
                 )}
 
-                {isStreaming && (
+                {/*{isStreaming && (
                     <div className="p-2 text-xs bg-white bg-opacity-70">
                         <div className="font-medium">Gestures:</div>
                         <ul className="list-disc pl-5 mt-1">
@@ -316,7 +356,7 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                             )}
                         </div>
                     </div>
-                )}
+                )}*/}
             </div>
         </div>
     );

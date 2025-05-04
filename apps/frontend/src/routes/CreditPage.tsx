@@ -1,5 +1,7 @@
 import HomePageHeader from "../components/contact_us_heading.tsx";
 import HomePageFooter from '../components/home-page-footer';
+import {useRef} from "react";
+import HandMotion from "../components/HandMotion.tsx"
 
 const stack = [
     { name: "PostgreSQL", image: "postgresql.png", description: "Relational Database for reliable data storage", link: "https://www.postgresql.org/" },
@@ -23,8 +25,10 @@ const tools = [
 
 
 const CreditPage: React.FC = () => {
+    const scrollableRef = useRef<HTMLDivElement>(null);
     return (
-        <div className="min-h-screen bg-[#d2ddd7]">
+        <div className="min-h-screen bg-[#d2ddd7] ref={scrollableRef}>">
+            <HandMotion scrollableRef={scrollableRef} />
             <HomePageHeader />
 
             <div className="flex flex-col items-center px-6 py-16 space-y-16 max-w-7xl mx-auto">
