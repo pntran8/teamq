@@ -49,6 +49,7 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
     const isZoomingRef = useRef(false);
     const lastZoomDistanceRef = useRef(0);
     const zoomSensitivityRef = useRef(0.8); // adjust this value to change zoom sensitivity
+    const [rotation, setRotation] = useState(0);
 
     useEffect(() => {
         if (isStreaming && videoRef.current) {
@@ -57,19 +58,6 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
             videoRef.current.src = streamUrl;
         }
     }, [isStreaming]);
-
-    /**
-     * function rotateClockwise(map, degrees = 20) {
-     *         if (!map) return;
-     *         const currentHeading = map.getHeading() || 0;
-     *         map.setHeading(currentHeading - degrees); // Negative for clockwise rotation
-     *     }
-     *     function rotateCounterclockwise(map, degrees = 20) {
-     *         if (!map) return;
-     *         const currentHeading = map.getHeading() || 0;
-     *         map.setHeading(currentHeading + degrees); // Positive for counterclockwise rotation
-     *     }
-     */
 
     useEffect(() => {
         if (!mapRef?.current || !isStreaming) return;
@@ -85,10 +73,11 @@ const HandMotion: React.FC<HandMotionProps> = ({ mapRef }) => {
                 // Track rotation internally
                 const newHeading = ((map._internalHeading || 0) + rotationAmount) % 360;
                 map._internalHeading = newHeading;
+                setRotation(newHeading);
 
                 // Apply absolute heading
-                map.setHeading(newHeading);
-                console.log(`Setting absolute heading: ${newHeading}`);
+                map.setHeading(rotation);
+                console.log(`Setting absolute heading: ${rotation}`);
             } catch (error) {
                 console.error("Error during map rotation:", error);
             }

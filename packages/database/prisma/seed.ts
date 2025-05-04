@@ -166,14 +166,12 @@ async function main() {
         }
     });
 
-
-
     // 20 (right) patriot place floor 1 nodes
     const RP101 = await prisma.nodes.create({
         data: {
             name: 'RP101',
-            lat: 42.092474372300536,
-            lng: -71.26643009047065,
+            lat: 42.092474,
+            lng: -71.26643,
             connections: ["RP102"],
             building: "20P",
             floor: 1
@@ -182,8 +180,8 @@ async function main() {
     const RP102 = await prisma.nodes.create({
         data: {
             name: 'RP102',
-            lat: 42.09252541387966,
-            lng: -71.26629677571286,
+            lat: 42.092513,
+            lng: -71.266293,
             connections: ["RP101", "RP103"],
             building: "20P",
             floor: 1
@@ -192,8 +190,8 @@ async function main() {
     const RP103 = await prisma.nodes.create({
         data: {
             name: 'RP103',
-            lat: 42.0925433271969,
-            lng: -71.26622837938298,
+            lat: 42.092529,
+            lng: -71.266232,
             connections: ["RP102", "RP104", "RP109"],
             building: "20P",
             floor: 1
@@ -202,8 +200,8 @@ async function main() {
     const RP104 = await prisma.nodes.create({
         data: {
             name: 'RP104',
-            lat: 42.09266921786692,
-            lng: -71.26628939963807,
+            lat: 42.092665,
+            lng: -71.266296,
             connections: ["RP103", "RP105", "RP106"],
             building: "20P",
             floor: 1
@@ -212,8 +210,8 @@ async function main() {
     const RP105 = await prisma.nodes.create({
         data: {
             name: 'RP105',
-            lat: 42.092655247871484,
-            lng: -71.26633990910344,
+            lat: 42.092655,
+            lng: -71.26634,
             connections: ["RP104"],
             building: "20P",
             floor: 1
@@ -222,8 +220,8 @@ async function main() {
     const RP106 = await prisma.nodes.create({
         data: {
             name: 'RP106',
-            lat: 42.09271894603316,
-            lng: -71.26630643846073,
+            lat: 42.092719,
+            lng: -71.26632,
             connections: ["RP104", "RP107"],
             building: "20P",
             floor: 1
@@ -232,8 +230,8 @@ async function main() {
     const RP107 = await prisma.nodes.create({
         data: {
             name: 'RP107',
-            lat: 42.09272840025571,
-            lng: -71.26626419366875,
+            lat: 42.092729,
+            lng: -71.266276,
             connections: ["RP106", "RP108"],
             building: "20P",
             floor: 1
@@ -242,8 +240,8 @@ async function main() {
     const RP108 = await prisma.nodes.create({
         data: {
             name: 'RP108',
-            lat: 42.092693071311615,
-            lng: -71.26624675931015,
+            lat: 42.092715,
+            lng: -71.26627,
             connections: ["RP107"],
             building: "20P",
             floor: 1
@@ -252,8 +250,8 @@ async function main() {
     const RP109 = await prisma.nodes.create({
         data: {
             name: 'RP109',
-            lat: 42.09260051933668,
-            lng: -71.26598993779697,
+            lat: 42.092589,
+            lng: -71.266004,
             connections: ["RP103", "RP110", "RP111"],
             building: "20P",
             floor: 1
@@ -262,8 +260,8 @@ async function main() {
     const RP110 = await prisma.nodes.create({
         data: {
             name: 'RP110',
-            lat: 42.09264928329729,
-            lng: -71.2660127365736,
+            lat: 42.092647,
+            lng: -71.266021,
             connections: ["RP109"],
             building: "20P",
             floor: 1
@@ -272,8 +270,8 @@ async function main() {
     const RP111 = await prisma.nodes.create({
         data: {
             name: 'RP111',
-            lat: 42.09263236519274,
-            lng: -71.26584969175022,
+            lat: 42.092627,
+            lng: -71.265851,
             connections: ["OP109", "RP112"],
             building: "20P",
             floor: 1
@@ -282,8 +280,8 @@ async function main() {
     const RP112 = await prisma.nodes.create({
         data: {
             name: 'RP112',
-            lat: 42.09267565562773,
-            lng: -71.26586846721332,
+            lat: 42.092682,
+            lng: -71.265882,
             connections: ["RP111"],
             building: "20P",
             floor: 1
@@ -294,8 +292,8 @@ async function main() {
     const LP101 = await prisma.nodes.create({
         data: {
             name: 'LP101',
-            lat: 42.09257254793583,
-            lng: -71.26648736208078,
+            lat: 42.092573,
+            lng: -71.266487,
             connections: ["LP102"],
             building: "22P",
             floor: 1
@@ -304,8 +302,8 @@ async function main() {
     const LP102 = await prisma.nodes.create({
         data: {
             name: 'LP102',
-            lat: 42.0926083996821,
-            lng: -71.26657915239753,
+            lat: 42.092604,
+            lng: -71.266569,
             connections: ["LP101", "LP103"],
             building: "22P",
             floor: 1
@@ -314,8 +312,8 @@ async function main() {
     const LP103 = await prisma.nodes.create({
         data: {
             name: 'LP103',
-            lat: 42.09263211246895,
-            lng: -71.26666821069813,
+            lat: 42.092611,
+            lng: -71.266632,
             connections: ["LP102", "LP104"],
             building: "22P",
             floor: 1
@@ -324,8 +322,8 @@ async function main() {
     const LP104 = await prisma.nodes.create({
         data: {
             name: 'LP104',
-            lat: 42.09257837257729,
-            lng: -71.26673325426674,
+            lat: 42.092636,
+            lng: -71.266663,
             connections: ["LP103", "LP105"],
             building: "22P",
             floor: 1
@@ -334,8 +332,8 @@ async function main() {
     const LP105 = await prisma.nodes.create({
         data: {
             name: 'LP105',
-            lat: 42.09259066359814,
-            lng: -71.26675506582397,
+            lat: 42.092648,
+            lng: -71.266685,
             connections: ["LP104"],
             building: "22P",
             floor: 1
@@ -346,8 +344,8 @@ async function main() {
     const LP301 = await prisma.nodes.create({
         data: {
             name: 'LP301',
-            lat: 42.09260820101926,
-            lng: -71.26677863888933,
+            lat: 42.092646,
+            lng: -71.266696,
             connections: ["LP302"],
             building: "22P",
             floor: 3
@@ -356,8 +354,8 @@ async function main() {
     const LP302 = await prisma.nodes.create({
         data: {
             name: 'LP302',
-            lat: 42.09259656981534,
-            lng: -71.26675148152306,
+            lat: 42.092633,
+            lng: -71.26667,
             connections: ["LP301", "LP303"],
             building: "22P",
             floor: 3
@@ -366,8 +364,8 @@ async function main() {
     const LP303 = await prisma.nodes.create({
         data: {
             name: 'LP303',
-            lat: 42.09256248477766,
-            lng: -71.26679137938216,
+            lat: 42.092545,
+            lng: -71.266757,
             connections: ["LP302", "LP304"],
             building: "22P",
             floor: 3
@@ -376,8 +374,8 @@ async function main() {
     const LP304 = await prisma.nodes.create({
         data: {
             name: 'LP304',
-            lat: 42.09251670630408,
-            lng: -71.26680680208399,
+            lat: 42.092501,
+            lng: -71.266772,
             connections: ["LP303"],
             building: "22P",
             floor: 3
@@ -388,8 +386,8 @@ async function main() {
     const LP401 = await prisma.nodes.create({
         data: {
             name: 'LP401',
-            lat: 42.09260238235337,
-            lng: -71.26684869704575,
+            lat: 42.092646,
+            lng: -71.266697,
             connections: ["LP402"],
             building: "22P",
             floor: 4
@@ -398,8 +396,8 @@ async function main() {
     const LP402 = await prisma.nodes.create({
         data: {
             name: 'LP402',
-            lat: 42.092621290831815,
-            lng: -71.26681919274658,
+            lat: 42.092635,
+            lng: -71.266674,
             connections: ["LP401", "LP403"],
             building: "22P",
             floor: 4
@@ -408,9 +406,19 @@ async function main() {
     const LP403 = await prisma.nodes.create({
         data: {
             name: 'LP403',
-            lat: 42.09260934863558,
-            lng: -71.26680041728348,
-            connections: ["LP402"],
+            lat: 42.092579,
+            lng: -71.266728,
+            connections: ["LP402", "LP404"],
+            building: "22P",
+            floor: 4
+        }
+    });
+    const LP404 = await prisma.nodes.create({
+        data: {
+            name: 'LP404',
+            lat: 42.092536,
+            lng: -71.266726,
+            connections: ["LP403"],
             building: "22P",
             floor: 4
         }
@@ -420,8 +428,8 @@ async function main() {
     const CH101 = await prisma.nodes.create({
         data: {
             name: 'CH101',
-            lat: 42.32599867704418,
-            lng: -71.1490826027019,
+            lat: 42.325999,
+            lng: -71.149079,
             connections: ["CH102"],
             building: "CH",
             floor: 1
@@ -430,8 +438,8 @@ async function main() {
     const CH102 = await prisma.nodes.create({
         data: {
             name: 'CH102',
-            lat: 42.325983560605955,
-            lng: -71.1492827683191,
+            lat: 42.32599,
+            lng: -71.149279,
             connections: ["CH101", "CH103"],
             building: "CH",
             floor: 1
@@ -440,8 +448,8 @@ async function main() {
     const CH103 = await prisma.nodes.create({
         data: {
             name: 'CH103',
-            lat: 42.326022229607865,
-            lng: -71.14928209776684,
+            lat: 42.326026,
+            lng: -71.149289,
             connections: ["CH102", "CH104"],
             building: "CH",
             floor: 1
@@ -450,20 +458,20 @@ async function main() {
     const CH104 = await prisma.nodes.create({
         data: {
             name: 'CH104',
-            lat: 42.32604119228281,
-            lng: -71.14930221433445,
+            lat: 42.326047,
+            lng: -71.149305,
             connections: ["CH103"],
             building: "CH",
             floor: 1
         }
     });
 
-    //faulkner
+    // faulkner
     const FK101 = await prisma.nodes.create({
         data: {
             name: 'FK101',
-            lat: 42.30125346053975,
-            lng: -71.12776942875735,
+            lat: 42.301253,
+            lng: -71.127769,
             connections: ["FK102"],
             building: "FK",
             floor: 1
@@ -472,8 +480,8 @@ async function main() {
     const FK102 = await prisma.nodes.create({
         data: {
             name: 'FK102',
-            lat: 42.30130404756474,
-            lng: -71.12785660055033,
+            lat: 42.301293,
+            lng: -71.127881,
             connections: ["FK101", "FK103"],
             building: "FK",
             floor: 1
@@ -482,8 +490,8 @@ async function main() {
     const FK103 = await prisma.nodes.create({
         data: {
             name: 'FK103',
-            lat: 42.30144963881766,
-            lng: -71.12814002973101,
+            lat: 42.301431,
+            lng: -71.128152,
             connections: ["FK102", "FK104"],
             building: "FK",
             floor: 1
@@ -492,8 +500,8 @@ async function main() {
     const FK104 = await prisma.nodes.create({
         data: {
             name: 'FK104',
-            lat: 42.30159326797324,
-            lng: -71.12800323707125,
+            lat: 42.301582,
+            lng: -71.128014,
             connections: ["FK103", "FK105", "FK106"],
             building: "FK",
             floor: 1
@@ -502,8 +510,8 @@ async function main() {
     const FK105 = await prisma.nodes.create({
         data: {
             name: 'FK105',
-            lat: 42.3015833489975,
-            lng: -71.12798177939914,
+            lat: 42.301572,
+            lng: -71.127995,
             connections: ["FK104"],
             building: "FK",
             floor: 1
@@ -512,8 +520,8 @@ async function main() {
     const FK106 = await prisma.nodes.create({
         data: {
             name: 'FK106',
-            lat: 42.30166468455247, 
-            lng: -71.1279402051594,
+            lat: 42.301641,
+            lng: -71.127962,
             connections: ["FK104", "FK107"],
             building: "FK",
             floor: 1
@@ -522,20 +530,20 @@ async function main() {
     const FK107 = await prisma.nodes.create({
         data: {
             name: 'FK107',
-            lat: 42.30167857110013,
-            lng: -71.12797105056308,
+            lat: 42.301664,
+            lng: -71.127965,
             connections: ["FK106"],
             building: "FK",
             floor: 1
         }
     });
 
-    //belkin
+    // belkin
     const BL101 = await prisma.nodes.create({
         data: {
             name: 'BL101',
-            lat: 42.30159166711987,
-            lng: -71.12727454922997,
+            lat: 42.301592,
+            lng: -71.127275,
             connections: ["BL102"],
             building: "BL",
             floor: 1
@@ -544,8 +552,8 @@ async function main() {
     const BL102 = await prisma.nodes.create({
         data: {
             name: 'BL102',
-            lat: 42.3016863330766,
-            lng: -71.12717617525398,
+            lat: 42.30171,
+            lng: -71.127159,
             connections: ["BL101", "BL103"],
             building: "BL",
             floor: 1
@@ -554,30 +562,20 @@ async function main() {
     const BL103 = await prisma.nodes.create({
         data: {
             name: 'BL103',
-            lat: 42.30170964262899,
-            lng: -71.12715337647735,
-            connections: ["BL102", "BL104"],
-            building: "BL",
-            floor: 1
-        }
-    });
-    const BL104 = await prisma.nodes.create({
-        data: {
-            name: 'BL104',
-            lat: 42.30172253727128,
-            lng: -71.12718288077652,
-            connections: ["BL103"],
+            lat: 42.301723,
+            lng: -71.127184,
+            connections: ["BL102"],
             building: "BL",
             floor: 1
         }
     });
 
-    //main campus
+    // main campus
     const BM101 = await prisma.nodes.create({
         data: {
             name: 'BM101',
-            lat: 42.335390,
-            lng: -71.106120,
+            lat: 42.33539,
+            lng: -71.10612,
             connections: ["BM102"],
             building: "BM",
             floor: 1
@@ -586,8 +584,8 @@ async function main() {
     const BM102 = await prisma.nodes.create({
         data: {
             name: 'BM102',
-            lat: 42.33552030176575,
-            lng: -71.10602032293693,
+            lat: 42.335515,
+            lng: -71.105922,
             connections: ["BM101", "BM103"],
             building: "BM",
             floor: 1
@@ -596,8 +594,8 @@ async function main() {
     const BM103 = await prisma.nodes.create({
         data: {
             name: 'BM103',
-            lat: 42.33558374895639,
-            lng: -71.10594991495029,
+            lat: 42.335566,
+            lng: -71.105861,
             connections: ["BM102", "BM104"],
             building: "BM",
             floor: 1
@@ -606,8 +604,8 @@ async function main() {
     const BM104 = await prisma.nodes.create({
         data: {
             name: 'BM104',
-            lat: 42.33562836022395,
-            lng: -71.10601093520538,
+            lat: 42.335619,
+            lng: -71.105906,
             connections: ["BM103", "BM105"],
             building: "BM",
             floor: 1
@@ -616,8 +614,8 @@ async function main() {
     const BM105 = await prisma.nodes.create({
         data: {
             name: 'BM105',
-            lat: 42.33566579772206,
-            lng: -71.10613661907189,
+            lat: 42.335652,
+            lng: -71.106017,
             connections: ["BM104", "BM106"],
             building: "BM",
             floor: 1
@@ -626,8 +624,8 @@ async function main() {
     const BM106 = await prisma.nodes.create({
         data: {
             name: 'BM106',
-            lat: 42.33569950397207,
-            lng: -71.10624650171836,
+            lat: 42.335686,
+            lng: -71.106152,
             connections: ["BM105", "BM107"],
             building: "BM",
             floor: 1
@@ -636,8 +634,8 @@ async function main() {
     const BM107 = await prisma.nodes.create({
         data: {
             name: 'BM107',
-            lat: 42.33554193518437,
-            lng: -71.10642897924528,
+            lat: 42.335531,
+            lng: -71.106337,
             connections: ["BM106", "BM108"],
             building: "BM",
             floor: 1
@@ -646,8 +644,8 @@ async function main() {
     const BM108 = await prisma.nodes.create({
         data: {
             name: 'BM108',
-            lat: 42.33612914267184,
-            lng: -71.1073658866743,
+            lat: 42.336093,
+            lng: -71.107259,
             connections: ["BM107", "BM109"],
             building: "BM",
             floor: 1
@@ -656,8 +654,8 @@ async function main() {
     const BM109 = await prisma.nodes.create({
         data: {
             name: 'BM109',
-            lat: 42.33582154826964,
-            lng: -71.10775377364612,
+            lat: 42.335788,
+            lng: -71.10767,
             connections: ["BM108", "BM110"],
             building: "BM",
             floor: 1
@@ -666,8 +664,8 @@ async function main() {
     const BM110 = await prisma.nodes.create({
         data: {
             name: 'BM110',
-            lat: 42.33585542940397,
-            lng: -71.10784991716221,
+            lat: 42.335816,
+            lng: -71.107757,
             connections: ["BM109"],
             building: "BM",
             floor: 1

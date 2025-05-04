@@ -22,15 +22,7 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
         startDate: '',
         endDate: ''
     });
-    // Hardcoded employee options from your seed
-    const employeeOptions = [
-        { eid: 'auth0|680bcdcfaeb5b7dc77f99aa6', email: 'staffd25q@gmail.com' },
-        { eid: 'auth0|680bd39daeb5b7dc77f99b04', email: 'john@gmail.com' },
-        { eid: 'auth0|67ff20e134782da8189b4334', email: 'robbie1@gmail.com' },
-        { eid: 'auth0|680bd3c1974c5a13f1a4986b', email: 'wyatt@gmail.com' },
-        { eid: 'auth0|680bd40baeb5b7dc77f99b0d', email: 'bob@gmail.com' },
-        { eid: 'auth0|67face8be4d6d9e8922b462d', email: 'admin25Q@gmail.com ' }
-    ];
+
 
     // turn spoken date into properly formatted date string
     function parseSpokenDate(spokenDate: string): string {
@@ -133,6 +125,14 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
         closeFilter();
     };
 
+    const getEmployees = Array.from(
+        new Map(requests
+                .filter(r => r.employee)
+                .map(r => [r.employee?.eid, { eid: r.employee?.eid, email: r.employee?.email.trim() }])
+        ).values()
+    );
+
+
     const applyFilters = () => {
         let filtered = [...requests];
         if (filters.status.length) {
@@ -203,22 +203,23 @@ const RequestFilter: React.FC<RequestFilterProps> = ({ requests, setFilteredRequ
                             Assigned Employee
                         </summary>
                         <div className="mt-2 flex flex-col items-start justify-center gap-2">
-                            {employeeOptions.map(emp => (
-                                <label key={emp.eid} className="flex items-center gap-2 whitespace-nowrap">
+                            {getEmployees.map(employee => (
+                                <label key={employee.eid} className="flex items-center gap-2 whitespace-nowrap">
                                     <input
                                         className="mt-2"
                                         type="checkbox"
                                         name="assignedEmpID"
-                                        value={emp.email}
-                                        checked={filters.assignedEmpID.includes(emp.email)}
+                                        value={employee.email}
+                                        checked={filters.assignedEmpID.includes(employee.email)}
                                         onChange={handleCheckboxChange}
                                     />
-                                    {emp.email}
+                                    {employee.email}
                                 </label>
                             ))}
                         </div>
                     </details>
                 )}
+
 
                 {/* Date Range */}
                 <details id="filter-dateRange" className="group open:mb-2">

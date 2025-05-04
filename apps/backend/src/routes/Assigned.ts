@@ -4,19 +4,44 @@ import PrismaClient from "../bin/prisma-client";
 
 const router: Router = express.Router();
 
-//Gets all employees and their requests from database
 router.get("/", async function (req: Request, res: Response) {
+  const userID = req.query.userID as string;
+  const isAdmin = req.query.isAdmin === "true";
+
   try {
-    const assigned = await PrismaClient.employee.findMany({
-      relationLoadStrategy: "join",
-      include: {
-        ServiceRequest: true, //This joins the 2 tables and shows the employees with their requests
-      },
+    let assigned: number;
+    let total: number;
+
+    if (isAdmin) {
+      assigned = await PrismaClient.serviceRequest.count({
+        where: { status: "Assigned" },
+      });
+      total = await PrismaClient.serviceRequest.count();
+    } else {
+      if (!userID) {
+        res.status(400).json({ error: "No UserID found" });
+      }
+      assigned = await PrismaClient.serviceRequest.count({
+        where: {
+          employeeID: userID,
+          status: "Assigned",
+        },
+      });
+
+      total = await PrismaClient.serviceRequest.count({
+        where: {
+          employeeID: userID,
+        },
+      });
+    }
+
+    res.status(200).json({
+      assignedRequests: assigned,
+      totalRequests: total,
     });
-    console.log(JSON.stringify(assigned, null, 2));
-    res.status(200).json(assigned); // This must be done in one line. Doing setStatus, then Json will give an error
   } catch (error) {
-    console.error("Error fetching requests:", error);
+    console.error("Error getting stats:", error);
+    res.status(400).json({ error: "Error getting stats" });
   }
 });
 

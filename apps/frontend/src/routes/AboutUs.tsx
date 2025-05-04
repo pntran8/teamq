@@ -1,22 +1,25 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import HomePageHeader from "../components/contact_us_heading.tsx";
+import HomePageFooter from '../components/home-page-footer';
+import {useSpeech} from "../components/SpeechContext";
 
 const teamMembers = [
-  { name: "Phuong Tran", position: "Lead Software Engineer", photo: "/Pfps/Tran.jpg" },
-  { name: "Sidharth Atluri (Sid)", position: "Frontend Assistant Lead", photo: "/Pfps/Sid.jpeg" },
-  { name: "Abhi Chillara", position: "Co-backend Assistant Lead", photo: "/Pfps/Abhi.jpg" },
-  { name: "Robert Galpern-Levin (Robbie)", position: "Co-backend Assistant Lead", photo: "/Pfps/Robbie.png" },
-  { name: "Nicholas Kutschke (Nick)", position: "Frontend and Feature Engineer", photo: "/Pfps/Nick.png" },
-  { name: "Cole Lentini", position: "Algorithms and Feature Engineer & Documentation Analyst", photo: "/Pfps/Cole.jpg" },
-  { name: "Felicia Moua", position: "Frontend Engineer & Product Owner", photo: "/Pfps/Felicia.png" },
-  { name: "Michael Napoleone (Mike)", position: "Frontend Engineer & Project Manager", photo: "/Pfps/Mike.jpg" },
-  { name: "An Phan", position: "Algorithms and Features", photo: "/Pfps/An.png" },
-  { name: "Xin Yu Wu (Cindy)", position: "Frontend Engineer & SCRUM Master", photo: "/Pfps/Cindy.png" },
+  { name: "Phuong Tran", position: "Lead Software Engineer", photo: "/Pfps/Tran.jpg", quotes: ["Do you ever feel..."] },
+  { name: "Sidharth Atluri (Sid)", position: "Frontend Assistant Lead", photo: "/Pfps/Sid.jpeg", quotes: ["like a plastic bag..."] },
+  { name: "Abhi Chillara", position: "Co-backend Assistant Lead", photo: "/Pfps/Abhi.jpg", quotes: ["Drifting through the wind..."] },
+  { name: "Robert Galpern-Levin (Robbie)", position: "Co-backend Assistant Lead", photo: "/Pfps/Robbie.png", quotes: ["Wanting to start again..."] },
+  { name: "Nicholas Kutschke (Nick)", position: "Frontend and Feature Engineer", photo: "/Pfps/Nick.png", quotes: ["Do you ever feel..."] },
+  { name: "Cole Lentini", position: "Algorithms and Feature Engineer & Documentation Analyst", photo: "/Pfps/Cole.jpg", quotes: ["feel so paper thin..."] },
+  { name: "Felicia Moua", position: "Frontend Engineer & Product Owner", photo: "/Pfps/Felicia.png", quotes: ["Like a house of cards..."] },
+  { name: "Michael Napoleone (Mike)", position: "Frontend Engineer & Project Manager", photo: "/Pfps/Mike.jpg", quotes: ["One blow from caving in..."] },
+  { name: "An Phan", position: "Algorithms and Features", photo: "/Pfps/An.png", quotes: ["Do you ever feel..."] },
+  { name: "Xin Yu Wu (Cindy)", position: "Frontend Engineer & SCRUM Master", photo: "/Pfps/Cindy.png", quotes: ["already buried deep."] },
 ];
 
 // AboutUs page displaying in carousel layout
 const AboutUs: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const { transcript } = useSpeech();
 
   // function to navigate to the previous team member
   const handlePrev = () => {
@@ -34,6 +37,19 @@ const AboutUs: React.FC = () => {
     teamMembers[currentIndex],
     teamMembers[(currentIndex + 1) % teamMembers.length],
   ];
+
+  useEffect(() => {
+    if (!transcript) return;
+
+    const normalized = transcript.toLowerCase();
+    if (normalized.includes('next')) {
+      handleNext();
+    }
+    if (normalized.includes('back')) {
+      handlePrev();
+    }
+
+  }, [transcript]);
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#d2ddd7" }}>
@@ -74,9 +90,12 @@ const AboutUs: React.FC = () => {
                   </div>
 
                   {/* Fix card heights here */}
-                  <div className="flex flex-col items-center justify-center text-center min-h-20">
+                  <div className="flex flex-col items-center justify-center text-center min-h-18">
                     <h2 className="text-lg font-bold">{member.name}</h2>
                     <p className="text-sm text-gray-500">{member.position}</p>
+                    {member.quotes && (
+                      <p className="mt-2 italic text-xs text-gray-600">"{member.quotes[0]}"</p>
+                    )}
                   </div>
                 </div>
             ))}
@@ -92,9 +111,9 @@ const AboutUs: React.FC = () => {
       </div>
 
       {/* AboutUs page department & course information */}
-      <div className="flex w-full mb-5">
+      <div className="flex w-full mb-0">
         {/* Left column */}
-        <div className="w-1/2 flex flex-col items-center justify-center p-6">
+        <div className="w-1/2 flex flex-col items-center justify-center p-3">
           <h2 className="text-lg font-bold mb-2 text-center">WPI Computer Science Department</h2>
           <div className="text-sm text-center space-y-1 text-gray-500">
             <p>CS3733-D25 Software Engineering</p>
@@ -104,19 +123,23 @@ const AboutUs: React.FC = () => {
         </div>
 
         {/* Right column */}
-        <div className="w-1/2 flex flex-col items-center justify-center p-6">
+        <div className="w-1/2 flex flex-col items-center justify-center p-3">
           <h2 className="text-lg font-bold mb-2 text-center">Special Thanks</h2>
           <div className="text-xs text-center">
             <p className="mt-2 text-gray-500">
               Thank you to Brigham and Women’s Hospital and their representative, Andrew Shinn.
             </p>
-            <p className="text-gray-500 mt-4 px-2">
+            <p className="text-gray-500 mt-2 px-2">
               The Brigham & Women’s Hospital maps and data used in this application are copyrighted
               and provided for the sole use of educational purposes.
             </p>
           </div>
         </div>
       </div>
+
+      <footer className="mt-auto">
+        <HomePageFooter />
+      </footer>
 
     </div>
   );

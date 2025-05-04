@@ -30,8 +30,8 @@ const patriotPlaceF1RightEntrance: google.maps.LatLngLiteral = {
 }
 
 const patriotPlace22Entrance: google.maps.LatLngLiteral = {
-    lat: 42.092449614967315,
-    lng: -71.26658042566508
+    lat: 42.09257254793583,
+    lng: -71.26648736208078
 }
 
 // Chestnut Hill parking and entrance - NOT the right coords
@@ -89,11 +89,10 @@ export const departmentStartpoints = {
     // Patriot Place startpoints
     'imaging': "RP101",
     'urgent': "RP101",
-    // TODO: change start node
-    'phlebotomy': "LP401",
+    'phlebotomy': "LP101",
     'pharmacy': "RP101",
     'specialty': "RP101",
-    'wards': "LP301",
+    'wards': "LP101",
 
     // Chestnut Hill startpoints
     'pediatrics': "CH101",
@@ -115,10 +114,10 @@ export const departmentEndpoints = {
     // Patriot Place endpoints
     'imaging': "RP105",
     'urgent': "RP110",
-    'phlebotomy': "LP403",
+    'phlebotomy': "LP105",
     'pharmacy': "RP108",
     'specialty': "RP112",
-    'wards': "LP304",
+    'wards': "LP105",
 
     // Chestnut Hill endpoints
     'pediatrics': "CH104",
@@ -128,7 +127,7 @@ export const departmentEndpoints = {
     'radiology': "FK105",
 
     // belkin
-    'belkin': "BL104",
+    'belkin': "BL103",
 
     //TODO main camp end point
     'surgery': "BM104",
@@ -139,10 +138,10 @@ export const departmentLocations = {
     // Patriot Place department locations (building, floor)
     'imaging': ["20P", 1],
     'urgent': ["20P", 1],
-    'phlebotomy': ["22P", 4],
+    'phlebotomy': ["22P", 1],
     "pharmacy": ["20P", 1],
     "specialty": ["20P", 1],
-    "wards": ["22P", 3],
+    "wards": ["22P", 1],
 
     // Chestnut Hill department locations (building, floor)
     'pediatrics': ["CH", 1],

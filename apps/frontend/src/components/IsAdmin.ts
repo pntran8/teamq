@@ -2,6 +2,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { useEffect, useState } from "react";
 
 export const isAdminEmail = "admind25q@gmail.com";
+export const isAdminEmail2 = "softengD25X@gmail.com";
 
 // shared state that can be imported elsewhere
 export const adminState = {
@@ -16,7 +17,7 @@ export const useAdminState = () => {
 
     useEffect(() => {
         console.log("user email: ", user?.email);
-        if (isAuthenticated && user?.email === isAdminEmail) {
+        if (isAuthenticated && (user?.email === isAdminEmail || user?.email === isAdminEmail2)) {
             setIsAdmin(true);
             adminState.isAdmin = true;
             console.log("you're admin");

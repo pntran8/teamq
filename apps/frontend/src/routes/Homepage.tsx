@@ -1,15 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import { useNavigate } from 'react-router-dom';
 import HomePageHeader from '../components/home-page-header';
 import HomePageFooter from '../components/home-page-footer';
-import { useAuth0 } from '@auth0/auth0-react';
+import {useAuth0} from "@auth0/auth0-react";
 import '@fontsource/pt-serif';
 import '@fontsource/istok-web';
 import GoogleMap3D from '../components/GoogleMap3D';
 import { UserID } from '../components/UserID';
-import Disclaimer from '../components/Disclaimer.tsx';
-import { useSpeech } from '../components/SpeechContext';
-import RequestForm from '../components/RequestForm.tsx';
+import { LuTriangleAlert } from "react-icons/lu";
+import HandMotion from "../components/HandMotion.tsx";
+import Disclaimer from "../components/Disclaimer.tsx";
+import * as DialogPrimitive from '@radix-ui/react-dialog'
+import RequestForm from "../components/RequestForm.tsx";
+import {useSpeech} from "../components/SpeechContext";
+import { TypeAnimation } from 'react-type-animation';
 
 // Helper for TTS prompt
 const speakText = (text: string, onEnd?: () => void) => {
@@ -20,7 +24,7 @@ const speakText = (text: string, onEnd?: () => void) => {
 };
 
 const HomePage = () => {
-    const { isAuthenticated, user, isLoading } = useAuth0();
+    const {isAuthenticated, user, isLoading} = useAuth0();
     const navigate = useNavigate();
     const userID = UserID();
 
@@ -32,40 +36,53 @@ const HomePage = () => {
     // API call to create employee once per visit
     const onLoad = async () => {
         const hasVisited = localStorage.getItem('hasVisited');
+
+        console.log("hasVisited", hasVisited);
         if (isAuthenticated) {
+            // Make the API call to create employee
             await fetch('http://localhost:3001/api/employee', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     eid: userID,
                     dept: user["https://brighamsandwomens.com/department"],
-                    email: user?.email,
-                }),
+                    email: user?.email
+                })
             });
+
             localStorage.setItem('hasVisited', 'true');
         }
 
         if (!isAuthenticated) {
+            // Reset visit count when logged out
             localStorage.removeItem('hasVisited');
         }
     };
 
     useEffect(() => {
-        if (!isLoading && isAuthenticated) {
-            onLoad();
+        if (!isLoading) {
+            if (isAuthenticated) {
+                onLoad();
+            }
         }
     }, [isLoading, isAuthenticated]);
 
-    // Show disclaimer on first session
+
+    const handleGotoDirectory = () => navigate('/directory');
+
+    //set state of pop-up to false
+    //const [disclaimerOpen, setDisclaimerOpen] = useState(false);
+
+    //ensure that pop-up doesn't appear on homepage again after closing
     useEffect(() => {
-        const closeDisclaimer = sessionStorage.getItem('disclaimerClosed');
-        if (!closeDisclaimer) {
-            setDisclaimerOpen(true);
+        const closeDisclaimer =sessionStorage.getItem('disclaimerClosed');
+        if(!closeDisclaimer){
+            setDisclaimerOpen(true);          //if disclaimer was never closed, open it
         }
     }, []);
 
     const closeDisclaimerHandler = () => {
-        sessionStorage.setItem('disclaimerClosed', 'true');
+        sessionStorage.setItem('disclaimerClosed', 'true');       //local host should remember that the disclaimer should be closed
         setDisclaimerOpen(false);
     };
 
@@ -111,8 +128,6 @@ const HomePage = () => {
         }
     }, [showMicTooltip]);
 
-    const handleGotoDirectory = () => navigate('/directory');
-
     return (
         <div className="min-h-screen font-pt-serif animated-bg flex flex-col overflow-hidden">
             <HomePageHeader />
@@ -124,6 +139,7 @@ const HomePage = () => {
             )}
 
             <div className="relative flex-grow overflow-hidden rounded-2xl shadow-lg mt-0 mx-10 mb-10 z-10">
+                    {/* background image with gradient overlay */}
                 <div className="absolute inset-0 z-0">
                     <div className="relative w-full h-full rounded-xl overflow-hidden">
                         <GoogleMap3D />
@@ -131,14 +147,16 @@ const HomePage = () => {
                     </div>
                 </div>
 
-                <div className="mt-20 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
+                    {/* content */}
+                    <div className="mt-20 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
                     <Disclaimer open={disclaimerOpen} onClose={closeDisclaimerHandler} />
 
-                    <h1 className="text-white text-6xl md:text-4xl text-center font-istok-web mb-5 leading-snug drop-shadow-lg animate-fade-in">
-                        Welcome to the <br />
-                        Brigham and Women’s <br />
-                        Hospital Home Page
-                    </h1>
+                        <h1 className="text-white text-6xl md:text-4xl text-center font-istok-web mb-5 leading-snug drop-shadow-lg animate-fade-in">
+                            Welcome to the <br />
+                            Brigham and Women’s <br />
+                            Hospital Home Page
+                        </h1>
+
 
                     <p className="text-white text-md font-istok-web px-30 w-full mt-10 animate-fade-in">
                         <strong>Lost? Click here</strong>
@@ -153,7 +171,9 @@ const HomePage = () => {
                 </div>
             </div>
 
-            <HomePageFooter />
+                <div className="mt-auto">
+                    <HomePageFooter/>
+            </div>
         </div>
     );
 };
