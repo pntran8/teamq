@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth0 } from '@auth0/auth0-react';
 import HomePageHeader from '../components/contact_us_heading.tsx';
@@ -6,6 +6,7 @@ import HomePageFooter from '../components/home-page-footer';
 import { FiUpload, FiDownload, FiMessageCircle, FiEye, FiEyeOff } from 'react-icons/fi';
 import { useDropzone } from 'react-dropzone';
 import Confetti from 'react-confetti';
+import {useSpeech} from "../components/SpeechContext";
 
 interface CSVRow {
     [key: string]: string;
@@ -19,6 +20,15 @@ const AdminPage: React.FC = () => {
     const [showConfetti, setShowConfetti] = useState(false);
     const navigate = useNavigate();
     const { isAuthenticated } = useAuth0();
+    const { transcript } = useSpeech();
+
+    useEffect(() => {
+        const normalized = transcript.toLowerCase();
+
+        if (normalized.includes("view messages")) {
+            navigate("/admin/messages");
+        }
+    }, [transcript]);
 
     const handleFile = (csv: File) => {
         setFileName(csv.name);

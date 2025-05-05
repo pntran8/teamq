@@ -36,7 +36,7 @@ const HomePageHeader = () => {
             </div>
 
             {/* Profile icon on the right */}
-            <VoiceInput />
+            <VoiceInput textcolor="white"/>
             <ProfileIcon />
         </div>
     );

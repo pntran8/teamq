@@ -22,6 +22,7 @@ const useSpeechToText = (options = {}) => {
     const [isListening, setIsListening] = useState(false);
     const [transcript, setTranscript] = useState('');
     const recognitionRef = useRef(null);
+    const [language, setLanguage] = useState('en-US');
 
     const startListening = () => {
         if (!('webkitSpeechRecognition' in window)) {
@@ -38,7 +39,7 @@ const useSpeechToText = (options = {}) => {
 
         recognition.continuous = options.continuous ?? false;
         recognition.interimResults = options.interimResults ?? true;
-        recognition.lang = options.lang || 'en-US'; //TODO test out other languates
+        recognition.lang = language; //TODO test out other languates
 
         if ('webkitSpeechGrammarList' in window) {
             const grammar = buildGrammar(commandPhrases);
@@ -73,78 +74,15 @@ const useSpeechToText = (options = {}) => {
         }
     };
 
-    /*useEffect(() => {
-        if (!('webkitSpeechRecognition' in window)) {
-            console.error('Web Speech API not supported in this browser.');
-            return;
-        }
-
-        recognitionRef.current = new window.webkitSpeechRecognition();
-        const recognition = recognitionRef.current;
-
-        recognition.interimResults = options.interimResults ?? true;
-        recognition.lang = options.lang || 'en-US';
-        recognition.continuous = options.continuous ?? false;
-
-        // Add grammar support
-        if ('webkitSpeechGrammarList' in window) {
-            const grammar = buildGrammar(commandPhrases);
-            const speechRecognitionList = new window.webkitSpeechGrammarList();
-            speechRecognitionList.addFromString(grammar, 1);
-            recognition.grammars = speechRecognitionList;
-        }
-
-        recognition.onresult = (event) => {
-            let text = '';
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-                text += event.results[i][0].transcript;
-            }
-            setTranscript(text);
-        };
-
-        recognition.onerror = (event) => {
-            console.error('Speech recognition error:', event.error);
-        };
-
-        recognition.onend = () => {
-            setIsListening(false);
-        };
-
-        recognition.onopen = () => {
-            setIsListening(true);
-        }
-
-        return () => {
-            recognition.stop();
-        };
-    }, [options]);*/
-
-    /*const stopListening = () => {
-        if (recognitionRef.current) {
-            recognitionRef.current.stop();
-            setIsListening(false);
-        }
-    };*/
-
     const stopListening = () => {
         if (recognitionRef.current) {
             //recognitionRef.current.onend = null;
             recognitionRef.current.stop();
-           // recognitionRef.current = null;
+            // recognitionRef.current = null;
             setTranscript('');
             setIsListening(false);
         }
     };
-
-    /*const startListening = () => {
-        try {
-            recognitionRef.current.start();
-            setIsListening(true);
-            console.log("Started listening");
-        } catch (err) {
-            console.error("Speech recognition error (start):", err);
-        }
-    };*/
 
     return {
         isListening,

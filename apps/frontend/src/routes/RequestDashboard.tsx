@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import RequestCard from '../components/RequestCard.tsx';
 import RequestForm from '../components/RequestForm.tsx';
 import RequestFilter from '../components/RequestFilter.tsx';
@@ -63,7 +63,7 @@ const RequestDashboard: React.FC = () => {
     const [graphOpen, setGraphOpen] = useState(false);
     const { transcript } = useSpeech();
     const [statsOpen, setStatsOpen] = useState(false);
-
+    const scrollRef = useRef<HTMLDivElement>(null);
 
     // turn spoken date into an actual date
     function parseSpokenDate(spokenDate: string): string {
@@ -154,6 +154,9 @@ const RequestDashboard: React.FC = () => {
         if (!transcript) return;
 
         const normalized = transcript.toLowerCase();
+
+        if (normalized.includes)
+
         // open create request form
         if (normalized.includes('create new request')) {
             setOpen(true);
@@ -468,6 +471,20 @@ const RequestDashboard: React.FC = () => {
             setSortKey('priority');
             setSortOrder('desc');
         }
+        else if (normalized.includes("open graph")) {
+            setGraphOpen(true);
+        }
+        else if (normalized.includes("close graph")) {
+            setGraphOpen(false);
+            setStatsOpen(false);
+        }
+        else if (normalized.includes("open stats")) {
+            setStatsOpen(true);
+            setGraphOpen(false);
+        }
+        else if (normalized.includes("close stats")) {
+            setStatsOpen(false);
+        }
     }, [transcript]);
 
     useEffect(() => {
@@ -779,6 +796,18 @@ const RequestDashboard: React.FC = () => {
     const serviceTypeStatsData = serviceTypeStats();
     const dateStatsData = dateStats();
 
+    useEffect(() => {
+        const normalized = transcript.toLowerCase();
+
+        if (normalized.includes('scroll up') && scrollRef.current) {
+            scrollRef.current.scrollBy({ top: -200, behavior: 'smooth' }); // Scroll up by 100 pixels
+        }
+
+        if (normalized.includes('scroll down') && scrollRef.current) {
+            scrollRef.current.scrollBy({ top: 200, behavior: 'smooth' }); // Scroll down by 100 pixels
+        }
+    }, [transcript]);
+
     return (
         <div className="h-screen p-0 bg-[#D2DDD8] flex flex-col gap-6 overflow-hidden">
             <div className="py-2 mt-0 pt-0">
@@ -912,7 +941,7 @@ const RequestDashboard: React.FC = () => {
                         </button>
                         {statsOpen && (
                             <div className="absolute mt-2 z-50 w-[45rem] bg-white rounded-lg shadow-lg p-6">
-                                <h2 className="text-xl font-bold mb-4 text-center text-[#1D2D24]">📊 Service Request Stats</h2>
+                                <h2 className="text-xl font-bold mb-4 text-center text-[#1D2D24]">Service Request Stats</h2>
 
                                 <div className="grid grid-cols-3 gap-4 text-sm">
                                     <div className="bg-[#f5f5f5] rounded-lg p-4 border border-gray-300">
@@ -1000,9 +1029,9 @@ const RequestDashboard: React.FC = () => {
 
             <div className="px-2 text-2xl font-semibold text-black">Request Dashboard</div>
 
-            <div className="m-2 mb-4 bg-white rounded-md overflow-y-scroll overflow-x-auto">
+            <div className="m-2 mb-4 bg-white rounded-md overflow-y-scroll overflow-x-auto" ref={scrollRef}>
                 {viewMode === 'card' ? (
-                    <div className="grid grid-cols-3 gap-4 p-4">
+                    <div className="grid grid-cols-3 gap-4 p-4" >
                         {sortRequests(filteredRequests).map((request, index) => (
                             <RequestCard
                                 key={`${request?.requestID ?? 'req'}-${index}`}

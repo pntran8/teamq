@@ -15,11 +15,25 @@ import RequestForm from "../components/RequestForm.tsx";
 import {useSpeech} from "../components/SpeechContext";
 import { TypeAnimation } from 'react-type-animation';
 
+// Helper for TTS prompt
+const speakText = (text: string, onEnd?: () => void) => {
+    const synth = window.speechSynthesis;
+    const utterance = new SpeechSynthesisUtterance(text);
+    if (onEnd) utterance.onend = onEnd;
+    synth.speak(utterance);
+};
+
 const HomePage = () => {
     const {isAuthenticated, user, isLoading} = useAuth0();
     const navigate = useNavigate();
     const userID = UserID();
 
+    const { transcript, isListening, startListening, stopListening, setTranscript } = useSpeech();
+
+    const [disclaimerOpen, setDisclaimerOpen] = useState(false);
+    const [showMicTooltip, setShowMicTooltip] = useState(false);
+
+    // API call to create employee once per visit
     const onLoad = async () => {
         const hasVisited = localStorage.getItem('hasVisited');
 
@@ -57,7 +71,7 @@ const HomePage = () => {
     const handleGotoDirectory = () => navigate('/directory');
 
     //set state of pop-up to false
-    const [disclaimerOpen, setDisclaimerOpen] = useState(false);
+    //const [disclaimerOpen, setDisclaimerOpen] = useState(false);
 
     //ensure that pop-up doesn't appear on homepage again after closing
     useEffect(() => {
@@ -72,26 +86,70 @@ const HomePage = () => {
         setDisclaimerOpen(false);
     };
 
+    // After closing disclaimer, prompt with TTS + mic
+    useEffect(() => {
+        if (
+            !disclaimerOpen &&
+            sessionStorage.getItem('voiceConsent') === null &&
+            sessionStorage.getItem('voicePrompted') === null
+        ) {
+            speakText(
+                "Welcome to the Brigham and Women's Hospital website. Would you like to continue using voice input?",
+                () => {
+                    sessionStorage.setItem('voicePrompted', 'true');
+                    startListening();
+                }
+            );
+        }
+    }, [disclaimerOpen]);
+
+    // handles response to voice prompt
+    useEffect(() => {
+        const normalized = transcript.toLowerCase();
+        if (!isListening || sessionStorage.getItem('voiceConsent') !== null) return;
+
+        if (normalized.includes("yes") || normalized.includes("yeah")) {
+            sessionStorage.setItem('voiceConsent', 'true');
+            //setTranscript('');
+        } else if (normalized.includes("no")) {
+            sessionStorage.setItem('voiceConsent', 'false');
+            stopListening();
+            //setTranscript('');
+            setShowMicTooltip(true);
+            navigate("/"); // ensures user stays on homepage
+        }
+    }, [transcript]);
+
+    // tooltip auto-hide after 5s
+    useEffect(() => {
+        if (showMicTooltip) {
+            const timer = setTimeout(() => setShowMicTooltip(false), 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [showMicTooltip]);
+
     return (
-        <>
+        <div className="min-h-screen font-pt-serif animated-bg flex flex-col overflow-hidden">
+            <HomePageHeader />
 
-            <div className="min-h-screen font-pt-serif animated-bg flex flex-col overflow-hidden">
-                <HomePageHeader />
+            {showMicTooltip && (
+                <div className="absolute top-2 right-4 bg-black text-white px-4 py-2 rounded shadow-lg z-50 animate-pulse">
+                    Click mic to enable voice input again
+                </div>
+            )}
 
-                <div className="relative flex-grow overflow-hidden rounded-2xl shadow-lg mt-0 mx-10 mb-10 z-10">
+            <div className="relative flex-grow overflow-hidden rounded-2xl shadow-lg mt-0 mx-10 mb-10 z-10">
                     {/* background image with gradient overlay */}
-                    <div className="absolute inset-0 z-0">
-                        <div className="relative w-full h-full rounded-xl overflow-hidden">
-                            <GoogleMap3D />
-                            <div className="absolute inset-0 bg-linear-100 from-[#406464]/95 via-[#9BB8B9]/90 to-transparent z-10 pointer-events-none rounded-xl" />
-                        </div>
+                <div className="absolute inset-0 z-0">
+                    <div className="relative w-full h-full rounded-xl overflow-hidden">
+                        <GoogleMap3D />
+                        <div className="absolute inset-0 bg-linear-100 from-[#406464]/95 via-[#9BB8B9]/90 to-transparent z-10 pointer-events-none rounded-xl" />
                     </div>
+                </div>
 
                     {/* content */}
                     <div className="mt-20 relative z-10 max-w-2xl text-left flex flex-col justify-center items-start h-full pl-8">
-
-                        <Disclaimer open={disclaimerOpen} onClose={closeDisclaimerHandler}>
-                        </Disclaimer>
+                    <Disclaimer open={disclaimerOpen} onClose={closeDisclaimerHandler} />
 
                         <h1 className="text-white text-6xl md:text-4xl text-center font-istok-web mb-5 leading-snug drop-shadow-lg animate-fade-in">
                             Welcome to the <br />
@@ -100,25 +158,23 @@ const HomePage = () => {
                         </h1>
 
 
-                        <p className="text-white text-md font-istok-web px-30 w-full mt-10 animate-fade-in">
-                            <strong>Lost? Click here</strong>
-                        </p>
-                        <button
-                            className="mx-15 mt-1 flex items-center bg-[#121E14] text-white text-lg font-istok-web py-1 px-8 rounded-full shadow hover:bg-[#6A9091] transition animate-slide-in-left"
-                            onClick={handleGotoDirectory}
-                        >
-                            View Directories
-                            <span className="ml-2 text-2xl">→</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div className="mt-auto">
-                    <HomePageFooter/>
+                    <p className="text-white text-md font-istok-web px-30 w-full mt-10 animate-fade-in">
+                        <strong>Lost? Click here</strong>
+                    </p>
+                    <button
+                        className="mx-15 mt-1 flex items-center bg-[#121E14] text-white text-lg font-istok-web py-1 px-8 rounded-full shadow hover:bg-[#6A9091] transition animate-slide-in-left"
+                        onClick={handleGotoDirectory}
+                    >
+                        View Directories
+                        <span className="ml-2 text-2xl">→</span>
+                    </button>
                 </div>
             </div>
 
-        </>
+                <div className="mt-auto">
+                    <HomePageFooter/>
+            </div>
+        </div>
     );
 };
 
