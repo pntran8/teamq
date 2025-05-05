@@ -1248,7 +1248,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 </div>
             )}
 
-            {/*givesf the error screen thingy */}
+            {/* gives the error screen thingy */}
             {directionsError && (
                 <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded z-10 shadow-md">
                     <strong className="font-bold">Error: </strong>
@@ -1256,7 +1256,7 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 </div>
             )}
 
-            <ContactUsHeading />
+            <ContactUsHeading/>
 
             {/*actually loads the map */}
             <GoogleMap
@@ -1307,163 +1307,165 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
                 {/*this is for the side bar */}
                 <div className="z-20 flex items-start left-0">
                     {isSidebarOpen && (
-                        <div className="w-80 max-h-[calc(100vh-100px)] overflow-y-auto rounded-2xl shadow-xl bg-[#FBF8F3] backdrop-blur-md p-4 sm:p-6 flex flex-col gap-4 pointer-events-auto">
+                        <div className="w-80 max-h-[calc(100vh-100px)] rounded-bl-2xl rounded-br-2xl shadow-xl bg-[#FBF8F3] backdrop-blur-md flex flex-col pointer-events-auto overflow-hidden">
+                            <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
                             {/* Mode toggle */}
-                            <div className="flex justify-center gap-2">
-                                <button
-                                    title="Driving"
-                                    onClick={() => setTravelMode('DRIVING')}
-                                    className={`p-2 rounded-md border ${travelMode === 'DRIVING' ? 'bg-[#9EC3C0]' : 'hover:bg-[#D0E2E6]'}`}
-                                >
-                                    <CarIcon />
-                                </button>
-                                <button
-                                    title="Transit"
-                                    onClick={() => setTravelMode('TRANSIT')}
-                                    className={`p-2 rounded-md border ${travelMode === 'TRANSIT' ? 'bg-[#9EC3C0]' : 'hover:bg-[#D0E2E6]'}`}
-                                >
-                                    <TransitIcon />
-                                </button>
-                                <div className="border flex flex-col items-center bg-[#D0E2E6] hover:bg-[#b8d3d8] transition duration-300 rounded-xl px-3 py-2">
+                                <div className="flex justify-center gap-2">
                                     <button
-                                        onClick={() => rotateCounterclockwise(mapRef.current)}
-                                        className=' text-sm font-bold'>
-                                        Rotate Left</button>
-                                    <GiAnticlockwiseRotation  className='font-bold'> </GiAnticlockwiseRotation>
-                                </div>
-                                <div className="border flex flex-col items-center bg-[#D0E2E6] hover:bg-[#b8d3d8] transition duration-300 rounded-xl px-2 py-2">
+                                        title="Driving"
+                                        onClick={() => setTravelMode('DRIVING')}
+                                        className={`p-2 rounded-md border ${travelMode === 'DRIVING' ? 'bg-[#9EC3C0]' : 'hover:bg-[#D0E2E6]'}`}
+                                    >
+                                        <CarIcon />
+                                    </button>
                                     <button
-                                        onClick={() => rotateClockwise(mapRef.current)}
-                                        className=' text-sm font-bold'>
-                                        Rotate Right</button>
-                                    <GiClockwiseRotation className='font-bold'> </GiClockwiseRotation>
-                                </div>
-                            </div>
-
-                            {/* Address Box */}
-                            <div className="w-full">
-                                <AddressInputBox
-                                    onSubmit={handleAddressSubmit}
-                                    isLoaded={isLoaded}
-                                    addressValue={originAddress ?? ''}
-                                    onAddressChange={handleOriginAddressChange}
-                                    showFullAddress={showFullAddress}
-                                    onCoordsObtained={setCurrentLocationCoords}
-                                />
-                            </div>
-
-                            {/* Department / Locations */}
-                            <div className="w-full pt-4 space-y-2">
-                                {locations.map(location => (
-                                    <div key={location.name}>
+                                        title="Transit"
+                                        onClick={() => setTravelMode('TRANSIT')}
+                                        className={`p-2 rounded-md border ${travelMode === 'TRANSIT' ? 'bg-[#9EC3C0]' : 'hover:bg-[#D0E2E6]'}`}
+                                    >
+                                        <TransitIcon />
+                                    </button>
+                                    <div className="border flex flex-col items-center bg-[#D0E2E6] hover:bg-[#b8d3d8] transition duration-300 rounded-xl px-3 py-2">
                                         <button
-                                            onClick={() => {
-                                                setExpandedLocations(prev =>
-                                                    prev.includes(location.name)
-                                                        ? prev.filter(l => l !== location.name)
-                                                        : [...prev, location.name]
-                                                );
-                                            }}
-                                            className={`w-full text-left flex justify-between items-center px-2 py-1 hover:bg-gray-200 border-black rounded-md font-medium ${
-                                                selectedLocation === location.name ? 'bg-gray-200' : ''
-                                            }`}
-                                        >
-                                            {location.name}
-                                            <span>{expandedLocations.includes(location.name) ? '▼' : '›'}</span>
-                                        </button>
+                                            onClick={() => rotateCounterclockwise(mapRef.current)}
+                                            className=' text-sm font-bold'>
+                                            Rotate Left</button>
+                                        <GiAnticlockwiseRotation  className='font-bold'> </GiAnticlockwiseRotation>
+                                    </div>
+                                    <div className="border flex flex-col items-center bg-[#D0E2E6] hover:bg-[#b8d3d8] transition duration-300 rounded-xl px-2 py-2">
+                                        <button
+                                            onClick={() => rotateClockwise(mapRef.current)}
+                                            className=' text-sm font-bold'>
+                                            Rotate Right</button>
+                                        <GiClockwiseRotation className='font-bold'> </GiClockwiseRotation>
+                                    </div>
+                                </div>
 
-                                        {expandedLocations.includes(location.name) && (
-                                            <div className="pl-4 mt-1 space-y-1">
-                                                {location.departments.map(dept => (
-                                                    <button
-                                                        key={dept}
-                                                        onClick={() => handleDepartmentSelect(dept, location.name)}
-                                                        className={`w-full text-left text-sm px-2 py-1 rounded ${
-                                                            selectedDepartment === dept.toLowerCase() && selectedLocation === location.name
-                                                                ? 'bg-gray-200'
-                                                                : 'hover:bg-blue-50'
-                                                        }`}
-                                                    >
-                                                        {dept}
-                                                    </button>
-                                                ))}
+                                {/* Address Box */}
+                                <div className="w-full">
+                                    <AddressInputBox
+                                        onSubmit={handleAddressSubmit}
+                                        isLoaded={isLoaded}
+                                        addressValue={originAddress ?? ''}
+                                        onAddressChange={handleOriginAddressChange}
+                                        showFullAddress={showFullAddress}
+                                        onCoordsObtained={setCurrentLocationCoords}
+                                    />
+                                </div>
+
+                                {/* Department / Locations */}
+                                <div className="w-full pt-4 space-y-2">
+                                    {locations.map(location => (
+                                        <div key={location.name}>
+                                            <button
+                                                onClick={() => {
+                                                    setExpandedLocations(prev =>
+                                                        prev.includes(location.name)
+                                                            ? prev.filter(l => l !== location.name)
+                                                            : [...prev, location.name]
+                                                    );
+                                                }}
+                                                className={`w-full text-left flex justify-between items-center px-2 py-1 hover:bg-gray-200 border-black rounded-md font-medium ${
+                                                    selectedLocation === location.name ? 'bg-gray-200' : ''
+                                                }`}
+                                            >
+                                                {location.name}
+                                                <span>{expandedLocations.includes(location.name) ? '▼' : '›'}</span>
+                                            </button>
+
+                                            {expandedLocations.includes(location.name) && (
+                                                <div className="pl-4 mt-1 space-y-1">
+                                                    {location.departments.map(dept => (
+                                                        <button
+                                                            key={dept}
+                                                            onClick={() => handleDepartmentSelect(dept, location.name)}
+                                                            className={`w-full text-left text-sm px-2 py-1 rounded ${
+                                                                selectedDepartment === dept.toLowerCase() && selectedLocation === location.name
+                                                                    ? 'bg-gray-200'
+                                                                    : 'hover:bg-blue-50'
+                                                            }`}
+                                                        >
+                                                            {dept}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Show indoor pathfinding */}
+                                {readyToSubmit && (
+                                    <>
+                                        {/* Floor 1 and 3/4 toggle for phlebotomy and wards */}
+                                        {needFloors && (
+                                            <div className="flex gap-2 mt-2">
+                                                <button
+                                                    className="flex-1 bg-[#669295] text-white px-3 py-2 rounded hover:bg-[#507875] transition"
+                                                    onClick={() => {
+                                                        console.log("setting selected floor to 1");
+                                                        setSelectedFloor(1);
+                                                    }}
+                                                >
+                                                    Floor 1
+                                                </button>
+                                                <button
+                                                    className="flex-1 bg-[#669295] text-white px-3 py-2 rounded hover:bg-[#507875] transition"
+                                                    onClick={() => {
+                                                        clearFloorPlanOverlays();
+                                                        if (selectedDepartment === "phlebotomy") {
+                                                            console.log("setting selected floor to 4");
+                                                            setSelectedFloor(4);
+                                                        } else if (selectedDepartment === "wards") {
+                                                            console.log("setting selected floor to 3");
+                                                            setSelectedFloor(3);
+                                                        }
+                                                    }}
+                                                >
+                                                    {selectedDepartment === "phlebotomy" ? "Floor 4" : "Floor 3"}
+                                                </button>
                                             </div>
                                         )}
-                                    </div>
-                                ))}
-                            </div>
+                                        <button
+                                            onClick={handleSubmitPathfinding}
+                                            className="w-full bg-[#669295] hover:bg-[#D7E4E1] text-white font-medium py-2 px-4 rounded-md transition-colors"
+                                        >
+                                            Show Indoor Pathfinding
+                                        </button>
+                                    </>
+                                )}
 
-                            {/* Show indoor pathfinding */}
-                            {readyToSubmit && (
-                                <>
-                                    {/* Floor 1 and 3/4 toggle for phlebotomy and wards */}
-                                    {needFloors && (
-                                        <div className="flex gap-2 mt-2">
-                                            <button
-                                                className="flex-1 bg-[#669295] text-white px-3 py-2 rounded hover:bg-[#507875] transition"
-                                                onClick={() => {
-                                                    console.log("setting selected floor to 1");
-                                                    setSelectedFloor(1);
-                                                }}
-                                            >
-                                                Floor 1
-                                            </button>
-                                            <button
-                                                className="flex-1 bg-[#669295] text-white px-3 py-2 rounded hover:bg-[#507875] transition"
-                                                onClick={() => {
-                                                    clearFloorPlanOverlays();
-                                                    if (selectedDepartment === "phlebotomy") {
-                                                        console.log("setting selected floor to 4");
-                                                        setSelectedFloor(4);
-                                                    } else if (selectedDepartment === "wards") {
-                                                        console.log("setting selected floor to 3");
-                                                        setSelectedFloor(3);
-                                                    }
-                                                }}
-                                            >
-                                                {selectedDepartment === "phlebotomy" ? "Floor 4" : "Floor 3"}
-                                            </button>
-                                        </div>
-                                    )}
+                                {/* Clear routes */}
+                                {(directionsResponse || pathPolylineRef.current || floorPlanOverlaysRef.current.length > 0) && (
                                     <button
-                                        onClick={handleSubmitPathfinding}
-                                        className="w-full bg-[#669295] hover:bg-[#D7E4E1] text-white font-medium py-2 px-4 rounded-md transition-colors"
+                                        onClick={clearAllRoutes}
+                                        className="w-full bg-[#E1C16E] hover:bg-[#bd9f51] text-white font-medium py-2 px-4 rounded-md transition-colors"
                                     >
-                                        Show Indoor Pathfinding
+                                        Clear All Routes
                                     </button>
-                                </>
-                            )}
+                                )}
 
-                            {/* Clear routes */}
-                            {(directionsResponse || pathPolylineRef.current || floorPlanOverlaysRef.current.length > 0) && (
-                                <button
-                                    onClick={clearAllRoutes}
-                                    className="w-full bg-[#E1C16E] hover:bg-[#bd9f51] text-white font-medium py-2 px-4 rounded-md transition-colors"
-                                >
-                                    Clear All Routes
-                                </button>
-                            )}
-
-                            {isSidebarOpen && (
-                                <button
-                                    onClick={() => setShowSettings(true)}
-                                    className="self-center mb-2 px-4 py-1 rounded-full border text-sm font-medium transition-colors bg-gray-100 hover:bg-[#D0E2E6] text-[#669295] border-[#D0E2E6] shadow"
-                                    style={{ marginTop: 0 }}
-                                >
-                                    Open Settings
-                                </button>
-                            )}
+                                {isSidebarOpen && (
+                                    <button
+                                        onClick={() => setShowSettings(true)}
+                                        className="self-center mb-2 px-4 py-1 rounded-full border text-sm font-medium transition-colors bg-gray-100 hover:bg-[#D0E2E6] text-[#669295] border-[#D0E2E6] shadow"
+                                        style={{ marginTop: 0 }}
+                                    >
+                                        Open Settings
+                                    </button>
+                                )}
+                            </div>
                         </div>
-                    )}
+                        )}
 
-                    {/* Collapse toggle */}
-                    <button
-                        onClick={() => setIsSidebarOpen(prev => !prev)}
-                        className="bg-[#FBF8F3] shadow-md rounded-r-md px-2 py-2 hover:bg-gray-100 transition-all mt-4 z-30"
-                    >
-                        {isSidebarOpen ? '❮' : '❯'}
-                    </button>
-                </div>
+                        {/* Collapse toggle */}
+                        <button
+                            onClick={() => setIsSidebarOpen(prev => !prev)}
+                            className="bg-[#FBF8F3] shadow-md rounded-r-md px-2 py-2 hover:bg-gray-100 transition-all mt-4 z-30"
+                        >
+                            {isSidebarOpen ? '❮' : '❯'}
+                        </button>
+                    </div>
 
                 {isAdmin &&
                     <div className="absolute top-0 right-0 z-20 flex items-start p-2">
