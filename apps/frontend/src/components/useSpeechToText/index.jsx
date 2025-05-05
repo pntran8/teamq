@@ -22,6 +22,7 @@ const useSpeechToText = (options = {}) => {
     const [isListening, setIsListening] = useState(false);
     const [transcript, setTranscript] = useState('');
     const recognitionRef = useRef(null);
+    const [language, setLanguage] = useState('en-US');
 
     const startListening = () => {
         if (!('webkitSpeechRecognition' in window)) {
@@ -38,7 +39,7 @@ const useSpeechToText = (options = {}) => {
 
         recognition.continuous = options.continuous ?? false;
         recognition.interimResults = options.interimResults ?? true;
-        recognition.lang = options.lang || 'en-US'; //TODO test out other languates
+        recognition.lang = language; //TODO test out other languates
 
         if ('webkitSpeechGrammarList' in window) {
             const grammar = buildGrammar(commandPhrases);
@@ -77,7 +78,7 @@ const useSpeechToText = (options = {}) => {
         if (recognitionRef.current) {
             //recognitionRef.current.onend = null;
             recognitionRef.current.stop();
-           // recognitionRef.current = null;
+            // recognitionRef.current = null;
             setTranscript('');
             setIsListening(false);
         }

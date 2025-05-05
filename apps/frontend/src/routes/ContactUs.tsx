@@ -32,13 +32,21 @@ const ContactUs: React.FC<ContactUsProps> = ({ onSubmit }) => {
         if (!transcript) return;
 
         const normalized = transcript.toLowerCase();
-        if (normalized.startsWith('set name')) {
-            const name = transcript.slice('set name'.length + 1).trim();
-            setFormData(prev => ({ ...prev, name }));
+        if (normalized.includes('name')) {
+            const nameMatch = normalized.match(/name\s+(.+)/);
+            if (nameMatch && nameMatch[1]) {
+                const name = nameMatch[1].trim();
+                console.log('Extracted name:', name);
+                setFormData(prev => ({ ...prev, name }));
+            }
         }
-        else if (normalized.startsWith('set message')) {
-            const comment = transcript.slice('set message'.length + 1).trim();
-            setFormData(prev => ({ ...prev, comment }));
+        else if (normalized.includes('message')) {
+            const messageMatch = normalized.match(/message\s+(.+)/);
+            if (messageMatch && messageMatch[1]) {
+                const comment = messageMatch[1].trim();
+                console.log('Extracted message:', comment);
+                setFormData(prev => ({ ...prev, comment }));
+            }
         }
         else if (normalized.includes('submit')) {
             submitForm();

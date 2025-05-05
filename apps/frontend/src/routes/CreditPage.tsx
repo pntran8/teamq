@@ -1,5 +1,7 @@
 import HomePageHeader from "../components/contact_us_heading.tsx";
 import HomePageFooter from '../components/home-page-footer';
+import {useSpeech} from "../components/SpeechContext";
+import {useEffect, useRef} from "react";
 
 const stack = [
     { name: "PostgreSQL", image: "postgresql.png", description: "Relational Database for reliable data storage", link: "https://www.postgresql.org/" },
@@ -24,7 +26,7 @@ const tools = [
 
 const CreditPage: React.FC = () => {
     return (
-        <div className="min-h-screen bg-[#d2ddd7]">
+        <div className="min-h-screen bg-[#d2ddd7] ref={windowRef}">
             <HomePageHeader />
 
             <div className="flex flex-col items-center px-6 py-16 space-y-16 max-w-7xl mx-auto">
