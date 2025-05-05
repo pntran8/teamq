@@ -29,7 +29,7 @@ const ProfileSidebar: React.FC = () => {
     const isAdmin = useAdminState();
 
 
-    const { transcript } = useSpeech();
+    const { transcript, language, setLanguage, stopListening, startListening } = useSpeech();
 
     const handleAuthClick = async () => {
         if (isAuthenticated) {
@@ -73,19 +73,77 @@ const ProfileSidebar: React.FC = () => {
 
         const normalized = transcript.toLowerCase();
 
-        if ((normalized.includes("login") || normalized.includes("log in")) && !isAuthenticated) {
-            console.log("vc: login");
-            handleAuthClick();
-        } else if ((normalized.includes("logout") || normalized.includes("log out")) && isAuthenticated) {
-            console.log("vc: logout");
-            handleAuthClick();
+        if (language === "en-US") {
+            // english
+            if (normalized.includes("login") || normalized.includes("log in")) {
+                console.log("vc: login");
+                handleAuthClick();
+            } else if (normalized.includes("logout") || normalized.includes("log out")) {
+                console.log("vc: logout");
+                handleAuthClick();
+            } else if (normalized.includes("profile")) {
+                setOpen(!open);
+            }
+        } else if (language === "es-ES") {
+            // spanish
+            if (normalized.includes("iniciar sesión")) {
+                console.log("vc: login");
+                handleAuthClick();
+            } else if (normalized.includes("cerrar sesión")) {
+                console.log("vc: logout");
+                handleAuthClick();
+            } else if (normalized.includes("perfil")) {
+                setOpen(!open);
+            }
+        } else if (language === "fr-FR") {
+            // french
+            if (normalized.includes("connexion")) {
+                console.log("vc: login");
+                handleAuthClick();
+            } else if (normalized.includes("déconnexion")) {
+                console.log("vc: logout");
+                handleAuthClick();
+            } else if (normalized.includes("profil")) {
+                setOpen(!open);
+            }
         }
 
-        if ((normalized.includes("profile"))) {
-            setOpen(!open);
+        if (
+            normalized.includes("set language") ||
+            normalized.includes("establecer idioma") || // es
+            normalized.includes("changer la langue") // fr
+        ) {
+            if (
+                normalized.includes("english") ||
+                normalized.includes("inglés") || // es
+                normalized.includes("anglais") // fr
+            ) {
+                console.log("Setting language to English");
+                setLanguage("en-US");
+                stopListening();
+            } else if (
+                normalized.includes("spanish") ||
+                normalized.includes("español") // es, fr
+            ) {
+                console.log("Setting language to Spanish");
+                setLanguage("es-ES");
+                stopListening();
+            } else if (
+                normalized.includes("french") ||
+                normalized.includes("francés") || // Spanish
+                normalized.includes("français") // French
+            ) {
+                console.log("Setting language to French");
+                setLanguage("fr-FR");
+                stopListening();
+            }
         }
-    }, [transcript]);
+    }, [transcript, setLanguage]);
 
+    const handleLanguageChange = (e) => {
+        console.log("Setting language to ", e.target.value);
+        setLanguage(e.target.value);
+    };
 
     return (
         <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -138,7 +196,7 @@ const ProfileSidebar: React.FC = () => {
                                 <div className="mt-6 ">
                                     <h3 className="text-md font-xs font-semibold mb-2 text-[#5A5A58] ">Request Summary</h3>
 
-                                    <div className="flex flex-col gap-2">
+                                    <div className="flex flex-col gap-2 mb-6">
                                         <div className="flex flex-row gap-2 items-center ">
                                             <TbClipboardList className="text-lg text-[#6A9091]" />
                                             <p><strong>{isAdmin ? "Total Requests" : "My Requests"}:</strong> {myRequests}</p>
@@ -147,6 +205,15 @@ const ProfileSidebar: React.FC = () => {
                                             <MdAssignmentTurnedIn className="text-lg text-[#6A9091]" />
                                             <p><strong>{isAdmin ? "Total Assigned Requests" : "Assigned to Me"}:</strong> {assignedToMe}</p>
                                         </div>
+                                    </div>
+
+                                    <div className="text-md font-xs font-semibold mb-2">
+                                        <label htmlFor="language">Select Language: </label>
+                                        <select id="language" value={language} onChange={handleLanguageChange} className=" text-[#5A5A58]">
+                                            <option value="en-US"><strong>English</strong></option>
+                                            <option value="es-ES"><strong>Spanish</strong></option>
+                                            <option value="fr-FR"><strong>French</strong></option>
+                                        </select>
                                     </div>
 
                                     <Button

@@ -1162,9 +1162,16 @@ const DirectingMap: React.FC<{ isLoaded: boolean }> = ({ isLoaded }) => {
         if (normalized.includes("left")) {
                 rotateCounterclockwise(mapRef.current);
             }
-            if (normalized.includes("right")) {
-                rotateClockwise(mapRef.current);
-            }
+        if (normalized.includes("right")) {
+            rotateClockwise(mapRef.current);
+        }
+        if (normalized.includes("floor one")) {
+            setSelectedFloor(1);
+        } else if (normalized.includes("floor three")) {
+            setSelectedFloor(3);
+        } else if (normalized.includes("floor four")) {
+            setSelectedFloor(4);
+        }
 
     }, [transcript, handleAddressSubmit, handleSubmitPathfinding, handleVoiceCommand, clearAllRoutes, setShowSettings, setIndoorAlgorithm, navigate, handleOutdoorStepNavigation]);
 

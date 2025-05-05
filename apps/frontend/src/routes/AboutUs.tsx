@@ -8,7 +8,7 @@ const teamMembers = [
   { name: "Sidharth Atluri (Sid)", position: "Frontend Assistant Lead", photo: "/Pfps/Sid.jpeg", quotes: ["like a plastic bag..."] },
   { name: "Abhi Chillara", position: "Co-backend Assistant Lead", photo: "/Pfps/Abhi.jpg", quotes: ["Drifting through the wind..."] },
   { name: "Robert Galpern-Levin (Robbie)", position: "Co-backend Assistant Lead", photo: "/Pfps/Robbie.png", quotes: ["Wanting to start again..."] },
-  { name: "Nicholas Kutschke (Nick)", position: "Frontend and Feature Engineer", photo: "/Pfps/Nick.png", quotes: ["Do you ever feel..."] },
+  { name: "Nicholas Kutschke (Nick)", position: "Frontend Assistant Lead and Feature Engineer", photo: "/Pfps/Nick.png", quotes: ["Do you ever feel..."] },
   { name: "Cole Lentini", position: "Algorithms and Feature Engineer & Documentation Analyst", photo: "/Pfps/Cole.jpg", quotes: ["feel so paper thin..."] },
   { name: "Felicia Moua", position: "Frontend Engineer & Product Owner", photo: "/Pfps/Felicia.png", quotes: ["Like a house of cards..."] },
   { name: "Michael Napoleone (Mike)", position: "Frontend Engineer & Project Manager", photo: "/Pfps/Mike.jpg", quotes: ["One blow from caving in..."] },
@@ -73,15 +73,12 @@ const AboutUs: React.FC = () => {
             {visibleMembers.map((member, index) => (
                 <div
                     key={member.name}
-                    onClick={() => {
-                      if (index === 0) handlePrev();
-                      if (index === 2) handleNext();
-                    }}
                     className={`cursor-pointer flex flex-col items-center bg-white rounded-2xl overflow-hidden shadow-md p-4 w-72 md:w-80 duration-500 ${
                         index === 1 ? "scale-110 shadow-xl cursor-default" : "scale-85 opacity-60 hover:scale-90"
                     }`}
+                    style={{ height: "300px" }} // Set a fixed height for all cards
                 >
-                  <div className="w-40 h-40">
+                  <div className="w-40 h-35">
                     <img
                         src={member.photo}
                         alt={member.name}
@@ -89,12 +86,11 @@ const AboutUs: React.FC = () => {
                     />
                   </div>
 
-                  {/* Fix card heights here */}
                   <div className="flex flex-col items-center justify-center text-center min-h-18">
                     <h2 className="text-lg font-bold">{member.name}</h2>
                     <p className="text-sm text-gray-500">{member.position}</p>
                     {member.quotes && (
-                      <p className="mt-2 italic text-xs text-gray-600">"{member.quotes[0]}"</p>
+                        <p className="mt-2 italic text-xs text-gray-600">"{member.quotes[0]}"</p>
                     )}
                   </div>
                 </div>

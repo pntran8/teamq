@@ -1,18 +1,43 @@
 import {useState, useRef, useEffect} from 'react'
 
-const commandPhrases = [
-    "map",
-    "contact",
-    "games",
-    "admin",
-    "go home",
-    "stop listening",
-    "requests",
-    "dashboard",
-    "logout",
-    "help"
-];
-
+const commandPhrases = {
+    "en-US": [
+        "map",
+        "contact",
+        "games",
+        "admin",
+        "go home",
+        "stop listening",
+        "requests",
+        "dashboard",
+        "logout",
+        "help",
+    ],
+    "es-ES": [
+        "mapa",
+        "contacto",
+        "juegos",
+        "administrador",
+        "inicio",
+        "deja de escuchar",
+        "solicitudes",
+        "tablero",
+        "cerrar sesión",
+        "ayuda",
+    ],
+    "fr-FR": [
+        "carte",
+        "contactez",
+        "jeux",
+        "administrateur",
+        "accueil",
+        "arrête d'écouter",
+        "demandes",
+        "tableau de bord",
+        "déconnexion",
+        "aide",
+    ],
+};
 const buildGrammar = (phrases) => {
     const joined = phrases.join(" | ");
     return `#JSGF V1.0; grammar commands; public <command> = ${joined} ;`;
@@ -22,7 +47,7 @@ const useSpeechToText = (options = {}) => {
     const [isListening, setIsListening] = useState(false);
     const [transcript, setTranscript] = useState('');
     const recognitionRef = useRef(null);
-    const [language, setLanguage] = useState('en-US');
+    const [language, setLanguage] = useState("en-US"); // Default to English
 
     const startListening = () => {
         if (!('webkitSpeechRecognition' in window)) {
@@ -41,8 +66,8 @@ const useSpeechToText = (options = {}) => {
         recognition.interimResults = options.interimResults ?? true;
         recognition.lang = language; //TODO test out other languates
 
-        if ('webkitSpeechGrammarList' in window) {
-            const grammar = buildGrammar(commandPhrases);
+        if ("webkitSpeechGrammarList" in window) {
+            const grammar = buildGrammar(commandPhrases[language]);
             const speechRecognitionList = new window.webkitSpeechGrammarList();
             speechRecognitionList.addFromString(grammar, 1);
             recognition.grammars = speechRecognitionList;
@@ -89,6 +114,8 @@ const useSpeechToText = (options = {}) => {
         transcript,
         startListening,
         stopListening,
+        language,
+        setLanguage,
     };
 };
 

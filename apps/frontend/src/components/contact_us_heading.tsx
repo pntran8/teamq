@@ -10,11 +10,13 @@ import {useAuth0} from "@auth0/auth0-react";
 import {UserID} from "./UserID.tsx";
 import ForKids from "../routes/ForKids.tsx";
 import VoiceInput from "./VoiceInput.tsx";
+import {useSpeech} from "./SpeechContext";
 
 
 const HomePageHeader = () => {
     const isAdmin = useAdminState(); // Determine if the current user is an admin
     const {isAuthenticated} = useAuth0();
+    const {language} = useSpeech();
     /*console.log("is admin in button banner: ", isAdmin);
     console.log("this is to test userid: ", UserID());*/
 
