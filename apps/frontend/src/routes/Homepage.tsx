@@ -79,7 +79,7 @@ const HomePage = () => {
                     >
                         <img
                             className="w-1/5 pb-5"
-                            src="../../public/building_dir.png"
+                            src="../../building_dir.png"
                             alt="Building Directory"
                         />
                         <p>Building Directory</p>
@@ -92,7 +92,7 @@ const HomePage = () => {
                     >
                         <img
                             className="w-1/5 pb-5"
-                            src="../../public/interpreter.png"
+                            src="../../interpreter.png"
                             alt="Interpreter Request"
                         />
                         <p>Services Request</p>
